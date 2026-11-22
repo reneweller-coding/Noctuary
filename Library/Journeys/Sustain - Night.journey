@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Sustain: Night
 cyclic on
-Solitary Interval | 10:00-15:00 | 1:30-2:30
-Standing Veil | 3:00-6:00 | 0:45-1:30
-Pedal Line | 10:00-15:00 | 1:30-2:30
-Solitary Bed | 6:00-10:00 | 1:00-2:00
-Held Hum | 3:00-6:00 | 0:45-1:30
-Single Drift | 6:00-10:00 | 1:00-2:00
-Level Drift | 6:00-10:00 | 1:00-2:00
-Unbroken Expanse | 6:00-10:00 | 1:00-2:00
-Long Note | 6:00-10:00 | 1:00-2:00
-Plain Bed | 10:00-15:00 | 1:30-2:30
-Even Descent | 3:00-6:00 | 0:45-1:30
-Held Expanse | 6:00-10:00 | 1:00-2:00
+Standing Veil | 10:00-15:00 | 1:30-2:30
+Level Tone | 3:00-6:00 | 0:45-1:30
+Single Line | 6:00-10:00 | 1:00-2:00
+Sustained Threshold | 6:00-10:00 | 1:00-2:00
+Standing Field | 6:00-10:00 | 1:00-2:00
+Unbroken Threshold | 3:00-6:00 | 0:45-1:30
+Single Drift | 10:00-15:00 | 1:30-2:30
+Even Vigil | 3:00-6:00 | 0:45-1:30
+Stilled Drift | 6:00-10:00 | 1:00-2:00
+Solitary Hum | 10:00-15:00 | 1:30-2:30
+Unmoving Field | 6:00-10:00 | 1:00-2:00
+Plain Drift | 6:00-10:00 | 1:00-2:00

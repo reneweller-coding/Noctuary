@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Strings at Rest: Night
 cyclic on
-Largo Signal | 6:00-10:00 | 1:00-2:00
-Hush Drift | 6:00-10:00 | 1:00-2:00
-Largo Hollow | 6:00-10:00 | 1:00-2:00
+Lull Drift | 6:00-10:00 | 1:00-2:00
+Lull Strings | 10:00-15:00 | 1:30-2:30
+Rosin Rest | 3:00-6:00 | 0:45-1:30
+Sepia Horns | 6:00-10:00 | 1:00-2:00
+Rosin Basin | 3:00-6:00 | 0:45-1:30
+Waning Passage | 6:00-10:00 | 1:00-2:00
+Cello Bed | 6:00-10:00 | 1:00-2:00
+Horn Drift | 6:00-10:00 | 1:00-2:00
+Waning Threshold | 10:00-15:00 | 1:30-2:30
 Adagio Descent | 3:00-6:00 | 0:45-1:30
-Cello Expanse | 6:00-10:00 | 1:00-2:00
-Dimmer Field | 6:00-10:00 | 1:00-2:00
-Hush Movement | 6:00-10:00 | 1:00-2:00
-Horn Drift | 3:00-6:00 | 0:45-1:30
-Evening Decrescendo | 6:00-10:00 | 1:00-2:00
-Curtain Hall | 10:00-15:00 | 1:30-2:30
-Drowsy Strings | 6:00-10:00 | 1:00-2:00
-Largo Decrescendo | 10:00-15:00 | 1:30-2:30
+Hush Drift | 10:00-15:00 | 1:30-2:30
+Cello Movement | 6:00-10:00 | 1:00-2:00

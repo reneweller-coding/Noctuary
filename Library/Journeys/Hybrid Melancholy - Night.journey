@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Hybrid Melancholy: Night
 cyclic on
-Polyhedron Abstraction | 6:00-10:00 | 1:00-2:00
-Polyhedron Field | 3:00-6:00 | 0:45-1:30
-Tessera Signal | 6:00-10:00 | 1:00-2:00
-Facet Drift | 6:00-10:00 | 1:00-2:00
-Chamfer Vigil | 10:00-15:00 | 1:30-2:30
-Wire Passage | 6:00-10:00 | 1:00-2:00
-Rhombus Abstraction | 6:00-10:00 | 1:00-2:00
-Contour Drift | 10:00-15:00 | 1:30-2:30
-Rhombus Expanse | 6:00-10:00 | 1:00-2:00
+Angle Span | 10:00-15:00 | 1:30-2:30
+Bevel Threshold | 3:00-6:00 | 0:45-1:30
+Pane Form | 10:00-15:00 | 1:30-2:30
+Chamfer Shade | 3:00-6:00 | 0:45-1:30
+Vertex Melancholy | 6:00-10:00 | 1:00-2:00
 Edge Hollow | 3:00-6:00 | 0:45-1:30
-Polyhedron Expanse | 6:00-10:00 | 1:00-2:00
-Rhombus Form | 10:00-15:00 | 1:30-2:30
+Contour Descent | 10:00-15:00 | 1:30-2:30
+Polyhedron Field | 3:00-6:00 | 0:45-1:30
+Hybrid Fold | 6:00-10:00 | 1:00-2:00
+Hybrid Threshold | 6:00-10:00 | 1:00-2:00
+Wire Basin | 10:00-15:00 | 1:30-2:30
+Prism Veil | 6:00-10:00 | 1:00-2:00

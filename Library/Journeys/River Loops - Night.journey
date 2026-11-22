@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey River Loops: Night
 cyclic on
-Meander Passage | 6:00-10:00 | 1:00-2:00
-Cove Calm | 6:00-10:00 | 1:00-2:00
-Delta Expanse | 6:00-10:00 | 1:00-2:00
-Pebble Morning | 3:00-6:00 | 0:45-1:30
-Rushwater Span | 6:00-10:00 | 1:00-2:00
-Heron Pool | 3:00-6:00 | 0:45-1:30
-Riverbed Signal | 6:00-10:00 | 1:00-2:00
+River Field | 6:00-10:00 | 1:00-2:00
+River Loops | 3:00-6:00 | 0:45-1:30
+Rushwater Span | 10:00-15:00 | 1:30-2:30
+Ford Threshold | 6:00-10:00 | 1:00-2:00
+Kingfisher Morning | 6:00-10:00 | 1:00-2:00
 Ocarina Breath | 3:00-6:00 | 0:45-1:30
-Pebble Interval | 10:00-15:00 | 1:30-2:30
-Riverbed Bloom | 6:00-10:00 | 1:00-2:00
-Ocarina Signal | 6:00-10:00 | 1:00-2:00
-Riverbed Span | 10:00-15:00 | 1:30-2:30
+Fernbank Threshold | 6:00-10:00 | 1:00-2:00
+Delta Flow | 6:00-10:00 | 1:00-2:00
+Rainstick Bed | 10:00-15:00 | 1:30-2:30
+Ford Signal | 3:00-6:00 | 0:45-1:30
+Ocarina Bed | 6:00-10:00 | 1:00-2:00
+Delta Hollow | 10:00-15:00 | 1:30-2:30

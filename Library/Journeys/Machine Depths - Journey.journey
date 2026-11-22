@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Machine Depths: Journey
 cyclic on
-Flue Depth | 3:00-6:00 | 0:30-1:15
-Sump Signal | 3:00-6:00 | 0:30-1:15
-Valve Depth | 6:00-10:00 | 0:45-1:30
-Cistern Hum | 3:00-6:00 | 0:30-1:15
-Sluicegate Hollow | 3:00-6:00 | 0:30-1:15
-Sluicegate Drift | 3:00-6:00 | 0:30-1:15
-Manifold Underside | 1:30-3:00 | 0:20-0:45
-Conduit Span | 3:00-6:00 | 0:30-1:15
-Hopper Bloom | 3:00-6:00 | 0:30-1:15
-Foundry Flow | 1:30-3:00 | 0:20-0:45
+Catwalk Hollow | 3:00-6:00 | 0:30-1:15
+Boiler Drift | 3:00-6:00 | 0:30-1:15
+Catwalk Veil | 3:00-6:00 | 0:30-1:15
+Silo Depth | 3:00-6:00 | 0:30-1:15
+Pumphouse Bloom | 1:30-3:00 | 0:20-0:45
 Valve Bloom | 3:00-6:00 | 0:30-1:15
-Catwalk Flow | 6:00-10:00 | 0:45-1:30
+Silo Veil | 1:30-3:00 | 0:20-0:45
+Kiln Veil | 3:00-6:00 | 0:30-1:15
+Sump Signal | 6:00-10:00 | 0:45-1:30
+Valve Depth | 3:00-6:00 | 0:30-1:15
+Boiler Signal | 6:00-10:00 | 0:45-1:30
+Catwalk Flow | 3:00-6:00 | 0:30-1:15

@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey River Loops: Journey
 cyclic on
-Rainstick Bloom | 1:30-3:00 | 0:20-0:45
-Meander Pool | 3:00-6:00 | 0:30-1:15
-Ford Pool | 6:00-10:00 | 0:45-1:30
+Rainstick Reach | 1:30-3:00 | 0:20-0:45
+Rainstick Calm | 6:00-10:00 | 0:45-1:30
+Kingfisher Calm | 3:00-6:00 | 0:30-1:15
+Ripple Field | 6:00-10:00 | 0:45-1:30
+Ford Pool | 3:00-6:00 | 0:30-1:15
+Cove Loops | 1:30-3:00 | 0:20-0:45
+Delta Interval | 3:00-6:00 | 0:30-1:15
 Delta Threshold | 3:00-6:00 | 0:30-1:15
-Kingfisher Reflection | 1:30-3:00 | 0:20-0:45
-Fernbank Signal | 3:00-6:00 | 0:30-1:15
-Ocarina Bed | 1:30-3:00 | 0:20-0:45
-Riverbed Span | 6:00-10:00 | 0:45-1:30
-Ocarina Signal | 3:00-6:00 | 0:30-1:15
-Kingfisher Bloom | 6:00-10:00 | 0:45-1:30
-Ripple Veil | 3:00-6:00 | 0:30-1:15
+River Bloom | 3:00-6:00 | 0:30-1:15
+Dragonfly Expanse | 1:30-3:00 | 0:20-0:45
+Riverbed Span | 3:00-6:00 | 0:30-1:15
 Ford Loops | 3:00-6:00 | 0:30-1:15

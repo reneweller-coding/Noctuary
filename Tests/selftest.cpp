@@ -1882,19 +1882,29 @@ void testPresetMap()
         // be visible to be measured, and naming one preset here tied the test to a library that is
         // regenerated whole. Ten seconds: the library holds every far decay to 12 .. 40 s since the
         // production guide (25.09.2026), so the farthest a preset stands from the default 25 is 15.
+        // And one that stands alone at the test's radius: the map is a free cloud, and a re-measured
+        // library can put a neighbour within a few thousandths of any point (22.11.2026: built-in 2,
+        // the first such, had two inside 0.006, and the cursor on it played their blend) -- what is
+        // tested here is the glide, not where the layout happened to put the presets.
         const float before = e.effectiveParam( ParamIdE::FAR_DECAY );
+        const float radius = 0.005f;
         int         p = -1;
         for ( int i = 1; i < builtinPresetCount() && p < 0; ++i )
             if ( std::fabs( PresetMap::presetValues( i )[static_cast<int>( ParamIdE::FAR_DECAY )] - before ) > 10.0f )
-                p = i;
-        CHECK( p > 0, "a built-in whose far decay is far from the default exists" );
+            {
+                const PresetMeta      &mi = presetMeta( i );
+                const PresetMap::Blend nb = PresetMap::neighbours( mi.m_x, mi.m_y, radius );
+                if ( nb.m_count > 0 && nb.m_index[0] == i && nb.m_weight[0] > 0.99f )
+                    p = i;
+            }
+        CHECK( p > 0, "a built-in whose far decay is far from the default, alone at its point, exists" );
         if ( p < 0 ) p = 1;
         const PresetMeta &m = presetMeta( p );
         e.setParam( ParamIdE::MORPH_GLIDE, 0.5f );
         e.setParam( ParamIdE::MAP_ACTIVE, 1.0f );
         e.setParam( ParamIdE::MAP_X, m.m_x );
         e.setParam( ParamIdE::MAP_Y, m.m_y );
-        e.setParam( ParamIdE::MAP_RADIUS, 0.005f );
+        e.setParam( ParamIdE::MAP_RADIUS, radius );
         render( e, 0.05 );
         const float early = e.effectiveParam( ParamIdE::FAR_DECAY );
         render( e, 3.0 );

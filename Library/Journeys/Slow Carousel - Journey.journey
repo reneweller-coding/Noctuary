@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Slow Carousel: Journey
 cyclic on
-Carousel Threshold | 3:00-6:00 | 0:30-1:15
-Tinsel Ride | 6:00-10:00 | 0:45-1:30
-Spool Organ | 3:00-6:00 | 0:30-1:15
-Calliope Circle | 1:30-3:00 | 0:20-0:45
-Arcade Signal | 3:00-6:00 | 0:30-1:15
-Gramophone Signal | 3:00-6:00 | 0:30-1:15
-Zoetrope Interval | 6:00-10:00 | 0:45-1:30
-Calliope Basin | 3:00-6:00 | 0:30-1:15
-Pinwheel Field | 3:00-6:00 | 0:30-1:15
+Arcade Circle | 3:00-6:00 | 0:30-1:15
+Arcade Signal | 1:30-3:00 | 0:20-0:45
+Arcade Organ | 3:00-6:00 | 0:30-1:15
 Parlour Expanse | 6:00-10:00 | 0:45-1:30
-Gyre Vigil | 3:00-6:00 | 0:30-1:15
-Warp Descent | 1:30-3:00 | 0:20-0:45
+Pinwheel Interval | 3:00-6:00 | 0:30-1:15
+Wobble Veil | 6:00-10:00 | 0:45-1:30
+Calliope Float | 3:00-6:00 | 0:30-1:15
+Flicker Organ | 1:30-3:00 | 0:20-0:45
+Parlour Veil | 3:00-6:00 | 0:30-1:15
+Zoetrope Interval | 6:00-10:00 | 0:45-1:30
+Calliope Circle | 1:30-3:00 | 0:20-0:45
+Warp Descent | 3:00-6:00 | 0:30-1:15

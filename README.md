@@ -272,9 +272,9 @@ or `AMBIENT_BRAIN_ARRIVE=N` in their environment (which `music_audit.py` passes 
 0 the conductor exactly as it was before them; no panel, preset or pack sees them. The shared conductor reads nothing
 but the mask the engine hands it (`BrainParams::m_arrive` stays 0 by default there, so Empyrean and Zodiacal are
 untouched until their engines set one). The golden sample (`Tests/golden/music_audit.json`) is measured with the
-default. The library's measurement (`work/library/packs.json`, 11.11.2026: 60 s of every pack preset), from which
-the journeys in `Library/Journeys`, `Core/src/NightDirector.inc` and the packs' descriptors and gains are made, was
-rendered with the conductor before them.
+default. The library's measurement (`work/library/packs.json`, 60 s of every pack preset), from which the journeys
+in `Library/Journeys`, `Core/src/NightDirector.inc` and the packs' descriptors and gains are made, was rendered again
+on 22.11.2026 with them and with every conductor change of 19.-21.11. (`work/library/remeasure_brain22.py`).
 `testConductorArrives` sets its masks itself and keeps checking both sides.
 
 The conductor, `Core/include/ambient/ClusterBrain.h`, is shared with the family's other two

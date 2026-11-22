@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Frozen Gong: Journey
 cyclic on
-Nightfall Vigil | 1:30-3:00 | 0:20-0:45
-Blizzard Bed | 3:00-6:00 | 0:30-1:15
-Rime Sheet | 1:30-3:00 | 0:20-0:45
-Whiteout Descent | 3:00-6:00 | 0:30-1:15
-Sealskin Sheet | 3:00-6:00 | 0:30-1:15
-Sealskin Expanse | 6:00-10:00 | 0:45-1:30
-Firn Reach | 3:00-6:00 | 0:30-1:15
-Icefall Threshold | 6:00-10:00 | 0:45-1:30
-Hoarfrost Signal | 3:00-6:00 | 0:30-1:15
-Crevasse Interval | 6:00-10:00 | 0:45-1:30
-Gong Basin | 1:30-3:00 | 0:20-0:45
-Crevasse Span | 3:00-6:00 | 0:30-1:15
+Nightfall Vigil | 3:00-6:00 | 0:30-1:15
+Icefall Well | 1:30-3:00 | 0:20-0:45
+Crevasse Signal | 3:00-6:00 | 0:30-1:15
+Blizzard Vigil | 6:00-10:00 | 0:45-1:30
+Iceberg Veil | 1:30-3:00 | 0:20-0:45
+Gong Span | 3:00-6:00 | 0:30-1:15
+Rime Interval | 3:00-6:00 | 0:30-1:15
+Iceberg Field | 3:00-6:00 | 0:30-1:15
+Hoarfrost Bloom | 6:00-10:00 | 0:45-1:30
+Katabatic Veil | 3:00-6:00 | 0:30-1:15
+Gong Basin | 6:00-10:00 | 0:45-1:30
+Sastrugi Bloom | 3:00-6:00 | 0:30-1:15

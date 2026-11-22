@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Deep: Crossing
 cyclic on
-Crevice Drift | 6:00-10:00 | 0:45-1:30
+Crevice Drift | 3:00-6:00 | 0:30-1:15
+Birch Clearing | 3:00-6:00 | 0:30-1:15
+Cistern Vigil | 1:30-3:00 | 0:20-0:45
+Ash Interval | 3:00-6:00 | 0:30-1:15
+Chamfer Basin | 1:30-3:00 | 0:20-0:45
+Crypt Field | 3:00-6:00 | 0:30-1:15
+Radiant Emission | 3:00-6:00 | 0:30-1:15
+Hatch Signal | 1:30-3:00 | 0:20-0:45
+Parallax Reach | 3:00-6:00 | 0:30-1:15
+Plasma Threshold | 6:00-10:00 | 0:45-1:30
 Pleiades Reach | 3:00-6:00 | 0:30-1:15
-Oort Hollow | 3:00-6:00 | 0:30-1:15
-Gantry Field | 6:00-10:00 | 0:45-1:30
-Belfry Drums | 3:00-6:00 | 0:30-1:15
-Umbral Signal | 6:00-10:00 | 0:45-1:30
-Longwave Call | 3:00-6:00 | 0:30-1:15
-Tessera Dusk | 1:30-3:00 | 0:20-0:45
-Birch Path | 3:00-6:00 | 0:30-1:15
-Coldstore Hollow | 1:30-3:00 | 0:20-0:45
-Parabola Emission | 3:00-6:00 | 0:30-1:15
-Cathode Descent | 1:30-3:00 | 0:20-0:45
+Torch Passage | 6:00-10:00 | 0:45-1:30

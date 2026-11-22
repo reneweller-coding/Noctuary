@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Pulsar Field: Night
 cyclic on
-Radiant Signal | 6:00-10:00 | 1:00-2:00
-Neutron Message | 6:00-10:00 | 1:00-2:00
-Synchrotron Threshold | 3:00-6:00 | 0:45-1:30
-Pulsar Span | 6:00-10:00 | 1:00-2:00
-Neutron Veil | 6:00-10:00 | 1:00-2:00
-Sidereal Passage | 10:00-15:00 | 1:30-2:30
-Radiant Bed | 6:00-10:00 | 1:00-2:00
-Occultation Drift | 10:00-15:00 | 1:30-2:30
-Telescope Band | 6:00-10:00 | 1:00-2:00
-Quasar Source | 10:00-15:00 | 1:30-2:30
-Hydrogen Count | 6:00-10:00 | 1:00-2:00
-Cyclotron Vigil | 3:00-6:00 | 0:45-1:30
+Transient Basin | 6:00-10:00 | 1:00-2:00
+Sidereal Span | 10:00-15:00 | 1:30-2:30
+Millisecond Noise | 3:00-6:00 | 0:45-1:30
+Hydrogen Drift | 6:00-10:00 | 1:00-2:00
+Neutron Message | 3:00-6:00 | 0:45-1:30
+Blazar Count | 10:00-15:00 | 1:30-2:30
+Telescope Basin | 6:00-10:00 | 1:00-2:00
+Occultation Hollow | 10:00-15:00 | 1:30-2:30
+Wavelength Threshold | 3:00-6:00 | 0:45-1:30
+Cyclotron Span | 6:00-10:00 | 1:00-2:00
+Neutron Basin | 6:00-10:00 | 1:00-2:00
+Cyclotron Drift | 6:00-10:00 | 1:00-2:00

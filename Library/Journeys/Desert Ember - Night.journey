@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Desert Ember: Night
 cyclic on
-Sage Drift | 6:00-10:00 | 1:00-2:00
+Songline Crossing | 6:00-10:00 | 1:00-2:00
+Basin Interval | 3:00-6:00 | 0:45-1:30
+Desert Interval | 6:00-10:00 | 1:00-2:00
 Dune Expanse | 6:00-10:00 | 1:00-2:00
-Arroyo Bed | 3:00-6:00 | 0:45-1:30
-Dune Glow | 6:00-10:00 | 1:00-2:00
-Basin Descent | 3:00-6:00 | 0:45-1:30
-Saguaro Plain | 6:00-10:00 | 1:00-2:00
+Basin Bloom | 10:00-15:00 | 1:30-2:30
+Sage Fire | 6:00-10:00 | 1:00-2:00
+Spirit Night | 10:00-15:00 | 1:30-2:30
+Saguaro Drift | 3:00-6:00 | 0:45-1:30
+Basin Descent | 6:00-10:00 | 1:00-2:00
+Dune Reach | 10:00-15:00 | 1:30-2:30
 Songline Expanse | 3:00-6:00 | 0:45-1:30
-Dune Reach | 6:00-10:00 | 1:00-2:00
-Heat Vigil | 10:00-15:00 | 1:30-2:30
-Sage Field | 6:00-10:00 | 1:00-2:00
-Coyote Fire | 10:00-15:00 | 1:30-2:30
-Heat Walk | 6:00-10:00 | 1:00-2:00
+Dune Glow | 6:00-10:00 | 1:00-2:00

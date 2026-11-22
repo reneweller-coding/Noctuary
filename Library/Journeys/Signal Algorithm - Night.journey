@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Signal Algorithm: Night
 cyclic on
-Quantum Cell | 6:00-10:00 | 1:00-2:00
-Integer Matrix | 6:00-10:00 | 1:00-2:00
-Microbe Matrix | 6:00-10:00 | 1:00-2:00
-Photon Sequence | 3:00-6:00 | 0:45-1:30
-Neuron Sequence | 6:00-10:00 | 1:00-2:00
+Vector Span | 6:00-10:00 | 1:00-2:00
+Sputnik Wave | 6:00-10:00 | 1:00-2:00
+Photon Field | 3:00-6:00 | 0:45-1:30
+Protein Vigil | 6:00-10:00 | 1:00-2:00
+Algorithm Vigil | 3:00-6:00 | 0:45-1:30
+Quantum Matrix | 6:00-10:00 | 1:00-2:00
+Axon Grid | 6:00-10:00 | 1:00-2:00
+Protein Descent | 10:00-15:00 | 1:30-2:30
+Enzyme Drift | 6:00-10:00 | 1:00-2:00
+Parity Pulse | 10:00-15:00 | 1:30-2:30
 Photon Reach | 3:00-6:00 | 0:45-1:30
-Vector Threshold | 6:00-10:00 | 1:00-2:00
-Protein Basin | 10:00-15:00 | 1:30-2:30
-Integer Sequence | 6:00-10:00 | 1:00-2:00
-Photon Code | 10:00-15:00 | 1:30-2:30
-Photon Veil | 3:00-6:00 | 0:45-1:30
-Photon Vigil | 10:00-15:00 | 1:30-2:30
+Lattice Hollow | 10:00-15:00 | 1:30-2:30

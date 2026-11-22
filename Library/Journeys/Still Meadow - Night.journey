@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Still Meadow: Night
 cyclic on
-Rookery Descent | 6:00-10:00 | 1:00-2:00
-Nettle Passage | 6:00-10:00 | 1:00-2:00
-Wold Bed | 10:00-15:00 | 1:30-2:30
-Thistle Passage | 6:00-10:00 | 1:00-2:00
-Nettle Weather | 3:00-6:00 | 0:45-1:30
-Wold Threshold | 10:00-15:00 | 1:30-2:30
-Bramble Descent | 6:00-10:00 | 1:00-2:00
-Dew Air | 6:00-10:00 | 1:00-2:00
-Hazel Signal | 10:00-15:00 | 1:30-2:30
-Nettle Drift | 3:00-6:00 | 0:45-1:30
-Rookery Reach | 6:00-10:00 | 1:00-2:00
-Dusk Air | 3:00-6:00 | 0:45-1:30
+Cowslip Drift | 3:00-6:00 | 0:45-1:30
+Moss Pasture | 6:00-10:00 | 1:00-2:00
+Moss Weather | 3:00-6:00 | 0:45-1:30
+Loam Passage | 6:00-10:00 | 1:00-2:00
+Bramble Stillness | 10:00-15:00 | 1:30-2:30
+Fallow Air | 3:00-6:00 | 0:45-1:30
+Dusk Air | 6:00-10:00 | 1:00-2:00
+Nettle Hour | 10:00-15:00 | 1:30-2:30
+Heron Hour | 6:00-10:00 | 1:00-2:00
+Nettle Weather | 6:00-10:00 | 1:00-2:00
+Dusk Descent | 10:00-15:00 | 1:30-2:30
+Dusk Bank | 6:00-10:00 | 1:00-2:00

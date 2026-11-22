@@ -2,6 +2,16 @@
 
 ## 2.6.0 (16.10.2026, not released)
 
+**The library measured again** (22.11.2026). The measurement every preset's level, the map, the journeys and the night
+director are made from dated from 11.11., before the conductors heard each other (19.11.) and before the arrival
+repairs became the default (20.11.). Every pack preset and every built-in has been rendered again (60 s each, as
+before) and everything made from it rebuilt. The levels: 2,080 pack presets and 25 built-ins move, the median by
++0.45 dB, 249 by more than 3 dB (at most +7.6 dB, 109 down, at most -3.8 dB); the rest stand where they were. Most of
+the large lifts are presets with a second conductor whose deep bass has thinned since the conductors hear each other
+(347 of the 361 that came out more than 3 LU quieter at their old level); the lift brings their loudness back, not the
+bass. The map is laid out again, the 119 journeys are chosen again from the new measures, and the night director's
+table is rewritten.
+
 **The night director** (20.11.2026). A journey of the library is twelve presets of one pack, round and round, the
 same all evening. A night has eight hours and a course. The night director writes one: the Journey button at the
 top, then **Night ...**: how long (until a wake time, counted from now, or three to ten hours), which presets (every

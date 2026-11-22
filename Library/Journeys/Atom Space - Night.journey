@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Atom Space: Night
 cyclic on
-Fission Bed | 10:00-15:00 | 1:30-2:30
-Gamma Flux | 6:00-10:00 | 1:00-2:00
-Electron Bloom | 3:00-6:00 | 0:45-1:30
-Cathode Descent | 6:00-10:00 | 1:00-2:00
-Quark Signal | 10:00-15:00 | 1:30-2:30
-Tritium Core | 6:00-10:00 | 1:00-2:00
-Muon Hollow | 6:00-10:00 | 1:00-2:00
-Fission Signal | 6:00-10:00 | 1:00-2:00
+Lepton Bed | 6:00-10:00 | 1:00-2:00
+Fission Glow | 6:00-10:00 | 1:00-2:00
+Reactor Space | 3:00-6:00 | 0:45-1:30
+Lepton Veil | 6:00-10:00 | 1:00-2:00
+Electron Bloom | 6:00-10:00 | 1:00-2:00
+Crater Sequence | 3:00-6:00 | 0:45-1:30
+Muon Reach | 10:00-15:00 | 1:30-2:30
+Cathode Sequence | 3:00-6:00 | 0:45-1:30
+Electron Vigil | 6:00-10:00 | 1:00-2:00
+Atom Span | 10:00-15:00 | 1:30-2:30
 Plasma Descent | 6:00-10:00 | 1:00-2:00
-Quark Vigil | 6:00-10:00 | 1:00-2:00
-Isotope Drift | 3:00-6:00 | 0:45-1:30
-Quark Field | 6:00-10:00 | 1:00-2:00
+Cathode Bloom | 10:00-15:00 | 1:30-2:30

@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Slow Unfolding: Night
 cyclic on
-Brine Descent | 6:00-10:00 | 1:00-2:00
-Patience Descent | 3:00-6:00 | 0:45-1:30
-Quay Reach | 6:00-10:00 | 1:00-2:00
-Patience Unfolding | 6:00-10:00 | 1:00-2:00
-Brine Veil | 10:00-15:00 | 1:30-2:30
-Brine Depth | 3:00-6:00 | 0:45-1:30
-Anchorage Reach | 6:00-10:00 | 1:00-2:00
-Tarnish Bloom | 6:00-10:00 | 1:00-2:00
-Silt Reach | 10:00-15:00 | 1:30-2:30
-Iron Hour | 6:00-10:00 | 1:00-2:00
-Sediment Expanse | 10:00-15:00 | 1:30-2:30
-Tarnish Basin | 3:00-6:00 | 0:45-1:30
+Oxide Drift | 6:00-10:00 | 1:00-2:00
+Patience Drift | 6:00-10:00 | 1:00-2:00
+Anchorage Reach | 3:00-6:00 | 0:45-1:30
+Tarnish Reach | 6:00-10:00 | 1:00-2:00
+Oxide Hour | 3:00-6:00 | 0:45-1:30
+Tarnish Threshold | 10:00-15:00 | 1:30-2:30
+Stillwater Interval | 3:00-6:00 | 0:45-1:30
+Quay Reach | 10:00-15:00 | 1:30-2:30
+Sediment Field | 6:00-10:00 | 1:00-2:00
+Ash Expanse | 10:00-15:00 | 1:30-2:30
+Oxide Basin | 6:00-10:00 | 1:00-2:00
+Rigging Field | 6:00-10:00 | 1:00-2:00

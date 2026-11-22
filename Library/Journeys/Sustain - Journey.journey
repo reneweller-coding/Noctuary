@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Sustain: Journey
 cyclic on
-Even Veil | 3:00-6:00 | 0:30-1:15
-Unmoving Bloom | 3:00-6:00 | 0:30-1:15
+Unmoving Hollow | 3:00-6:00 | 0:30-1:15
+Single Interval | 1:30-3:00 | 0:20-0:45
+Constant Interval | 3:00-6:00 | 0:30-1:15
 Single Veil | 3:00-6:00 | 0:30-1:15
-Stilled Basin | 6:00-10:00 | 0:45-1:30
-Long Hum | 3:00-6:00 | 0:30-1:15
-Plain Bed | 6:00-10:00 | 0:45-1:30
-Plain Passage | 1:30-3:00 | 0:20-0:45
+Standing Vigil | 1:30-3:00 | 0:20-0:45
+Long Hum | 6:00-10:00 | 0:45-1:30
+Even Descent | 1:30-3:00 | 0:20-0:45
 Constant Hour | 6:00-10:00 | 0:45-1:30
-Patient Hum | 3:00-6:00 | 0:30-1:15
-Single Vigil | 3:00-6:00 | 0:30-1:15
+Stilled Basin | 3:00-6:00 | 0:30-1:15
+Pedal Interval | 6:00-10:00 | 0:45-1:30
+Endless Pitch | 3:00-6:00 | 0:30-1:15
 Endless Tone | 3:00-6:00 | 0:30-1:15
-Unbroken Vigil | 1:30-3:00 | 0:20-0:45

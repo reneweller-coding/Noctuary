@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Tape Saturation: Journey
 cyclic on
-Fracture Wash | 3:00-6:00 | 0:30-1:15
-Fuse Basin | 3:00-6:00 | 0:30-1:15
-Bleach Fog | 3:00-6:00 | 0:30-1:15
-Bleach Loop | 1:30-3:00 | 0:20-0:45
-Burnt Reach | 3:00-6:00 | 0:30-1:15
-Shatter Hymn | 1:30-3:00 | 0:20-0:45
-Pixel Signal | 6:00-10:00 | 0:45-1:30
-Smear Threshold | 3:00-6:00 | 0:30-1:15
-Degrade Organ | 3:00-6:00 | 0:30-1:15
-Burnt Bed | 6:00-10:00 | 0:45-1:30
-Pixel Organ | 3:00-6:00 | 0:30-1:15
+Overload Bed | 3:00-6:00 | 0:30-1:15
+Shatter Bed | 3:00-6:00 | 0:30-1:15
+Fracture Descent | 3:00-6:00 | 0:30-1:15
+Smear Expanse | 6:00-10:00 | 0:45-1:30
 Overload Veil | 1:30-3:00 | 0:20-0:45
+Grit Descent | 6:00-10:00 | 0:45-1:30
+Burnt Bed | 3:00-6:00 | 0:30-1:15
+Fracture Organ | 1:30-3:00 | 0:20-0:45
+Rupture Vigil | 3:00-6:00 | 0:30-1:15
+Saturate Organ | 1:30-3:00 | 0:20-0:45
+Bleach Loop | 3:00-6:00 | 0:30-1:15
+Smear Threshold | 6:00-10:00 | 0:45-1:30
