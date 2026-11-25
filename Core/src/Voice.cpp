@@ -190,6 +190,7 @@ void Voice::prepare( double sampleRate, uint64_t seed )
     std::memset( m_dryRingL, 0, sizeof( m_dryRingL ) );
     std::memset( m_dryRingR, 0, sizeof( m_dryRingR ) );
     m_dryW = 0;
+    m_kdL[0] = m_kdL[1] = m_kdR[0] = m_kdR[1] = 0.0f;
     std::memset( m_itdBufL, 0, sizeof( m_itdBufL ) );
     std::memset( m_itdBufR, 0, sizeof( m_itdBufR ) );
     m_itdW = 0;
@@ -1105,6 +1106,11 @@ void Voice::render( float *nearL, float *nearR, float *farL, float *farR, int n,
     const float sympathy = couple != nullptr ? clampv( p.m_sympathy, 0.0f, 1.0f ) * 0.12f : 0.0f;
     const bool  doFm = fm != nullptr && p.m_fmAmount > 0.0f;
     const float fmScale = p.m_fmAmount * 3.0f;   // radians at the fundamental per unit of feedback signal
+    // Key Dark (25.11.2026): two one-pole low passes at 24 times the voice's pitch, between 1.5 and 14 kHz -- a low
+    // note keeps its body and loses the presence its harmonics, counted per note, would otherwise put there.
+    const float kdAmt = clampv( p.m_keyDark, 0.0f, 1.0f );
+    const float kdHz = clampv( static_cast<float>( m_freq ) * 24.0f, 1500.0f, 14000.0f );
+    const float kdC = 1.0f - std::exp( -TwoPi * kdHz / static_cast<float>( m_sr ) );
     m_fmHpCoef = 1.0f - TwoPi * 10.0f / static_cast<float>( m_sr );
     if ( !doFm )
     {
@@ -1422,6 +1428,15 @@ void Voice::render( float *nearL, float *nearR, float *farL, float *farR, int n,
                     y1[st] = y;
                     outR = y;
                 }
+            }
+            if ( kdAmt > 0.0f )
+            {
+                m_kdL[0] += kdC * ( outL - m_kdL[0] );
+                m_kdL[1] += kdC * ( m_kdL[0] - m_kdL[1] );
+                m_kdR[0] += kdC * ( outR - m_kdR[0] );
+                m_kdR[1] += kdC * ( m_kdR[0] - m_kdR[1] );
+                outL += kdAmt * ( m_kdL[1] - outL );
+                outR += kdAmt * ( m_kdR[1] - outR );
             }
             if ( m_ksOn )
             {

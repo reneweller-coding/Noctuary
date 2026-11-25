@@ -199,6 +199,7 @@ void Engine::prepare( double sampleRate, int maxBlockSize )
     static const float BalanceLo[BalanceMatch::Bands] = { -11.2f, -5.2f, -10.0f, -14.0f, -21.2f, -30.2f };
     static const float BalanceHi[BalanceMatch::Bands] = { -4.6f, -2.4f, -5.6f, -9.3f, -14.9f, -19.5f };
     m_balance.prepare( m_sr );
+    m_tame.prepare( m_sr );
     // The floor's aims (21.10.2026, corrected with the table 11.11.2026): the bass band and the sub both at the
     // first quartile of 308 Ultimae and 75 Polymorph masters (-5.2 and -11.2 dB of the whole) -- the quiet edge of
     // what those masters keep. (They were -4.5 and -27.1: the shifted reading's bass quartile and sub median.)

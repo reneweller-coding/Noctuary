@@ -1029,6 +1029,33 @@ def _relations():
 NEAR_VARIANTS = HAND_VARIANTS + generated_variants(512)
 _relations()
 
+# Rene, 25.11.2026: "Die Near-Melodien im Eno-Style klingen furchtbar ... der reine Klang ist viel zu langweilig und
+# passt nicht zum Rest, zum anderen aber auch die Melodie an fuer sich. Das sollten wir weglassen, wenn wir es nicht
+# substantiell verbessern koennen." The lines leave the bank: every Phrase (a tone sliding to a second one) and every
+# Sequence (the ring of steps, the figures after Empyrean's), each with every variant of it. The single Notes -- bowls,
+# chimes, beacons, drops, dials, the whistlers -- stay exactly as they were, names, settings and measured gains, so
+# their night rows and their place in Near Auto hold. The kinds stay in the instrument for a preset made by hand.
+LINE_KINDS = ("Phrase", "Sequence")
+
+
+def drop_lines():
+    """Takes the lines out of NEAR and NEAR_VARIANTS (see above); returns how many presets left."""
+    global NEAR_VARIANTS, LIKED, GROUP_PARENT
+    lines = {nm for _, ps in NEAR for nm, kw in ps if kw.get("fore_kind") in LINE_KINDS}
+    before = sum(len(ps) for _, ps in NEAR) + len(NEAR_VARIANTS)
+    for _fam, ps in NEAR:
+        ps[:] = [(nm, kw) for nm, kw in ps if nm not in lines]
+    NEAR[:] = [(fam, ps) for fam, ps in NEAR if ps]
+    NEAR_VARIANTS = [v for v in NEAR_VARIANTS
+                     if v[0] not in lines and v[1] not in lines and v[2].get("fore_kind") not in LINE_KINDS]
+    LIKED = [p for p in LIKED if p not in lines]
+    GROUP_PARENT = {n: p for n, p in GROUP_PARENT.items() if n not in lines and p not in lines}
+    _relations()
+    return before - sum(len(ps) for _, ps in NEAR) - len(NEAR_VARIANTS)
+
+
+drop_lines()
+
 
 def read_taste(path):
     """The player's taste file (the instrument reads it with ambient::parseNearTaste, by the same rules):
@@ -1083,6 +1110,7 @@ def use_taste(path):
     NEAR_VARIANTS = [v for v in HAND_VARIANTS if v[0] not in never and v[1] not in never]
     NEAR_VARIANTS = NEAR_VARIANTS + generated_variants(512, exclude=never)
     _relations()
+    drop_lines()   # the lines stay out (25.11.2026), whatever the taste
     return said
 
 

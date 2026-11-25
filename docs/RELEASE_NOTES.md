@@ -2,6 +2,40 @@
 
 ## 2.6.0 (16.10.2026, not released)
 
+**A harmonic frame for the conductors** (25.11.2026). Rene, after hearing all three ambient synths: the chord
+progressions -- the slow way from one chord to the next, which the conductor is there for -- did not fit. Measured,
+every note had been weighed on its own against the root: under Steel Span the second conductor laid the second degree
+under the root for two minutes and the notes above it held no chord at all. Both conductors now keep to one chord at a
+time (Frame, 1 by default; 0 plays as before). The bass follows the rule of thumb Rene sent: under 100 Hz the root
+alone, up to 200 Hz the root and its fifth or octave, and no second or third whose lower note is under 200 Hz. Above it
+stands one chord built on the scale's own degrees, of the kinds that float -- sus2, sus4, add9, minor add9, major and
+minor sevenths and ninths, 6/9, fourths or fifths stacked; never a dominant seventh; on a just scale the harmonic
+seventh 7/4 and the otonal 4:5:6:7:9. A chord stands four to eight units of a third of the event rate, uneven, then one
+or two of its tones move by a semitone or a whole tone, the parsimonious moves of Neo-Riemannian theory; now and then it
+comes home, and three roots in ten swing between two chords. The tones that left go one at a time, so one chord
+dissolves into the next. A scale of more than seven pitch classes gets a mode per root (Dorian, Aeolian, Lydian, Ionian,
+Mixolydian; the dark families Phrygian or Aeolian). The conductor is one source for the three instruments
+(Tools/family/ClusterBrain.h.in). Over the music audit's 200 presets (an hour each): a semitone within a conductor 0.66
+% -> 0.28 % of the time, between the two 1.14 % -> 0.28 %; the seconds and thirds over a note under 200 Hz, 20 to 45 %
+of the time in the presets sampled, are gone. 42 of the 400 conductors now hold one pitch for the hour: second
+conductors whose register lies under 100 Hz, where only the root may sound -- a pedal. The near layer's tones keep to
+the chord too.
+
+**The near layer without its lines** (25.11.2026). Rene: "Die Near-Melodien im Eno-Style klingen furchtbar" -- their
+sound and their melodies both. Every Phrase and every Sequence left the near bank with its variants (307 presets); the
+204 single tones -- bowls, chimes, beacons, drops, dials, whistlers -- stay as they were, and Near Auto draws from them
+alone (2,695 entries, from 7,519). The kinds stay in the instrument for a preset made by hand.
+
+**Darker highs** (25.11.2026). Rene: too noisy up high, low notes too bright, the whole too bright. Two new stages, on
+by default. Key Dark low-passes every voice at 24 times its pitch, between 1.5 and 14 kHz, 12 dB an octave, so a low
+note loses the presence its harmonics, counted per note, put there. Tame Highs takes presence and air down where they
+stand over Robert Rich's calm recordings (159 measured: presence -23.6, air -39.9 dB of the whole; the aims a dB under),
+by second-order shelves at 1.8 and 6 kHz up to 15 dB, quick to cut and slow to give back -- Zodiacal's tamer, now in all
+three. On twelve presets as played (five minutes each, Zodiacal's sound audit): presence -20.9 -> -26.0 dB of the whole,
+its loudest tenth -17.3 -> -20.5, the brightest preset (Genome Veil) -10.3 -> -20.6; the air, already under Rich's,
+-52.6 -> -61.5. The library's levels were measured before; the soundcheck's three cases moved by -4.4, -2.5 and +1.3 LU,
+so the library is measured again.
+
 **The library measured again** (22.11.2026). The measurement every preset's level, the map, the journeys and the night
 director are made from dated from 11.11., before the conductors heard each other (19.11.) and before the arrival
 repairs became the default (20.11.). Every pack preset and every built-in has been rendered again (60 s each, as

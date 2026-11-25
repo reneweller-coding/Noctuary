@@ -394,6 +394,14 @@ int main( int argc, char **argv )
                 const int    pc = pitchClassOf( hz );
                 std::printf( "E,%.4f,%d,%d,%d,%.3f,%d,%.3f\n", t, which, e.m_type == BrainEvent::TypeE::NOTE_ON ? 1 : 0,
                              e.m_note, static_cast<double>( e.m_velocity ), pc, hz );
+                // The harmonic frame (25.11.2026): its centre and chord whenever they differ from the last line's.
+                static int lastFrame = -2;
+                const int  fr = eng->frameCentre() < 0 ? -1 : eng->frameCentre() * 4096 + eng->frameChord();
+                if ( fr != lastFrame )
+                {
+                    lastFrame = fr;
+                    std::printf( "F,%.4f,%d,%d\n", t, eng->frameCentre(), eng->frameChord() );
+                }
             },
             [&root]( double t, int r )
             {

@@ -43,7 +43,9 @@
 #pragma once
 #include "Dsp.h"
 #include "Tuning.h"
+#include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>   // the timbre scale names itself
 
 namespace @NAMESPACE@
@@ -1096,6 +1098,12 @@ struct BrainParams
      *        or two, not a quarter of an hour.
      */
     float m_rootEvery = 240.0f;
+    /**
+     * @brief Frame (25.11.2026): how strictly the notes keep to one chord at a time over a pedal (ClusterBrain::Frame).
+     *        0 weighs every note on its own, as before; 1 lets nothing under 100 Hz sound but the centre, nothing
+     *        under 200 Hz but the centre and its fifth, and nothing above outside the chord in force.
+     */
+    float m_frame = 0.0f;
     /** @} */
     // ---- the review against ambient harmony (25.09.2026)
     /**
@@ -1347,6 +1355,8 @@ public:
         for ( auto &l : m_leaving ) l = Leaving{};
         m_pivotTones = 0;
         m_rootMoves = 0;
+        m_frame = Frame{};
+        m_frameRng.seed( seed ^ 0x6A09E667F3BCC909ull );   // its own stream: the frame's dice move none of the others
         m_settled = false;
     }
 
@@ -1424,6 +1434,27 @@ public:
      * @param[in] note  the new root, clamped to 0 .. 127
      */
     void setRoot( int note ) { m_root = clampv( note, 0, 127 ); }
+    /**
+     * @brief The conductor whose frame this one keeps to (the second conductor follows the first): its centre and its
+     *        chord instead of a frame of its own (25.11.2026).
+     * @param[in] leader  the leading conductor; null (or this one): it leads, or there is no other
+     */
+    void followFrame( const ClusterBrain *leader ) { m_frameLeader = leader == this ? nullptr : leader; }
+    /**
+     * @brief The chord the frame holds now, as pitch classes above its centre.
+     * @return bit k for k semitones above the centre, the pedal (bit 0) included; 0 without a frame
+     */
+    uint16_t frameChord() const { return m_frame.m_on ? m_frame.m_chord : static_cast<uint16_t>( 0 ); }
+    /**
+     * @brief The frame's tonal centre.
+     * @return the centre, MIDI; -1 without a frame
+     */
+    int frameCentre() const { return m_frame.m_on ? m_frame.m_centre : -1; }
+    /**
+     * @brief How many chords the frame has stood on since reset(), for the tests and the audit.
+     * @return the count
+     */
+    int frameChanges() const { return m_frame.m_serial; }
     /**
      * @brief How many slots hold a note, sounding or about to (Blend), not counting voices sounding out their overlap.
      * @return 0 .. Slots
@@ -2201,6 +2232,7 @@ public:
             for ( const auto &s : m_slots )
                 if ( s.m_note >= 0 ) m_pcWeight[pitchClassOf( freqOf( s.m_note ) )] += static_cast<float>( dt );
         }
+        stepFrame( dt, p, freqOf );   // the chord in force and its changes (25.11.2026)
         if ( p.m_mode == BrainModeE::CHORDS )
         {
             updateChords( dt, p, freqOf, emit );
@@ -2814,6 +2846,21 @@ private:
                 return;
             }
         }
+        // The frame (25.11.2026): after a change of chord the voices it left go first, the oldest of them, and Smooth
+        // does not choose among the others until they have gone -- one chord dissolves into the next.
+        int outOfFrame = -1;
+        if ( m_frame.m_on )
+        {
+            double a = -1.0;
+            for ( int i = 0; i < Slots; ++i )
+                if ( m_slots[i].m_note >= 0 && ( !onlyArrived || arrived( m_slots[i], p ) ) &&
+                     !frameHolds( m_slots[i].m_note, p, freqOf ) && m_slots[i].m_remaining > a )
+                {
+                    a = m_slots[i].m_remaining;
+                    outOfFrame = i;
+                }
+            if ( outOfFrame >= 0 ) oldest = outOfFrame;
+        }
         // The root may travel with the chord, which is what turns a voicing change into a
         // progression; without it the harmony circles one centre for ever. The same chance as
         // Free mode's, Wander included -- Chords read Root Move alone, and at the rule book's
@@ -2828,7 +2875,7 @@ private:
 
         int        moving = oldest, arriving = -1;
         const bool oldestGoes = p.arriving( BrainParams::ArriveChords ) && !onlyArrived;   // none arrived, Oldest
-        if ( p.m_smooth > 0.0f && !oldestGoes )
+        if ( p.m_smooth > 0.0f && !oldestGoes && outOfFrame < 0 )
         {
             // Try them all and keep the exchange that moves the chord least for what it gains.
             // The distance a chord travels is the sum of what its voices move under the cheapest
@@ -2938,6 +2985,15 @@ private:
         const float vel = velocityFor( arriving, low, high, p );
         m_slots[moving].m_arrival = p.attackFor( vel );   // its m_vel is left as it was: a crossfade adopts that
         emit( BrainEvent{ BrainEvent::TypeE::NOTE_ON, arriving, vel } );
+        // The frame (25.11.2026): while voices of the last chord still sound, the next exchange comes after a quarter
+        // of the rate, not after a whole draw -- at an exchange every two or three minutes the new chord took ten.
+        if ( m_frame.m_on )
+            for ( const auto &sl : m_slots )
+                if ( sl.m_note >= 0 && !frameHolds( sl.m_note, p, freqOf ) )
+                {
+                    m_timer = std::min( m_timer, std::max( 3.0, 0.25 * tickSeconds( p ) ) );
+                    break;
+                }
     }
 
     /**
@@ -3254,6 +3310,63 @@ private:
                     if ( counts ) w *= amount >= 0.0f ? ( 1.0f + 1.5f * amount ) : ( 1.0f + 0.95f * amount );
                 }
                 if ( ic == 10 && p.m_seventh > 0.0f ) w *= 1.0f + 1.5f * p.m_seventh;
+            }
+        }
+        // The frame (25.11.2026): the bass on the pedal, the chord in force above it, no close second under middle C.
+        // At Frame 1 the first two are vetoes; the pivot tone of a changeover joins two chords and may stand outside
+        // the one in force, though not in the bass (under 200 Hz).
+        if ( m_frame.m_on && p.m_frame > 0.0f )
+        {
+            const float  k = clampv( p.m_frame, 0.0f, 1.0f );
+            const int    rel = framePc( c, freqOf );
+            const double hz = freqOf( c );
+            if ( !frameAllows( rel, hz ) && ( hz < FrameBassHz || !pivotal ) ) w *= 1.0f - k;
+            // Under 100 Hz one voice, from 100 to 200 Hz two (Rene's rule of thumb), both conductors counted; the rest
+            // goes up to where the chord's colours may sound. With the register's middle in the bass (Obelisk Descent,
+            // 24 .. 70) the cluster had been all roots and fifths.
+            if ( hz < FrameBassHz )
+            {
+                int  sub = 0, bass = 0;
+                auto count = [&]( double f )
+                {
+                    if ( f > 0.0 && f < FrameSubHz )
+                        ++sub;
+                    else if ( f >= FrameSubHz && f < FrameBassHz )
+                        ++bass;
+                };
+                for ( const auto &sl : m_slots )
+                    if ( sl.m_note >= 0 ) count( freqOf( sl.m_note ) );
+                for ( int i = 0; i < m_otherCount; ++i ) count( m_otherHz[i] );
+                if ( hz < FrameSubHz ? sub >= 1 : bass >= 2 ) w *= 1.0f - k;
+            }
+            // Voiced, not doubled: above the bass a tone of the chord that nothing sounds yet -- its third, its ninth,
+            // its seventh -- is welcome six times over, one already sounding a quarter as much. Consonance alone filled
+            // the chord with roots and fifths: Steel Span's add9 sounded as F sharp and C sharp for four minutes.
+            else if ( hz >= FrameBassHz && frameAllows( rel, hz ) )
+            {
+                uint32_t have = 0;
+                for ( int i = 0; i < n; ++i ) have |= 1u << framePc( heard[i], freqOf );
+                for ( int i = 0; i < m_otherCount; ++i ) have |= 1u << framePcOfHz( m_otherHz[i], freqOf );
+                w *= ( ( have >> rel ) & 1u ) != 0u ? 1.0f - 0.75f * k : 1.0f + 5.0f * k;
+            }
+            for ( int i = 0; i < n; ++i )
+            {
+                // By the pitches the tuning plays: keys that snap to a scale can stand five apart and sound a third.
+                const double fi = freqOf( heard[i] );
+                const double st = fi > 0.0 && hz > 0.0 ? std::fabs( 12.0 * std::log2( hz / fi ) ) : 12.0;
+                if ( st < 0.5 || st > 4.5 ) continue;
+                // A second or a third whose lower note is under 200 Hz is mud, whichever of the two is the candidate:
+                // a bass note at 185 Hz with a chord tone a minor third above it (Steel Span, 23 % of the time).
+                if ( std::min( hz, fi ) < FrameBassHz )
+                {
+                    w *= 1.0f - k;
+                    break;
+                }
+                if ( pc < 60.0 && st <= 2.5 )
+                {
+                    w *= 1.0f - 0.95f * k;   // a cluster belongs up high (glass and ice), not in the middle
+                    break;
+                }
             }
         }
         // The one degree a root change may have exchanged (Degree Swap). Nothing at all until a
@@ -3603,10 +3716,11 @@ private:
                       const KeyEstimate &key, int low, int high, const BrainParams &p, FreqFnT &&freqOf ) const
     {
         const double cons = p.consonanceOf( fc, rootFreq );
-        float        w = static_cast<float>( std::pow( cons, p.m_consonance * 3.0f ) );
+        const float  pull = framePull( p );   // the frame has chosen the chord already (25.11.2026)
+        float        w = static_cast<float>( std::pow( cons, p.m_consonance * 3.0f * pull ) );
         // the other conductor's notes, weighed as the root is (listenTo())
         for ( int k = 0; k < m_otherCount; ++k )
-            w *= static_cast<float>( std::pow( p.consonanceOf( fc, m_otherHz[k] ), p.m_consonance * 3.0f ) );
+            w *= static_cast<float>( std::pow( p.consonanceOf( fc, m_otherHz[k] ), p.m_consonance * 3.0f * pull ) );
         w *= 0.6f + 0.4f * static_cast<float>( 1.0 - std::fabs( c - mid ) / half );
         // Octave doubling is rare -- but the two rules disagree here, and the disagreement is
         // real rather than a wrinkle to be smoothed over. "A doubling is not a new colour" is a
@@ -3656,7 +3770,7 @@ private:
             set[m++] = fc;
             if ( m >= 2 )
                 w *= static_cast<float>( std::pow( std::max( harmonicityOf( set, m, p ), 1.0e-4 ),
-                                                   5.0 * static_cast<double>( p.m_harmonic ) ) );
+                                                   5.0 * static_cast<double>( p.m_harmonic * pull ) ) );
         }
         if ( p.m_series > 0.0f ) w *= static_cast<float>( seriesWeight( fc, rootFreq, p ) );
         if ( p.m_light != nullptr ) w *= p.m_light[c];   // Follow Light: where the landscape is bright
@@ -3713,11 +3827,12 @@ private:
                 ++n;
             }
         fit /= n;
-        double score = std::pow( fit, 1.0 + 2.5 * ( 1.0 - clampv( p.m_chordTension, 0.0f, 1.0f ) ) );
+        const double pull = framePull( p );   // the frame has chosen the chord already (25.11.2026)
+        double       score = std::pow( fit, ( 1.0 + 2.5 * ( 1.0 - clampv( p.m_chordTension, 0.0f, 1.0f ) ) ) * pull );
         // the other conductor's notes, weighed as Free mode weighs the root (listenTo()): each by itself, not in the
         // mean, where a semitone to one of them counted half against a consonance to the root
         for ( int k = 0; k < m_otherCount; ++k )
-            score *= std::pow( p.consonanceOf( fc, m_otherHz[k] ), static_cast<double>( p.m_consonance ) * 3.0 );
+            score *= std::pow( p.consonanceOf( fc, m_otherHz[k] ), static_cast<double>( p.m_consonance ) * 3.0 * pull );
         // Voice leading: the further this voice has to travel, the worse, and beyond the
         // allowance it is not considered at all.
         if ( from >= 0 )
@@ -3759,7 +3874,7 @@ private:
                 if ( s.m_note >= 0 && m < Slots ) set[m++] = freqOf( s.m_note );
             set[m++] = fc;
             const double h = harmonicityOf( set, m, p );
-            score *= std::pow( std::max( h, 1.0e-4 ), 5.0 * static_cast<double>( p.m_harmonic ) );
+            score *= std::pow( std::max( h, 1.0e-4 ), 5.0 * static_cast<double>( p.m_harmonic ) * pull );
         }
         if ( p.m_series > 0.0f ) score *= seriesWeight( fc, rootFreq, p );
         if ( p.m_light != nullptr ) score *= p.m_light[c];   // Follow Light: where the landscape is bright
@@ -4192,6 +4307,8 @@ private:
     bool constellationHeard( int c, const BrainParams &p, FreqFnT &&freqOf ) const
     {
         if ( p.m_memory <= 0.0f ) return false;
+        // Under the frame a chord comes back on purpose -- the pendulum, the way home (25.11.2026).
+        if ( m_frame.m_on && p.m_frame >= 0.5f ) return false;
         const uint32_t k = chordKey( c, freqOf, true );
         if ( k == chordKey( -1, freqOf, true ) ) return false;
         // Both the constellation the candidate makes and the one it makes for the ten seconds
@@ -4782,6 +4899,481 @@ private:
         m_ring[m_ringPos] = out;
         return out;
     }
+
+    // ---- the harmonic frame (25.11.2026)
+    /**
+     * @brief The harmonic frame: the chord the conductor keeps to, and how it moves on (25.11.2026).
+     *
+     * Rene, 25.11.2026: the chords the conductors make, and the slow way from one to the next, do not fit. Measured on
+     * Steel Span, every note had been weighed on its own against the root, so the cluster held no chord at all: the
+     * second conductor, a fifth up, laid the second degree under the root for two minutes. The frame is what ambient
+     * practice asks of harmony instead (Rene's notes of 25.11.2026; Persichetti, Twentieth-Century Harmony, on pedal
+     * points and modal chords; Tymoczko, A Geometry of Music, on moving as few voices as little as possible; the
+     * Neo-Riemannian moves, one tone a step):
+     *   - a pedal (Rene's rule of thumb for the bass): under 100 Hz the centre -- the leading conductor's root --
+     *     alone, one voice; to 200 Hz the centre and its fifth or octave, two voices; the thirds, sevenths and
+     *     ninths from 200 Hz, where they give warmth instead of mud;
+     *   - one chord at a time on the scale's own degrees, of the kinds that float: sus2, sus4, add9, minor add9,
+     *     major and minor sevenths and ninths, 6/9, quartal stacks, stacked fifths, a bare fifth -- never a dominant
+     *     seventh, at most five pitch classes with the pedal;
+     *   - the chord stands four to eight units of time, the unit a third of the event rate, so the lengths are
+     *     uneven; then one or two of its tones move by one or two semitones; it comes home to the centre's own degree
+     *     now and then, and three centres in ten swing between two chords;
+     *   - the change is additive: the tones that left the chord go one at a time, a few seconds apart, and the new
+     *     ones come in on the conductor's own clock, so one chord dissolves into the next.
+     * The scale above the centre chooses the kinds: a major third without the minor one is bright (add9, maj7, 6/9,
+     * maj7#11), a minor third with a minor second or a minor sixth and no major sixth is dark (minor add9, m(b6), the
+     * fifth with a minor ninth, which only a dark scale may lay over the pedal). A scale that does not repeat at the
+     * octave, or whose keys walk it degree by degree, has no frame; neither has Frame at 0. The second conductor keeps
+     * to the first one's frame (followFrame()). The frame draws from a stream of its own.
+     */
+    struct Frame
+    {
+        bool        m_on = false;          ///< a frame is in force
+        int         m_centre = -1;         ///< the tonal centre, MIDI: the leading conductor's root
+        const void *m_scaleOf = nullptr;   ///< the scale it was read from (BrainParams::m_scale), to notice a new one
+        uint16_t    m_scale = 0;           ///< the scale's pitch classes above the centre, bit k for k semitones
+        float       m_dev[12] = {};        ///< each pitch class's distance from equal temperament, cents (7/4: -31)
+        uint16_t    m_chord = 0;           ///< the chord in force above the centre, the pedal (bit 0) included
+        uint16_t    m_prev[3] = {};        ///< the chords before it, the last first
+        double      m_left = 0.0;          ///< seconds the chord still stands
+        int         m_serial = 0;          ///< counts the chords, so that a follower notices a change
+        int         m_away = 0;            ///< chords since the last one on the centre's own degree
+        int         m_mood = 0;            ///< -1 dark, 0 neither, 1 bright: the scale above the centre
+        bool        m_pendulum = false;    ///< this centre swings between two chords
+    };
+    /** @brief One kind of chord the frame may use: its tones above its own root, and how welcome it is per mood. */
+    struct FrameKind
+    {
+        uint16_t m_bits;     ///< the tones above the chord's root, bit k for k semitones
+        float    m_dark;     ///< its weight above a dark scale
+        float    m_plain;    ///< above a scale that is neither
+        float    m_bright;   ///< above a bright one
+    };
+    static constexpr int    FrameKinds = 19;       ///< the kinds frameKind() knows
+    static constexpr double FrameSubHz = 100.0;    ///< under it the frame lets the centre alone sound, one voice
+    static constexpr double FrameBassHz = 200.0;   ///< under it the centre and its fifth or octave, two voices at most
+
+    /**
+     * @brief The kinds of chord the frame uses: sus2, sus4, add9, minor add9, maj7, maj9, m7, m9, 6/9, 7sus4, two
+     *        quartal stacks, stacked fifths, maj7#11, m(b6), the bare fifth, the fifth with a minor ninth, and on a just
+     *        scale whose seventh is the harmonic one the otonal 4:5:6:7 and 4:5:6:7:9 (La Monte Young's and Partch's
+     *        chord).
+     * @param[in] i  0 .. FrameKinds - 1
+     * @return the kind
+     */
+    static const FrameKind &frameKind( int i )
+    {
+        static const FrameKind kinds[FrameKinds] = {
+            { 0x085, 0.7f, 0.8f, 0.8f },   // sus2        0 2 7
+            { 0x0A1, 0.8f, 0.7f, 0.6f },   // sus4        0 5 7
+            { 0x095, 0.2f, 0.9f, 1.4f },   // add9        0 2 4 7
+            { 0x08D, 1.4f, 1.2f, 0.4f },   // minor add9  0 2 3 7
+            { 0x891, 0.3f, 0.9f, 1.3f },   // maj7        0 4 7 11
+            { 0x895, 0.2f, 0.8f, 1.2f },   // maj9        0 2 4 7 11
+            { 0x489, 1.1f, 1.2f, 0.7f },   // m7          0 3 7 10
+            { 0x48D, 1.2f, 1.3f, 0.7f },   // m9          0 2 3 7 10
+            { 0x295, 0.1f, 0.6f, 0.9f },   // 6/9         0 2 4 7 9
+            { 0x4A1, 0.6f, 0.7f, 0.5f },   // 7sus4       0 5 7 10
+            { 0x421, 0.6f, 0.5f, 0.3f },   // quartal     0 5 10
+            { 0x429, 0.5f, 0.5f, 0.3f },   // quartal     0 3 5 10
+            { 0x285, 0.3f, 0.4f, 0.4f },   // fifths      0 2 7 9 (C G D A)
+            { 0x8D1, 0.0f, 0.2f, 0.7f },   // maj7#11     0 4 6 7 11
+            { 0x189, 1.0f, 0.3f, 0.0f },   // m(b6)       0 3 7 8
+            { 0x081, 0.5f, 0.2f, 0.1f },   // fifth       0 7
+            { 0x083, 0.5f, 0.0f, 0.0f },   // fifth, b9   0 1 7
+            { 0x491, 0.2f, 0.9f, 1.1f },   // 4:5:6:7     0 4 7 10, only where the seventh is the harmonic one
+            { 0x495, 0.2f, 0.8f, 1.0f },   // 4:5:6:7:9   0 2 4 7 10, likewise
+        };
+        return kinds[clampv( i, 0, FrameKinds - 1 )];
+    }
+    /**
+     * @brief How many pitch classes a set holds.
+     * @param[in] m  bit k for pitch class k
+     * @return the count
+     */
+    static int bitsOf( uint32_t m )
+    {
+        int n = 0;
+        for ( ; m != 0u; m &= m - 1u ) ++n;
+        return n;
+    }
+    /**
+     * @brief A set of pitch classes moved up.
+     * @param[in] bits  bit k for pitch class k
+     * @param[in] by    semitones, 0 .. 11
+     * @return the set, each class moved up by `by`, folded into the octave
+     */
+    static uint16_t rotated( uint16_t bits, int by )
+    {
+        const uint32_t b = bits & 0xFFFu;
+        return static_cast<uint16_t>( ( ( b << by ) | ( b >> ( 12 - by ) ) ) & 0xFFFu );
+    }
+    /**
+     * @brief Whether a set holds a dominant seventh's frame: a tone with its major third and its minor seventh, the
+     *        tritone between them asking to resolve -- which ambient harmony leaves out; a harmonic seventh is none.
+     * @param[in] c  bit k for pitch class k
+     * @return true when some tone has both and the seventh is not the harmonic one
+     */
+    bool dominantIn( uint16_t c ) const
+    {
+        for ( int x = 0; x < 12; ++x )
+            if ( ( ( c >> x ) & 1 ) && ( ( c >> ( ( x + 4 ) % 12 ) ) & 1 ) && ( ( c >> ( ( x + 10 ) % 12 ) ) & 1 ) )
+            {
+                // The harmonic seventh, 7/4, is no dominant: a just scale's seventh fifteen cents or more under
+                // equal temperament fuses with its root instead of asking to resolve (Rene's notes on just intonation).
+                const float seventh = 1000.0f + m_frame.m_dev[( x + 10 ) % 12] - m_frame.m_dev[x];
+                if ( seventh > 985.0f ) return true;
+            }
+        return false;
+    }
+    /**
+     * @brief The pitch class of a note above the frame's centre, from the frequencies the tuning plays (snapped keys
+     *        give their degree's pitch, not their own).
+     * @param[in] c       the MIDI note
+     * @param[in] freqOf  frequency of a MIDI note in the engine's current scale
+     * @return 0 .. 11 semitones above the centre's pitch class
+     * @tparam FreqFn  callable `double(int note)`
+     */
+    template <class FreqFnT>
+    int framePc( int c, FreqFnT &&freqOf ) const
+    {
+        return framePcOfHz( freqOf( c ), freqOf );
+    }
+    /**
+     * @brief The pitch class of a frequency above the frame's centre (another conductor's note, heard as Hz).
+     * @param[in] fc      the frequency, Hz
+     * @param[in] freqOf  frequency of a MIDI note in the engine's current scale, for the centre's
+     * @return 0 .. 11 semitones above the centre's pitch class
+     * @tparam FreqFn  callable `double(int note)`
+     */
+    template <class FreqFnT>
+    int framePcOfHz( double fc, FreqFnT &&freqOf ) const
+    {
+        const double f0 = freqOf( m_frame.m_centre );
+        if ( !( fc > 0.0 ) || !( f0 > 0.0 ) ) return 0;
+        const int d = static_cast<int>( std::lround( 12.0 * std::log2( fc / f0 ) ) );
+        return ( ( d % 12 ) + 12 ) % 12;
+    }
+    /**
+     * @brief Whether the frame lets a pitch class sound at a height (Rene's rule of thumb for the bass, 25.11.2026):
+     *        under 100 Hz the centre alone; to 200 Hz the centre and its fifth, where the chord holds the fifth or has
+     *        no tone a semitone beside it; from 200 Hz the chord in force -- its thirds, sevenths and ninths.
+     * @param[in] rel  semitones above the centre's pitch class, 0 .. 11
+     * @param[in] hz   the note's frequency as the tuning plays it
+     * @return true when it may sound
+     */
+    bool frameAllows( int rel, double hz ) const
+    {
+        const uint32_t chord = m_frame.m_chord;
+        if ( hz < FrameSubHz ) return rel == 0;
+        if ( hz < FrameBassHz )
+            return rel == 0 || ( rel == 7 && ( ( ( chord >> 7 ) & 1u ) != 0u ||
+                                               ( ( chord >> 6 ) & 1u ) + ( ( chord >> 8 ) & 1u ) == 0u ) );
+        return ( ( chord >> clampv( rel, 0, 11 ) ) & 1u ) != 0u;
+    }
+    /**
+     * @brief How strongly consonance and harmonicity still pull toward the root's octaves: 1 without a frame, a
+     *        quarter at Frame 1, where the chord has been chosen already and its third and ninth are wanted.
+     * @param[in] p  the knobs
+     * @return the factor on the exponents of the consonance and harmonicity weights
+     */
+    float framePull( const BrainParams &p ) const
+    {
+        return m_frame.m_on ? 1.0f - 0.75f * clampv( p.m_frame, 0.0f, 1.0f ) : 1.0f;
+    }
+    /**
+     * @brief Whether a sounding note still belongs to the frame.
+     * @param[in] note    the MIDI note
+     * @param[in] p       the knobs
+     * @param[in] freqOf  frequency of a MIDI note in the engine's current scale
+     * @return true without a frame, or when frameAllows() it
+     * @tparam FreqFn  callable `double(int note)`
+     */
+    template <class FreqFnT>
+    bool frameHolds( int note, const BrainParams &p, FreqFnT &&freqOf ) const
+    {
+        (void)p;
+        return !m_frame.m_on || frameAllows( framePc( note, freqOf ), freqOf( note ) );
+    }
+    /**
+     * @brief The scale above a centre: the pitch classes the twelve keys from it play, each the nearest semitone (a
+     *        just third, the harmonic seventh, the eleventh harmonic half a semitone off); a key that snaps gives its
+     *        degree's.
+     * @param[in]  centre  the centre, MIDI
+     * @param[in]  freqOf  frequency of a MIDI note in the engine's current scale
+     * @param[out] dev     twelve floats: each pitch class's distance from equal temperament, cents
+     * @return bit k for k semitones above the centre
+     * @tparam FreqFn  callable `double(int note)`
+     */
+    template <class FreqFnT>
+    static uint16_t frameScaleOf( int centre, FreqFnT &&freqOf, float *dev )
+    {
+        const int    base = centre + 11 > 127 ? centre - 12 : centre;
+        const double f0 = freqOf( base );
+        uint32_t     s = 0;
+        for ( int k = 0; k < 12; ++k ) dev[k] = 0.0f;
+        if ( !( f0 > 0.0 ) || base < 0 ) return 0;
+        for ( int k = 0; k < 12; ++k )
+        {
+            const double f = freqOf( base + k );
+            if ( !( f > 0.0 ) ) continue;
+            double cents = 1200.0 * std::log2( f / f0 );
+            cents -= 1200.0 * std::floor( cents / 1200.0 );
+            const int step = static_cast<int>( std::lround( cents / 100.0 ) ) % 12;
+            s |= 1u << step;
+            dev[step] = static_cast<float>( cents - 100.0 * std::lround( cents / 100.0 ) );
+        }
+        return static_cast<uint16_t>( s );
+    }
+    /**
+     * @brief A chord the frame might use, and how welcome it is: its tones on the scale, no dominant seventh in it,
+     *        at most five pitch classes with the pedal, a minor ninth over the pedal only above a dark scale; then the
+     *        kind's weight for the scale's mood.
+     * @param[in]  root  the chord's root, semitones above the centre
+     * @param[in]  kind  index into frameKind()
+     * @param[out] out   the chord with the pedal, above the centre
+     * @return the weight; 0 for a chord the frame does not use
+     */
+    float frameChordWeight( int root, int kind, uint16_t &out ) const
+    {
+        const FrameKind &k = frameKind( kind );
+        const uint16_t   c = rotated( k.m_bits, root );
+        out = static_cast<uint16_t>( c | 1u );
+        if ( ( c & ~m_frame.m_scale & 0xFFFu ) != 0u ) return 0.0f;   // a tone off the scale
+        if ( dominantIn( out ) || bitsOf( out ) > 5 ) return 0.0f;
+        if ( kind >= 17 && 1000.0f + m_frame.m_dev[( root + 10 ) % 12] - m_frame.m_dev[root] > 985.0f ) return 0.0f;
+        if ( ( out & 2u ) != 0u && m_frame.m_mood >= 0 )
+            return 0.0f;   // a minor ninth over the pedal: dark scales only
+        return m_frame.m_mood < 0 ? k.m_dark : ( m_frame.m_mood > 0 ? k.m_bright : k.m_plain );
+    }
+    /**
+     * @brief The frame's next chord. The first on a centre stands on the centre's own degree. After it: one or two
+     *        tones change, each new one a semitone or two from one that leaves (or from the chord, when none leaves);
+     *        one voice a step is liked best, the last three chords are avoided unless the centre swings between two,
+     *        and the longer the music stays away from the centre's degree the more a chord on it is welcome. When
+     *        nothing passes, up to three tones may change by any step; when still nothing, the opening again.
+     * @param[in]  opening  the first chord on a new centre
+     * @param[out] rootOut  the chosen chord's root, semitones above the centre
+     * @return the chord with the pedal, above the centre; 0 when the scale has none
+     */
+    uint16_t nextFrameChord( bool opening, int &rootOut )
+    {
+        uint16_t       cand[12 * FrameKinds];
+        float          wt[12 * FrameKinds];
+        int            root[12 * FrameKinds];
+        const uint16_t cur = m_frame.m_chord;
+        for ( int pass = 0; pass < 3; ++pass )
+        {
+            const bool first = opening || pass == 2;
+            int        nc = 0;
+            float      total = 0.0f;
+            for ( int r = 0; r < 12; ++r )
+            {
+                if ( ( ( m_frame.m_scale >> r ) & 1u ) == 0u || ( first && r != 0 ) ) continue;
+                for ( int kind = 0; kind < FrameKinds; ++kind )
+                {
+                    uint16_t ch = 0;
+                    float    w = frameChordWeight( r, kind, ch );
+                    if ( w <= 0.0f ) continue;
+                    if ( !first )
+                    {
+                        if ( ch == cur ) continue;
+                        const uint16_t gone = static_cast<uint16_t>( cur & ~ch ),
+                                       come = static_cast<uint16_t>( ch & ~cur );
+                        if ( std::max( bitsOf( gone ), bitsOf( come ) ) > ( pass == 0 ? 2 : 3 ) ) continue;
+                        if ( pass == 0 )
+                        {
+                            const uint16_t from = gone != 0u ? gone : cur;
+                            bool           steps = true;
+                            for ( int t = 0; t < 12 && steps; ++t )
+                            {
+                                if ( ( ( come >> t ) & 1u ) == 0u ) continue;
+                                bool near = false;
+                                for ( int d = 1; d <= 2; ++d )
+                                    near = near || ( ( from >> ( ( t + d ) % 12 ) ) & 1u ) ||
+                                           ( ( from >> ( ( t + 12 - d ) % 12 ) ) & 1u );
+                                steps = near;
+                            }
+                            if ( !steps ) continue;
+                        }
+                        if ( bitsOf( gone ) <= 1 && bitsOf( come ) <= 1 ) w *= 1.3f;   // one voice a step
+                        for ( int i = 0; i < 3; ++i )
+                            if ( ch == m_frame.m_prev[i] ) w *= ( i == 0 && m_frame.m_pendulum ) ? 6.0f : 0.2f;
+                        if ( r == 0 && m_frame.m_away >= 3 )
+                            w *= 1.0f + 0.4f * static_cast<float>( m_frame.m_away - 2 );
+                    }
+                    cand[nc] = ch;
+                    wt[nc] = w;
+                    root[nc] = r;
+                    total += w;
+                    ++nc;
+                }
+            }
+            if ( nc == 0 ) continue;
+            float u = m_frameRng.uniform() * total;
+            int   pick = nc - 1;
+            for ( int i = 0; i < nc; ++i )
+            {
+                u -= wt[i];
+                if ( u < 0.0f )
+                {
+                    pick = i;
+                    break;
+                }
+            }
+            rootOut = root[pick];
+            return cand[pick];
+        }
+        rootOut = 0;
+        return 0;
+    }
+    /**
+     * @brief Puts a chord in force: the last ones move down the list, it stands four to eight units (a third of the
+     *        event rate, 4 to 20 s; dark scales 1.4 times as long), and the serial counts it.
+     * @param[in] chord  the chord with the pedal, above the centre
+     * @param[in] root   its root, semitones above the centre
+     * @param[in] p      the knobs: the event rate
+     */
+    void setFrameChord( uint16_t chord, int root, const BrainParams &p )
+    {
+        m_frame.m_prev[2] = m_frame.m_prev[1];
+        m_frame.m_prev[1] = m_frame.m_prev[0];
+        m_frame.m_prev[0] = m_frame.m_chord;
+        m_frame.m_chord = chord;
+        m_frame.m_away = root == 0 ? 0 : m_frame.m_away + 1;
+        const double unit = clampv( static_cast<double>( p.m_rateSeconds ) / 3.0, 4.0, 20.0 );
+        m_frame.m_left = unit * static_cast<double>( 4 + m_frameRng.below( 5 ) ) * ( m_frame.m_mood < 0 ? 1.4 : 1.0 );
+        ++m_frame.m_serial;
+    }
+    /**
+     * @brief After a change of chord, the voices it left go one at a time: in Free mode their holds are cut to a few
+     *        seconds apart, soonest first; Chords mode exchanges them first (updateChords()). Either way the next
+     *        decision comes soon, so the new chord's first tone does not wait out a long draw.
+     * @param[in] p       the knobs
+     * @param[in] freqOf  frequency of a MIDI note in the engine's current scale
+     * @tparam FreqFn  callable `double(int note)`
+     */
+    template <class FreqFnT>
+    void retireOutOfFrame( const BrainParams &p, FreqFnT &&freqOf )
+    {
+        const double gap = std::max( 3.0, 0.25 * tickSeconds( p ) );
+        m_timer = std::min( m_timer, gap );
+        if ( p.m_mode == BrainModeE::CHORDS ) return;
+        int order[Slots];
+        int n = 0;
+        for ( int i = 0; i < Slots; ++i )
+            if ( m_slots[i].m_note >= 0 && m_slots[i].m_remaining > 0.0 && !frameHolds( m_slots[i].m_note, p, freqOf ) )
+                order[n++] = i;
+        // Not before its attack (the arrival repairs, 20.11.2026): a voice that has not arrived goes when it has.
+        std::sort( order, order + n, [&]( int a, int b ) { return m_slots[a].m_remaining < m_slots[b].m_remaining; } );
+        for ( int k = 0; k < n; ++k )
+        {
+            Slot        &s = m_slots[order[k]];
+            const double t = std::max( gap * static_cast<double>( k + 1 ) *
+                                           ( 0.75 + 0.5 * static_cast<double>( m_frameRng.uniform() ) ),
+                                       s.m_arrival - s.m_age + 0.5 );
+            if ( t < s.m_remaining )
+            {
+                s.m_remaining = t;
+                s.m_why = "frame";
+            }
+        }
+    }
+    /**
+     * @brief The frame's tick: switched off, it lets go; following, it takes the leader's frame and retires what a
+     *        change left behind; leading, a new centre or a new scale opens a new frame on the centre's degree, and
+     *        a chord that has stood its time gives way to the next -- not inside a changeover.
+     * @param[in] dt      seconds since the last tick
+     * @param[in] p       the knobs
+     * @param[in] freqOf  frequency of a MIDI note in the engine's current scale
+     * @tparam FreqFn  callable `double(int note)`
+     */
+    template <class FreqFnT>
+    void stepFrame( double dt, const BrainParams &p, FreqFnT &&freqOf )
+    {
+        if ( !( p.m_frame > 0.0f ) || !p.m_octavePeriodic || p.m_consecutive )
+        {
+            m_frame.m_on = false;
+            m_frame.m_centre = -1;
+            return;
+        }
+        if ( m_frameLeader != nullptr )
+        {
+            const Frame &f = m_frameLeader->m_frame;
+            const bool   changed =
+                f.m_on && ( f.m_serial != m_frame.m_serial || f.m_centre != m_frame.m_centre || !m_frame.m_on );
+            m_frame = f;
+            if ( changed ) retireOutOfFrame( p, freqOf );
+            return;
+        }
+        if ( m_root != m_frame.m_centre || p.m_scale != m_frame.m_scaleOf )
+        {
+            m_frame.m_centre = m_root;
+            m_frame.m_scaleOf = p.m_scale;
+            m_frame.m_scale = frameScaleOf( m_root, freqOf, m_frame.m_dev );
+            // A scale of more than seven pitch classes (twelve-tone, Pythagorean) is given a mode for this centre --
+            // modality rather than functional harmony: Dorian, Aeolian, Lydian, Ionian or Mixolydian, the dark families
+            // (Seconds sought) Phrygian or Aeolian.
+            if ( bitsOf( m_frame.m_scale ) > 7 )
+            {
+                static const uint16_t modes[7] = {
+                    0x6AD,   // Dorian      0 2 3 5 7 9 10
+                    0x5AD,   // Aeolian     0 2 3 5 7 8 10
+                    0xAD5,   // Lydian      0 2 4 6 7 9 11
+                    0xAB5,   // Ionian      0 2 4 5 7 9 11
+                    0x6B5,   // Mixolydian  0 2 4 5 7 9 10
+                    0x5AB,   // Phrygian    0 1 3 5 7 8 10
+                    0x5AD,   // Aeolian, for the dark draw
+                };
+                static const float weights[7] = { 0.3f, 0.2f, 0.25f, 0.15f, 0.1f, 0.0f, 0.0f };
+                int                pick = 0;
+                if ( p.m_seconds > 0.25f )
+                    pick = m_frameRng.uniform() < 0.5f ? 5 : 6;
+                else
+                {
+                    float u = m_frameRng.uniform();
+                    for ( pick = 0; pick < 4 && u >= weights[pick]; ++pick ) u -= weights[pick];
+                }
+                const uint16_t mode = static_cast<uint16_t>( m_frame.m_scale & modes[pick] );
+                if ( bitsOf( mode ) >= 5 ) m_frame.m_scale = mode;
+            }
+            const uint32_t sc = m_frame.m_scale;
+            const bool     m3 = ( ( sc >> 3 ) & 1u ) != 0u, M3 = ( ( sc >> 4 ) & 1u ) != 0u,
+                           b2 = ( ( sc >> 1 ) & 1u ) != 0u, b6 = ( ( sc >> 8 ) & 1u ) != 0u,
+                           M6 = ( ( sc >> 9 ) & 1u ) != 0u;
+            // Dark: a minor second over the centre (Phrygian, the undertone scales), or a minor third with a minor
+            // sixth and no major one (Aeolian), or a preset that seeks seconds; bright: a major third alone.
+            m_frame.m_mood = ( b2 || ( m3 && !M3 && b6 && !M6 ) || p.m_seconds > 0.25f ) ? -1 : ( M3 && !m3 ? 1 : 0 );
+            m_frame.m_prev[0] = m_frame.m_prev[1] = m_frame.m_prev[2] = 0;
+            m_frame.m_pendulum = m_frameRng.uniform() < 0.3f;
+            m_frame.m_chord = 0;
+            m_frame.m_away = 0;
+            int            r = 0;
+            const uint16_t opening = ( sc & 1u ) != 0u && bitsOf( sc ) >= 3 ? nextFrameChord( true, r ) : 0;
+            m_frame.m_on = opening != 0u;
+            if ( !m_frame.m_on ) return;
+            setFrameChord( opening, r, p );
+            retireOutOfFrame( p, freqOf );
+            return;
+        }
+        if ( !m_frame.m_on ) return;
+        m_frame.m_left -= dt;
+        if ( m_frame.m_left > 0.0 || m_pivotLeft > 0.0 ) return;
+        int            r = 0;
+        const uint16_t next = nextFrameChord( false, r );
+        if ( next == 0u )
+        {
+            m_frame.m_left = 10.0;
+            return;
+        }
+        setFrameChord( next, r, p );
+        retireOutOfFrame( p, freqOf );
+    }
+
+    Frame               m_frame;                   ///< the harmonic frame in force (stepFrame())
+    const ClusterBrain *m_frameLeader = nullptr;   ///< the conductor whose frame this one keeps to (followFrame())
+    Rng                 m_frameRng;                ///< the frame's own stream, seeded by reset()
 
     Slot   m_slots[Slots];          ///< the cluster: one voice per slot, note -1 when empty
     double m_otherHz[OtherMax] = {};   ///< the other conductor's notes as they sound, Hz (listenTo()): slots and Overlap,

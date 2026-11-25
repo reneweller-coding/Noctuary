@@ -991,6 +991,7 @@ void Engine::readParams()
     m_vp.m_filterEnv = g( ParamIdE::FILTER_ENV );
     m_vp.m_filterDrift = g( ParamIdE::FILTER_DRIFT );
     m_vp.m_keyTrack = g( ParamIdE::KEY_TRACK );
+    m_vp.m_keyDark = g( ParamIdE::KEY_DARK );   // 25.11.2026
     m_vp.m_zMode = static_cast<int>( std::lround( g( ParamIdE::Z_MODE ) ) );
     m_vp.m_zShape = static_cast<int>( std::lround( g( ParamIdE::Z_SHAPE ) ) );
     m_vp.m_zX = g( ParamIdE::ZX );
@@ -1159,6 +1160,8 @@ void Engine::readParams()
     m_bp2.m_homeTime = m_bp.m_homeTime;
     m_bp.m_memory = g( ParamIdE::BRAIN_MEMORY );
     m_bp.m_rootEvery = g( ParamIdE::BRAIN_ROOT_EVERY );   // 13.11.2026: R6.1's four minutes, per preset
+    m_bp.m_frame = g( ParamIdE::BRAIN_FRAME );            // 25.11.2026: the harmonic frame (ClusterBrain::Frame)
+    m_bp2.m_frame = m_bp.m_frame;
     m_bp2.m_memory = m_bp.m_memory;
     m_bp.m_degreeSwap = g( ParamIdE::BRAIN_DEGREE_SWAP );
     m_bp2.m_degreeSwap = m_bp.m_degreeSwap;
@@ -1377,6 +1380,7 @@ void Engine::readParams()
     m_midSide.setMonoGuard( g( ParamIdE::MONO_GUARD ) >= 0.5f );
     m_image.set( g( ParamIdE::BINAURAL ) >= 0.5f ? 0.0f : g( ParamIdE::IMAGE ) );   // the head's cues left alone
     m_balance.set( g( ParamIdE::BALANCE ) );   // the same on both ears: binaural too
+    m_tameAmount = g( ParamIdE::TAME );        // the highs tamed after it (25.11.2026)
     m_midSide.setTilt( g( ParamIdE::TILT2 ), g( ParamIdE::TILT_PIVOT ) );
     m_diffuser.set( g( ParamIdE::FAR_DIFFUSE ) );
     m_farDiffuse = g( ParamIdE::FAR_DIFFUSE );   // also drives the air saturation ahead of the reverb

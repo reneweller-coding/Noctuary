@@ -552,6 +552,7 @@ void Engine::renderChunk( float *L, float *R, int n )
             {
                 m_brain2.setRoot( clampv( m_brain.root() + m_brain2Interval, 0, 127 ) );
                 m_brain2.listenTo( &m_brain, freqOf );
+                m_brain2.followFrame( &m_brain );   // the second conductor keeps to the first one's chord (25.11.2026)
                 m_brain2.hearAlso( m_jamHeard, m_jamHeardCount );
                 m_brain2.update( dt, m_bp2, -1, freqOf, emit2 );
             }
@@ -1487,6 +1488,8 @@ void Engine::renderChunk( float *L, float *R, int n )
     // The tonal balance (Balance.h, 21.10.2026), on everything with the Foundation in it: its floor is part of what
     // the bands are measured by.
     m_balance.process( L, R, n );
+    // The highs tamed (25.11.2026, Tame.h): what the Balance's four slow decibels leave over Rich's calm presence and air.
+    m_tame.process( L, R, n, m_tameAmount );
     // Output DC blocker at 4 Hz, below the lowest sub the Foundation can reach. Several paths
     // can leave an offset behind -- FM at an integer ratio, the asymmetric tape term, a granular
     // window over a clip that carries one, the shimmer's pitch shifter -- and an offset costs
@@ -1604,6 +1607,7 @@ void Engine::auditConductor( double seconds, double dt,
             {
                 m_brain2.setRoot( clampv( m_brain.root() + m_brain2Interval, 0, 127 ) );
                 m_brain2.listenTo( &m_brain, freqOf );
+                m_brain2.followFrame( &m_brain );   // the second conductor keeps to the first one's chord (25.11.2026)
                 m_brain2.hearAlso( m_jamHeard, m_jamHeardCount );
                 m_brain2.update( dt, m_bp2, -1, freqOf, [&]( const BrainEvent &e ) { sink( t, 2, e ); } );
             }

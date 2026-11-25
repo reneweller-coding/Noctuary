@@ -107,6 +107,8 @@ struct NearInputs
     double m_bpm = 90.0;           ///< the clock's tempo, for a synced step
     double m_sinceOnset = 1.0e9;   ///< seconds since the conductor last began a note
     bool   m_releasing = false;    ///< a conductor's voice is letting go right now
+    int    m_frameCentre = -1;     ///< the conductor's harmonic frame: its centre, MIDI; -1 without one (25.11.2026)
+    int    m_frameChord = 0;       ///< the frame's chord above the centre, bit k for k semitones
 };
 
 /**
@@ -532,7 +534,14 @@ private:
             if ( dup ) continue;
             seen[nSeen++] = f;
             float w = intervalWeight( f / fRoot );
-            int   nearest = 128;
+            // The conductor's frame (25.11.2026): a foreground tone belongs to the chord in force, like every other.
+            if ( in.m_frameCentre >= 0 && in.m_frameChord != 0 )
+            {
+                const double f0 = freqOf( in.m_frameCentre );
+                const int    d = f0 > 0.0 ? static_cast<int>( std::lround( 12.0 * std::log2( f / f0 ) ) ) : 0;
+                if ( ( ( in.m_frameChord >> ( ( d % 12 + 12 ) % 12 ) ) & 1 ) == 0 ) continue;
+            }
+            int nearest = 128;
             for ( int i = 0; i < in.m_count; ++i )
             {
                 const double fk = freqOf( in.m_cluster[i] );

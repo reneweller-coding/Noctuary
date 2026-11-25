@@ -84,7 +84,8 @@ struct VoiceParams
         m_resonance = 0.15f,      ///< @brief 0 .. 1, the meaning per model (Filter.h)
         m_filterEnv = 0.3f,       ///< @brief octaves the amplitude envelope opens the cutoff by, times four
         m_filterDrift = 0.3f,     ///< @brief octaves of slow cutoff wander, times two
-        m_keyTrack = 0.5f;        ///< octaves of cutoff per octave of pitch
+        m_keyTrack = 0.5f,        ///< octaves of cutoff per octave of pitch
+        m_keyDark = 1.0f;         ///< 0 .. 1: the low pass at 24 times the pitch, 1.5 .. 14 kHz (25.11.2026)
     int   m_filterModel = 1;      ///< FilterModel (Filter.h); 1 = the 12 dB state-variable low pass
     float m_filterDrive = 0.0f;   ///< 0 .. 1, saturation ahead of the filter
     float m_filterMorph = 0.0f;   ///< 0 .. 1, the SEM's response: low pass, notch, high pass
@@ -526,6 +527,8 @@ private:
     float       m_rateMul = 1.0f;        ///< Rate Wander's factor on every movement rate this block
     Envelope    m_env;                   ///< the amplitude envelope
     VoiceFilter m_filt;                  ///< the voice filter (one of the models in Filter.h)
+    float       m_kdL[2] = {};           ///< Key Dark's two one-pole low passes, left (25.11.2026)
+    float       m_kdR[2] = {};           ///< and right
     bool m_lastFilterOn = true;   ///< filterOn as of the last block, to reset the filter when it is switched back in
     /// The wavefolder at four times the rate (25.09.2026). A fold turns a sine into a whole family
     /// of upper partials, which is its point -- and at the base rate most of them came back down

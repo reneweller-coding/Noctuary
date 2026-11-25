@@ -179,6 +179,7 @@ static void neutralMaster( Engine &e )
 {
     e.setParam( ParamIdE::BALANCE, 0.0f );
     e.setParam( ParamIdE::FLOOR, 0.0f );
+    e.setParam( ParamIdE::TAME, 0.0f );   // 25.11.2026: the highs' tamer answers the mix too
 }
 
 /**
@@ -4288,6 +4289,7 @@ void testModulation()
                     e.setParam( ParamIdE::DELAY_MIX, 0.0f );
                     e.setParam( ParamIdE::ROOM_LEVEL, 0.0f );
                     e.setParam( ParamIdE::FILTER_ON, 0.0f );
+                    e.setParam( ParamIdE::KEY_DARK, 0.0f );   // 25.11.2026: the top as the interpolation leaves it
                     e.setParam( ParamIdE::ATTACK, 0.05f );
                     e.noteOn( 62, 0.9f );
                     std::vector<float> l( 256 ), r( 256 ), mono;
@@ -7514,6 +7516,7 @@ void testResearchBatch()
                 neutralMaster( en );
                 en.setParam( ParamIdE::SEED, static_cast<float>( seed ) );
                 en.setParam( ParamIdE::BRAIN_HARMONIC, harmonic );
+                en.setParam( ParamIdE::BRAIN_FRAME, 0.0f );   // 25.11.2026: Harmonic alone, as it was measured
                 en.setParam( ParamIdE::BRAIN_ON, 1.0f );
                 en.setParam( ParamIdE::BRAIN_RATE, 2.0f );
                 en.setParam( ParamIdE::BRAIN_DENSITY, static_cast<float>( density ) );
@@ -8775,6 +8778,7 @@ void testResearchBatch()
             e.setParam( ParamIdE::BRAIN_HOLD_MIN, 5.0f );
             e.setParam( ParamIdE::BRAIN_HOLD_MAX, 12.0f );
             e.setParam( ParamIdE::BRAIN_CASCADE, cascade );
+            e.setParam( ParamIdE::BRAIN_FRAME, 0.0f );   // 25.11.2026: the cascade's own rhythm, as it was measured
             e.setParam( ParamIdE::STRIKE_LEVEL, 0.6f );
             e.setParam( ParamIdE::STRIKE_WHO, 1.0f );   // Keys + Brain
             e.setParam( ParamIdE::STRIKE_CHANCE, chance );
@@ -13804,6 +13808,7 @@ static ArriveTallyS arriveRun( int k, int mask, float attack )
     ArriveTallyS out;
     Engine       e;
     e.prepare( ambient::DefaultSampleRate, 256 );
+    e.setParam( ParamIdE::BRAIN_FRAME, 0.0f );   // 25.11.2026: the repairs on the conductor they were measured on
     float a = 6.0f, va = 0.0f;
     for ( const auto &kv : arriveDraw( k ) )
     {

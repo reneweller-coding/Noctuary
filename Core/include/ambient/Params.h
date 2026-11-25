@@ -940,7 +940,12 @@ enum class ParamIdE : int
     /// never a preset's: no preset sets it or clears it. On by default since 21.11.2026 (the user); off, the near layer
     /// plays as before it existed.
     FORE_NIGHT,   ///< the near layer's night guard (on by default)
-    COUNT              ///< one past the last: NumParams
+    /// The conductor's harmonic frame (25.11.2026, ClusterBrain::Frame): 0 every note weighed on its own, as before;
+    /// 1 the root or its fifth alone under C3 and one chord at a time above it, moving by a tone or two.
+    BRAIN_FRAME,
+    TAME,   ///< 0 .. 1: the highs taken down where they stand over Robert Rich's calm recordings (25.11.2026, Tame.h)
+    KEY_DARK,   ///< 0 .. 1: every voice low-passed at 24 times its pitch, 1.5 .. 14 kHz (25.11.2026, Voice.cpp)
+    COUNT       ///< one past the last: NumParams
 };
 
 extern const char *const NearKindNames[3];    ///< "Note", "Phrase", "Sequence"

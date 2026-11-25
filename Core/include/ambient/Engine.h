@@ -34,6 +34,7 @@
 #include "Voice.h"
 #include "Effects.h"
 #include "Balance.h"
+#include "Tame.h"
 #include "Image.h"
 #include "Cloud.h"
 #include "Memory.h"
@@ -1226,6 +1227,16 @@ public:
      * @return Hz
      */
     double frequencyOf( int note ) const;
+    /**
+     * @brief The first conductor's harmonic frame, for the audit (25.11.2026, ClusterBrain::Frame).
+     * @return the chord above the centre (bit k for k semitones), 0 without a frame
+     */
+    int frameChord() const { return m_brain.frameChord(); }
+    /**
+     * @brief The frame's centre, for the audit.
+     * @return MIDI, -1 without a frame
+     */
+    int frameCentre() const { return m_brain.frameCentre(); }
     /** @brief The rate prepare() was given. @return Hz */
     double sampleRate() const { return m_sr; }
 
@@ -1501,6 +1512,8 @@ private:
         in.m_rootAge = m_brain.rootAgeSeconds();
         in.m_bpm = m_bpm;
         in.m_sinceOnset = m_brain.sinceOnset();
+        in.m_frameCentre = m_brain.frameCentre();   // the harmonic frame (25.11.2026)
+        in.m_frameChord = m_brain.frameChord();
         for ( const auto &v : m_voices )
             if ( v.isActive() && v.isReleasing() && v.owner() != OWNER_NEAR && v.owner() != OWNER_MIDI )
             {
@@ -1676,6 +1689,8 @@ private:
     MidSide  m_midSide;                                ///< the mid/side stage: bass mono, side air, width, tilt
     ImageMatch m_image;   ///< the width per band toward Ultimae's and Polymorph's masters (image, Image.h)
     BalanceMatch m_balance;   ///< the tonal balance toward them (balance, Balance.h)
+    TameHighs          m_tame;   ///< the highs over Robert Rich's calm recordings taken down (tame, Tame.h, 25.11.2026)
+    float              m_tameAmount = 1.0f;   ///< tame, read with the rest of the master
     FloorMatch   m_floorMatch;          ///< the Foundation's two voices set by the music (floor, Balance.h)
     float        m_floor = 0.0f;        ///< the Floor knob (0: the Foundation as its knobs set it)
     double       m_floorPhaseL = 0.0;   ///< the voice above the Foundation: its phase, left
