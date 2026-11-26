@@ -189,7 +189,10 @@ void Ensemble::processShift( float *L, float *R, int n )
             const double xf = clampv( static_cast<double>( xfadeSamples ) * inc, 1.0e-9, 0.4 );
             // Up: the delay shrinks from base+ramp to base. Down: it grows.
             const float d1 = base + static_cast<float>( ratio > 1.0f ? 1.0 - p : p ) * ramp;
-            const float d2 = d1 + ramp;   // one ramp behind: where the tap will restart
+            // Where the next tap starts: going up, a ramp further back; going down, a ramp nearer (26.11.2026: it
+            // started a ramp further back going down too, 400 ms from where the old tap stood, and the right channel,
+            // whose detune is the negative one, jumped at every hand-over -- a click every 40 or 50 s with Microshift).
+            const float d2 = ratio > 1.0f ? d1 + ramp : d1 - ramp;
             float       y = ringRead( buf, m_mask, m_w, d1 );
             if ( p > 1.0 - xf )
             {   // the hand-over, equal power
