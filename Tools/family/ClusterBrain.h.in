@@ -2454,6 +2454,7 @@ public:
         float        weights[128] = {};
         float        total = 0.0f;
         bool         wandered = false;
+        int          top = high;   // the field's top; under the frame an octave over the register when it held nothing
     weigh:
         std::fill( std::begin( weights ), std::end( weights ), 0.0f );
         total = 0.0f;
@@ -2461,7 +2462,7 @@ public:
         bool         rootSounding = false;
         for ( auto &s : m_slots )
             if ( s.m_note >= 0 && pitchClassEqual( freqOf( s.m_note ), rootFreq ) ) rootSounding = true;
-        for ( int c = low; c <= high && c < 128; ++c )
+        for ( int c = low; c <= top && c < 128; ++c )
         {
             if ( sounding( c ) ) continue;
             // A pitch that has only just been let go is not a new note, it is the same note again --
@@ -2478,6 +2479,15 @@ public:
         }
         if ( total <= 0.0f )
         {
+            // The frame (26.11.2026, Rene: the conductors sounded thin): what the bass may not hold goes over it. A second
+            // conductor low in the register found its bass vetoed by the rule of thumb and its upper notes taken by the
+            // first conductor, drew nothing and stayed a voice short -- 0.93 voices sounding became 0.69. It looks an
+            // octave higher instead.
+            if ( m_frame.m_on && p.m_frame > 0.0f && top == high && high < 127 )
+            {
+                top = std::min( 127, high + 12 );
+                goto weigh;
+            }
             if ( M_Ear ) earFree( -1, rootSounding, mid, half, lean, key, low, high, p, freqOf );   // B1 log
             return;
         }
@@ -2521,7 +2531,7 @@ public:
         {
             float r = m_rng.uniform() * total;
             chosen = -1;
-            for ( int c = low; c <= high && c < 128; ++c )
+            for ( int c = low; c <= top && c < 128; ++c )
             {
                 r -= weights[c];
                 if ( r <= 0.0f && weights[c] > 0.0f )
@@ -2531,7 +2541,7 @@ public:
                 }
             }
             if ( chosen < 0 )
-                for ( int c = high; c >= low; --c )
+                for ( int c = std::min( top, 127 ); c >= low; --c )
                     if ( weights[c] > 0.0f )
                     {
                         chosen = c;
@@ -3717,7 +3727,8 @@ private:
         // the other conductor's notes, weighed as the root is (listenTo())
         for ( int k = 0; k < m_otherCount; ++k )
             w *= static_cast<float>( std::pow( p.consonanceOf( fc, m_otherHz[k] ), p.m_consonance * 3.0f * pull ) );
-        w *= 0.6f + 0.4f * static_cast<float>( 1.0 - std::fabs( c - mid ) / half );
+        // a note over the register -- the frame's octave above it (26.11.2026) -- weighs as the register's top
+        w *= 0.6f + 0.4f * static_cast<float>( 1.0 - std::fabs( std::min( c, high ) - mid ) / half );
         // Octave doubling is rare -- but the two rules disagree here, and the disagreement is
         // real rather than a wrinkle to be smoothed over. "A doubling is not a new colour" is a
         // matter of taste; harmonicity says an octave is the strongest relation two tones can

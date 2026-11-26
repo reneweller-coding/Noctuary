@@ -863,7 +863,7 @@ const HelpEntry Help[] = {
     { "brain_silence",
       "The chance that a root change is also a pause: every voice is let go and the room stays empty for a while. Complete silence belongs at a section's border and nowhere else -- once or twice an hour is the rule, and the guard is that this can only happen where the root moves." },
     { "key_dark",
-      "Low notes darker: each voice is low-passed at 24 times its own pitch -- at least 1.5 kHz, at most 14 kHz -- at 12 dB an octave, so a C2 keeps nothing bright over 3 kHz while a C5 keeps its shine. Acoustic instruments behave so; a synth's harmonics counted per note do not. 0 leaves every voice as bright as its sources." },
+      "Low notes darker: each voice is low-passed at 32 times its own pitch -- at least 2 kHz, at most 16 kHz -- at 12 dB an octave, so a C2 keeps nothing bright over 4 kHz while a C5 keeps its shine. Acoustic instruments behave so; a synth's harmonics counted per note do not. 0 leaves every voice as bright as its sources." },
     { "tame",
       "Takes the highs down where they stand over Robert Rich's calm recordings: presence (1.4 to 5.7 kHz) over -24.6 dB of the whole and air (over 5.7 kHz) over -40.9 dB, by two high shelves at 2 and 6 kHz, up to 15 dB each, quick to cut and slow to give back. Nothing is raised. 1 takes the whole excess away, 0 leaves the highs as they are." },
     { "brain_frame",

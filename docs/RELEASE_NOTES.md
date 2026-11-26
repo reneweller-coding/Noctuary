@@ -22,7 +22,7 @@ conductors whose register lies under 100 Hz, where only the root may sound -- a 
 the chord too.
 
 **Darker highs** (25.11.2026). Rene: too noisy up high, low notes too bright, the whole too bright. Two new stages, on
-by default. Key Dark low-passes every voice at 24 times its pitch, between 1.5 and 14 kHz, 12 dB an octave, so a low
+by default. Key Dark low-passes every voice at 32 times its pitch, between 2 and 16 kHz, 12 dB an octave, so a low
 note loses the presence its harmonics, counted per note, put there. Tame Highs takes presence and air down where they
 stand over Robert Rich's calm recordings (159 measured: presence -23.6, air -39.9 dB of the whole; the aims a dB under),
 by second-order shelves at 1.8 and 6 kHz up to 15 dB, quick to cut and slow to give back -- Zodiacal's tamer, now in all

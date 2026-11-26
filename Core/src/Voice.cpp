@@ -1109,7 +1109,9 @@ void Voice::render( float *nearL, float *nearR, float *farL, float *farR, int n,
     // Key Dark (25.11.2026): two one-pole low passes at 24 times the voice's pitch, between 1.5 and 14 kHz -- a low
     // note keeps its body and loses the presence its harmonics, counted per note, would otherwise put there.
     const float kdAmt = clampv( p.m_keyDark, 0.0f, 1.0f );
-    const float kdHz = clampv( static_cast<float>( m_freq ) * 24.0f, 1500.0f, 14000.0f );
+    // 32 times the pitch, 2 .. 16 kHz (26.11.2026; 24 times and 1.5 .. 14 kHz the night before: Rene heard it thin, and
+    // the air, under Robert Rich's already, had fallen to -61.5 dB of the whole)
+    const float kdHz = clampv( static_cast<float>( m_freq ) * 32.0f, 2000.0f, 16000.0f );
     const float kdC = 1.0f - std::exp( -TwoPi * kdHz / static_cast<float>( m_sr ) );
     m_fmHpCoef = 1.0f - TwoPi * 10.0f / static_cast<float>( m_sr );
     if ( !doFm )
