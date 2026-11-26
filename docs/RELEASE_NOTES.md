@@ -28,8 +28,9 @@ stand over Robert Rich's calm recordings (159 measured: presence -23.6, air -39.
 by second-order shelves at 1.8 and 6 kHz up to 15 dB, quick to cut and slow to give back -- Zodiacal's tamer, now in all
 three. On twelve presets as played (five minutes each, Zodiacal's sound audit): presence -20.9 -> -26.0 dB of the whole,
 its loudest tenth -17.3 -> -20.5, the brightest preset (Genome Veil) -10.3 -> -20.6; the air, already under Rich's,
--52.6 -> -61.5. The library's levels were measured before; the soundcheck's three cases moved by -4.4, -2.5 and +1.3 LU,
-so the library is measured again.
+-52.6 -> -61.5. Rene heard it thin the next day; Key Dark moved from 24 times the pitch (1.5 .. 14 kHz) to 32 (2 .. 16
+kHz): presence -25.5, air -58.6. The library's levels were measured before; the soundcheck's three cases moved by
+-4.4, -2.5 and +1.3 LU, so the library is measured again.
 
 **The library measured again** (22.11.2026). The measurement every preset's level, the map, the journeys and the night
 director are made from dated from 11.11., before the conductors heard each other (19.11.) and before the arrival
