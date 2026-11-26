@@ -9670,6 +9670,7 @@ void testResearchBatch()
             en.setParam( ParamIdE::BRAIN_RATE, 2.0f );
             en.setParam( ParamIdE::BRAIN_DENSITY, 5.0f );
             en.setParam( ParamIdE::BRAIN_CONSONANCE, 0.3f );   // loose, so the key has something to do
+            en.setParam( ParamIdE::BRAIN_FRAME, 0.0f );   // the key's own pull; under the frame the chord decides
             en.reset();
             std::vector<float> L( 256 ), R( 256 );
             for ( int b = 0; b < 34000; ++b ) en.process( L.data(), R.data(), 256 );   // three minutes

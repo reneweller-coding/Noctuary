@@ -4948,6 +4948,7 @@ private:
         int         m_away = 0;            ///< chords since the last one on the centre's own degree
         int         m_mood = 0;            ///< -1 dark, 0 neither, 1 bright: the scale above the centre
         bool        m_pendulum = false;    ///< this centre swings between two chords
+        int         m_root = 0;            ///< the chord in force's root, semitones above the centre (26.11.2026)
     };
     /** @brief One kind of chord the frame may use: its tones above its own root, and how welcome it is per mood. */
     struct FrameKind
@@ -5157,7 +5158,8 @@ private:
     /**
      * @brief The frame's next chord. The first on a centre stands on the centre's own degree. After it: one or two
      *        tones change, each new one a semitone or two from one that leaves (or from the chord, when none leaves);
-     *        one voice a step is liked best, the last three chords are avoided unless the centre swings between two,
+     *        two tones that move and a chord on another degree are liked best (26.11.2026: one voice a step was, and
+     *        the changes were not heard), the last three chords are avoided unless the centre swings between two,
      *        and the longer the music stays away from the centre's degree the more a chord on it is welcome. When
      *        nothing passes, up to three tones may change by any step; when still nothing, the opening again.
      * @param[in]  opening  the first chord on a new centre
@@ -5204,7 +5206,11 @@ private:
                             }
                             if ( !steps ) continue;
                         }
-                        if ( bitsOf( gone ) <= 1 && bitsOf( come ) <= 1 ) w *= 1.3f;   // one voice a step
+                        // Heard as a change (26.11.2026, Rene: "deutlichere Akkordwechsel"): two tones that move rather
+                        // than one, and a chord on another degree of the scale -- the pedal stays, the harmony over it
+                        // goes somewhere. One voice a step was liked best before, and a change was a colour, not a chord.
+                        if ( std::max( bitsOf( gone ), bitsOf( come ) ) >= 2 ) w *= 1.8f;
+                        if ( r != m_frame.m_root ) w *= 1.5f;
                         for ( int i = 0; i < 3; ++i )
                             if ( ch == m_frame.m_prev[i] ) w *= ( i == 0 && m_frame.m_pendulum ) ? 6.0f : 0.2f;
                         if ( r == 0 && m_frame.m_away >= 3 )
@@ -5236,8 +5242,9 @@ private:
         return 0;
     }
     /**
-     * @brief Puts a chord in force: the last ones move down the list, it stands four to eight units (a third of the
-     *        event rate, 4 to 20 s; dark scales 1.4 times as long), and the serial counts it.
+     * @brief Puts a chord in force: the last ones move down the list, it stands three to five units (a third of the
+     *        event rate, 4 to 20 s; dark scales 1.25 times as long; four to eight and 1.4 until 26.11.2026), and the
+     *        serial counts it.
      * @param[in] chord  the chord with the pedal, above the centre
      * @param[in] root   its root, semitones above the centre
      * @param[in] p      the knobs: the event rate
@@ -5249,8 +5256,9 @@ private:
         m_frame.m_prev[0] = m_frame.m_chord;
         m_frame.m_chord = chord;
         m_frame.m_away = root == 0 ? 0 : m_frame.m_away + 1;
+        m_frame.m_root = root;
         const double unit = clampv( static_cast<double>( p.m_rateSeconds ) / 3.0, 4.0, 20.0 );
-        m_frame.m_left = unit * static_cast<double>( 4 + m_frameRng.below( 5 ) ) * ( m_frame.m_mood < 0 ? 1.4 : 1.0 );
+        m_frame.m_left = unit * static_cast<double>( 3 + m_frameRng.below( 3 ) ) * ( m_frame.m_mood < 0 ? 1.25 : 1.0 );
         ++m_frame.m_serial;
     }
     /**
@@ -5264,7 +5272,8 @@ private:
     template <class FreqFnT>
     void retireOutOfFrame( const BrainParams &p, FreqFnT &&freqOf )
     {
-        const double gap = std::max( 3.0, 0.25 * tickSeconds( p ) );
+        // a sixth of the rate between two departures (a quarter until 26.11.2026: a change took minutes to be complete)
+        const double gap = std::max( 2.0, 0.16 * tickSeconds( p ) );
         if ( p.m_mode == BrainModeE::CHORDS )
         {
             frameSoon( p, freqOf );
@@ -5293,8 +5302,8 @@ private:
     }
     /**
      * @brief Chords mode under the frame: while a voice the chord left still sounds, the next decision comes after a
-     *        quarter of the rate (at least 3 s), and not before the first such voice has arrived -- the exchange takes
-     *        only voices that have.
+     *        sixth of the rate (at least 2 s; a quarter and 3 s until 26.11.2026), and not before the first such voice
+     *        has arrived -- the exchange takes only voices that have.
      * @param[in] p       the knobs
      * @param[in] freqOf  frequency of a MIDI note in the engine's current scale
      * @tparam FreqFn  callable `double(int note)`
@@ -5311,7 +5320,7 @@ private:
                 soonest = soonest < 0.0 ? wait : std::min( soonest, wait );
             }
         if ( soonest < 0.0 ) return;
-        m_timer = std::min( m_timer, std::max( std::max( 3.0, 0.25 * tickSeconds( p ) ), soonest + 0.1 ) );
+        m_timer = std::min( m_timer, std::max( std::max( 2.0, 0.16 * tickSeconds( p ) ), soonest + 0.1 ) );
     }
     /**
      * @brief The frame's tick: switched off, it lets go; following, it takes the leader's frame and retires what a

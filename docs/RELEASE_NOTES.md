@@ -10,9 +10,11 @@ time (Frame, 1 by default; 0 plays as before). The bass follows the rule of thum
 alone, up to 200 Hz the root and its fifth or octave, and no second or third whose lower note is under 200 Hz. Above it
 stands one chord built on the scale's own degrees, of the kinds that float -- sus2, sus4, add9, minor add9, major and
 minor sevenths and ninths, 6/9, fourths or fifths stacked; never a dominant seventh; on a just scale the harmonic
-seventh 7/4 and the otonal 4:5:6:7:9. A chord stands four to eight units of a third of the event rate, uneven, then one
-or two of its tones move by a semitone or a whole tone, the parsimonious moves of Neo-Riemannian theory; now and then it
-comes home, and three roots in ten swing between two chords. The tones that left go one at a time, so one chord
+seventh 7/4 and the otonal 4:5:6:7:9. A chord stands three to five units of a third of the event rate, uneven, then one
+or two of its tones move by a semitone or a whole tone, the parsimonious moves of Neo-Riemannian theory -- two rather
+than one, and to a chord on another degree rather than the same (26.11.2026: Rene asked for changes he can hear; they
+had been one tone at a time and every one to two minutes); now and then it comes home, and three roots in ten swing
+between two chords. The tones that left go one at a time, so one chord
 dissolves into the next. A scale of more than seven pitch classes gets a mode per root (Dorian, Aeolian, Lydian, Ionian,
 Mixolydian; the dark families Phrygian or Aeolian). The conductor is one source for the three instruments
 (Tools/family/ClusterBrain.h.in). Over the music audit's 200 presets (an hour each): a semitone within a conductor 0.66
@@ -20,6 +22,13 @@ Mixolydian; the dark families Phrygian or Aeolian). The conductor is one source 
 of the time in the presets sampled, are gone. 42 of the 400 conductors now hold one pitch for the hour: second
 conductors whose register lies under 100 Hz, where only the root may sound -- a pedal. The near layer's tones keep to
 the chord too.
+
+**The Microshift ensemble clicked** (26.11.2026). Rene heard clicks now and then. The Ensemble's Microshift mode is two
+delay-line pitch shifters, the left a few cents up, the right as many down; at the end of each 200 ms ramp a second
+tap takes over in a cross-fade. Going up, the new tap starts a ramp further back, which is right; going down it did
+too, 400 ms from where the old tap stood, so the right channel jumped at every hand-over -- a click every 40 or 50
+seconds in every preset with Microshift (Galaxy Basin's held chord: four in four minutes, none now). Empyrean and
+Zodiacal had the same code and the same fix.
 
 **Darker highs** (25.11.2026). Rene: too noisy up high, low notes too bright, the whole too bright. Two new stages, on
 by default. Key Dark low-passes every voice at 32 times its pitch, between 2 and 16 kHz, 12 dB an octave, so a low

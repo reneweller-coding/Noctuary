@@ -23,11 +23,11 @@
    }
   },
   "somnus_field": {
-   "mix": -24.48,
+   "mix": -24.2,
    "stems": {
-    "cosmos": -26.11,
-    "far": -8.4,
-    "near": 0.21,
+    "cosmos": -26.31,
+    "far": -7.75,
+    "near": 0.33,
     "room": null
    }
   }
