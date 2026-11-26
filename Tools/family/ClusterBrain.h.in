@@ -2846,14 +2846,15 @@ private:
                 return;
             }
         }
-        // The frame (25.11.2026): after a change of chord the voices it left go first, the oldest of them, and Smooth
+        // The frame (25.11.2026): after a change of chord the voices it left go first, the oldest of them that has
+        // arrived (Empyrean's music audit: 22 notes went before their attack, 86 when any of them could), and Smooth
         // does not choose among the others until they have gone -- one chord dissolves into the next.
         int outOfFrame = -1;
         if ( m_frame.m_on )
         {
             double a = -1.0;
             for ( int i = 0; i < Slots; ++i )
-                if ( m_slots[i].m_note >= 0 && ( !onlyArrived || arrived( m_slots[i], p ) ) &&
+                if ( m_slots[i].m_note >= 0 && arrived( m_slots[i], p ) &&   // never before its attack is over
                      !frameHolds( m_slots[i].m_note, p, freqOf ) && m_slots[i].m_remaining > a )
                 {
                     a = m_slots[i].m_remaining;
@@ -2986,14 +2987,9 @@ private:
         m_slots[moving].m_arrival = p.attackFor( vel );   // its m_vel is left as it was: a crossfade adopts that
         emit( BrainEvent{ BrainEvent::TypeE::NOTE_ON, arriving, vel } );
         // The frame (25.11.2026): while voices of the last chord still sound, the next exchange comes after a quarter
-        // of the rate, not after a whole draw -- at an exchange every two or three minutes the new chord took ten.
-        if ( m_frame.m_on )
-            for ( const auto &sl : m_slots )
-                if ( sl.m_note >= 0 && !frameHolds( sl.m_note, p, freqOf ) )
-                {
-                    m_timer = std::min( m_timer, std::max( 3.0, 0.25 * tickSeconds( p ) ) );
-                    break;
-                }
+        // of the rate, not after a whole draw -- at an exchange every two or three minutes the new chord took ten --,
+        // but not before such a voice has arrived.
+        frameSoon( p, freqOf );
     }
 
     /**
@@ -5258,8 +5254,12 @@ private:
     void retireOutOfFrame( const BrainParams &p, FreqFnT &&freqOf )
     {
         const double gap = std::max( 3.0, 0.25 * tickSeconds( p ) );
+        if ( p.m_mode == BrainModeE::CHORDS )
+        {
+            frameSoon( p, freqOf );
+            return;
+        }
         m_timer = std::min( m_timer, gap );
-        if ( p.m_mode == BrainModeE::CHORDS ) return;
         int order[Slots];
         int n = 0;
         for ( int i = 0; i < Slots; ++i )
@@ -5279,6 +5279,28 @@ private:
                 s.m_why = "frame";
             }
         }
+    }
+    /**
+     * @brief Chords mode under the frame: while a voice the chord left still sounds, the next decision comes after a
+     *        quarter of the rate (at least 3 s), and not before the first such voice has arrived -- the exchange takes
+     *        only voices that have.
+     * @param[in] p       the knobs
+     * @param[in] freqOf  frequency of a MIDI note in the engine's current scale
+     * @tparam FreqFn  callable `double(int note)`
+     */
+    template <class FreqFnT>
+    void frameSoon( const BrainParams &p, FreqFnT &&freqOf )
+    {
+        if ( !m_frame.m_on ) return;
+        double soonest = -1.0;
+        for ( const auto &sl : m_slots )
+            if ( sl.m_note >= 0 && !frameHolds( sl.m_note, p, freqOf ) )
+            {
+                const double wait = std::max( 0.0, sl.m_arrival - sl.m_remaining );   // Chords: remaining is age
+                soonest = soonest < 0.0 ? wait : std::min( soonest, wait );
+            }
+        if ( soonest < 0.0 ) return;
+        m_timer = std::min( m_timer, std::max( std::max( 3.0, 0.25 * tickSeconds( p ) ), soonest + 0.1 ) );
     }
     /**
      * @brief The frame's tick: switched off, it lets go; following, it takes the leader's frame and retires what a
