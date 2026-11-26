@@ -21,11 +21,6 @@ of the time in the presets sampled, are gone. 42 of the 400 conductors now hold 
 conductors whose register lies under 100 Hz, where only the root may sound -- a pedal. The near layer's tones keep to
 the chord too.
 
-**The near layer without its lines** (25.11.2026). Rene: "Die Near-Melodien im Eno-Style klingen furchtbar" -- their
-sound and their melodies both. Every Phrase and every Sequence left the near bank with its variants (307 presets); the
-204 single tones -- bowls, chimes, beacons, drops, dials, whistlers -- stay as they were, and Near Auto draws from them
-alone (2,695 entries, from 7,519). The kinds stay in the instrument for a preset made by hand.
-
 **Darker highs** (25.11.2026). Rene: too noisy up high, low notes too bright, the whole too bright. Two new stages, on
 by default. Key Dark low-passes every voice at 24 times its pitch, between 1.5 and 14 kHz, 12 dB an octave, so a low
 note loses the presence its harmonics, counted per note, put there. Tame Highs takes presence and air down where they
