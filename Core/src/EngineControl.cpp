@@ -2083,6 +2083,54 @@ int Engine::castVoices( int sound ) const
     return n;
 }
 
+void Engine::publishCastPicture()
+{
+    // Relaxed atomics: a picture may tear between two notes and it never matters.
+    const int grade = m_brain.pieceGrade();
+    m_picHead.store( ( m_castA & 15 ) | ( ( m_castB & 15 ) << 4 ) | ( ( std::clamp( grade, -1, 14 ) + 1 ) << 8 ) |
+                         ( m_castLive ? 1 << 12 : 0 ),
+                     std::memory_order_relaxed );
+    m_picPiece.store( m_brain.pieceCount(), std::memory_order_relaxed );
+    m_picPhase.store( static_cast<float>( m_brain.piecePhase() ), std::memory_order_relaxed );
+    m_picArc.store( m_brain.pieceArc(), std::memory_order_relaxed );
+    int n = 0;
+    for ( const auto &v : m_voices )
+    {
+        if ( n >= CastPicture::MaxNotes ) break;
+        if ( !v.isActive() || ( v.owner() != OWNER_BRAIN && v.owner() != OWNER_BRAIN2 ) || v.level() < 0.01f ) continue;
+        const auto gain = static_cast<std::uint32_t>( std::clamp( v.level(), 0.0f, 1.0f ) * 255.0f );
+        m_picNotes[n++].store( static_cast<std::uint32_t>( v.note() & 127 ) |
+                                   ( static_cast<std::uint32_t>( v.sound() & 3 ) << 7 ) |
+                                   ( ( v.owner() == OWNER_BRAIN2 ? 2u : 1u ) << 9 ) | ( gain << 11 ),
+                               std::memory_order_relaxed );
+    }
+    m_picCount.store( n, std::memory_order_relaxed );
+}
+
+Engine::CastPicture Engine::castPicture() const
+{
+    CastPicture p;
+    const int   head = m_picHead.load( std::memory_order_relaxed );
+    p.m_a = head & 15;
+    p.m_b = ( head >> 4 ) & 15;
+    p.m_grade = ( ( head >> 8 ) & 15 ) - 1;
+    p.m_on = ( head >> 12 ) & 1;
+    p.m_piece = m_picPiece.load( std::memory_order_relaxed );
+    p.m_phase = m_picPhase.load( std::memory_order_relaxed );
+    p.m_arc = m_picArc.load( std::memory_order_relaxed );
+    for ( int k = 0; k < CastGuests; ++k ) p.m_preset[k + 1] = m_castShown[k].load( std::memory_order_relaxed );
+    p.m_count = std::clamp( m_picCount.load( std::memory_order_relaxed ), 0, CastPicture::MaxNotes );
+    for ( int i = 0; i < p.m_count; ++i )
+    {
+        const std::uint32_t v = m_picNotes[i].load( std::memory_order_relaxed );
+        p.m_note[i] = static_cast<int>( v & 127u );
+        p.m_sound[i] = static_cast<int>( ( v >> 7 ) & 3u );
+        p.m_source[i] = static_cast<int>( ( v >> 9 ) & 3u );
+        p.m_gain[i] = static_cast<float>( ( v >> 11 ) & 255u ) / 255.0f;
+    }
+    return p;
+}
+
 int Engine::noteSound( int note, int owner ) const
 {
     for ( const auto &v : m_voices )

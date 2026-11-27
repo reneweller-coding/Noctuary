@@ -550,6 +550,151 @@ void NoctuaryEditor::CoherenceView::timerCallback()
     repaint();
 }
 
+void NoctuaryEditor::CastView::timerCallback()
+{
+    if ( !isShowing() ) return;
+    m_pic = m_proc.engine().castPicture();
+    if ( m_pic.m_piece != m_formPiece )
+    {
+        m_formPiece = m_pic.m_piece;
+        m_form.clear();
+    }
+    if ( m_pic.m_grade >= 0 && ( m_form.empty() || m_pic.m_phase > m_form.back().x + 0.002f ) )
+        m_form.push_back( { m_pic.m_phase, m_pic.m_arc } );
+    if ( m_form.size() > 1200 ) m_form.erase( m_form.begin(), m_form.begin() + 600 );
+    repaint();
+}
+
+void NoctuaryEditor::CastView::paint( juce::Graphics &g )
+{
+    const auto r = getLocalBounds();
+    displayFrame( g, r, "CAST", ui::CondCol );
+    static const juce::Colour Seat[4] = { ui::CondCol, ui::VoiceCol, ui::ForeCol, ui::BackCol };
+    static const char *const  Grades[4] = { "still", "field", "pendulum", "loop" };
+    auto seatName = []( int k ) { return k <= 0 ? juce::String( "Home" ) : "Guest " + juce::String( k ); };
+    juce::String names[4];
+    names[0] = m_proc.getProgramName( m_proc.getCurrentProgram() );
+    for ( int k = 1; k < 4; ++k )
+        if ( m_pic.m_preset[k] >= 0 && m_pic.m_preset[k] < numPresets() ) names[k] = preset( m_pic.m_preset[k] ).m_name;
+    auto inner = r.toFloat().reduced( 12.0f, 6.0f ).withTrimmedTop( 14.0f );
+
+    // the places: home and the three guests, A and B of this piece outlined, how many notes each sounds
+    int sounding[4] = {};
+    for ( int i = 0; i < m_pic.m_count; ++i ) ++sounding[juce::jlimit( 0, 3, m_pic.m_sound[i] )];
+    auto        seats = inner.removeFromTop( 54.0f );
+    const float gap = 8.0f, w = ( seats.getWidth() - 3.0f * gap ) / 4.0f;
+    for ( int k = 0; k < 4; ++k )
+    {
+        const auto r2 = juce::Rectangle<float>( seats.getX() + static_cast<float>( k ) * ( w + gap ), seats.getY(), w,
+                                                seats.getHeight() );
+        const bool filled = k == 0 || names[k].isNotEmpty();
+        const bool isA = m_pic.m_on && m_pic.m_a == k, isB = m_pic.m_on && m_pic.m_b == k;
+        g.setColour( Seat[k].withAlpha( filled ? 0.14f : 0.05f ) );
+        g.fillRoundedRectangle( r2, 5.0f );
+        g.setColour( Seat[k].withAlpha( isA || isB ? 1.0f : filled ? 0.5f : 0.25f ) );
+        g.drawRoundedRectangle( r2.reduced( 0.5f ), 5.0f, isA || isB ? 2.0f : 1.0f );
+        auto t = r2.reduced( 8.0f, 4.0f );
+        auto title = t.removeFromTop( 15.0f );
+        g.setFont( ui::title( 10.5f ) );
+        g.setColour( Seat[k] );
+        g.drawText( seatName( k ).toUpperCase(), title, juce::Justification::centredLeft );
+        const juce::String badge = isA && isB ? "A B" : isA ? "A" : isB ? "B" : "";
+        if ( badge.isNotEmpty() ) g.drawText( badge, title, juce::Justification::centredRight );
+        g.setFont( ui::body( 12.0f ) );
+        g.setColour( filled ? ui::Text : ui::Dim );
+        g.drawText( filled ? names[k] : juce::String( "empty" ), t.removeFromTop( 16.0f ),
+                    juce::Justification::centredLeft, true );
+        juce::String role = !m_pic.m_on ? ( k == 0 ? "every note" : "" )
+                            : isA && isB ? "both conductors"
+                            : isA        ? "conductor 1, low notes"
+                            : isB        ? "conductor 2, high notes"
+                            : filled     ? "rests this piece"
+                                         : "";
+        if ( sounding[k] > 0 ) role << "   " << sounding[k] << ( sounding[k] == 1 ? " note" : " notes" );
+        g.setFont( ui::body( 11.0f ) );
+        g.setColour( ui::Dim );
+        g.drawText( role, t.removeFromTop( 14.0f ), juce::Justification::centredLeft, true );
+    }
+
+    // the piece: which one, its kind, how far through, its form as it has unfolded
+    inner.removeFromTop( 8.0f );
+    auto piece = inner.removeFromTop( 24.0f );
+    g.setFont( ui::body( 12.0f ) );
+    g.setColour( ui::Text );
+    g.drawText( m_pic.m_grade < 0 ? juce::String( "No harmonic frame, no pieces" )
+                                  : "Piece " + juce::String( std::max( 1, m_pic.m_piece ) ) + ", " +
+                                        Grades[juce::jlimit( 0, 3, m_pic.m_grade )],
+                piece.removeFromLeft( 160.0f ), juce::Justification::centredLeft );
+    const auto bar = piece.reduced( 0.0f, 3.0f );
+    g.setColour( ui::Track );
+    g.fillRoundedRectangle( bar, 3.0f );
+    if ( m_pic.m_grade >= 0 )
+    {
+        const float phase = juce::jlimit( 0.0f, 1.0f, m_pic.m_phase );
+        g.setColour( ui::CondCol.withAlpha( 0.2f ) );
+        g.fillRoundedRectangle( bar.withWidth( bar.getWidth() * phase ), 3.0f );
+        juce::Path form;
+        for ( const auto &pt : m_form )
+        {
+            const float x = bar.getX() + bar.getWidth() * juce::jlimit( 0.0f, 1.0f, pt.x ),
+                        y = bar.getBottom() - 2.0f - ( bar.getHeight() - 4.0f ) * juce::jlimit( 0.0f, 1.0f, pt.y );
+            if ( form.isEmpty() )
+                form.startNewSubPath( x, y );
+            else
+                form.lineTo( x, y );
+        }
+        g.setColour( ui::Text.withAlpha( 0.8f ) );
+        g.strokePath( form, juce::PathStrokeType( 1.4f ) );
+        g.drawVerticalLine( juce::roundToInt( bar.getX() + bar.getWidth() * phase ), bar.getY(), bar.getBottom() );
+    }
+
+    // the notes: each conductor's note that sounds, in the row of the sound it plays, along the keyboard (C1 .. C7)
+    inner.removeFromTop( 8.0f );
+    auto        lane = inner.withTrimmedBottom( 13.0f );
+    const auto  labels = lane.removeFromLeft( 50.0f );
+    const float rowH = lane.getHeight() / 4.0f;
+    auto        xOf = [&]( float note ) { return lane.getX() + lane.getWidth() * ( note - 24.0f ) / 72.0f; };
+    g.setFont( ui::body( 10.5f ) );
+    for ( int k = 0; k < 4; ++k )
+    {
+        const float y = lane.getY() + rowH * static_cast<float>( k );
+        g.setColour( Seat[k].withAlpha( 0.06f ) );
+        g.fillRect( lane.getX(), y + 1.0f, lane.getWidth(), rowH - 2.0f );
+        g.setColour( Seat[k] );
+        g.drawText( seatName( k ), juce::Rectangle<float>( labels.getX(), y, labels.getWidth(), rowH ),
+                    juce::Justification::centredLeft );
+    }
+    for ( int n = 24; n <= 96; n += 12 )
+    {
+        const float x = xOf( static_cast<float>( n ) );
+        g.setColour( ui::Faint );
+        g.drawVerticalLine( juce::roundToInt( x ), lane.getY(), lane.getBottom() );
+        g.drawText( "C" + juce::String( n / 12 - 1 ),
+                    juce::Rectangle<float>( x - 14.0f, lane.getBottom() + 1.0f, 28.0f, 12.0f ),
+                    juce::Justification::centred );
+    }
+    for ( int i = 0; i < m_pic.m_count; ++i )
+    {
+        const int   k = juce::jlimit( 0, 3, m_pic.m_sound[i] );
+        const float gain = juce::jlimit( 0.0f, 1.0f, m_pic.m_gain[i] );
+        const float x = xOf( static_cast<float>( juce::jlimit( 24, 96, m_pic.m_note[i] ) ) ),
+                    y = lane.getY() + rowH * ( static_cast<float>( k ) + 0.5f ),
+                    rad = juce::jmin( 2.5f + 4.5f * gain, 0.45f * rowH );
+        g.setColour( Seat[k].withAlpha( 0.4f + 0.6f * gain ) );
+        if ( m_pic.m_source[i] == 2 )
+            g.drawEllipse( x - rad, y - rad, 2.0f * rad, 2.0f * rad, 1.8f );   // the second conductor: a ring
+        else
+            g.fillEllipse( x - rad, y - rad, 2.0f * rad, 2.0f * rad );   // the first: a dot
+    }
+    if ( !m_pic.m_on )
+    {
+        g.setColour( ui::Dim );
+        g.setFont( ui::body( 11.0f ) );
+        g.drawText( "Cast is off, or no guest: every note plays home's sound", lane.reduced( 6.0f, 2.0f ),
+                    juce::Justification::topRight );
+    }
+}
+
 void NoctuaryEditor::CoherenceView::paint( juce::Graphics &g )
 {
     const auto r = getLocalBounds();

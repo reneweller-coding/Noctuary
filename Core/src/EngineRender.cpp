@@ -284,6 +284,7 @@ void Engine::process( float *L, float *R, int n )
     stepModulation( static_cast<float>( n / m_sr ) );
     stepCast();   // a guest asked for takes its place where it is free (27.11.2026)
     readParams();
+    publishCastPicture();   // the Cast page's picture (27.11.2026)
     // Transpose glides: an octave in two seconds, whichever way, and stops exactly on the ratio.
     if ( m_transposeCur != m_transposeTarget )
     {

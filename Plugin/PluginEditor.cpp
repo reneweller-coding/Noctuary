@@ -506,6 +506,7 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
     m_spectrumView = std::make_unique<SpectrumView>( m_proc );
     m_tuningView = std::make_unique<TuningView>( m_proc );
     m_coherenceView = std::make_unique<CoherenceView>( m_proc );
+    m_castView = std::make_unique<CastView>( m_proc );
     m_stageView->m_onUndo = [this]( const juce::String &what ) { pushUndo( what ); };
     for ( juce::Component *c :
           { static_cast<juce::Component *>( m_scope.get() ), static_cast<juce::Component *>( m_filterView.get() ),
@@ -517,7 +518,8 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
             static_cast<juce::Component *>( m_stageView.get() ), static_cast<juce::Component *>( m_cosmosView.get() ),
             static_cast<juce::Component *>( m_envView.get() ), static_cast<juce::Component *>( m_spectrumView.get() ),
             static_cast<juce::Component *>( m_vectorView.get() ), static_cast<juce::Component *>( m_tuningView.get() ),
-            static_cast<juce::Component *>( m_coherenceView.get() ) } )
+            static_cast<juce::Component *>( m_coherenceView.get() ),
+            static_cast<juce::Component *>( m_castView.get() ) } )
         m_content.addAndMakeVisible( *c );
     if ( m_tabRows.size() > 5 && m_groups.size() > 6 )
     {
@@ -1852,8 +1854,10 @@ void NoctuaryEditor::buildPages()
         { "Near Layer", "WORLDS", one( "COSMOS", CosmosHue, { { "Near Source" }, { "Near Events" } }, { m_stageView.get() } ) },
         { "Brain", "CONDUCTOR", one( "CONDUCTOR", ConductorHue, { { "Cluster Brain" } }, { m_brainView.get() } ) },
         { "Autoplay", "CONDUCTOR",
-          one( "CONDUCTOR", ConductorHue, { { "Autoplay" }, { "Brain 2", "Cast" } },
+          one( "CONDUCTOR", ConductorHue, { { "Autoplay" }, { "Brain 2" } },
                { m_brainView3.get(), m_brainView2.get() } ) },
+        // the cast (27.11.2026): who plays what, beside its knobs
+        { "Cast", "CONDUCTOR", one( "CONDUCTOR", ConductorHue, { { "Cast" } }, { m_castView.get() } ) },
         { "Tuning", "CONDUCTOR",
           one( "CONDUCTOR", ConductorHue, { { "Coherence", "Clock" }, { "Tuning" } },
                { m_coherenceView.get(), m_tuningView.get() } ) },

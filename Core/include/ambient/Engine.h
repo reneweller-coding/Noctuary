@@ -221,6 +221,29 @@ public:
         b = m_castB;
         return m_castLive;
     }
+    /**
+     * @brief The cast as the panel's Cast page draws it (27.11.2026): this piece's two sounds, the presets in the
+     *        places, the piece's progress and form, and the conductors' notes that sound with the sound each plays.
+     */
+    struct CastPicture
+    {
+        static constexpr int MaxNotes = 16;   ///< notes it holds at most
+        bool  m_on = false;                   ///< the cast plays (Cast on and a guest present)
+        int   m_a = 0;                        ///< this piece's sound A (the first conductor's, or the low notes): 0 home
+        int   m_b = 0;                        ///< and B (the second's, or the high notes)
+        int   m_piece = 0;                    ///< the pieces the first conductor has played
+        int   m_grade = -1;                   ///< the piece's kind: 0 still, 1 field, 2 pendulum, 3 loop; -1 no frame
+        float m_phase = 0.0f;                 ///< how far through the piece, 0 .. 1
+        float m_arc = 0.0f;                   ///< its form's height there, 0 .. 1
+        int   m_preset[4] = { -1, -1, -1, -1 };   ///< per place 1 .. 3 the preset in it (index 0 unused), -1 none
+        int   m_count = 0;                        ///< notes below
+        int   m_note[MaxNotes] = {};              ///< the conductors' notes that sound, MIDI
+        int   m_sound[MaxNotes] = {};             ///< the sound each plays: 0 home, 1 .. 3 a place
+        int   m_source[MaxNotes] = {};            ///< its conductor, 1 or 2
+        float m_gain[MaxNotes] = {};              ///< its envelope, 0 .. 1
+    };
+    /** @brief The cast's picture as the last block left it (27.11.2026). Any thread. @return it */
+    CastPicture castPicture() const;
     /// @}
     /**
      * @brief The conductors alone -- no voices, no audio -- for `seconds` at `dt`, every event handed to
@@ -2292,6 +2315,14 @@ private:
     /** @var int m_castA
      *  @brief the piece's first sound (plan M2): 0 home, 1 .. 3 a guest */
     int         m_castA = 0, m_castB = 1;   ///< m_castB: the piece's second sound
+    std::atomic<int>   m_picHead{ 0 };       ///< castPicture(): A, B, the grade + 1 and the cast on, packed
+    std::atomic<int>   m_picPiece{ 0 };      ///< castPicture(): the piece
+    std::atomic<float> m_picPhase{ 0.0f };   ///< castPicture(): its phase
+    std::atomic<float> m_picArc{ 0.0f };     ///< castPicture(): its form's height
+    std::atomic<int>   m_picCount{ 0 };      ///< castPicture(): notes
+    std::atomic<std::uint32_t> m_picNotes[CastPicture::MaxNotes] = {};   ///< castPicture(): packed notes
+    /** @brief Publishes castPicture()'s values (audio thread, every block). */
+    void publishCastPicture();
     int         m_castPiece = -1;           ///< the first conductor's piece the cast was drawn for, -1 none yet
     bool        m_castLive = false;         ///< Cast on and a guest present: the cast plays this block
     bool        m_castOn = true;            ///< @brief cast_on

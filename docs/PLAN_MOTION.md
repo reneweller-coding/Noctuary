@@ -269,9 +269,12 @@ The cast, all three:
   after each journey step); the render app had no cast; a kept guest's level follows home now. Open: a guest's notes
   do not get home's modulation of the timbre (matrix, the jam's energy); a heavy guest's partial count raises the load.
 - Zodiacal: one guest could be loaded into two places; `--cast-only 40` shifted out of range; a reloaded journey
-  state lost its pool. Open: every change of a place reloads the whole corpus (up to four reloads in a row after a
-  step); guests are trimmed silently when home's palette is large (the render tool now counts them); a race on a
-  generation's data during a corpus fade (older than the cast).
+  state lost its pool. Every change of a place reloaded the whole corpus (up to four reloads in a row after a step):
+  fixed the same evening -- the loader keeps the corpus's parts (home's palette with its near colour, each guest) by
+  their keys and reads only what is new (selftest: a new guest reads its 4 clips, not home's 6 again); the host holds
+  one corpus's audio while guests are asked for, none otherwise. Open: guests are trimmed silently when home's palette
+  is large (the render tool now counts them); a race on a generation's data during a corpus fade (older than the
+  cast).
 
 The floor's Spread:
 - Noctuary: under Source "Lowest" or "Difference" the walk dipped the Foundation for nothing (the walk is Source
@@ -292,11 +295,33 @@ changes it moves by a fourth or fifth most often (0.17 of the moves, a quarter o
 minor thirds next (0.07 .. 0.08 each), by a tritone almost never. Spread at 0.6 puts the fifth about 8 dB and the
 octave about 11 dB under the root in the mean.
 
+The two click candidates in the listening files (27.11.2026, evening): Noctuary's "05 Dream Depth Journey (bassgang)"
+at 3:50 is a guest's Wood strike -- Undertow Drift (Strike Wood, 28 % of its notes) played a conductor's note there;
+the same render with Cast off has the note and no tick, Undertow Drift alone ticks on its own notes, and with its
+Strike at 0 the tick is gone: a knock of about 10 ms, 15 to 20 dB under the music, the preset's design. Zodiacal's
+"02 Choir Psalm (boden)" at 2:35 is one sample 0.005 off its neighbours (-46 dBFS) in both channels, 2 dB over the
+highs around it, and the levelled FLAC does not trip the finder: inaudible, left. Empyrean's full selftest ran on the
+committed state the same evening: 128 of 128.
+
+### Done the same evening (27.11.2026, the user: "unbedingt die Besetzungs-Seite")
+
+- **Near events for Empyrean** -- Noctuary's Near.h (a copy, the step always free) as voices of their own (source 6)
+  with the figures' envelope and sound knobs: a Phrase slides and bends (its glide as a bend that ends on the meri)
+  and comes from the horizon and goes back (Approach moves the voice's plane), a Sequence's gate is a share of Figure
+  Release and its bloom brightens; the conductors hold their onsets under a Phrase and their root under a Sequence.
+  Nine knobs on the Figures page (near_kind ... near_scatter), off by default and in no preset yet. Selftest 129.
+- **A Cast page in all three panels**: home and its three guests in four places with their presets' names, this
+  piece's A and B outlined (conductor 1 / low notes, conductor 2 / high notes), the piece's number, kind and progress
+  with its form drawn as it unfolds, and the conductors' notes that sound, each in the row of the sound it plays,
+  along the keyboard (dot: conductor 1, ring: conductor 2). The engines publish it per block (castPicture(), relaxed
+  atomics). Noctuary: page "Cast" under CONDUCTOR (the Cast section moved there from Autoplay); Empyrean: page "Cast"
+  in Harmony (the Cast group left the Figures page, the near events took its place; Form, Answer, Pace and Spread
+  with it); Zodiacal: a big page "Cast" beside the map (the Cast group left the Harmony page).
+
 ### Not today
 
 - A bed of field recordings under the synths (Nacreous' field engine) -- the largest piece, and a matter of taste.
-- Near events for Empyrean (waits for the user's verdict on Zodiacal's hoerprobe2611).
-- A page of its own for the cast in the panels (the knobs are reachable; no picture of who plays what yet).
+- Near events in Empyrean's bank (none has them; after listening).
 - The banks: every level moves again -> re-measure (Noctuary ~8 h CPU, Zodiacal ~5 h and Empyrean ~11 h GPU), only
   on the user's word.
 

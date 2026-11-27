@@ -2212,6 +2212,36 @@ private:
     };
     std::unique_ptr<CoherenceView> m_coherenceView;   ///< the Coherence + Clock tab's display
     /**
+     * @brief The Cast page's display (27.11.2026, docs/PLAN_MOTION.md): who plays what. Home and up to three guests in
+     *        four places, this piece's two sounds (A: the first conductor's or the low notes, B: the second's or the
+     *        high ones) marked; the piece's progress with its form drawn as it unfolds; and the conductors' notes
+     *        that sound, each in the row of the sound it plays, along the keyboard.
+     */
+    struct CastView : juce::Component, juce::Timer
+    {
+        /**
+         * @brief Catches no clicks and ticks at 10 Hz.
+         * @param[in,out] p  the processor
+         */
+        explicit CastView( NoctuaryProcessor &p ) : m_proc( p )
+        {
+            setInterceptsMouseClicks( false, false );
+            startTimerHz( 10 );
+        }
+        /**
+         * @brief The places, the piece, the notes.
+         * @param[in,out] g  the graphics
+         */
+        void paint( juce::Graphics & ) override;
+        /** @brief Reads the engine's picture while on screen, follows the piece's form, repaints. */
+        void timerCallback() override;
+        NoctuaryProcessor               &m_proc;            ///< the processor
+        ambient::Engine::CastPicture     m_pic;             ///< the engine's picture, as last read
+        int                              m_formPiece = -1;  ///< the piece m_form was drawn for
+        std::vector<juce::Point<float>>  m_form;            ///< the form so far: (phase, height)
+    };
+    std::unique_ptr<CastView> m_castView;   ///< the Cast tab's display
+    /**
      * @brief The Cosmos return's spectrum: what the shifter, the resonator, the vowel and the nebula are
      * handing back, on a log-frequency axis, smoothed the way a meter falls.
      */

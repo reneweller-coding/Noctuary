@@ -2,6 +2,11 @@
 
 ## 2.6.0 (16.10.2026, not released)
 
+**The Cast page** (27.11.2026, evening). Under CONDUCTOR a page of its own for the cast: its knobs (moved there from
+Autoplay) and a picture of who plays what -- home and its three guests by name, this piece's sounds A (the first
+conductor's, or the low notes) and B (the second's, or the high notes), the piece's number, kind and progress with its
+form as it unfolds, and the conductors' notes that sound, each in the row of the sound it plays, along the keyboard.
+
 **After the reviews** (27.11.2026, docs/PLAN_MOTION.md M16). The listener's knobs -- Cast, Per Piece, Registers,
 Guest Level, Vary, Form, Answer, Pace, Spread, Bass Move -- are no preset's: a preset change, a journey's step, the
 preset map and Morph leave them as they stand (every step had set them back to their defaults, so Cast switched off came
