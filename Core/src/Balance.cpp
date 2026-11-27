@@ -339,7 +339,23 @@ void FloorMatch::solve( double &x, double &y ) const
     const double r1 = d * R - m_avgRest[0], r2 = b * R - m_avgRest[1];
     // The whole's sub share at d and its bass share at b, with x and y the voices' power gains:
     //   x (As - d At) + y (Bs - d Bt) = d R - Rs,   x (Ab - b At) + y (Bb - b Bt) = b R - Rb.
-    const double *A = m_avgVoice[0], *B = m_avgVoice[1];
+    // Each voice's power, all of it in the two bands (27.11.2026). The meters are crossovers: they share a broad
+    // signal out between the bands, but a single tone inside a band an octave wide they read low -- the bass voice at
+    // 92 Hz at 55 hundredths of its power, the Foundation at 46 Hz at 47. So the floor was raised until it held two
+    // thirds of the whole where its aims ask for under four tenths (measured: the bass band at -2.5 dB of the whole
+    // for an aim of -5.2, and one low tone holding 66 % of the power against 14 % in 23 reference pieces). What the
+    // meters read is kept as the split between the bands and scaled to the voice's whole.
+    double An[3], Bn[3];
+    auto   whole = []( const double *V, double *o ) {
+        const double in = V[0] + V[1];
+        const double k = in > 1e-30 ? V[2] / in : 1.0;
+        o[0] = V[0] * k;
+        o[1] = V[1] * k;
+        o[2] = V[2];
+    };
+    whole( m_avgVoice[0], An );
+    whole( m_avgVoice[1], Bn );
+    const double *A = An, *B = Bn;
     const bool    haveA = A[2] > 1e-14, haveB = B[2] > 1e-14;
     // A voice alone serves the band it mostly fills; none at all where the rest holds that band already.
     auto alone = [&]( const double *V ) {

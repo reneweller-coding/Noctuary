@@ -2,6 +2,9 @@
 
 ## 2.6.0 (16.10.2026, not released)
 
+**The floor counts its own voices at their whole power** (27.11.2026). FloorMatch read its two voices through crossover
+meters that under-read a single tone inside a band, and so stood about 5 dB over its own aims; every preset's level moves.
+
 **Motion: form, variety, answer, pace** (27.11.2026, docs/PLAN_MOTION.md M4, M6, M7). Form (0.5, with the
 conductor's knobs): a piece sets out, rises and recedes -- at its edges its notes start up to 30 % darker and up to a
 fifth of the planes farther back, at its height as the preset has them, and the conductors thin out and gather along
