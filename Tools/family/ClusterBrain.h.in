@@ -2536,7 +2536,10 @@ public:
             // last bit of its random stream.
             const float chance = moveChanceOf( p );
             const float u = m_rng.uniform();
-            if ( anchorNote < 0 && chance > 0.0f && ( u < chance || m_rootAge > 3.0 * p.m_rootEvery ) )
+            // Under the frame the root moves where a piece ends and nowhere else (27.11.2026): no piece in Rene's 56
+            // albums modulates, and from piece to piece the centre moved 85 times in a hundred.
+            const bool ask = framePieces( p ) ? m_frame.m_pieceDue : ( u < chance || m_rootAge > 3.0 * p.m_rootEvery );
+            if ( anchorNote < 0 && chance > 0.0f && ask )
             {
                 const int was = m_root;
                 if ( !m_rootHold ) wanderRoot( low, high, freqOf, p );
@@ -2901,8 +2904,8 @@ private:
         {   // as in Free mode: the dice, or twelve minutes (R6.1), and the draw made either way
             const float chance = moveChanceOf( p );
             const float u = m_rng.uniform();
-            if ( m_settled && !m_rootHold && chance > 0.0f && ( u < chance || m_rootAge > 3.0 * p.m_rootEvery ) )
-                wanderRoot( low, high, freqOf, p );
+            const bool  ask = framePieces( p ) ? m_frame.m_pieceDue : ( u < chance || m_rootAge > 3.0 * p.m_rootEvery );
+            if ( m_settled && !m_rootHold && chance > 0.0f && ask ) wanderRoot( low, high, freqOf, p );
         }
 
         int        moving = oldest, arriving = -1;
@@ -3375,7 +3378,21 @@ private:
                 uint32_t have = 0;
                 for ( int i = 0; i < n; ++i ) have |= 1u << framePc( heard[i], freqOf );
                 for ( int i = 0; i < m_otherCount; ++i ) have |= 1u << framePcOfHz( m_otherHz[i], freqOf );
-                w *= ( ( have >> rel ) & 1u ) != 0u ? 1.0f - 0.75f * k : 1.0f + 5.0f * k;
+                // The chord's third five times as welcome as its other tones, unless the Thirds knob avoids them (27.11.2026): over the bass a third sounded 17 % of
+                // the time, against 63 % in the 407 pieces Rene measured -- with two or three voices the ninth, the
+                // seventh and the third were equally welcome, and the third came last. A colour tone (a dark piece's
+                // minor ninth) is let in, not asked for.
+                const int  fromRoot = ( rel - m_frame.m_root + 12 ) % 12;
+                const bool third = ( ( m_frame.m_chord >> rel ) & 1u ) != 0u &&
+                                   ( rel == 3 || rel == 4 || fromRoot == 3 || fromRoot == 4 );
+                const bool colour = ( ( m_frame.m_chord >> rel ) & 1u ) == 0u;
+                w *= ( ( have >> rel ) & 1u ) != 0u ? 1.0f - 0.75f * k
+                     : colour                       ? 1.0f + 2.0f * k
+                                                    : ( 1.0f + 5.0f * k ) *
+                                                          ( third ? 1.0f + 4.0f * k *
+                                                                            clampv( 1.0f + ( p.m_thirds < -0.3f ? p.m_thirds : 0.0f ),
+                                                                                    0.0f, 1.0f )
+                                                                  : 1.0f );
             }
             // By the pitches the tuning plays (keys that snap to a scale can stand five apart and sound a third), against
             // both conductors. A second or a third whose lower note is under 200 Hz is mud, whichever of the two is the
@@ -3396,6 +3413,16 @@ private:
                 if ( lower < FrameBassHz ) return true;
                 return st <= 2.5 && lower < FrameSecondHz;
             };
+            // The lowest voice on the centre or its fifth (27.11.2026): with two voices the third went under the root --
+            // E major over G sharp, the bass a third and the third over the bass gone. Rene's measured pieces stand on
+            // the root (53 %) or the fifth (14 %); a tone of the chord that would be the lowest is let in at a tenth.
+            if ( rel != 0 && rel != 7 && hz >= FrameBassHz )
+            {
+                bool lowest = true;
+                for ( int i = 0; i < n && lowest; ++i ) lowest = freqOf( heard[i] ) > hz * 1.01;
+                for ( int i = 0; i < m_otherCount && lowest; ++i ) lowest = m_otherHz[i] > hz * 1.01;
+                if ( lowest ) w *= 1.0f - 0.9f * k;
+            }
             bool rub = false;
             for ( int i = 0; i < n && !rub; ++i ) rub = rubs( freqOf( heard[i] ) );
             for ( int i = 0; i < m_otherCount && !rub; ++i ) rub = rubs( m_otherHz[i] );
@@ -4102,8 +4129,11 @@ private:
                     ? clampv( m_age / std::max( 60.0, static_cast<double>( p.m_homeTime ) * 60.0 ), 0.0, 1.0 )
                     : 0.0;
             const bool goingHome = p.m_home > 0.0f && m_root != m_homeRoot && ripeNow > 0.55;
-            if ( m_rootAge < p.m_rootEvery && !goingHome ) return;
+            // Under the frame a piece's end is the floor (27.11.2026): its length is drawn from the measured pieces,
+            // three minutes at the shortest.
+            if ( m_rootAge < p.m_rootEvery && !goingHome && !framePieces( p ) ) return;
         }
+        m_rootAsked = true;   // a piece's end has its answer, a move or none (27.11.2026)
         const float  keyAmount = p.m_key;
         const double target = drawRootTarget( p.m_rootTargets );
         const double rootFreq = freqOf( m_root );
@@ -4213,7 +4243,9 @@ private:
                     ? clampv( m_age / std::max( 60.0, static_cast<double>( p.m_homeTime ) * 60.0 ), 0.0, 1.0 )
                     : 0.0;
             const bool restingAtHome = p.m_home > 0.0f && m_root == m_homeRoot && ripeNow > 0.55;
-            if ( ( bestScore >= 3.5 && ( m_rootAge < 3.0 * p.m_rootEvery || restingAtHome ) ) || best == m_root )
+            const bool pieceEnds = framePieces( p ) && m_frame.m_pieceDue;   // asks as the twelve-minute bound does
+            if ( ( bestScore >= 3.5 && ( ( m_rootAge < 3.0 * p.m_rootEvery && !pieceEnds ) || restingAtHome ) ) ||
+                 best == m_root )
                 return;
         }
         ++m_rootMoves;
@@ -4974,7 +5006,18 @@ private:
         int         m_serial = 0;          ///< counts the chords, so that a follower notices a change
         int         m_away = 0;            ///< chords since the last one on the centre's own degree
         int         m_mood = 0;            ///< -1 dark, 0 neither, 1 bright: the scale above the centre
-        bool        m_pendulum = false;    ///< this centre swings between two chords
+        bool        m_pendulum = false;    ///< this centre swings between two chords (unused since the pieces)
+        int         m_grade = 2;           ///< the piece's way of moving (27.11.2026): PieceStill .. PieceLoop
+        double      m_pieceLeft = 0.0;     ///< seconds the piece still has
+        bool        m_pieceDue = false;    ///< the piece is over: the root is asked to move
+        double      m_dueFor = 0.0;        ///< seconds it has been over
+        uint16_t    m_loop[4] = {};        ///< a pendulum's or a loop's chords as they were first drawn
+        int         m_loopRoot[4] = {};    ///< their roots, semitones above the centre
+        int         m_loopLen = 0;         ///< how many (2 a pendulum, 3 or 4 a loop)
+        int         m_loopFill = 0;        ///< how many are drawn yet
+        int         m_loopPos = 0;         ///< the next to play once all are drawn
+        uint16_t    m_colour = 0;          ///< a tone allowed beside the chord: a dark piece's minor ninth over the pedal
+        float       m_thirds = 0.0f;       ///< the Thirds knob, for the chords' kinds (frameChordWeight())
         int         m_root = 0;            ///< the chord in force's root, semitones above the centre (26.11.2026)
     };
     /** @brief One kind of chord the frame may use: its tones above its own root, and how welcome it is per mood. */
@@ -4989,6 +5032,10 @@ private:
     static constexpr double FrameSubHz = 100.0;    ///< under it the frame lets the centre alone sound, one voice
     static constexpr double FrameBassHz = 200.0;   ///< under it the centre and its fifth or octave, two voices at most
     static constexpr double FrameSecondHz = 1046.5;   ///< C6: under it no second stands close (27.11.2026)
+    static constexpr int    PieceStill = 0;       ///< a piece on one chord: only the voicing breathes
+    static constexpr int    PieceField = 1;       ///< a piece on the mode's tones, coming and going one by one
+    static constexpr int    PiecePendulum = 2;    ///< a piece swinging between two chords
+    static constexpr int    PieceLoop = 3;        ///< a piece going round three or four chords
 
     /**
      * @brief The kinds of chord the frame uses: sus2, sus4, add9, minor add9, maj7, maj9, m7, m9, 6/9, 7sus4, two
@@ -5001,8 +5048,8 @@ private:
     static const FrameKind &frameKind( int i )
     {
         static const FrameKind kinds[FrameKinds] = {
-            { 0x085, 0.7f, 0.8f, 0.8f },   // sus2        0 2 7
-            { 0x0A1, 0.8f, 0.7f, 0.6f },   // sus4        0 5 7
+            { 0x085, 0.25f, 0.3f, 0.3f },   // sus2        0 2 7 (0.7 .. 0.8 until 27.11.2026: a third of the time sus2)
+            { 0x0A1, 0.4f, 0.35f, 0.3f },   // sus4        0 5 7
             { 0x095, 0.2f, 0.9f, 1.4f },   // add9        0 2 4 7
             { 0x08D, 1.4f, 1.2f, 0.4f },   // minor add9  0 2 3 7
             { 0x891, 0.3f, 0.9f, 1.3f },   // maj7        0 4 7 11
@@ -5010,13 +5057,13 @@ private:
             { 0x489, 1.1f, 1.2f, 0.7f },   // m7          0 3 7 10
             { 0x48D, 1.2f, 1.3f, 0.7f },   // m9          0 2 3 7 10
             { 0x295, 0.1f, 0.6f, 0.9f },   // 6/9         0 2 4 7 9
-            { 0x4A1, 0.6f, 0.7f, 0.5f },   // 7sus4       0 5 7 10
-            { 0x421, 0.6f, 0.5f, 0.3f },   // quartal     0 5 10
+            { 0x4A1, 0.4f, 0.45f, 0.35f },   // 7sus4       0 5 7 10
+            { 0x421, 0.4f, 0.35f, 0.2f },   // quartal     0 5 10
             { 0x429, 0.5f, 0.5f, 0.3f },   // quartal     0 3 5 10
-            { 0x285, 0.3f, 0.4f, 0.4f },   // fifths      0 2 7 9 (C G D A)
+            { 0x285, 0.2f, 0.3f, 0.3f },   // fifths      0 2 7 9 (C G D A)
             { 0x8D1, 0.0f, 0.2f, 0.7f },   // maj7#11     0 4 6 7 11
             { 0x189, 1.0f, 0.3f, 0.0f },   // m(b6)       0 3 7 8
-            { 0x081, 0.5f, 0.2f, 0.1f },   // fifth       0 7
+            { 0x081, 0.35f, 0.15f, 0.1f },   // fifth       0 7
             { 0x083, 0.5f, 0.0f, 0.0f },   // fifth, b9   0 1 7
             { 0x491, 0.2f, 0.9f, 1.1f },   // 4:5:6:7     0 4 7 10, only where the seventh is the harmonic one
             { 0x495, 0.2f, 0.8f, 1.0f },   // 4:5:6:7:9   0 2 4 7 10, likewise
@@ -5106,7 +5153,7 @@ private:
         if ( hz < FrameBassHz )
             return rel == 0 || ( rel == 7 && ( ( ( chord >> 7 ) & 1u ) != 0u ||
                                                ( ( chord >> 6 ) & 1u ) + ( ( chord >> 8 ) & 1u ) == 0u ) );
-        return ( ( chord >> clampv( rel, 0, 11 ) ) & 1u ) != 0u;
+        return ( ( ( chord | m_frame.m_colour ) >> clampv( rel, 0, 11 ) ) & 1u ) != 0u;
     }
     /**
      * @brief How strongly consonance and harmonicity still pull toward the root's octaves: 1 without a frame, a
@@ -5181,7 +5228,14 @@ private:
         if ( kind >= 17 && 1000.0f + m_frame.m_dev[( root + 10 ) % 12] - m_frame.m_dev[root] > 985.0f ) return 0.0f;
         if ( ( out & 2u ) != 0u && m_frame.m_mood >= 0 )
             return 0.0f;   // a minor ninth over the pedal: dark scales only
-        return m_frame.m_mood < 0 ? k.m_dark : ( m_frame.m_mood > 0 ? k.m_bright : k.m_plain );
+        // The Thirds knob chooses the kinds too (27.11.2026): a preset that avoids thirds -- four in ten of the library,
+        // as a third of Rene's measured pieces have none -- is given the open chords, one that seeks them the chords
+        // with a third. The frame had drawn a third for such a preset and the voicing had left it out: the chord had
+        // one 70 % of the time, the music 17 %.
+        const bool  third = ( ( k.m_bits >> 3 ) & 1u ) != 0u || ( ( k.m_bits >> 4 ) & 1u ) != 0u;
+        const float t = m_frame.m_thirds < -0.3f ? m_frame.m_thirds : std::max( 0.0f, m_frame.m_thirds );   // a little is none
+        const float byThirds = third ? clampv( 1.0f + t, 0.1f, 1.6f ) : clampv( 1.0f - 0.8f * t, 0.2f, 1.8f );
+        return byThirds * ( m_frame.m_mood < 0 ? k.m_dark : ( m_frame.m_mood > 0 ? k.m_bright : k.m_plain ) );
     }
     /**
      * @brief The frame's next chord. The first on a centre stands on the centre's own degree. After it: one or two
@@ -5377,6 +5431,7 @@ private:
             if ( changed ) retireOutOfFrame( p, freqOf );
             return;
         }
+        m_frame.m_thirds = p.m_thirds;
         if ( m_root != m_frame.m_centre || p.m_scale != m_frame.m_scaleOf )
         {
             m_frame.m_centre = m_root;
@@ -5396,7 +5451,9 @@ private:
                     0x5AB,   // Phrygian    0 1 3 5 7 8 10
                     0x5AD,   // Aeolian, for the dark draw
                 };
-                static const float weights[7] = { 0.3f, 0.2f, 0.25f, 0.15f, 0.1f, 0.0f, 0.0f };
+                // Mixolydian most, Lydian least (27.11.2026): Mixolydian is the mode of Eno's list that comes back most,
+                // Lydian is in none of the pieces Rene's paper names; minor and major about even, as in its albums.
+                static const float weights[7] = { 0.15f, 0.25f, 0.1f, 0.2f, 0.3f, 0.0f, 0.0f };
                 int                pick = 0;
                 if ( p.m_seconds > 0.25f )
                     pick = m_frameRng.uniform() < 0.5f ? 5 : 6;
@@ -5416,28 +5473,142 @@ private:
             // sixth and no major one (Aeolian), or a preset that seeks seconds; bright: a major third alone.
             m_frame.m_mood = ( b2 || ( m3 && !M3 && b6 && !M6 ) || p.m_seconds > 0.25f ) ? -1 : ( M3 && !m3 ? 1 : 0 );
             m_frame.m_prev[0] = m_frame.m_prev[1] = m_frame.m_prev[2] = 0;
-            m_frame.m_pendulum = m_frameRng.uniform() < 0.3f;
+            m_frame.m_pendulum = false;
             m_frame.m_chord = 0;
             m_frame.m_away = 0;
-            int            r = 0;
-            const uint16_t opening = ( sc & 1u ) != 0u && bitsOf( sc ) >= 3 ? nextFrameChord( true, r ) : 0;
-            m_frame.m_on = opening != 0u;
+            m_frame.m_on = ( sc & 1u ) != 0u && bitsOf( sc ) >= 3;
             if ( !m_frame.m_on ) return;
-            setFrameChord( opening, r, p );
-            retireOutOfFrame( p, freqOf );
+            beginPiece( true, p, freqOf );
             return;
         }
         if ( !m_frame.m_on ) return;
+        // The piece's clock (27.11.2026): when it runs out the root is asked to move (see the dice in update()); once
+        // it has answered -- or could not, held or under its floor -- and the centre stayed, a new piece begins on it.
+        m_frame.m_pieceLeft -= dt;
+        if ( m_frame.m_pieceLeft <= 0.0 && !m_frame.m_pieceDue )
+        {
+            // the measured albums kept the centre from one piece to the next 15 times in a hundred
+            if ( m_frameRng.uniform() < 0.15f )
+            {
+                beginPiece( false, p, freqOf );
+                return;
+            }
+            m_frame.m_pieceDue = true;
+            m_frame.m_dueFor = 0.0;
+            m_rootAsked = false;
+        }
+        if ( m_frame.m_pieceDue )
+        {
+            m_frame.m_dueFor += dt;
+            const double wait = std::max( 60.0, 2.0 * tickSeconds( p ) );   // two decisions to answer in
+            // asked and answered (a root on its way, a changeover running, opens the next piece itself), or no answer
+            if ( ( m_rootAsked && m_pivotLeft <= 0.0 ) || m_frame.m_dueFor > wait )
+            {
+                beginPiece( false, p, freqOf );
+                return;
+            }
+        }
         m_frame.m_left -= dt;
         if ( m_frame.m_left > 0.0 || m_pivotLeft > 0.0 ) return;
-        int            r = 0;
-        const uint16_t next = nextFrameChord( false, r );
+        int      r = 0;
+        uint16_t next = 0;
+        if ( m_frame.m_grade >= PiecePendulum && m_frame.m_loopFill >= m_frame.m_loopLen && m_frame.m_loopLen > 0 )
+        {   // the pendulum or the loop, round again
+            const int i = m_frame.m_loopPos++ % m_frame.m_loopLen;
+            next = m_frame.m_loop[i];
+            r = m_frame.m_loopRoot[i];
+        }
+        else
+        {
+            next = nextFrameChord( false, r );
+            if ( next != 0u && m_frame.m_grade >= PiecePendulum && m_frame.m_loopFill < m_frame.m_loopLen )
+            {
+                m_frame.m_loop[m_frame.m_loopFill] = next;
+                m_frame.m_loopRoot[m_frame.m_loopFill] = r;
+                ++m_frame.m_loopFill;
+            }
+        }
         if ( next == 0u )
         {
             m_frame.m_left = 10.0;
             return;
         }
         setFrameChord( next, r, p );
+        if ( m_frame.m_grade <= PieceField ) m_frame.m_left = 1.0e9;
+        retireOutOfFrame( p, freqOf );
+    }
+    /**
+     * @brief Whether the frame plays pieces: it is in force and leads (the follower takes the leader's).
+     * @param[in] p  the knobs
+     * @return true when the root moves only where a piece ends
+     */
+    bool framePieces( const BrainParams &p ) const
+    {
+        return m_frame.m_on && p.m_frame > 0.0f && m_frameLeader == nullptr;
+    }
+    /**
+     * @brief A piece begins (27.11.2026, Rene's "Harmonik im (Dark) Ambient", measured on 56 albums whose pieces run
+     *        into each other): its length drawn from theirs (a median of seven minutes, a quarter under five, a tenth
+     *        over seventeen), its way of moving from theirs (a fifth stood still, a quarter moved little, the rest
+     *        swung or went round) -- still on one chord, a field of the mode's tones (no leading note, no minor
+     *        second over the pedal), a pendulum of two chords, a loop of three or four -- and in a dark piece whose
+     *        scale has it, one time in two, the minor ninth over the pedal as a colour.
+     * @param[in] opening  a new centre (its first chord on the centre's degree), or a new piece on the same one
+     * @param[in] p        the knobs
+     * @param[in] freqOf   frequency of a MIDI note in the engine's current scale
+     * @tparam FreqFn  callable `double(int note)`
+     */
+    template <class FreqFnT>
+    void beginPiece( bool opening, const BrainParams &p, FreqFnT &&freqOf )
+    {
+        static const double at[7] = { 0.0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0 };
+        static const double len[7] = { 180.0, 216.0, 312.0, 426.0, 660.0, 1026.0, 1320.0 };
+        const double        u = static_cast<double>( m_frameRng.uniform() );
+        int                 i = 1;
+        while ( i < 6 && u > at[i] ) ++i;
+        m_frame.m_pieceLeft = len[i - 1] + ( len[i] - len[i - 1] ) * ( u - at[i - 1] ) / ( at[i] - at[i - 1] );
+        m_frame.m_pieceDue = false;
+        m_frame.m_dueFor = 0.0;
+        m_rootAsked = false;
+        const float g = m_frameRng.uniform();
+        m_frame.m_grade = g < 0.2f ? PieceStill : g < 0.45f ? PieceField : g < 0.75f ? PiecePendulum : PieceLoop;
+        m_frame.m_loopLen =
+            m_frame.m_grade == PiecePendulum ? 2 : m_frame.m_grade == PieceLoop ? 3 + static_cast<int>( m_frameRng.below( 2 ) ) : 0;
+        m_frame.m_loopFill = 0;
+        m_frame.m_loopPos = 0;
+        m_frame.m_colour = 0;
+        if ( m_frame.m_mood < 0 && ( ( m_frame.m_scale >> 1 ) & 1u ) != 0u && m_frameRng.uniform() < 0.5f )
+            m_frame.m_colour = 2u;
+        int      r = 0;
+        uint16_t chord = 0;
+        if ( m_frame.m_grade == PieceField )
+        {
+            chord = static_cast<uint16_t>( ( m_frame.m_scale & ~( ( 1u << 11 ) | ( 1u << 1 ) ) ) | 1u );
+            if ( bitsOf( chord ) < 3 ) chord = 0;
+        }
+        else if ( opening || m_frame.m_chord == 0u )
+            chord = nextFrameChord( true, r );
+        else if ( m_frame.m_grade >= PiecePendulum )
+        {   // a new pendulum or loop sets out from the chord that stands
+            chord = m_frame.m_chord;
+            r = m_frame.m_root;
+        }
+        else
+            chord = nextFrameChord( false, r );   // still: a new chord marks the new piece, then stands
+        if ( chord == 0u ) chord = nextFrameChord( true, r );
+        if ( chord == 0u )
+        {
+            m_frame.m_left = 10.0;
+            return;
+        }
+        if ( m_frame.m_grade >= PiecePendulum )
+        {
+            m_frame.m_loop[0] = chord;
+            m_frame.m_loopRoot[0] = r;
+            m_frame.m_loopFill = 1;
+        }
+        setFrameChord( chord, r, p );   // the same chord again too: its dwell starts afresh
+        if ( m_frame.m_grade <= PieceField ) m_frame.m_left = 1.0e9;
         retireOutOfFrame( p, freqOf );
     }
 
@@ -5498,6 +5669,7 @@ private:
     int    m_homeRoot = 48;   ///< the root the night began on
     double m_age = 0.0;       ///< seconds since the conductor was reset
     double m_rootAge = 0.0;   ///< seconds since the root last moved
+    bool   m_rootAsked = false;   ///< wanderRoot() got past its floor since the piece ended (27.11.2026)
     /** @brief The changeover's destination root, and the root it leaves. */
     int    m_pivotTo = -1,
            m_pivotOld = -1;     ///< the changeover's destination root and the root it leaves; -1 when none is running

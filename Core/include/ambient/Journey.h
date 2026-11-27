@@ -295,14 +295,16 @@ inline Journey journeyPassingOver( const Journey &j, const std::vector<std::stri
 }
 
 /**
- * @brief The key a journey's step comes in (27.11.2026): the key of the step before it, or a fifth or a fourth from it,
- *        whichever lies nearest the preset's own (the same key first, then the fifth) -- a preset moves by a whole
- *        tone at most and the music by a related key at most.
+ * @brief The key a journey's step comes in (27.11.2026): the preset's own, unless it lies a semitone or a tritone from
+ *        the key of the step before -- then the nearest key that does not, the same key before the whole tone and the
+ *        fifth before the fourth. A preset moves by a semitone at most.
  *
- * The library's presets stand in all twelve keys, and a journey drawn from the map walks them as they come: Dream
- * Depth's went G, D sharp, D, D, G, E, E, A, A sharp, A, D, C sharp, four of its twelve steps a semitone. For the length
- * of a crossfade both presets sound, and two keys a semitone apart rub everywhere (Rene: "kein mir bekannter Akkord
- * ... sehr viele Sekunden"). The register a preset plays in stays its own; only the key moves.
+ * Rene's 56 measured albums run their pieces into each other, and from piece to piece the centre goes anywhere: the
+ * same 15 %, a semitone 13, a whole tone 15, a third 31, a fourth or fifth 18, a tritone 7 of a hundred. A journey
+ * crossfades where an album mostly lets one piece thin out before the next, and for its length both presets sound;
+ * the semitone and the tritone share the fewest tones, and Dream Depth's journey, which went G, D sharp, D, D, G, E,
+ * E, A, A sharp, A, D, C sharp, rubbed at those steps (Rene: "kein mir bekannter Akkord ... sehr viele Sekunden"). The
+ * register a preset plays in stays its own; only the key moves.
  * @param[in] from  the key of the step before, 0 .. 11 (C .. B)
  * @param[in] own   the preset's own key, 0 .. 11
  * @return the key to play the preset in, 0 .. 11
@@ -311,18 +313,10 @@ inline int journeyKey( int from, int own )
 {
     from = ( ( from % 12 ) + 12 ) % 12;
     own = ( ( own % 12 ) + 12 ) % 12;
-    int best = from, bestDist = 99;
-    for ( int step : { 0, 7, 5 } )
-    {
-        const int key = ( from + step ) % 12;
-        const int d = std::min( std::abs( key - own ), 12 - std::abs( key - own ) );
-        if ( d < bestDist )
-        {
-            bestDist = d;
-            best = key;
-        }
-    }
-    return best;
+    const int d = ( own - from + 12 ) % 12;
+    if ( d == 1 || d == 11 ) return from;            // a semitone: the same key
+    if ( d == 6 ) return ( from + 7 ) % 12;          // a tritone: the fifth
+    return own;
 }
 
 /**

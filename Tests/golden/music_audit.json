@@ -210,35 +210,35 @@
  ],
  "totals": {
   "presets": 200,
-  "ons": 13979,
-  "notes": 13229,
-  "restrike": 11,
+  "ons": 11641,
+  "notes": 10903,
+  "restrike": 6,
   "doubling": 0,
-  "short": 54,
+  "short": 45,
   "self_unison": 0,
-  "own_rub": 0.0016219109110753517,
-  "cross_rub": 0.005537727123347078,
-  "changes_per_hour": 69.895,
+  "own_rub": 0.0014942576682684242,
+  "cross_rub": 0.006464470562194163,
+  "changes_per_hour": 58.205,
   "silence_s": 0.0,
   "one_note": 2,
   "mute": 0
  },
  "bands": {
   "ons": [
-   11882.15,
-   16075.85
+   9894.85,
+   13387.15
   ],
   "notes": [
-   11244.65,
-   15213.35
+   9267.55,
+   12538.45
   ],
   "changes_per_hour": [
-   59.4107,
-   80.3792
+   49.4742,
+   66.9357
   ],
   "restrike": [
    0,
-   26
+   21
   ],
   "doubling": [
    0,
@@ -246,7 +246,7 @@
   ],
   "short": [
    0,
-   94
+   85
   ],
   "self_unison": [
    0,
@@ -254,11 +254,11 @@
   ],
   "own_rub": [
    0,
-   0.0046
+   0.0045
   ],
   "cross_rub": [
    0,
-   0.0155
+   0.0165
   ],
   "silence_s": [
    0,

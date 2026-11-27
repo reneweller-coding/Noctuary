@@ -34,13 +34,34 @@ in their own keys, and Dream Depth's went G, D sharp, D, D, G, E, E, A, A sharp,
 semitone. For the length of each crossfade both presets sounded, and the arriving one took the leaving chord over by
 its keys, which its own tuning played elsewhere: Mirage Descent's C4 D4 G4 F5 G5 became B3 F sharp 4 B flat 4 E flat 5
 F sharp 5 in Trance Descent's just minor on D sharp, under the leaving C4 D4 G4 F5 G5, for 57 seconds. Now a step comes
-in the key of the one before it or a fifth or a fourth from it, whichever lies nearest the preset's own (a whole tone at
-most; the register stays the preset's; the first step and one skipped to keep their own key) -- Trance Descent plays on
-D. While the two sound together the arriving conductors place no close second against the leaving engine's notes, and
+in its own key unless that lies a semitone or a tritone from the step before, and then a semitone away (the same key or
+the fifth; the register stays the preset's; the first step and one skipped to keep their own key) -- Trance Descent
+keeps its D sharp, a third from G; Threnody Current, D after it, plays on D sharp. Rene's measured albums, whose pieces run into each other, move anywhere from piece to
+piece (the same 15 %, thirds 31, fourths and fifths 18, a whole tone 15, a semitone 13, a tritone 7 of a hundred); the
+semitone and the tritone share the fewest tones while a crossfade lets both presets sound. While the two sound together the arriving conductors place no close second against the leaving engine's notes, and
 neither does the near layer. The near layer also voices by where its source plays a note: a near preset an octave or
 two from its key (Low Voice two down, Ting-Sha two up) took a chord tone by its pitch class and stood a whole tone from a
 conductor's note there; and a sequence step that fits nowhere is a rest rather than a rub. The render's note log gives
 the pitches as the tuning plays them and, in a crossfade, the leaving engine's (ambient_render --note-log).
+
+**The frame plays pieces** (27.11.2026, Rene's "Harmonik im (Dark) Ambient": the literature on Eno, Radigue, Rich,
+Young and Malone, and 407 pieces of 56 albums measured). Checked against it, the conductors kept the paper's ground --
+no dominant, a centre and a mode instead of a key, open chords, nothing rough in the bass -- and missed four things. A
+third sounded over the bass in 17 % of the time (the albums: a third in the pitch set of 63 % of their pieces); the
+modes were Dorian and Lydian most, where the paper's pieces are Mixolydian, minor and major and Lydian in none; the
+minor second over the drone, the mark of the dark albums (49 to 67 % of their pieces), was all but absent; and the
+music moved the same way for hours. Since the albums run their pieces into each other, an hour of a preset is measured
+as an album: a piece lasts what theirs do (a median of seven minutes, quartiles five and eleven), the root moves only
+where one ends (85 times in a hundred, as from piece to piece on the albums), and each piece moves its own way, from the
+albums' flux -- still on one chord (20 %), a field of the mode's tones without its leading note (25 %), a pendulum of two
+chords or a loop of three or four (55 %). The chord's third is voiced first; the Thirds knob chooses the kinds (a preset
+under -0.3, a quarter of the library, gets the open chords); sus2, sus4 and the stacks weigh less; the lowest voice
+stands on the root or the fifth. Modes for twelve-tone scales: Mixolydian 30, Aeolian 25, Ionian 20, Dorian 15, Lydian
+10 of a hundred. A dark piece over a scale with a minor second lets, one time in two, the minor ninth over the root in
+as a colour -- spread: under C6 no second stands close. Measured as the paper measures, per seven minutes of the music
+audit's first sixty presets: no third in 58 % of the pieces (presets that do not avoid thirds 42 %, the paper 37 %),
+a minor and a major third about even; Dream Depth's dark presets have the minor second over the bass in 9 % of
+theirs; the root moves three to five times an hour.
 
 **The Microshift ensemble clicked** (26.11.2026). Rene heard clicks now and then. The Ensemble's Microshift mode is two
 delay-line pitch shifters, the left a few cents up, the right as many down; at the end of each 200 ms ramp a second
