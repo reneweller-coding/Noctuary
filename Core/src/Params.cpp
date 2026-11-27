@@ -965,6 +965,10 @@ const std::array<ParamDesc, NumParams> Table = { {
     B( ParamIdE::CAST_PIECES, "cast_pieces", "Per Piece", "Cast", true ),
     F( ParamIdE::CAST_SPLIT, "cast_split", "Registers", "Cast", 0.f, 1.f, 0.35f, 1.f, "" ),
     F( ParamIdE::CAST_LEVEL, "cast_level", "Guest Level", "Cast", -12.f, 6.f, 0.f, 1.f, "dB" ),
+    F( ParamIdE::NOTE_VARY, "note_vary", "Vary", "Cast", 0.f, 1.f, 0.3f, 1.f, "" ),   // plan M6
+    F( ParamIdE::PIECE_FORM, "piece_form", "Form", "Cluster Brain", 0.f, 1.f, 0.5f, 1.f, "" ),   // plan M4
+    F( ParamIdE::BRAIN2_ANSWER, "brain2_answer", "Answer", "Brain 2", 0.f, 1.f, 0.5f, 1.f, "" ),   // plan M7
+    F( ParamIdE::BRAIN_PACE, "brain_pace", "Pace", "Cluster Brain", 0.5f, 4.f, 1.f, 1.f, "x" ),   // 27.11.2026
 } };
 }   // namespace
 

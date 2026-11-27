@@ -2,6 +2,16 @@
 
 ## 2.6.0 (16.10.2026, not released)
 
+**Motion: form, variety, answer, pace** (27.11.2026, docs/PLAN_MOTION.md M4, M6, M7). Form (0.5, with the
+conductor's knobs): a piece sets out, rises and recedes -- at its edges its notes start up to 30 % darker and up to a
+fifth of the planes farther back, at its height as the preset has them, and the conductors thin out and gather along
+the same arc. Vary (0.3, group Cast): every conductor's note a little different as it starts -- brightness within 15 %,
+detune within 25 %, the attack between 0.75 and 1.5 times, the plane within 0.08, and a slow swell of its level of up to
+2 dB over 20 to 60 s (all at 1). Answer (0.5, with the second conductor's knobs): the second conductor waits for the
+first to speak and answers shortly after. Pace (1, 0.5 .. 4): gaps, holds and the chords' dwell divided by it. The
+frame's pieces stand still less often (still 20 -> 10 in a hundred, field 25 -> 20, pendulum 30 -> 35, loop 25 -> 35).
+The goldens were recorded again.
+
 **The cast** (27.11.2026, docs/PLAN_MOTION.md M1-M3, M8). Rene found the instrument "sehr, sehr statisch" although the
 notes now fit, and asked for more than one preset at a time -- one for each conductor, or more. Up to three guests now
 lend their sound to some of the conductors' notes: in a journey its other steps (the next, the one before, the one

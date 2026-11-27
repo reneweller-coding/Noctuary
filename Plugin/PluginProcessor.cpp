@@ -2432,7 +2432,9 @@ void NoctuaryProcessor::setStateInformation( const void *data, int sizeInBytes )
             // Parameters newer than the state (the cast's, 27.11.2026) load with their defaults, not with whatever the
             // instance held before (memory: pluginval passes that only by luck otherwise).
             for ( const ambient::ParamIdE id : { ambient::ParamIdE::CAST_ON, ambient::ParamIdE::CAST_PIECES,
-                                                 ambient::ParamIdE::CAST_SPLIT, ambient::ParamIdE::CAST_LEVEL } )
+                                                 ambient::ParamIdE::CAST_SPLIT, ambient::ParamIdE::CAST_LEVEL,
+                                                 ambient::ParamIdE::NOTE_VARY, ambient::ParamIdE::PIECE_FORM,
+                                                 ambient::ParamIdE::BRAIN2_ANSWER, ambient::ParamIdE::BRAIN_PACE } )
             {
                 const ambient::ParamDesc &d = ambient::paramDesc( id );
                 if ( tree.getChildWithProperty( "id", d.m_key ).isValid() ) continue;

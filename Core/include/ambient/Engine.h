@@ -2264,6 +2264,8 @@ private:
     bool        m_castPieces = true;        ///< cast_pieces
     float       m_castSplit = 0.35f;        ///< @brief cast_split
     float       m_castLevelDb = 0.0f;       ///< cast_level
+    float m_noteVary = 0.0f;                     ///< note_vary (plan M6)
+    float m_pieceForm = 0.0f;                    ///< piece_form (plan M4)
     int         m_castForce = -1;           ///< setCastForce: every conductor's note on this sound, -1 off
     BrainParams m_bp;                       ///< the first conductor's parameters this block
     /**

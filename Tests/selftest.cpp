@@ -13811,6 +13811,8 @@ static ArriveTallyS arriveRun( int k, int mask, float attack )
     Engine       e;
     e.prepare( ambient::DefaultSampleRate, 256 );
     e.setParam( ParamIdE::BRAIN_FRAME, 0.0f );   // 25.11.2026: the repairs on the conductor they were measured on
+    e.setParam( ParamIdE::PIECE_FORM, 0.0f );     // 27.11.2026: and without the piece's form and the answer
+    e.setParam( ParamIdE::BRAIN2_ANSWER, 0.0f );
     float a = 6.0f, va = 0.0f;
     for ( const auto &kv : arriveDraw( k ) )
     {

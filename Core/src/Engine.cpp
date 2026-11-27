@@ -1084,6 +1084,31 @@ void Engine::startNote( int note, float velocity, int owner, float distance, flo
     const bool         retrigger = v->isActive() && v->note() == note && v->owner() == owner;
     const int          sound = retrigger ? v->sound() : castPick( note, owner );
     const VoiceParams &vp = sound > 0 ? m_vpCast[sound - 1] : m_vp;
+    // A conductor's new note takes its shape (plan M4 and M6): the piece's form -- darker and farther at the piece's
+    // edges -- and Vary's draws, from the cast's stream. At Form and Vary 0 the shape is the guest's level alone.
+    NoteShape shape = castShape( sound );
+    bool      shaped = sound > 0;
+    if ( !retrigger && ( owner == OWNER_BRAIN || owner == OWNER_BRAIN2 ) )
+    {
+        if ( m_pieceForm > 0.0f )
+        {
+            const float lack = m_pieceForm * ( 1.0f - clampv( m_brain.pieceArc(), 0.0f, 1.0f ) );
+            shape.m_bright *= 1.0f - 0.3f * lack;
+            distance = clampv( distance + 0.2f * lack, 0.0f, 1.0f );
+            shaped = shaped || lack > 0.0f;
+        }
+        if ( m_noteVary > 0.0f )
+        {
+            const float vary = m_noteVary;
+            shape.m_bright *= 1.0f + 0.15f * vary * m_castRng.bipolar();
+            shape.m_detune *= 1.0f + 0.25f * vary * m_castRng.bipolar();
+            shape.m_attack *= 1.0f + vary * ( 0.75f + 0.75f * m_castRng.uniform() - 1.0f );
+            distance = clampv( distance + 0.08f * vary * m_castRng.bipolar(), 0.0f, 1.0f );
+            shape.m_swellDb = 2.0f * vary * m_castRng.uniform();
+            shape.m_swellHz = 1.0f / ( 20.0f + 40.0f * m_castRng.uniform() );
+            shaped = true;
+        }
+    }
     bool               allowStrike = true;
     if ( owner != OWNER_MIDI && vp.m_strikeLevel > 0.0f && vp.m_strikeBrain && m_strikeChance < 0.999f )
     {
@@ -1114,7 +1139,7 @@ void Engine::startNote( int note, float velocity, int owner, float distance, flo
         v->setPlace( true, true );
     v->setSound( sound );
     v->noteOn( note, hz, velocity, owner, distance, vp, allowStrike, ageSeconds );
-    if ( sound > 0 && !retrigger ) v->shapeNote( castShape( sound ) );
+    if ( shaped && !retrigger ) v->shapeNote( shape );
     if ( m_rolesUsed ) updatePlaces();   // the others' places have changed with this note's arrival
     if ( owner == OWNER_MIDI )
     {   // portamento: a key slides in from the previous key

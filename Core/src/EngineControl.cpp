@@ -1175,6 +1175,15 @@ void Engine::readParams()
     m_bp.m_rootEvery = g( ParamIdE::BRAIN_ROOT_EVERY );   // 13.11.2026: R6.1's four minutes, per preset
     m_bp.m_frame = g( ParamIdE::BRAIN_FRAME );            // 25.11.2026: the harmonic frame (ClusterBrain::Frame)
     m_bp2.m_frame = m_bp.m_frame;
+    // The piece's form and the answer (27.11.2026, plan M4 and M7): the knobs handed over, the behaviour is the
+    // conductor's; the engine itself uses the form as a conductor's note starts (startNote), and Vary there too.
+    m_pieceForm = g( ParamIdE::PIECE_FORM );
+    m_bp.m_form = m_pieceForm;
+    m_bp2.m_form = m_pieceForm;
+    m_bp2.m_answer = g( ParamIdE::BRAIN2_ANSWER );
+    m_bp.m_pace = g( ParamIdE::BRAIN_PACE );
+    m_bp2.m_pace = m_bp.m_pace;
+    m_noteVary = g( ParamIdE::NOTE_VARY );
     m_bp2.m_memory = m_bp.m_memory;
     m_bp.m_degreeSwap = g( ParamIdE::BRAIN_DEGREE_SWAP );
     m_bp2.m_degreeSwap = m_bp.m_degreeSwap;
