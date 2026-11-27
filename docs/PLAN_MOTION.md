@@ -162,15 +162,20 @@ per ten seconds, its distance at lags of 30 s, 2, 5 and 10 minutes), onsets and 
 (`texture.py`'s measures), measured on whole reference tracks of ten minutes and more (Rich, Roach, Stars of the Lid,
 Eno, Lustmord) and on our `vorher` / `nachher` renders. It tells whether "static" moved; it tunes nothing.
 
-### M12 -- Pace: how often anything begins  (an idea; the user's word first)
+### M12 -- Pace: how often anything begins  (conductor: lead, done; the knob neutral; a faster default is the user's)
 
 Measured 27.11.2026 on thirty library presets, ninety minutes each, conductors only: the first conductor begins 48
 notes an hour, the second 18 -- together about one new note a minute, 2.8 + 1.2 voices sounding. A piece of seven
-minutes is eight notes. Whatever the cast does, a new sound can only be heard as fast as notes begin. A knob `Pace`
-(1 = as now) that shortens the mean gap and the holds together would double the turnover without changing how many
-voices sound; it needs care with the long attacks (notes that end before they have swelled in) and it moves every
-preset's level. Form (M4) already gathers the events where a piece stands highest (the mean gap 0.7 times itself
-there at Form 1); Pace would move the whole.
+minutes is eight notes. Whatever the cast does, a new sound can only be heard as fast as notes begin.
+
+Knob `brain_pace` (0.5 .. 4, default 1, "Pace", with the conductor's knobs) -> both conductors'
+`BrainParams::m_pace`: the mean gap, the shortest gap, the holds and the frame's dwell are divided by it -- as many
+voices as before, changing more often; the pieces keep their lengths. At 1 nothing changes, to the bit. Measured at 2
+(the golden's 200 presets, an hour each): onsets 12648 -> 18935 (the attacks and the arrival rules hold the rest
+back), notes shorter than their attack 54 -> 114, rubs unchanged, pieces without a third 58 -> 49 in a hundred. At 3:
+116 onsets an hour against 66. Form (M4) gathers the events where a piece stands highest; Pace moves the whole.
+Whether the library should play at 1.5 or 2 by default is the user's to hear: each synth's hoerprobe2711 has one
+example `_tempo2`.
 
 ### Not today
 
