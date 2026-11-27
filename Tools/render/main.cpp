@@ -1987,8 +1987,9 @@ static int runOnce( int argc, char **argv )
         for ( int s = 0; s <= Engine::CastGuests; ++s )
         {
             const Engine::CastLevelS l = live().castLevel( s );
-            std::printf( "cast level %d: raw %.2f dB heard %.2f dB known %d trim %+.2f dB\n", s, l.m_rawDb, l.m_heardDb,
-                         l.m_known ? 1 : 0, l.m_trimDb );
+            std::printf( "cast level %d: raw %.2f dB heard %.2f dB known %d trim %+.2f dB%s\n", s, l.m_rawDb, l.m_heardDb,
+                         l.m_known ? 1 : 0, l.m_trimDb,
+                         l.m_dropped ? " DROPPED (more than 15 dB under home per note)" : "" );
         }
     if ( loudness )
     {

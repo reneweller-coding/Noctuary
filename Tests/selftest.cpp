@@ -14626,6 +14626,24 @@ void testCast()
                "cast level: a guest 6 dB down ends within 1.5 dB of home per note" );
         CHECK( g.m_trimDb > 3.0f, "cast level: the trim lifts the quiet guest" );
     }
+    {   // an unknown guest never starts over home; a guest far under home is dropped once it is known
+        Engine e;
+        setup( e );
+        float faint[NumParams];
+        castValues( home, faint );
+        for ( int k = 0; k < Slots; ++k )
+            if ( const ParamIdE *ids = slotParamIds( k ) ) faint[static_cast<int>( ids[1] )] *= 0.01f;
+        faint[static_cast<int>( ParamIdE::STRIKE_LEVEL )] *= 0.01f;
+        e.setCastGuest( 0, faint, preset( home ).m_envs, 12.0f, home );   // a static estimate of +12 dB
+        render( e, 0.05 );
+        CHECK( e.castLevel( 1 ).m_trimDb <= 0.0f, "cast level: an unknown guest starts at or under home" );
+        render( e, 120.0 );
+        const Engine::CastLevelS g = e.castLevel( 1 );
+        render( e, 60.0 );
+        std::printf( "  [probe] faint guest: %.1f dB under home, dropped %d, its voices a minute later %d\n",
+                     e.castLevel( 0 ).m_rawDb - g.m_rawDb, g.m_dropped ? 1 : 0, e.castVoices( 1 ) );
+        CHECK( g.m_dropped && e.castVoices( 1 ) == 0, "cast level: a guest more than 15 dB under home gets no notes" );
+    }
 }
 
 /**

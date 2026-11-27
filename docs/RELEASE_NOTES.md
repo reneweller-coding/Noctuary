@@ -8,7 +8,8 @@ have been heard for ten seconds each, the guest's new notes are trimmed towards 
 15 dB either way (until then the estimate from the two presets' master gains and loudness). Plain power, not loudness.
 Over fifteen guests in five homes, three minutes each: 11 land on home's level per note, 4 stop at the 15 dB limit (1.2,
 1.6, 1.7 and 12.9 dB short). Before, a guest alone stood -6.9 .. +7.3 LU from home. The render tool prints the measure
-with `--cast-levels`.
+with `--cast-levels`. An unknown guest never starts over home (its first notes take the lower of the estimate and
+0 dB), and a guest that turns out more than 15 dB under home per note takes no more notes until its place is refilled.
 
 **The floor counts its own voices at their whole power** (27.11.2026). FloorMatch read its two voices through crossover
 meters that under-read a single tone inside a band, and so stood about 5 dB over its own aims; every preset's level moves.

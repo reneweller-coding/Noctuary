@@ -1871,7 +1871,7 @@ void Engine::castFollowPiece()
     m_castPiece = pc;
     int guests[CastGuests], n = 0;
     for ( int gi = 0; gi < CastGuests; ++gi )
-        if ( m_castReady[gi] ) guests[n++] = gi + 1;
+        if ( m_castReady[gi] && !m_castLvl[gi + 1].m_dropped ) guests[n++] = gi + 1;
     if ( n == 0 )
     {
         m_castA = m_castB = 0;
@@ -1937,7 +1937,7 @@ int Engine::castPick( int note, int owner )
         s = m_castA;
     // A guest whose place is asked for by another preset takes no new notes, so its place comes free.
     if ( s > 0 &&
-         ( !m_castReady[s - 1] || m_castWant[s - 1].load( std::memory_order_relaxed ) != m_cast[s - 1].m_version ) )
+         ( !m_castReady[s - 1] || m_castLvl[s].m_dropped || m_castWant[s - 1].load( std::memory_order_relaxed ) != m_cast[s - 1].m_version ) )
         s = 0;
     return s;
 }
@@ -2023,7 +2023,9 @@ void Engine::castLevelReset( int sound )
     if ( sound < 0 || sound > CastGuests ) return;
     m_castLvl[sound] = CastLevelS{};
     m_castLvlSeconds[sound] = 0.0f;
-    if ( sound > 0 ) m_castLvl[sound].m_trimDb = clampv( m_cast[sound - 1].m_levelDb, -15.0f, 15.0f );
+    // An unknown guest never starts over home: too quiet for its first notes is harmless, too loud for a long note's
+    // whole life is not.
+    if ( sound > 0 ) m_castLvl[sound].m_trimDb = clampv( std::min( m_cast[sound - 1].m_levelDb, 0.0f ), -12.0f, 0.0f );
 }
 
 /**
@@ -2060,6 +2062,9 @@ void Engine::castLevelStep( const double *pw, const double *heard, const int *co
     {
         CastLevelS &l = m_castLvl[s];
         if ( !m_cast[s - 1].m_set || !l.m_known || !m_castLvl[0].m_known ) continue;
+        // A guest more than 15 dB under home per note cannot be levelled: its notes would be lost notes, so it takes
+        // no more (castPick) until its place is refilled or home changes.
+        if ( m_castLvl[0].m_rawDb - l.m_rawDb > 15.0f ) l.m_dropped = true;
         const float target = clampv( m_castLvl[0].m_rawDb - l.m_rawDb, -15.0f, 15.0f );
         const float step = 0.5f * dt;
         l.m_trimDb += clampv( target - l.m_trimDb, -step, step );

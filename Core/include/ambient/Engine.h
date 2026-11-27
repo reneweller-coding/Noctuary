@@ -196,6 +196,7 @@ public:
         float m_heardDb = -200.0f;  ///< the same as heard (the shape's gain and the trim in), dB
         bool  m_known = false;      ///< measured for long enough to be trusted (about 10 s of notes)
         float m_trimDb = 0.0f;      ///< the trim a new note of this sound gets now (home: 0), cast_level not included
+        bool  m_dropped = false;    ///< known and more than 15 dB under home per note: it takes no more notes
     };
     /**
      * @brief The cast's level measure for one sound (tests and tools).
