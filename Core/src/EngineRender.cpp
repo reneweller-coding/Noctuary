@@ -626,7 +626,9 @@ void Engine::renderChunk( float *L, float *R, int n )
                 }
                 if ( v.holding() )
                 {
-                    const double heard = e / std::max( len, 1 ), g = v.shapeGain();
+                    // the shape, the plane and the velocity taken out: the measure compares timbres, not conductors
+                    const double heard = e / std::max( len, 1 ),
+                                 g = static_cast<double>( v.shapeGain() ) * static_cast<double>( v.placeGain() );
                     castHeard[s] += heard;
                     castRaw[s] += heard / std::max( g * g, 1.0e-12 );
                     ++castCount[s];
@@ -1283,6 +1285,27 @@ void Engine::renderChunk( float *L, float *R, int n )
     {
         const double rootHz = frequencyOf( m_brain.root() );
         double       subHz = rootHz / ( m_subOctave == 1 ? 2.0 : 4.0 );
+        // The bass goes with the chord (27.11.2026, plan M14): where the frame lets this piece's bass walk (Bass Move),
+        // the Foundation stands on the chord's root -- the nearer way round, never more than a tritone from the
+        // centre's. It does not slide there: it goes down, takes the tone while it is down and comes back (the dip
+        // below), a bass that speaks again rather than a siren. Without Bass Move the offset is always 0.
+        {
+            // only the Foundation that stands on the root (Source 0): under Difference and Lowest its tone is the
+            // voices' doing, and a dip there would be a dip for nothing
+            int wanted = m_subSource == 0 ? m_brain.frameBassOffset() : 0;
+            if ( wanted > 6 ) wanted -= 12;
+            if ( !m_subWalkSet )
+            {
+                m_subWalk = wanted;
+                m_subWalkSet = true;
+            }
+            m_subWalkWanted = wanted;
+            if ( m_subWalk != 0 && rootHz > 0.0 )
+            {
+                const double there = frequencyOf( clampv( m_brain.root() + m_subWalk, 0, 127 ) );
+                if ( there > 0.0 ) subHz *= there / rootHz;
+            }
+        }
         if ( m_subSource == 2 )
         {
             // Lowest: the Foundation stands under the note that is actually lowest, an octave or
@@ -1355,12 +1378,84 @@ void Engine::renderChunk( float *L, float *R, int n )
         }
         const double target = std::log( std::max( subHz * static_cast<double>( m_vp.m_pitchMul ),
                                                   10.0 ) );   // the tide moves the sub with the voices
-        if ( m_subFreqCur <= 0.0 ) m_subFreqCur = target;
+        if ( m_subFreqCur <= 0.0 || m_subJump ) m_subFreqCur = target;   // or it took its new tone while it was down
+        m_subJump = false;
         const double glideC = 1.0 - std::exp( -1.0 / ( std::max( m_subGlide, 0.05f ) * m_sr ) );
         const float  levelC = 1.0f - std::exp( -1.0f / ( 2.0f * static_cast<float>( m_sr ) ) );
         // The floor's voice above the Foundation fades in and out over about 50 ms.
         const float  presenceC = 1.0f - std::exp( -1.0f / ( 0.05f * static_cast<float>( m_sr ) ) );
         const bool   floorOn = m_floor > 0.0f;
+        // The floor of more than one tone (27.11.2026, plan M15, Spread). Measured against 23 reference pieces the bass
+        // band held what theirs does, but as ONE tone: the strongest low semitone had 47 % of the power and never
+        // changed (theirs 14 %, the same one four frames in ten). So the bass voice shares its power with its fifth
+        // and its octave, both between 100 and 200 Hz (Rene's rule: under 100 Hz the root alone, to 200 Hz the root and
+        // its fifth or octave), and the shares wander slowly -- two sines each of periods that never meet, no dice --
+        // the octave more where the piece stands high. The fifth only where it may sound: the tuning has one (within
+        // 20 cents of 3:2) and the frame's chord holds it or has no tone a semitone beside it; the octave only where no
+        // tone of the frame stands a semitone beside the bass (a dark piece's minor ninth). FloorMatch measures the
+        // three together as its bass voice, so the floor's level stays its business. At Spread 0 nothing is touched.
+        const bool spreadOn =
+            floorOn && ( m_floorSpread > 0.0f || m_floorFifthShare > 1.0e-5f || m_floorOctaveShare > 1.0e-5f );
+        float  ampRoot = 1.0f, ampFifth = 0.0f, ampOctave = 0.0f, ampRootStep = 0.0f, ampFifthStep = 0.0f,
+               ampOctaveStep = 0.0f;
+        double fifthRatio = 1.5;
+        if ( spreadOn )
+        {
+            m_floorSpreadTime += static_cast<double>( n ) / m_sr;
+            const double t = m_floorSpreadTime, turnD = 6.283185307179586;
+            const float  w5 =
+                0.5f + 0.25f * static_cast<float>( std::sin( turnD * t / 97.0 ) + std::sin( turnD * t / 61.0 + 1.0 ) );
+            const float w8 =
+                0.5f + 0.25f * static_cast<float>( std::sin( turnD * t / 131.0 + 2.0 ) + std::sin( turnD * t / 79.0 + 3.0 ) );
+            // the pitch class the bass voice really stands on, read from its frequency: the root's under Source 0
+            // (the walk included), the lowest voice's or the difference tone's under the other two
+            const double fbNow = std::exp( m_subFreqCur ) * m_floorOctave;
+            const double centreHz = frequencyOf( m_brain.root() ) * static_cast<double>( m_vp.m_pitchMul );
+            const int    base = centreHz > 0.0 && fbNow > 0.0
+                                    ? ( ( static_cast<int>( std::lround( 12.0 * std::log2( fbNow / centreHz ) ) ) % 12 ) + 12 ) % 12
+                                    : 0;
+            const int    bassNote = clampv( m_brain.root() + base, 0, 127 );
+            const double r0 = frequencyOf( bassNote ), r7 = frequencyOf( clampv( bassNote + 7, 0, 127 ) ),
+                         r12 = frequencyOf( clampv( bassNote + 12, 0, 127 ) );
+            const bool fifthTuned =
+                r0 > 0.0 && r7 > 0.0 && std::fabs( 1200.0 * std::log2( r7 / r0 ) - 701.955 ) <= 20.0;
+            const bool octaveTuned =
+                r0 > 0.0 && r12 > 0.0 && std::fabs( 1200.0 * std::log2( r12 / r0 ) - 1200.0 ) <= 10.0;
+            if ( fifthTuned ) fifthRatio = r7 / r0;
+            const uint32_t chord = m_brain.frameTones();   // bit k: k semitones over the centre; 0: no frame
+            auto           holds = [&]( int k ) { return ( ( chord >> ( ( base + k ) % 12 ) ) & 1u ) != 0u; };
+            const bool     fifthMay = fifthTuned && ( chord == 0u || holds( 7 ) || ( !holds( 6 ) && !holds( 8 ) ) );
+            // the octave stands at 100 .. 215 Hz, where a piece's minor ninth or a major seventh may sound close by
+            const bool octaveMay = octaveTuned && ( chord == 0u || ( !holds( 1 ) && !holds( 11 ) ) );
+            // Where the two stand. The octave is the bass voice's own octave and nothing else: over 215 Hz it is
+            // silent rather than folded down, where it would land on the bass voice itself and beat with it. The fifth
+            // goes up an octave where it would stand under 100 Hz -- and changes its octave only while it is silent
+            // (its share is taken away first), so a sounding tone never leaps.
+            double foldWanted = m_floorFifthFold;
+            while ( fbNow * fifthRatio * foldWanted < 100.0 && foldWanted < 16.0 ) foldWanted *= 2.0;
+            while ( fbNow * fifthRatio * foldWanted >= 215.0 && foldWanted > 1.0 / 16.0 ) foldWanted *= 0.5;
+            const bool refold = foldWanted != m_floorFifthFold;
+            if ( refold && m_floorFifthShare < 1.0e-3f ) m_floorFifthFold = foldWanted;
+            const bool  octaveRoom = fbNow * 2.0 >= 100.0 && fbNow * 2.0 < 215.0;
+            const float spread = clampv( m_floorSpread, 0.0f, 1.0f );
+            const float shareFifth = fifthMay && !refold ? spread * 0.45f * w5 : 0.0f;
+            const float shareOctave =
+                octaveMay && octaveRoom ? spread * 0.30f * ( 0.3f + 0.7f * m_brain.pieceArc() ) * w8 : 0.0f;
+            // towards them over about three seconds, so a chord that takes the fifth away takes it away gently
+            const float glide = 1.0f - std::exp( -static_cast<float>( n ) / ( 3.0f * static_cast<float>( m_sr ) ) );
+            const float fromFifth = std::sqrt( m_floorFifthShare ), fromOctave = std::sqrt( m_floorOctaveShare ),
+                        fromRoot = std::sqrt( std::max( 0.0f, 1.0f - m_floorFifthShare - m_floorOctaveShare ) );
+            m_floorFifthShare += ( shareFifth - m_floorFifthShare ) * glide;
+            m_floorOctaveShare += ( shareOctave - m_floorOctaveShare ) * glide;
+            const float inv = 1.0f / static_cast<float>( std::max( n, 1 ) );
+            ampRoot = fromRoot;
+            ampFifth = fromFifth;
+            ampOctave = fromOctave;
+            ampRootStep =
+                ( std::sqrt( std::max( 0.0f, 1.0f - m_floorFifthShare - m_floorOctaveShare ) ) - fromRoot ) * inv;
+            ampFifthStep = ( std::sqrt( m_floorFifthShare ) - fromFifth ) * inv;
+            ampOctaveStep = ( std::sqrt( m_floorOctaveShare ) - fromOctave ) * inv;
+        }
         // The glide is a one-pole in the log domain, so its end point over this block is known in
         // closed form: take exp twice and walk the frequency linearly, instead of an exp per sample.
         const double reach = 1.0 - std::pow( 1.0 - glideC, static_cast<double>( n ) );
@@ -1440,8 +1535,32 @@ void Engine::renderChunk( float *L, float *R, int n )
                     const float tL = 4.0f * std::fabs( static_cast<float>( m_floorPhaseL ) - 0.5f ) - 1.0f;
                     const float tR = 4.0f * std::fabs( static_cast<float>( m_floorPhaseR ) - 0.5f ) - 1.0f;
                     const float w = 0.45f * m_floorPresence;
-                    m_floorBL[i] = w * ( ( 1.0f - m_subTone ) * sin01( m_floorPhaseL ) + m_subTone * tL );
-                    m_floorBR[i] = w * ( ( 1.0f - m_subTone ) * sin01( m_floorPhaseR ) + m_subTone * tR );
+                    if ( !spreadOn )
+                    {
+                        m_floorBL[i] = w * ( ( 1.0f - m_subTone ) * sin01( m_floorPhaseL ) + m_subTone * tL );
+                        m_floorBR[i] = w * ( ( 1.0f - m_subTone ) * sin01( m_floorPhaseR ) + m_subTone * tR );
+                    }
+                    else
+                    {
+                        // the bass voice, its fifth and its octave, each with the same beat between the ears
+                        const double f5 = fb * fifthRatio * m_floorFifthFold, f8 = fb * 2.0;
+                        auto         turn = [&]( double &phase, double hz ) {
+                            phase += std::max( hz, 5.0 ) / m_sr;
+                            if ( phase >= 1.0 ) phase -= 1.0;
+                            return sin01( phase );
+                        };
+                        const float s5L = turn( m_floorFifthPhaseL, f5 - 0.5 * m_subBinaural ),
+                                    s5R = turn( m_floorFifthPhaseR, f5 + 0.5 * m_subBinaural ),
+                                    s8L = turn( m_floorOctavePhaseL, f8 - 0.5 * m_subBinaural ),
+                                    s8R = turn( m_floorOctavePhaseR, f8 + 0.5 * m_subBinaural );
+                        ampRoot += ampRootStep;
+                        ampFifth += ampFifthStep;
+                        ampOctave += ampOctaveStep;
+                        m_floorBL[i] = w * ( ampRoot * ( ( 1.0f - m_subTone ) * sin01( m_floorPhaseL ) + m_subTone * tL ) +
+                                             ampFifth * s5L + ampOctave * s8L );
+                        m_floorBR[i] = w * ( ampRoot * ( ( 1.0f - m_subTone ) * sin01( m_floorPhaseR ) + m_subTone * tR ) +
+                                             ampFifth * s5R + ampOctave * s8R );
+                    }
                 }
                 else
                     m_floorBL[i] = m_floorBR[i] = 0.0f;
@@ -1499,6 +1618,33 @@ void Engine::renderChunk( float *L, float *R, int n )
             {
                 subL[i] = keep * subL[i] + m_floor * oL[i];
                 subR[i] = keep * subR[i] + m_floor * oR[i];
+            }
+        }
+        // The dip (27.11.2026, plan M14): when the bass is to stand on another tone the Foundation and the floor go
+        // down to a sixteenth in about two seconds, change while they are down and return in about five. Nothing
+        // happens, to the bit, while the bass stays where it is.
+        {
+            const float aim = m_subWalk != m_subWalkWanted ? 0.06f : 1.0f;
+            if ( aim != 1.0f || m_subDuck != 1.0f )
+            {
+                const float tau = aim < m_subDuck ? 0.9f : 2.0f;
+                float       next = m_subDuck + ( aim - m_subDuck ) * ( 1.0f - std::exp( -static_cast<float>( n ) /
+                                                                                         ( tau * static_cast<float>( m_sr ) ) ) );
+                if ( aim == 1.0f && next > 0.999f ) next = 1.0f;
+                const float step = ( next - m_subDuck ) / static_cast<float>( std::max( n, 1 ) );
+                float       gd = m_subDuck;
+                for ( int i = 0; i < n; ++i )
+                {
+                    gd += step;
+                    subL[i] *= gd;
+                    subR[i] *= gd;
+                }
+                m_subDuck = next;
+                if ( m_subWalk != m_subWalkWanted && m_subDuck < 0.1f )
+                {
+                    m_subWalk = m_subWalkWanted;
+                    m_subJump = true;
+                }
             }
         }
         const float master = dbToGain( m_masterGain );

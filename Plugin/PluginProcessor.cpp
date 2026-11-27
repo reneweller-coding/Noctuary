@@ -388,6 +388,7 @@ void NoctuaryProcessor::servePresetRequests()
         for ( const ParamDesc &d : paramTable() )
         {
             if ( isMapParam( d.m_id ) || isMorphParam( d.m_id ) || isMacroParam( d.m_id ) ) continue;
+            if ( isListenerParam( d.m_id ) ) continue;   // the listener's knobs were never the map's (27.11.2026)
             if ( auto *p = m_apvts.getParameter( d.m_key ) )
                 p->setValueNotifyingHost( p->convertTo0to1( live().blendValue( d.m_id ) ) );
         }
@@ -2431,16 +2432,26 @@ void NoctuaryProcessor::setStateInformation( const void *data, int sizeInBytes )
             }
             // Parameters newer than the state (the cast's, 27.11.2026) load with their defaults, not with whatever the
             // instance held before (memory: pluginval passes that only by luck otherwise).
-            for ( const ambient::ParamIdE id : { ambient::ParamIdE::CAST_ON, ambient::ParamIdE::CAST_PIECES,
-                                                 ambient::ParamIdE::CAST_SPLIT, ambient::ParamIdE::CAST_LEVEL,
-                                                 ambient::ParamIdE::NOTE_VARY, ambient::ParamIdE::PIECE_FORM,
-                                                 ambient::ParamIdE::BRAIN2_ANSWER, ambient::ParamIdE::BRAIN_PACE } )
+            // Neutral, not the defaults: a project saved before these existed sounds as it was saved (27.11.2026).
+            struct NeutralS
             {
-                const ambient::ParamDesc &d = ambient::paramDesc( id );
+                const char *m_key;     ///< the parameter
+                float       m_value;   ///< its value for a state that lacks it
+            };
+            static const NeutralS Neutral[] = { { "cast_on", 0.0f },       { "cast_pieces", 1.0f },
+                                                { "cast_split", 0.35f },   { "cast_level", 0.0f },
+                                                { "note_vary", 0.0f },     { "piece_form", 0.0f },
+                                                { "brain2_answer", 0.0f }, { "brain_pace", 1.0f },
+                                                { "floor_spread", 0.0f },  { "brain_bass_move", 0.0f } };
+            for ( const NeutralS &n : Neutral )
+            {
+                const ambient::ParamDesc *dp = ambient::findParam( n.m_key );
+                if ( dp == nullptr ) continue;   // a parameter this build does not have
+                const ambient::ParamDesc &d = *dp;
                 if ( tree.getChildWithProperty( "id", d.m_key ).isValid() ) continue;
                 juce::ValueTree par( "PARAM" );
                 par.setProperty( "id", d.m_key, nullptr );
-                par.setProperty( "value", d.m_def, nullptr );
+                par.setProperty( "value", n.m_value, nullptr );
                 tree.appendChild( par, nullptr );
             }
             m_apvts.replaceState( tree );

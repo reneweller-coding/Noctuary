@@ -2,6 +2,31 @@
 
 ## 2.6.0 (16.10.2026, not released)
 
+**After the reviews** (27.11.2026, docs/PLAN_MOTION.md M16). The listener's knobs -- Cast, Per Piece, Registers,
+Guest Level, Vary, Form, Answer, Pace, Spread, Bass Move -- are no preset's: a preset change, a journey's step, the
+preset map and Morph leave them as they stand (every step had set them back to their defaults, so Cast switched off came
+back on), and a state saved before today loads them neutral -- Cast off, Vary, Form, Answer and Spread at 0, Pace 1 -- so
+an old project sounds as it was saved. A voice taken from another note no longer keeps that note's shape (its level,
+brightness, detune and swell had carried over, with default knobs and no guests). The guests' level measure takes a
+note's plane and velocity out, so it compares timbres and not the two conductors' places; it starts afresh at a reset.
+The conductor's opening piece is one of the shorter ones (three to seven minutes): the root first moved after a median
+of fourteen minutes, now after seven (36 presets: 376 / 437 / 613 s), and a journey's step sees a second piece six
+times in ten instead of one. Answer only ever draws the second conductor's decision in; it could put one off and so
+undo the frame's hurry after a change of chord.
+
+**A floor of more than one tone** (27.11.2026, docs/PLAN_MOTION.md M15). Spread (0.6, with the Foundation's knobs): the
+floor's bass voice shares its power with its fifth and its octave, both between 100 and 200 Hz, and the three trade
+slowly (the fifth up to 45 per cent at 1, the octave up to 30 and more where a piece stands high; two sines each of
+periods that never meet, no dice). The fifth sounds only where the tuning has one and the frame's chord holds it or has
+no tone a semitone beside it. Measured against 23 reference pieces the bass band held what theirs does, but as one
+tone; on Dockside Expanse the strongest low semitone now holds 42 % of the power instead of 52 (35 at Spread 1), the
+bass band's share unchanged. At 0 the floor is one tone, to the bit.
+
+**Bass Move** (27.11.2026, M14; 0 by default -- to be listened to first). The chance that a pendulum's or a loop's bass
+goes with its chords: the bass rule then reads the chord's root where that is the centre's fourth or fifth, such chords
+are chosen three times as readily, and the Foundation goes down, takes the new tone and comes back (two seconds down,
+five up) instead of sliding. At 0 nothing changes.
+
 **The cast levels itself** (27.11.2026). While a guest is set, each sound's mean power per sounding note (past its
 attack, before any effect, the note's own shape taken out) is measured over about twenty seconds; once home and a guest
 have been heard for ten seconds each, the guest's new notes are trimmed towards home's at half a decibel a second, within

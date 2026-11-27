@@ -224,13 +224,15 @@ void Voice::noteOn( int note, double freqHz, float velocity, int owner, float di
                     bool allowStrike, float ageSeconds )
 {
     const bool wasSounding = m_env.isActive();   // asked before anything below can change it
+    // The same note of the same owner again (a retrigger) keeps its shape; a voice taken from another note does not.
+    const bool sameNote = wasSounding && m_note == note && m_owner == owner;
     m_note = note;
     m_freq = m_freqTarget = freqHz;
     m_rootComp = 1.0f;   // a note beginning now takes the ratios to the root as it is now
     m_velocity = 0.3f + 0.7f * clampv( velocity, 0.0f, 1.0f );
     m_owner = owner;
     // A note that starts fresh, or is a near event, has no shape until the engine gives it one; a retrigger keeps its own.
-    if ( !wasSounding || owner == 3 )
+    if ( !sameNote || owner == 3 )
     {
         m_shape = NoteShape{};
         m_swellPhase = 0.0;

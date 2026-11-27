@@ -244,6 +244,7 @@ void Engine::prepare( double sampleRate, int maxBlockSize )
     m_auxRng.seed( 0xA5A5A5A5ull );
     m_strikeRng.seed( 0x57A1CEull );
     m_castRng.seed( 0xCA57ull + static_cast<uint64_t>( m_seed + 1 ) );   // the cast's own stream (27.11.2026)
+    for ( int s = 0; s <= CastGuests; ++s ) castLevelReset( s );   // and its level measure
     m_castPiece = -1;
     m_near.reset( 0x4E454152ull + static_cast<uint64_t>( m_seed + 1 ) );
     m_guardEvent = -1;
@@ -270,6 +271,7 @@ void Engine::reset()
     m_brain.reset( m_rng.fork(), m_rootNote - 12 );
     m_strikeRng.seed( 0x57A1CEull );   // its own stream, so a reset gives the same piece back
     m_castRng.seed( 0xCA57ull + static_cast<uint64_t>( m_seed + 1 ) );   // the cast's own stream, likewise
+    for ( int s = 0; s <= CastGuests; ++s ) castLevelReset( s );
     m_castPiece = -1;
     m_strikeExcAvg = 0.0;
     m_near.reset( 0x4E454152ull + static_cast<uint64_t>( m_seed + 1 ) );
@@ -429,7 +431,9 @@ void Engine::updateBlend( int n )
     for ( const ParamDesc &d : paramTable() )
     {
         const int i = static_cast<int>( d.m_id );
-        if ( isPerformanceParam( d.m_id ) )
+        // the performance state and the listener's knobs (the cast, Form, Pace, Spread ...: Presets.h) are no
+        // preset's: the blend carries them as they stand
+        if ( isPerformanceParam( d.m_id ) || isListenerParam( d.m_id ) )
         {
             m_blendCur[i].store( getParam( d.m_id ), std::memory_order_relaxed );
             continue;
@@ -463,6 +467,10 @@ void Engine::updateBlend( int n )
 float Engine::effectiveParam( ParamIdE id ) const
 {
     const float live = getParam( id );
+    // The listener's knobs (Presets.h, isListenerParam) are read as they stand, whatever the map blends or Morph
+    // holds: with the map on the engine had played Spread, Form, Pace, Vary, Answer and Bass Move at their defaults
+    // whatever the knobs said, and Morph froze them at the moment an end was chosen.
+    if ( isListenerParam( id ) ) return live;
     if ( m_blendActive.load( std::memory_order_relaxed ) && !isPerformanceParam( id ) )
     {
         const float v = m_blendCur[static_cast<int>( id )].load( std::memory_order_relaxed );

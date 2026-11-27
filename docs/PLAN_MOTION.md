@@ -204,7 +204,7 @@ checked the same day by a second session: FloorMatch is called only in Noctuary 
 Zodiacal; Zodiacal's aims (-7.8 / -24 dB, set by the user's ear in its Phase 7.1) compensate -- its bass band reads
 -5.3 dB of the whole, the strongest low tone 22 % -- and it was left alone; Empyrean's floor is its own stage.
 
-### M14 -- The bass goes with the chord  (tried in the worktree branch `brain-motion`; parked)
+### M14 -- The bass goes with the chord  (the user: "vorsichtig einbauen und eine Hoerprobe"; in Noctuary, off by default)
 
 `BrainParams::m_bassMove`: in a pendulum or a loop the bass rule reads the chord's root instead of the centre
 (under 100 Hz one tone alone, to 200 Hz it and its fifth -- but the chord's), and the Foundation goes down, takes
@@ -215,7 +215,12 @@ little, because the frame's chords seldom stand on those degrees. Without the li
 frame would have to choose chords on the fourth and fifth on purpose -- a change of the harmony the user has just
 called good, so his word first.
 
-### M15 -- A floor that is not one tone  (an idea; the user's word first)
+27.11.2026, his word: built cautiously. Conductor (all copies, neutral at 0): `m_bassMove`, `frameBassOffset()`, a
+walking piece chooses chords on the fourth and fifth three times as readily. Noctuary: knob `brain_bass_move`
+("Bass Move", default 0), the Foundation dips and takes the new tone. Listening files `(bassgang)` in
+hoerprobe2711; the default stays 0 until he has heard them.
+
+### M15 -- A floor that is not one tone  (the user: "baue 2 ueberall ein"; Noctuary done 27.11.2026)
 
 After M13 Noctuary's bass band holds what Rich's and Lustmord's does, but as a single sine-like tone: the strongest
 low semitone holds 44 .. 51 % of the power and is the same one all the time; in the references the same band is
@@ -224,6 +229,65 @@ the bass rule (under 100 Hz the root alone, to 200 Hz the root and its fifth or 
 fifth between 100 and 200 Hz whose level trades slowly with the bass voice's (a tanpura's breathing, a minute or
 three a turn); the bass voice a narrow band of several partials or a slow beating pair rather than one sine; the
 octave coming and going with the piece's form. Each changes what "a solid bass floor" sounds like -- his ears first.
+
+Built as knob `floor_spread` ("Spread", 0 .. 1, default 0.6; 0 = one tone, bit-identical): shares of the bass voice's
+power -- fifth spread x 0.45 x w5, octave spread x 0.30 x (0.3 + 0.7 x pieceArc) x w8, the root the rest; w5 and w8
+slow wanders (sines of 97 and 61 s, 131 and 79 s); the fifth and the octave folded into 100 .. 215 Hz; the fifth only
+where the tuning's lies within 20 cents of 3:2 and the frame's chord holds it or has no neighbour a semitone beside it
+(shares glide three seconds); the three are measured by FloorMatch as its one bass voice. Dockside Expanse: strongest
+low semitone 52 -> 42 % (35 % at 1), bass band unchanged. Empyrean and Zodiacal: the same rule in their floors.
+
+### M16 -- What the reviews found  (27.11.2026, ten read-only reviews by Opus; fixed the same evening unless marked open)
+
+The conductor:
+- Answer could push a decision LATER (it set the timer instead of taking the smaller one) and so undo the frame's
+  hurry after a change of chord; its second half, putting a decision off, never ran. Now it only draws in.
+- A piece with a colour (the minor ninth over the centre) does not walk its bass: over the fifth it is a tritone.
+- The opening piece is one of the shorter ones (3 .. 7 min): drawn like any other, the root first moved after a
+  median of fourteen minutes (618 / 838 / 1042 s over 36 presets; six not within the hour), so a journey's step in
+  Noctuary -- a fresh conductor each -- saw a second piece in 8 steps of a hundred, now in about 60. Empyrean's and
+  Zodiacal's conductors run on through a journey (about 60 and 85 of a hundred either way).
+- Open: where a piece ends the root is asked to move but declines about every second time (pieces end at a median of
+  seven minutes, the root moves after fourteen); and with a walking bass the new bass tone waits a decision for the
+  old one to go (the one-voice-under-100-Hz rule counts it).
+
+The cast, all three:
+- A listener's knobs were reset by every preset change and journey step (no preset names them): Cast switched off
+  came back on. They are kept across presets now (Noctuary `isListenerParam` outside every preset's scope and read
+  live under the map and Morph; Empyrean and Zodiacal `keptByPresets`): cast_on, cast_pieces, cast_split,
+  cast_level, note_vary, piece_form, brain2_answer, brain_pace, floor_spread (and Noctuary's brain_bass_move).
+- A state saved before today loads them NEUTRAL (cast off, Vary, Form, Answer and Spread 0, Pace 1), not at the new
+  defaults: an old project sounds as it was saved.
+- Noctuary: a voice taken from another note kept that note's shape (gain, brightness, detune, swell) and a shaped
+  note multiplied on top -- with default knobs and no guests; the level measure compared the two conductors' planes
+  rather than timbres (a note's plane and velocity are taken out now); the measure survived a reset; a NaN could
+  poison a trim; `--cast-solo 4` read out of bounds.
+- Empyrean: every new pool made all three places wait, even for a guest already seated (the cast was off for minutes
+  after each journey step); the render app had no cast; a kept guest's level follows home now. Open: a guest's notes
+  do not get home's modulation of the timbre (matrix, the jam's energy); a heavy guest's partial count raises the load.
+- Zodiacal: one guest could be loaded into two places; `--cast-only 40` shifted out of range; a reloaded journey
+  state lost its pool. Open: every change of a place reloads the whole corpus (up to four reloads in a row after a
+  step); guests are trimmed silently when home's palette is large (the render tool now counts them); a race on a
+  generation's data during a corpus fade (older than the cast).
+
+The floor's Spread:
+- Noctuary: under Source "Lowest" or "Difference" the walk dipped the Foundation for nothing (the walk is Source
+  "Root" only); the octave could fold onto the bass voice and beat with it (it is silent over 215 Hz instead); the
+  fifth changes its octave only while silent; the gates read the pitch class the bass voice really has. Open: power
+  is shared but peaks add (up to +4.7 dB into the Foundation's limiter at Spread 1).
+- Empyrean: the floor is voices, not a sine. A released fifth or octave voice jumped to the foundation's level (a
+  floor voice knows its role now and keeps its level when released); with a modulated Fifth knob the fifth flipped
+  octaves; the two voices are held only while their share is up (16 voices in all).
+- Zodiacal: the ground is grains; the fifth and the octave are sines beside it, sized from the ground's leveller.
+  Its floor measure reads the bass band alone, so what leaves the band is added on top: smaller shares there (0.30
+  and 0.20 at 1; about a decibel). The tones never slide: they fade, take their pitch and come back.
+
+The bass yardstick (`Family/tools/bass.py`, `refs/bass.json`, 68 references, d07bad4): the power on the strongest low
+tone's fifth and on its octaves (60 .. 220 Hz) lies about 12 dB under that tone (quartiles -17 .. -8); 80 % of the
+low register's power spreads over 5 semitones (3 .. 8; ours 1 .. 2 before Spread); when the strongest low tone
+changes it moves by a fourth or fifth most often (0.17 of the moves, a quarter of the pieces over 0.35), by steps and
+minor thirds next (0.07 .. 0.08 each), by a tritone almost never. Spread at 0.6 puts the fifth about 8 dB and the
+octave about 11 dB under the root in the mean.
 
 ### Not today
 

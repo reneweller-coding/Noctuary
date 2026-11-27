@@ -953,6 +953,8 @@ enum class ParamIdE : int
     PIECE_FORM,    ///< 0 .. 1: a piece sets out, rises and recedes (plan M4; BrainParams::m_form)
     BRAIN2_ANSWER, ///< 0 .. 1: the second conductor answers the first (plan M7; BrainParams::m_answer)
     BRAIN_PACE,    ///< 0.5 .. 4: how often anything begins (BrainParams::m_pace; 1 neutral)
+    FLOOR_SPREAD,  ///< 0 .. 1: the floor's bass voice shares its power with its fifth and octave (plan M15)
+    BRAIN_BASS_MOVE,   ///< 0 .. 1: the chance a piece's bass goes with its chords (plan M14; BrainParams::m_bassMove)
     COUNT          ///< one past the last: NumParams
 };
 

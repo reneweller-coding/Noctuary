@@ -335,6 +335,28 @@ inline bool isPerformanceParam( ParamIdE id )
     return isMorphParam( id ) || isMacroParam( id ) || isMapParam( id ) || isRouteParam( id ) || isClockParam( id );
 }
 /**
+ * @brief The listener knobs of the cast and the motion (27.11.2026): no preset sets or clears them.
+ * @param[in] id  the parameter
+ * @return true for cast_on .. brain_bass_move
+ */
+inline bool isListenerParam( ParamIdE id )
+{
+    switch ( id )
+    {
+    case ParamIdE::CAST_ON:
+    case ParamIdE::CAST_PIECES:
+    case ParamIdE::CAST_SPLIT:
+    case ParamIdE::CAST_LEVEL:
+    case ParamIdE::NOTE_VARY:
+    case ParamIdE::PIECE_FORM:
+    case ParamIdE::BRAIN2_ANSWER:
+    case ParamIdE::BRAIN_PACE:
+    case ParamIdE::FLOOR_SPREAD:
+    case ParamIdE::BRAIN_BASS_MOVE: return true;
+    default: return false;
+    }
+}
+/**
  * @brief Whether a preset of the given scope may SET a parameter.
  *
  * Performance state never, nor the near layer's Night (the player's guard for the night, 20.11.2026: a sound preset
@@ -346,7 +368,7 @@ inline bool isPerformanceParam( ParamIdE id )
  */
 inline bool inScope( ParamIdE id, PresetScopeE scope )
 {
-    if ( isPerformanceParam( id ) || id == ParamIdE::FORE_NIGHT ) return false;
+    if ( isPerformanceParam( id ) || isListenerParam( id ) || id == ParamIdE::FORE_NIGHT ) return false;
     switch ( scope )
     {
     case PresetScopeE::COSMOS: return isCosmosParam( id );

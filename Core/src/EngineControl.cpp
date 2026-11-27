@@ -996,6 +996,7 @@ void Engine::readParams()
     m_masterGain = g( ParamIdE::MASTER_GAIN );   // through g(), so the matrix can reach it
     m_subLevel = g( ParamIdE::SUB_LEVEL );
     m_floor = g( ParamIdE::FLOOR );
+    m_floorSpread = g( ParamIdE::FLOOR_SPREAD );   // 27.11.2026: a floor of more than one tone (plan M15)
     m_subOctave = std::lround( g( ParamIdE::SUB_OCTAVE ) ) == 0 ? 1 : 2;
     m_subGlide = g( ParamIdE::SUB_GLIDE );
     m_subBinaural = g( ParamIdE::SUB_BINAURAL );
@@ -1182,6 +1183,8 @@ void Engine::readParams()
     m_bp2.m_form = m_pieceForm;
     m_bp2.m_answer = g( ParamIdE::BRAIN2_ANSWER );
     m_bp.m_pace = g( ParamIdE::BRAIN_PACE );
+    m_bp.m_bassMove = g( ParamIdE::BRAIN_BASS_MOVE );   // 27.11.2026: the bass goes with the chord (plan M14)
+    m_bp2.m_bassMove = m_bp.m_bassMove;
     m_bp2.m_pace = m_bp.m_pace;
     m_noteVary = g( ParamIdE::NOTE_VARY );
     m_bp2.m_memory = m_bp.m_memory;
@@ -1754,8 +1757,8 @@ void Engine::readCast()
     {
         m_castReady[gi] = false;
         const CastGuest &cg = m_cast[gi];
-        if ( !m_castOn || !cg.m_set ) continue;
-        any = true;
+        if ( !cg.m_set || ( !m_castOn && !castPlaying( gi + 1 ) ) ) continue;
+        any = any || m_castOn;
         const float *rv = cg.m_raw;
         auto         raw = [rv]( ParamIdE id ) { return rv[static_cast<int>( id )]; };
         VoiceParams &vp = m_vpCast[gi];
@@ -2042,6 +2045,7 @@ void Engine::castLevelStep( const double *pw, const double *heard, const int *co
     for ( int s = 0; s <= CastGuests; ++s )
     {
         if ( count[s] <= 0 ) continue;
+        if ( !std::isfinite( pw[s] ) || !std::isfinite( heard[s] ) ) continue;   // a NaN would poison the mean
         const float raw = static_cast<float>( pw[s] / count[s] ), hd = static_cast<float>( heard[s] / count[s] );
         CastLevelS &l = m_castLvl[s];
         if ( m_castLvlSeconds[s] <= 0.0f )

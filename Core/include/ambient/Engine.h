@@ -188,7 +188,7 @@ public:
      * @brief Puts every conductor's note on one sound (the tools' level check: a guest alone inside home).
      * @param[in] sound  0 .. 3, or -1 for the cast as the knobs say (the default)
      */
-    void setCastForce( int sound ) { m_castForce = sound; }
+    void setCastForce( int sound ) { m_castForce = sound >= 0 && sound <= CastGuests ? sound : -1; }
     /** @brief What the cast's level measure knows of one sound (castLevel). */
     struct CastLevelS
     {
@@ -1807,6 +1807,20 @@ private:
     double       m_floorPhaseL = 0.0;   ///< the voice above the Foundation: its phase, left
     double       m_floorPhaseR = 0.0;   ///< and right
     double       m_floorOctave = 2.0;   ///< its frequency over the Foundation's (a power of two)
+    float        m_floorSpread = 0.0f;        ///< Spread: how far the bass voice shares its power with fifth and octave
+    float        m_floorFifthShare = 0.0f;    ///< the fifth's share of the bass voice's power now (glided)
+    float        m_floorOctaveShare = 0.0f;   ///< the octave's
+    double       m_floorSpreadTime = 0.0;     ///< seconds the spread has run: the clock of its wander
+    double       m_floorFifthFold = 1.0;      ///< the power of two that puts the fifth between 100 and 215 Hz
+    double       m_floorFifthPhaseL = 0.0;    ///< the fifth's phase, left
+    double       m_floorFifthPhaseR = 0.0;    ///< and right
+    double       m_floorOctavePhaseL = 0.0;   ///< the octave's phase, left
+    double       m_floorOctavePhaseR = 0.0;   ///< and right
+    int          m_subWalk = 0;               ///< semitones the Foundation stands from the centre's tone (Bass Move)
+    int          m_subWalkWanted = 0;         ///< where the frame wants it (ClusterBrain::frameBassOffset())
+    bool         m_subWalkSet = false;        ///< m_subWalk has been read once
+    bool         m_subJump = false;           ///< the Foundation takes its new tone at once: it is down
+    float        m_subDuck = 1.0f;            ///< the dip's gain, 1 at rest
     float        m_floorPresence = 0.0f;   ///< it fades in when the floor is first heard (0 .. 1)
     std::vector<float> m_floorAL;       ///< the Foundation at a level of one, left
     std::vector<float> m_floorAR;       ///< and right

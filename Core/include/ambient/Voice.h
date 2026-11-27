@@ -300,6 +300,8 @@ public:
      * @return the factor, 1 for a note without a shape
      */
     float shapeGain() const { return m_shape.m_gain * m_swellNow; }
+    /** @return the level the note's plane and velocity give it now (the cast's level measure takes it out) */
+    float placeGain() const { return m_gLevel * m_velocity; }
     /** @return whether the note is past its attack and not yet released (the cast's level measure counts it) */
     bool holding() const
     {

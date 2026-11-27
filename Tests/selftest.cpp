@@ -625,17 +625,19 @@ void testPresets()
         // selector, kept across sound presets on purpose, and while it was in scope every Full
         // apply -- which is what a host's program change and a journey step do -- put its level
         // back to zero and switched the foreground off without saying so.
-        int perf = 0, nearLayer = 0;
+        int perf = 0, nearLayer = 0, listener = 0;   // and the listener cast and motion knobs (27.11.2026)
         for ( const ParamDesc &d : paramTable() )
         {
             if ( isPerformanceParam( d.m_id ) )
                 ++perf;
             else if ( isNearLayerParam( d.m_id ) )
                 ++nearLayer;
+            else if ( isListenerParam( d.m_id ) )
+                ++listener;
         }
         for ( const ParamDesc &d : paramTable() )
             CHECK( paramHelp( d.m_id )[0] != 0, ( std::string( "help text for " ) + d.m_key ).c_str() );
-        CHECK( count == NumParams - perf - nearLayer,
+        CHECK( count == NumParams - perf - nearLayer - listener,
                "preset sets every parameter except the performance state and the near layer" );
         bool touchedNear = false;
         for ( const ParamDesc &d : paramTable() )
@@ -14632,8 +14634,10 @@ void testCast()
         float faint[NumParams];
         castValues( home, faint );
         for ( int k = 0; k < Slots; ++k )
-            if ( const ParamIdE *ids = slotParamIds( k ) ) faint[static_cast<int>( ids[1] )] *= 0.01f;
-        faint[static_cast<int>( ParamIdE::STRIKE_LEVEL )] *= 0.01f;
+            if ( const ParamIdE *ids = slotParamIds( k ) ) faint[static_cast<int>( ids[1] )] *= 0.001f;
+        faint[static_cast<int>( ParamIdE::STRIKE_LEVEL )] *= 0.001f;
+        faint[static_cast<int>( ParamIdE::OSC_LEVEL )] *= 0.001f;   // and the first source and the air, or it stays audible
+        faint[static_cast<int>( ParamIdE::AIR )] = 0.0f;
         e.setCastGuest( 0, faint, preset( home ).m_envs, 12.0f, home );   // a static estimate of +12 dB
         render( e, 0.05 );
         CHECK( e.castLevel( 1 ).m_trimDb <= 0.0f, "cast level: an unknown guest starts at or under home" );
@@ -14643,7 +14647,235 @@ void testCast()
         std::printf( "  [probe] faint guest: %.1f dB under home, dropped %d, its voices a minute later %d\n",
                      e.castLevel( 0 ).m_rawDb - g.m_rawDb, g.m_dropped ? 1 : 0, e.castVoices( 1 ) );
         CHECK( g.m_dropped && e.castVoices( 1 ) == 0, "cast level: a guest more than 15 dB under home gets no notes" );
+        e.reset();
+        CHECK( !e.castLevel( 0 ).m_known && !e.castLevel( 1 ).m_known && !e.castLevel( 1 ).m_dropped &&
+                   e.castLevel( 1 ).m_trimDb <= 0.0f,
+               "cast level: reset() starts the measure again" );
+        e.setCastForce( 7 );   // out of range: off
+        render( e, 5.0 );
+        CHECK( e.castVoices( 4 ) == 0, "cast: a forced sound out of range is harmless" );
     }
+}
+
+/**
+ * @brief The power of a band of a mono signal (27.11.2026): Hann-windowed Goertzels of four seconds, summed over a grid
+ *        of an eighth of a hertz and averaged over the whole windows from @p from on.
+ *
+ * The window's main lobe is half a hertz wide, so a line between two grid points is not lost and a line that drifts
+ * by a fraction of a hertz (a binaural beat, a glide) is still read whole.
+ * @param[in] x     the samples, mono
+ * @param[in] from  the first sample measured
+ * @param[in] lo    the band's lower edge, Hz
+ * @param[in] hi    its upper edge, Hz
+ * @param[in] sr    the sample rate, Hz
+ * @return the band's power, unnormalised (compare, do not read)
+ */
+static double bandPowerHann( const std::vector<float> &x, size_t from, double lo, double hi, double sr )
+{
+    const size_t       w = static_cast<size_t>( 4.0 * sr );
+    std::vector<float> buf( w );
+    double             sum = 0.0;
+    int                windows = 0;
+    for ( size_t at = from; at + w <= x.size(); at += w )
+    {
+        for ( size_t i = 0; i < w; ++i )
+            buf[i] = x[at + i] * static_cast<float>( 0.5 - 0.5 * std::cos( 6.283185307179586 * i / ( w - 1 ) ) );
+        for ( double f = lo; f <= hi + 1e-9; f += 0.125 ) sum += goertzel( buf.data(), static_cast<int>( w ), f, sr );
+        ++windows;
+    }
+    return windows > 0 ? sum / windows : 0.0;
+}
+
+/**
+ * @brief The power under about 250 Hz of a mono signal from @p from on (27.11.2026): an eighth-order Butterworth low
+ *        pass at 260 Hz (flat within 0.2 dB to 215 Hz, where the floor's fifth and octave stand at most).
+ * @param[in] x     the samples, mono
+ * @param[in] from  the first sample measured (the filter runs from the start)
+ * @param[in] sr    the sample rate, Hz
+ * @return the mean square of the filtered signal over the measured stretch
+ */
+static double lowPower( const std::vector<float> &x, size_t from, double sr )
+{
+    static const double q[4] = { 0.50980, 0.60134, 0.89998, 2.56292 };   // an 8th-order Butterworth's sections
+    double              b0[4], b1[4], b2[4], a1[4], a2[4], z1[4] = {}, z2[4] = {};
+    const double        w0 = 6.283185307179586 * 260.0 / sr, cw = std::cos( w0 );
+    for ( int k = 0; k < 4; ++k )
+    {
+        const double alpha = std::sin( w0 ) / ( 2.0 * q[k] ), a0 = 1.0 + alpha;
+        b0[k] = b2[k] = 0.5 * ( 1.0 - cw ) / a0;
+        b1[k] = ( 1.0 - cw ) / a0;
+        a1[k] = -2.0 * cw / a0;
+        a2[k] = ( 1.0 - alpha ) / a0;
+    }
+    double sq = 0.0;
+    long   n = 0;
+    for ( size_t i = 0; i < x.size(); ++i )
+    {
+        double v = x[i];
+        for ( int k = 0; k < 4; ++k )   // transposed direct form II
+        {
+            const double y = b0[k] * v + z1[k];
+            z1[k] = b1[k] * v - a1[k] * y + z2[k];
+            z2[k] = b2[k] * v - a2[k] * y;
+            v = y;
+        }
+        if ( i >= from )
+        {
+            sq += v * v;
+            ++n;
+        }
+    }
+    return n > 0 ? sq / n : 0.0;
+}
+
+/**
+ * @brief Self test: the floor of more than one tone (27.11.2026, docs/PLAN_MOTION.md M15, knob Spread).
+ *
+ * Init as it stands -- the conductor and its frame on, the floor at 1 -- rendered for a minute at Spread 0, 0.6 and 1:
+ * two runs at 0 are bit-identical and 0.6 differs from 0; at 1 the band around the bass's fifth (the conductor's root
+ * a fifth up, folded into 100 .. 215 Hz as the floor folds it) holds at least 6 dB more than at 0 over the last 30 s;
+ * the power under 250 Hz stays within 1.5 dB (the floor shares the bass voice's power, it does not add any); no sample
+ * is NaN or over full scale. That Spread 0 is bit for bit the engine before the feature cannot be tested here (there
+ * is no engine without it to compare with); 0 vs 0 and 0 vs 0.6 are what can be.
+ *
+ * The conductor's notes are the same in every run (the floor does not steer it), so whatever the conductor itself
+ * plays on the fifth's pitch class between 100 and 215 Hz stands in both runs alike -- which is why the margin is
+ * 6 dB and not more: the fifth at Spread 1 carries about a fifth of the bass voice's power (0.45 times a wander of
+ * mean 0.5), on top of whatever the conductor puts there.
+ */
+void testFloorSpread()
+{
+    std::printf( "\n--- the floor's spread (plan M15) ---\n" );
+    const double sr = 48000.0;
+    struct RunS
+    {
+        std::vector<float> m_lr;            ///< the minute, interleaved left, right
+        Stats              m_a, m_b;        ///< the two halves' stats
+        int                m_root30 = -1;   ///< the conductor's root after 30 s
+        int                m_root60 = -1;   ///< and after 60 s
+        double             m_fifthHz = 0;   ///< the root's fifth folded into 100 .. 215 Hz, as the engine tunes it
+    };
+    auto play = [&]( float spread )
+    {
+        RunS   r;
+        Engine e;
+        e.setParam( ParamIdE::FLOOR, 1.0f );
+        e.setParam( ParamIdE::FLOOR_SPREAD, spread );
+        e.prepare( sr, 256 );
+        r.m_a = render( e, 30.0, &r.m_lr );
+        r.m_root30 = e.brainRoot();
+        r.m_b = render( e, 30.0, &r.m_lr );
+        r.m_root60 = e.brainRoot();
+        double f = e.frequencyOf( r.m_root60 + 7 );
+        // as the engine: the bass voice stands at 50 .. 125 Hz, its fifth up an octave where that is under 100 Hz,
+        // so the fifth sounds at 100 .. 200 Hz
+        while ( f > 0.0 && f < 100.0 ) f *= 2.0;
+        while ( f >= 200.0 ) f *= 0.5;
+        r.m_fifthHz = f;
+        return r;
+    };
+    auto mono = []( const std::vector<float> &lr )
+    {
+        std::vector<float> m( lr.size() / 2 );
+        for ( size_t i = 0; i < m.size(); ++i ) m[i] = 0.5f * ( lr[2 * i] + lr[2 * i + 1] );
+        return m;
+    };
+    const RunS zero = play( 0.0f ), again = play( 0.0f ), some = play( 0.6f ), full = play( 1.0f );
+    CHECK( zero.m_lr == again.m_lr, "floor spread: two runs at Spread 0 are bit-identical" );
+    CHECK( zero.m_lr != some.m_lr, "floor spread: Spread 0.6 sounds other than Spread 0" );
+    const size_t             from = static_cast<size_t>( 30.0 * sr );
+    const std::vector<float> m0 = mono( zero.m_lr ), m1 = mono( full.m_lr );
+    const double             f5 = full.m_fifthHz;
+    const double             p0 = bandPowerHann( m0, from, f5 - 2.5, f5 + 2.5, sr ),
+                 p1 = bandPowerHann( m1, from, f5 - 2.5, f5 + 2.5, sr );
+    const double gainDb = 10.0 * std::log10( std::max( p1, 1e-30 ) / std::max( p0, 1e-30 ) );
+    const double low0 = lowPower( m0, from, sr ), low1 = lowPower( m1, from, sr );
+    const double lowDb = 10.0 * std::log10( std::max( low1, 1e-30 ) / std::max( low0, 1e-30 ) );
+    std::printf( "  [probe] root %d (at 30 s %d), fifth band %.1f Hz: %+.1f dB at Spread 1 against 0; "
+                 "under 250 Hz %+.2f dB\n",
+                 full.m_root60, full.m_root30, f5, gainDb, lowDb );
+    CHECK( zero.m_root60 == full.m_root60, "floor spread: the conductor plays the same in both runs" );
+    CHECK( f5 >= 100.0 && f5 < 215.0 && gainDb > 6.0,
+           "floor spread: at Spread 1 the bass's fifth between 100 and 215 Hz stands at least 6 dB over Spread 0" );
+    CHECK( std::fabs( lowDb ) < 1.5, "floor spread: the power under 250 Hz stays within 1.5 dB from Spread 0 to 1" );
+    bool clean = true;
+    for ( const RunS *r : { &zero, &again, &some, &full } )
+        clean = clean && r->m_a.m_nonFinite == 0 && r->m_b.m_nonFinite == 0 && r->m_a.m_peak <= 1.0f &&
+                r->m_b.m_peak <= 1.0f;
+    std::printf( "  [probe] peaks: %.3f / %.3f / %.3f\n", std::max( zero.m_a.m_peak, zero.m_b.m_peak ),
+                 std::max( some.m_a.m_peak, some.m_b.m_peak ), std::max( full.m_a.m_peak, full.m_b.m_peak ) );
+    CHECK( clean, "floor spread: no sample NaN or over full scale at Spread 0, 0.6 or 1" );
+}
+
+/**
+ * @brief Self test: the bass goes with the chord (27.11.2026, docs/PLAN_MOTION.md M14, knob Bass Move), at the
+ *        conductor's level.
+ *
+ * A ClusterBrain with the frame at 1 in 12-TET runs an hour of conductor time at 50 ms a tick, on three seeds. With
+ * Bass Move 0 frameBassOffset() is 0 at every tick. With Bass Move 1 it is only ever 0, 5 or 7, it is non-zero at
+ * least once, only in a pendulum or a loop (pieceGrade() 2 or 3), and the tone it names belongs to the chord in force
+ * (frameChord()). The engine's dip -- the Foundation down, the new tone taken, back up -- is not measured here: the
+ * Engine offers no accessor to frameBassOffset() and a ten-minute render to catch one walk would make the run long.
+ */
+void testBassMove()
+{
+    std::printf( "\n--- the bass goes with the chord (plan M14) ---\n" );
+    FixedScale et;
+    makeBuiltinScale( 0, et );
+    auto freqOf = [&]( int n ) { return scaleFrequency( et, n, 60, 440.0, true ); };
+    struct CountS
+    {
+        long m_ticks = 0;       ///< ticks with a frame
+        long m_walking = 0;     ///< ticks whose offset is not 0
+        long m_odd = 0;         ///< ticks whose offset is neither 0, 5 nor 7
+        long m_outOfForm = 0;   ///< non-zero ticks outside a pendulum or a loop
+        long m_outOfChord = 0;  ///< non-zero ticks whose tone is not in the chord in force
+        int  m_moves = 0;       ///< how often the offset changed
+    };
+    auto run = [&]( float move, uint64_t seed, CountS &c )
+    {
+        BrainParams p;
+        p.m_frame = 1.0f;
+        p.m_bassMove = move;
+        p.m_scale = &et;
+        p.m_octavePeriodic = true;
+        p.m_consecutive = false;
+        p.m_scaleRootHz = scaleFrequency( et, 60, 60, 440.0, true );
+        ClusterBrain b;
+        b.reset( seed, 48 );
+        int last = 0;
+        for ( int step = 0; step < 72000; ++step )   // an hour at 50 ms
+        {
+            b.update( 0.05, p, -1, freqOf, []( const BrainEvent & ) {} );
+            const int off = b.frameBassOffset();
+            if ( b.pieceGrade() >= 0 ) ++c.m_ticks;
+            if ( off != 0 && off != 5 && off != 7 ) ++c.m_odd;
+            if ( off != 0 )
+            {
+                ++c.m_walking;
+                if ( b.pieceGrade() < 2 ) ++c.m_outOfForm;   // 2 = PiecePendulum, 3 = PieceLoop
+                if ( ( ( b.frameChord() >> off ) & 1u ) == 0u ) ++c.m_outOfChord;
+            }
+            if ( off != last ) ++c.m_moves;
+            last = off;
+        }
+    };
+    CountS still, walk;
+    for ( uint64_t seed : { 0xBA55u, 0x4E7Au, 0x51F7u } )
+    {
+        run( 0.0f, seed, still );
+        run( 1.0f, seed, walk );
+    }
+    std::printf( "  [probe] Bass Move 0: %ld of %ld framed ticks off the centre; Bass Move 1: %ld (%d changes), "
+                 "%ld odd, %ld outside a pendulum or loop, %ld outside the chord\n",
+                 still.m_walking, still.m_ticks, walk.m_walking, walk.m_moves, walk.m_odd, walk.m_outOfForm,
+                 walk.m_outOfChord );
+    CHECK( still.m_ticks > 0 && walk.m_ticks > 0, "bass move: the frame is on" );
+    CHECK( still.m_walking == 0 && still.m_moves == 0, "bass move: at 0 the bass never leaves the centre" );
+    CHECK( walk.m_odd == 0, "bass move: the bass stands only on the centre, its fourth or its fifth" );
+    CHECK( walk.m_walking > 0, "bass move: at 1 the bass goes with the chord at least once in three hours" );
+    CHECK( walk.m_outOfForm == 0, "bass move: the bass walks only in a pendulum or a loop" );
+    CHECK( walk.m_outOfChord == 0, "bass move: the tone the bass walks to is the chord's" );
 }
 
 /**
@@ -14733,6 +14965,8 @@ int main( int argc, char **argv )
     static const TestS tests[] = {
         { "testNearLayer", testNearLayer },
         { "testCast", testCast },
+        { "testFloorSpread", testFloorSpread },
+        { "testBassMove", testBassMove },
         { "testCalibrationMenuRecorder", testCalibrationMenuRecorder },
         { "testFeaturesRound7", testFeaturesRound7 },
         { "testOscAndGestures", testOscAndGestures },
