@@ -195,8 +195,14 @@ Done in Noctuary (`FloorMatch::solve`): the voices' readings are scaled to their
 5.2 dB lower where it is added; over eight presets the strongest low tone holds 50 % instead of 66 %, the band over
 200 Hz lies 2.5 dB under the one below instead of 5.7, the bass band at -3.1 dB of the whole instead of -2.1 (aim
 -5.2; references -6.1, their upper quartile -3.8). Open: the last two decibels to the aim (stages after the floor
-take from the rest), and the same stage in Empyrean, Zodiacal and the generators -- the same code, but their aims
-were tuned on what came out, so measure each before touching it.
+take from the rest -- and the balance stage holds the bass band between -5.2 and -2.4 dB of the whole, its table for
+this genre (`BalanceLo` / `BalanceHi` in Engine.cpp; the floor's aims are that table's lower edges). A knob on the
+floor's level was built and thrown away for that reason: 6 dB less floor moved the bass band by half a decibel,
+because the balance lifts it back). So the share is where the genre's references have it (Rich's Perpetual -4.4,
+Stars of the Lid -4.2, Lustmord -2.9); what differs is that ours is ONE pure tone -- see M15. The other products were
+checked the same day by a second session: FloorMatch is called only in Noctuary and
+Zodiacal; Zodiacal's aims (-7.8 / -24 dB, set by the user's ear in its Phase 7.1) compensate -- its bass band reads
+-5.3 dB of the whole, the strongest low tone 22 % -- and it was left alone; Empyrean's floor is its own stage.
 
 ### M14 -- The bass goes with the chord  (tried in the worktree branch `brain-motion`; parked)
 
@@ -208,6 +214,16 @@ second or a third apart under 200 Hz during a release are what the rule keeps ou
 little, because the frame's chords seldom stand on those degrees. Without the limit: 17 an hour. To make it count the
 frame would have to choose chords on the fourth and fifth on purpose -- a change of the harmony the user has just
 called good, so his word first.
+
+### M15 -- A floor that is not one tone  (an idea; the user's word first)
+
+After M13 Noctuary's bass band holds what Rich's and Lustmord's does, but as a single sine-like tone: the strongest
+low semitone holds 44 .. 51 % of the power and is the same one all the time; in the references the same band is
+spread (the strongest semitone 10 / 14 / 21 %, the same one in 40 % of the frames). Ways to spread it without leaving
+the bass rule (under 100 Hz the root alone, to 200 Hz the root and its fifth or octave): a third floor voice on the
+fifth between 100 and 200 Hz whose level trades slowly with the bass voice's (a tanpura's breathing, a minute or
+three a turn); the bass voice a narrow band of several partials or a slow beating pair rather than one sine; the
+octave coming and going with the piece's form. Each changes what "a solid bass floor" sounds like -- his ears first.
 
 ### Not today
 
