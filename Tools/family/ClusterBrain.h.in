@@ -1105,9 +1105,9 @@ struct BrainParams
      */
     float m_frame = 0.0f;
     /**
-     * @brief Form (27.11.2026): how far a piece's density follows its form (ClusterBrain::pieceArc()) -- at 1 a piece
-     *        sets out and ends on six voices in ten of Density (never fewer than one, never more than Density), at 0
-     *        the density stands as before.
+     * @brief Form (27.11.2026): how far a piece follows its form (ClusterBrain::pieceArc()) -- the events gather where
+     *        it stands highest (formPace()), and at its edges up to half of Density's voices go, never under three
+     *        (formDensity(); a Density of three or less keeps its voices). At 0 as before.
      */
     float m_form = 0.0f;
     /**
@@ -1122,6 +1122,14 @@ struct BrainParams
      *        (minutes, from the albums) stay.
      */
     float m_pace = 1.0f;
+    /**
+     * @brief Bass Move (27.11.2026): the chance that a pendulum's or a loop's bass goes with its chords' roots rather
+     *        than lying on the centre as a pedal -- under 100 Hz still one tone alone and to 200 Hz it and its fifth
+     *        (Rene's rule), but the chord's root, not the piece's. 0 as before: a pedal for the whole piece. Measured
+     *        against 23 reference pieces the pitch classes over 200 Hz moved as theirs did (0.40 against 0.41 after
+     *        thirty seconds), those under it not at all (0.00 against 0.35).
+     */
+    float m_bassMove = 0.0f;
     /** @} */
     // ---- the review against ambient harmony (25.09.2026)
     /**
@@ -1377,8 +1385,6 @@ public:
         m_frameRng.seed( seed ^ 0x6A09E667F3BCC909ull );   // its own stream: the frame's dice move none of the others
         m_answerRng.seed( seed ^ 0xBB67AE8584CAA73Bull );
         m_answerSeen = 1.0e9;
-        m_answerWaits = 0;
-        m_answerDue = false;
         m_settled = false;
     }
 
@@ -1468,6 +1474,16 @@ public:
      */
     uint16_t frameChord() const { return m_frame.m_on ? m_frame.m_chord : static_cast<uint16_t>( 0 ); }
     /**
+     * @brief Every tone the frame lets sound above 200 Hz: the chord in force and the piece's colour (a dark piece's
+     *        minor ninth). What an engine sounds under the conductors -- a floor's fifth, its octave -- asks this, so
+     *        that it does not stand a semitone beside one of them.
+     * @return bit k for k semitones above the centre; 0 without a frame
+     */
+    uint16_t frameTones() const
+    {
+        return m_frame.m_on ? static_cast<uint16_t>( m_frame.m_chord | m_frame.m_colour ) : static_cast<uint16_t>( 0 );
+    }
+    /**
      * @brief The frame's tonal centre.
      * @return the centre, MIDI; -1 without a frame
      */
@@ -1492,6 +1508,13 @@ public:
      * @return PieceStill .. PieceLoop; -1 without a frame
      */
     int pieceGrade() const { return m_frame.m_on ? m_frame.m_grade : -1; }
+    /**
+     * @brief Where the bass stands against the centre (27.11.2026): on the centre, or on the root of the chord in
+     *        force where this piece's bass goes with its chords (BrainParams::m_bassMove). An engine's foundation --
+     *        whatever it sounds under the conductors' notes -- follows it.
+     * @return semitones above the centre's pitch class, 0 .. 11; 0 without a frame
+     */
+    int frameBassOffset() const { return m_frame.m_on ? frameBass() : 0; }
     /**
      * @brief The piece's form (27.11.2026): it sets out low, stands highest somewhere between 45 and 70 hundredths of
      *        its way (the place comes from the piece's number, no dice) and falls back before the root moves. The
@@ -2314,7 +2337,7 @@ public:
                 if ( s.m_note >= 0 ) m_pcWeight[pitchClassOf( freqOf( s.m_note ) )] += static_cast<float>( dt );
         }
         stepFrame( dt, p, freqOf );   // the chord in force and its changes (25.11.2026)
-        answerClock( p, freqOf );     // a follower answers its leader (27.11.2026)
+        answerClock( p );             // a follower answers its leader (27.11.2026)
         if ( p.m_mode == BrainModeE::CHORDS )
         {
             updateChords( dt, p, freqOf, emit );
@@ -3479,7 +3502,7 @@ private:
             // The lowest voice on the centre or its fifth (27.11.2026): with two voices the third went under the root --
             // E major over G sharp, the bass a third and the third over the bass gone. Rene's measured pieces stand on
             // the root (53 %) or the fifth (14 %); a tone of the chord that would be the lowest is let in at a tenth.
-            if ( rel != 0 && rel != 7 && hz >= FrameBassHz )
+            if ( const int low = ( ( rel - frameBass() ) % 12 + 12 ) % 12; low != 0 && low != 7 && hz >= FrameBassHz )
             {
                 bool lowest = true;
                 for ( int i = 0; i < n && lowest; ++i ) lowest = freqOf( heard[i] ) > hz * 1.01;
@@ -5083,6 +5106,7 @@ private:
         int         m_loopFill = 0;        ///< how many are drawn yet
         int         m_loopPos = 0;         ///< the next to play once all are drawn
         uint16_t    m_colour = 0;          ///< a tone allowed beside the chord: a dark piece's minor ninth over the pedal
+        bool        m_bassWalks = false;   ///< this piece's bass goes with its chords' roots (BrainParams::m_bassMove)
         float       m_thirds = 0.0f;       ///< the Thirds knob, for the chords' kinds (frameChordWeight())
         int         m_root = 0;            ///< the chord in force's root, semitones above the centre (26.11.2026)
     };
@@ -5205,9 +5229,22 @@ private:
         return ( ( d % 12 ) + 12 ) % 12;
     }
     /**
+     * @brief The pitch class the bass stands on: the centre, or the root of the chord in force where this piece's
+     *        bass goes with its chords (BrainParams::m_bassMove) and that root is the centre's fourth or fifth -- the
+     *        bass of one chord still sounds under the next for its release, and a second or a third between two
+     *        tones under 200 Hz is what the rule keeps out; under a chord on another degree the bass stays a pedal.
+     * @return semitones above the centre's pitch class, 0 .. 11
+     */
+    int frameBass() const
+    {
+        const int r = ( ( m_frame.m_root % 12 ) + 12 ) % 12;
+        return m_frame.m_bassWalks && ( r == 5 || r == 7 ) ? r : 0;
+    }
+    /**
      * @brief Whether the frame lets a pitch class sound at a height (Rene's rule of thumb for the bass, 25.11.2026):
-     *        under 100 Hz the centre alone; to 200 Hz the centre and its fifth, where the chord holds the fifth or has
-     *        no tone a semitone beside it; from 200 Hz the chord in force -- its thirds, sevenths and ninths.
+     *        under 100 Hz the bass tone alone (frameBass(): the centre, or the chord's root); to 200 Hz it and its
+     *        fifth, where the chord holds the fifth or has no tone a semitone beside it; from 200 Hz the chord in
+     *        force -- its thirds, sevenths and ninths.
      * @param[in] rel  semitones above the centre's pitch class, 0 .. 11
      * @param[in] hz   the note's frequency as the tuning plays it
      * @return true when it may sound
@@ -5215,10 +5252,14 @@ private:
     bool frameAllows( int rel, double hz ) const
     {
         const uint32_t chord = m_frame.m_chord;
-        if ( hz < FrameSubHz ) return rel == 0;
+        const int      base = frameBass();   // the centre, or the chord's root where the bass walks
+        const int      low = ( ( rel - base ) % 12 + 12 ) % 12;
+        if ( hz < FrameSubHz ) return low == 0;
         if ( hz < FrameBassHz )
-            return rel == 0 || ( rel == 7 && ( ( ( chord >> 7 ) & 1u ) != 0u ||
-                                               ( ( chord >> 6 ) & 1u ) + ( ( chord >> 8 ) & 1u ) == 0u ) );
+            return low == 0 || ( low == 7 && ( ( ( chord >> ( ( base + 7 ) % 12 ) ) & 1u ) != 0u ||
+                                               ( ( chord >> ( ( base + 6 ) % 12 ) ) & 1u ) +
+                                                       ( ( chord >> ( ( base + 8 ) % 12 ) ) & 1u ) ==
+                                                   0u ) );
         return ( ( ( chord | m_frame.m_colour ) >> clampv( rel, 0, 11 ) ) & 1u ) != 0u;
     }
     /**
@@ -5359,6 +5400,9 @@ private:
                         // goes somewhere. One voice a step was liked best before, and a change was a colour, not a chord.
                         if ( std::max( bitsOf( gone ), bitsOf( come ) ) >= 2 ) w *= 1.8f;
                         if ( r != m_frame.m_root ) w *= 1.5f;
+                        // where this piece's bass goes with its chords, a chord on the fourth or the fifth is the one
+                        // that moves it (27.11.2026, Bass Move): three times as welcome; nothing changes without it
+                        if ( m_frame.m_bassWalks && ( r == 5 || r == 7 ) ) w *= 3.0f;
                         for ( int i = 0; i < 3; ++i )
                             if ( ch == m_frame.m_prev[i] ) w *= ( i == 0 && m_frame.m_pendulum ) ? 6.0f : 0.2f;
                         if ( r == 0 && m_frame.m_away >= 3 )
@@ -5486,6 +5530,7 @@ private:
         {
             m_frame.m_on = false;
             m_frame.m_centre = -1;
+            m_frame.m_pieces = 0;   // a frame that comes back opens anew (the shorter opening piece, its height)
             return;
         }
         if ( m_frameLeader != nullptr )
@@ -5638,51 +5683,26 @@ private:
         return std::pow( 2.0, static_cast<double>( clampv( p.m_form, 0.0f, 1.0f ) * ( 1.0f - 2.0f * pieceArc() ) ) );
     }
     /**
-     * @brief Answer (27.11.2026): a conductor that follows another's frame waits for the leader to speak and comes in
-     *        shortly after, instead of keeping a clock of its own -- call and answer. When the leader's note begins,
-     *        the follower's next decision is drawn in (Answer is the chance) to half its attack and two to eight
-     *        seconds behind it; a decision that falls due of itself while the chord is full and the leader has been
-     *        silent is put off (the same chance), twice at most, so a leader that rests does not silence it. Its dice
-     *        are its own: at 0 nothing is drawn and nothing moves.
-     * @param[in] p       the knobs: Answer
-     * @param[in] freqOf  frequency of a MIDI note in the engine's current scale
-     * @tparam FreqFn  callable `double(int note)`
+     * @brief Answer (27.11.2026): a conductor that follows another's frame answers its leader -- call and answer. When
+     *        the leader's note begins, the follower's next decision is drawn in (Answer is the chance) to half its
+     *        attack and two to eight seconds behind it. Drawn in only, never put off: a decision already nearer stays
+     *        where it is (the frame's own hurry after a change of chord among them), so a leader that speaks often
+     *        cannot silence its follower, and one that rests leaves the follower its own clock. Its dice are its own:
+     *        at 0 nothing is drawn and nothing moves. (A second half, putting a decision off while the leader is
+     *        silent, was written and never ran -- the timer is never at zero where this is called -- and is gone.)
+     * @param[in] p  the knobs: Answer
      */
-    template <class FreqFnT>
-    void answerClock( const BrainParams &p, FreqFnT &&freqOf )
+    void answerClock( const BrainParams &p )
     {
-        if ( m_frameLeader == nullptr || p.m_answer <= 0.0f )
-        {
-            m_answerSeen = 1.0e9;
-            m_answerWaits = 0;
-            return;
-        }
+        if ( m_frameLeader == nullptr ) return;
         const double since = m_frameLeader->sinceOnset();
-        const double mean = tickSeconds( p );
-        const double least = 0.5 * static_cast<double>( p.attackFor( 0.7f ) ) + 2.0;   // the call has begun to swell
-        if ( since < m_answerSeen )   // the leader has just spoken
+        if ( p.m_answer > 0.0f && since < m_answerSeen && m_answerRng.uniform() < p.m_answer )   // it has just spoken
         {
-            if ( m_answerRng.uniform() < p.m_answer )
-            {
-                m_timer = std::min( 0.5 * mean, least + 6.0 * static_cast<double>( m_answerRng.uniform() ) );
-                m_answerWaits = 0;
-                m_answerDue = true;
-            }
+            const double least = 0.5 * static_cast<double>( p.attackFor( 0.7f ) ) + 2.0;   // the call has begun to swell
+            m_timer = std::min( m_timer, std::min( 0.5 * tickSeconds( p ),
+                                                   least + 6.0 * static_cast<double>( m_answerRng.uniform() ) ) );
         }
-        else if ( m_timer <= 0.0 && !m_answerDue && !m_stepRequested && m_answerWaits < 2 &&
-                  since > 2.0 * ( least + 6.0 ) && activeCount() >= formDensity( p ) )
-        {
-            bool outside = false;   // a voice the frame has left goes without waiting
-            for ( const auto &sl : m_slots )
-                if ( sl.m_note >= 0 && m_frame.m_on && !frameHolds( sl.m_note, p, freqOf ) ) outside = true;
-            if ( !outside && m_answerRng.uniform() < p.m_answer )
-            {
-                m_timer = ( 0.25 + 0.25 * static_cast<double>( m_answerRng.uniform() ) ) * mean;
-                ++m_answerWaits;
-            }
-        }
-        if ( m_timer <= 0.0 ) m_answerDue = false;
-        m_answerSeen = since;
+        m_answerSeen = since;   // kept while Answer is off too: turning it on answers the next call, not an old one
     }
     /**
      * @brief Whether the frame plays pieces: it is in force and leads (the follower takes the leader's).
@@ -5710,7 +5730,11 @@ private:
     {
         static const double at[7] = { 0.0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0 };
         static const double len[7] = { 180.0, 216.0, 312.0, 426.0, 660.0, 1026.0, 1320.0 };
-        const double        u = static_cast<double>( m_frameRng.uniform() );
+        // The opening piece is one of the shorter ones (27.11.2026): three to seven minutes, the lower half of the
+        // albums' lengths. Drawn like any other it stood a median of fourteen minutes before the root first moved
+        // (thirty-six library presets: 618 / 838 / 1042 s, six of them not within the hour), so a journey's step never
+        // saw a second piece, nor did a listener trying a preset, nor a cast its second cast.
+        const double u = static_cast<double>( m_frameRng.uniform() ) * ( m_frame.m_pieces == 0 ? 0.5 : 1.0 );
         int                 i = 1;
         while ( i < 6 && u > at[i] ) ++i;
         m_frame.m_pieceLeft = len[i - 1] + ( len[i] - len[i - 1] ) * ( u - at[i - 1] ) / ( at[i] - at[i - 1] );
@@ -5728,8 +5752,13 @@ private:
         m_frame.m_loopFill = 0;
         m_frame.m_loopPos = 0;
         m_frame.m_colour = 0;
+        m_frame.m_bassWalks =
+            p.m_bassMove > 0.0f && m_frame.m_grade >= PiecePendulum && m_frameRng.uniform() < p.m_bassMove;
         if ( m_frame.m_mood < 0 && ( ( m_frame.m_scale >> 1 ) & 1u ) != 0u && m_frameRng.uniform() < 0.5f )
             m_frame.m_colour = 2u;
+        // a colour is the minor ninth over the CENTRE: over a bass on the fifth it would be a tritone, so such a
+        // piece keeps its pedal (nothing is drawn for this)
+        if ( m_frame.m_colour != 0u ) m_frame.m_bassWalks = false;
         int      r = 0;
         uint16_t chord = 0;
         if ( m_frame.m_grade == PieceField )
@@ -5768,8 +5797,6 @@ private:
     Rng                 m_frameRng;                ///< the frame's own stream, seeded by reset()
     Rng                 m_answerRng;               ///< Answer's own stream (answerClock())
     double              m_answerSeen = 1.0e9;      ///< the leader's seconds since its last onset, a tick ago
-    int                 m_answerWaits = 0;         ///< decisions put off in a row, waiting for the leader
-    bool                m_answerDue = false;       ///< the decision coming is an answer: it is not put off
 
     Slot   m_slots[Slots];          ///< the cluster: one voice per slot, note -1 when empty
     double m_otherHz[OtherMax] = {};   ///< the other conductor's notes as they sound, Hz (listenTo()): slots and Overlap,
