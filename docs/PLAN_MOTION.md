@@ -100,15 +100,19 @@ Which sound a new note takes:
 ### M4 -- Form: a piece sets out, rises and recedes  (conductor: lead; engines: all three)
 
 Knob `piece_form` (0 .. 1, default 0.5, "Form", with the conductor's knobs). The engine hands it to both conductors
-as `BrainParams::m_form` (the lead builds the density behind it) and uses it itself when a conductor's note starts,
-with a = `pieceArc()`:
+as `BrainParams::m_form`. Behind it in the conductor (done 27.11.2026, `formPace()`, `formDensity()`): the events
+gather where the piece stands highest -- at Form 1 the mean gap is half itself there and double at the edges -- and
+the density thins at the edges, never under three voices (thinned to two, pieces lost their third). Measured on
+thirty presets: the first conductor's voices 2.76 -> 2.43 in the mean at Form 0.5, their spread over the minutes
+1.17 -> 1.26 (1.59 at Form 1); pieces without a third 58 in a hundred, as before. The engine uses the knob itself
+when a conductor's note starts, with a = `pieceArc()`:
 - brightness (the engine's own measure of it) down by up to `piece_form` x 30 % at a = 0, never above the preset's;
 - the plane farther by up to `piece_form` x 0.2 at a = 0, at the preset's place at a = 1.
 A note keeps what it started with.
 
 ### M5 -- Fewer standing pieces  (conductor: lead)
 
-Still 20 -> 10, field 25 -> 20, pendulum 30 -> 35, loop 25 -> 35 in a hundred.
+Still 20 -> 10, field 25 -> 20, pendulum 30 -> 35, loop 25 -> 35 in a hundred (done 27.11.2026).
 
 ### M6 -- Every note a little different  (all three)
 
@@ -121,8 +125,11 @@ instead of adding a second one). Nothing moves inside a block in steps (no zippe
 ### M7 -- Call and answer  (conductor: lead; engines hand the knob over)
 
 Knob `brain2_answer` (0 .. 1, default 0.5, "Answer", with the second conductor's knobs) -> the second conductor's
-`BrainParams::m_answer`. Behind it: the second conductor waits for the first to speak and answers shortly after,
-instead of keeping a clock of its own.
+`BrainParams::m_answer`. Behind it (done 27.11.2026, `answerClock()`): when the first conductor's note begins, the
+second's next decision is drawn in to half its attack plus two to eight seconds behind it (Answer is the chance); a
+decision that falls due while the first has long been silent is put off, twice at most. Measured: the second
+conductor's onsets within 2 .. 25 s of the first's rise from 33 to 44 in a hundred at 0.5 (55 at 1); rubs between
+the conductors stay at 0.65 % of the time.
 
 ### M8 -- The pool: who may be a guest  (all three, the layer above the engine: plugin and render tool)
 
@@ -154,6 +161,16 @@ or the fifth). Check whether the two GPU synths' journeys do the same and, if so
 per ten seconds, its distance at lags of 30 s, 2, 5 and 10 minutes), onsets and loudness range per minute
 (`texture.py`'s measures), measured on whole reference tracks of ten minutes and more (Rich, Roach, Stars of the Lid,
 Eno, Lustmord) and on our `vorher` / `nachher` renders. It tells whether "static" moved; it tunes nothing.
+
+### M12 -- Pace: how often anything begins  (an idea; the user's word first)
+
+Measured 27.11.2026 on thirty library presets, ninety minutes each, conductors only: the first conductor begins 48
+notes an hour, the second 18 -- together about one new note a minute, 2.8 + 1.2 voices sounding. A piece of seven
+minutes is eight notes. Whatever the cast does, a new sound can only be heard as fast as notes begin. A knob `Pace`
+(1 = as now) that shortens the mean gap and the holds together would double the turnover without changing how many
+voices sound; it needs care with the long attacks (notes that end before they have swelled in) and it moves every
+preset's level. Form (M4) already gathers the events where a piece stands highest (the mean gap 0.7 times itself
+there at Form 1); Pace would move the whole.
 
 ### Not today
 
