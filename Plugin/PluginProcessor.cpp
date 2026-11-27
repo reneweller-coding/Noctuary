@@ -2432,17 +2432,19 @@ void NoctuaryProcessor::setStateInformation( const void *data, int sizeInBytes )
             }
             // Parameters newer than the state (the cast's, 27.11.2026) load with their defaults, not with whatever the
             // instance held before (memory: pluginval passes that only by luck otherwise).
-            // Neutral, not the defaults: a project saved before these existed sounds as it was saved (27.11.2026).
+            // Their defaults (on), for now: nothing of this is released, the only older states are the listener's own
+            // sessions, and he is to hear what is new when the instrument starts. Before a release this table may want
+            // the neutral values instead (Cast off, Vary, Form, Answer, Spread 0): an old project as it was saved.
             struct NeutralS
             {
                 const char *m_key;     ///< the parameter
                 float       m_value;   ///< its value for a state that lacks it
             };
-            static const NeutralS Neutral[] = { { "cast_on", 0.0f },       { "cast_pieces", 1.0f },
+            static const NeutralS Neutral[] = { { "cast_on", 1.0f },       { "cast_pieces", 1.0f },
                                                 { "cast_split", 0.35f },   { "cast_level", 0.0f },
-                                                { "note_vary", 0.0f },     { "piece_form", 0.0f },
-                                                { "brain2_answer", 0.0f }, { "brain_pace", 1.0f },
-                                                { "floor_spread", 0.0f },  { "brain_bass_move", 0.0f } };
+                                                { "note_vary", 0.3f },     { "piece_form", 0.5f },
+                                                { "brain2_answer", 0.5f }, { "brain_pace", 1.0f },
+                                                { "floor_spread", 0.6f },  { "brain_bass_move", 0.0f } };
             for ( const NeutralS &n : Neutral )
             {
                 const ambient::ParamDesc *dp = ambient::findParam( n.m_key );

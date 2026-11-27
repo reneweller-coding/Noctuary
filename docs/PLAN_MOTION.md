@@ -256,8 +256,11 @@ The cast, all three:
   came back on. They are kept across presets now (Noctuary `isListenerParam` outside every preset's scope and read
   live under the map and Morph; Empyrean and Zodiacal `keptByPresets`): cast_on, cast_pieces, cast_split,
   cast_level, note_vary, piece_form, brain2_answer, brain_pace, floor_spread (and Noctuary's brain_bass_move).
-- A state saved before today loads them NEUTRAL (cast off, Vary, Form, Answer and Spread 0, Pace 1), not at the new
-  defaults: an old project sounds as it was saved.
+- A state saved before today loads them at their DEFAULTS (on). The reviews asked for neutral values (cast off,
+  Vary, Form, Answer, Spread 0: an old project as it was saved) and that was built first; but nothing is released,
+  the only old states are the user's own sessions, and a standalone that restores its last state would have started
+  with everything new switched off. The tables are still there (setStateInformation): turn them round before a
+  release.
 - Noctuary: a voice taken from another note kept that note's shape (gain, brightness, detune, swell) and a shaped
   note multiplied on top -- with default knobs and no guests; the level measure compared the two conductors' planes
   rather than timbres (a note's plane and velocity are taken out now); the measure survived a reset; a NaN could

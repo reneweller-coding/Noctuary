@@ -5,8 +5,8 @@
 **After the reviews** (27.11.2026, docs/PLAN_MOTION.md M16). The listener's knobs -- Cast, Per Piece, Registers,
 Guest Level, Vary, Form, Answer, Pace, Spread, Bass Move -- are no preset's: a preset change, a journey's step, the
 preset map and Morph leave them as they stand (every step had set them back to their defaults, so Cast switched off came
-back on), and a state saved before today loads them neutral -- Cast off, Vary, Form, Answer and Spread at 0, Pace 1 -- so
-an old project sounds as it was saved. A voice taken from another note no longer keeps that note's shape (its level,
+back on), and a state saved before today loads them at their defaults (for now: nothing of this is released, and the
+listener is to hear what is new; before a release an old project may want them neutral). A voice taken from another note no longer keeps that note's shape (its level,
 brightness, detune and swell had carried over, with default knobs and no guests). The guests' level measure takes a
 note's plane and velocity out, so it compares timbres and not the two conductors' places; it starts afresh at a reset.
 The conductor's opening piece is one of the shorter ones (three to seven minutes): the root first moved after a median
