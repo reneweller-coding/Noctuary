@@ -108,6 +108,8 @@ float castLevelDb( int home, int guest )
     castValues( guest, g );
     const int mg = static_cast<int>( ParamIdE::MASTER_GAIN );
     float     db = g[mg] - h[mg];   // the guest's voice goes through home's master, not its own
+    // (27.11.2026: inside five homes a guest alone stood -6.9 .. +7.3 LU from home alone, 7 of 15 within 2 LU; the
+    // master gain alone or the loudness alone did no better)
     if ( home < numPresetMeta() && guest < numPresetMeta() )
     {
         const float lh = presetMeta( home ).m_loudDb, lg = presetMeta( guest ).m_loudDb;
@@ -141,7 +143,8 @@ int castPoolFromMap( int home, int *out )
     int           rank = 0, found = 0;
     for ( size_t i = 0; i < want && found < Engine::CastGuests; ++i )
     {
-        if ( !castEligible( byDistance[i].second ) ) continue;
+        if ( !castEligible( byDistance[i].second ) || std::string( preset( byDistance[i].second ).m_name ) == "Init" )
+            continue;   // the empty patch is no one's guest
         ++rank;
         if ( rank == Ranks[found] ) out[found++] = byDistance[i].second;
     }
