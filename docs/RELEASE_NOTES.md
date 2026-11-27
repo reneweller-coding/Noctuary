@@ -2,6 +2,13 @@
 
 ## 2.6.0 (16.10.2026, not released)
 
+**No ticks where a voice is taken over** (27.11.2026, late evening). A sounding voice that a new note takes -- the
+same pitch struck again while it rings out, or a voice stolen -- had its level, pan and plane set to the new note's
+between two samples: a jump at more than half of the near events' Sequence steps that struck a pitch again. Now the two
+cross over 10 ms and the plane glides over 50 ms; a voice that is silent begins as before. The tonal balance's
+equaliser glides to its new trims over 100 ms instead of jumping every 100 ms, and Tame's shelves across the block
+instead of at its edge: both were faint steps in the highs, ten a second and one a block.
+
 **The Cast page** (27.11.2026, evening). Under CONDUCTOR a page of its own for the cast: its knobs (moved there from
 Autoplay) and a picture of who plays what -- home and its three guests by name, this piece's sounds A (the first
 conductor's, or the low notes) and B (the second's, or the high notes), the piece's number, kind and progress with its

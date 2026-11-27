@@ -113,9 +113,25 @@ public:
             cut[1] = std::clamp( ( AirAim - ( air + m_cut[0] ) ) * Over * a, -MaxDb, -m_cut[0] );
         }
         const float second = static_cast<float>( n ) / m_fs;
+        const float from[2] = { m_cut[0], m_cut[1] };
         for ( int k = 0; k < 2; ++k ) m_cut[k] += std::clamp( cut[k] - m_cut[k], -Down * second, Back * second );
-        m_eq.setGains( m_cut );   // the shelves run at 0 dB while nothing is cut, so they come in without a step
-        m_eq.process( m_state, L, R, n );
+        if ( from[0] == m_cut[0] && from[1] == m_cut[1] )
+        {
+            m_eq.setGains( m_cut );   // the shelves run at 0 dB while nothing is cut, so they come in without a step
+            m_eq.process( m_state, L, R, n );
+            return;
+        }
+        // A cut that moves goes across the block in steps of 32 samples (27.11.2026): set once a block, each block's
+        // new cut was a step in the highs at the block's edge -- the most frequent jump left in Noctuary's output.
+        constexpr int Step = 32;
+        for ( int s = 0; s < n; s += Step )
+        {
+            const int   len = std::min( Step, n - s );
+            const float u = static_cast<float>( s + len ) / static_cast<float>( n );
+            const float g[2] = { from[0] + ( m_cut[0] - from[0] ) * u, from[1] + ( m_cut[1] - from[1] ) * u };
+            m_eq.setGains( g );
+            m_eq.process( m_state, L + s, R + s, len );
+        }
     }
     /**
      * @brief A shelf's cut as it stands, for the meters and the tests.

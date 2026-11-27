@@ -224,6 +224,12 @@ void Voice::noteOn( int note, double freqHz, float velocity, int owner, float di
                     bool allowStrike, float ageSeconds )
 {
     const bool wasSounding = m_env.isActive();   // asked before anything below can change it
+    // What it sounded with, for the crossing below (27.11.2026): a sounding voice a new note takes over -- the same
+    // pitch struck again while it rang out, or a voice stolen -- had its level, its pan and its plane set to the new
+    // note's between two samples. The near events' Sequence strikes a pitch again in the moment it lets it go, each
+    // step with its own pan, level and plane: a tick at half of such onsets (a jump over six times the running level
+    // at 7 % of fresh onsets, as anywhere, and at 58 % of pitches struck again).
+    const float fromL = m_velocity * m_gLevel * m_panL, fromR = m_velocity * m_gLevel * m_panR;
     // The same note of the same owner again (a retrigger) keeps its shape; a voice taken from another note does not.
     const bool sameNote = wasSounding && m_note == note && m_owner == owner;
     m_note = note;
@@ -238,15 +244,23 @@ void Voice::noteOn( int note, double freqHz, float velocity, int owner, float di
         m_swellPhase = 0.0;
         m_swellNow = 1.0f;
     }
-    m_distance = clampv( distance, 0.0f, 1.0f );
-    m_distTarget = m_distance;
-    m_distSeconds = 0.0f;
-    m_distEff = perceivedDistance( m_distance, p.m_depthLaw );
-    m_gNear = std::cos( m_distEff * 0.5f * Pi );
-    m_gFar = std::sin( m_distEff * 0.5f * Pi );
-    m_gLevel = depthLevel( m_distEff, p.m_depthRange );
-    m_farDly = m_farDlyTarget =
-        depthGapSamples( m_distEff, p.m_depthPreDelay, m_sr );   // no glide from zero: the note begins where it stands
+    if ( !wasSounding )
+    {
+        m_distance = clampv( distance, 0.0f, 1.0f );
+        m_distTarget = m_distance;
+        m_distSeconds = 0.0f;
+        m_distEff = perceivedDistance( m_distance, p.m_depthLaw );
+        m_gNear = std::cos( m_distEff * 0.5f * Pi );
+        m_gFar = std::sin( m_distEff * 0.5f * Pi );
+        m_gLevel = depthLevel( m_distEff, p.m_depthRange );
+        m_farDly = m_farDlyTarget = depthGapSamples( m_distEff, p.m_depthPreDelay,
+                                                     m_sr );   // no glide from zero: the note begins where it stands
+    }
+    else
+    {   // a sounding voice goes to the new note's plane in 50 ms (control() moves it; the far delay glides there)
+        m_distTarget = clampv( distance, 0.0f, 1.0f );
+        m_distSeconds = 0.05f;
+    }
     // Which of the five roles this note belongs to, for the matrix and for the plane it stands in.
     // The second conductor is the shadow whatever it plays; everything else is read off the
     // register, because in this music the register IS the role (Rene's table). A near event
@@ -285,6 +299,15 @@ void Voice::noteOn( int note, double freqHz, float velocity, int owner, float di
         m_panBaseL = m_panL;
         m_panBaseR = m_panR;
     }
+    if ( wasSounding )
+    {   // the crossing from what it sounded with to the new note's level and pan, over 10 ms
+        m_xFromL = fromL;
+        m_xFromR = fromR;
+        m_xT = 0.0f;
+        m_xStep = static_cast<float>( 1.0 / ( 0.01 * m_sr ) );
+    }
+    else
+        m_xT = 1.0f;
     // The slot roles start where the note stands; control() fades them as the cluster changes.
     for ( int k = 0; k < Slots; ++k ) m_roleGain[k] = roleTarget( p.m_slot[k].m_role, m_placeLowest, m_placeHighest );
     // Velocity as an attack time rather than as a level (R7.1): the air floats in, the foundation
@@ -1350,8 +1373,18 @@ void Voice::render( float *nearL, float *nearR, float *farL, float *farR, int n,
                 g *= m_guardLevel * u * u * ( 3.0f - 2.0f * u );
                 m_guardPos += m_guardStep;
             }
-            outL *= g * m_panL;  // a near event's place in the field; one and one for every other note
-            outR *= g * m_panR;
+            if ( m_xT < 1.0f )
+            {   // a sounding voice a new note took (27.11.2026): what it was and what it is cross over 10 ms
+                const float lv = m_velocity * m_gLevel, k = g / std::max( lv, 1.0e-9f ), w = m_xT;
+                outL *= k * ( m_xFromL + ( lv * m_panL - m_xFromL ) * w );
+                outR *= k * ( m_xFromR + ( lv * m_panR - m_xFromR ) * w );
+                m_xT += m_xStep;
+            }
+            else
+            {
+                outL *= g * m_panL;   // a near event's place in the field; one and one for every other note
+                outR *= g * m_panR;
+            }
             if ( doFm )
             {   // self-modulation of a partial by its own output carries a DC term (J1 of the index): block it
                 const float yl = outL - m_fmHpXL + m_fmHpCoef * m_fmHpYL;

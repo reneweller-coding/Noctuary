@@ -818,6 +818,11 @@ private:
     NoteShape m_shape;                     ///< the note's shape (shapeNote), the defaults for any other note
     float     m_panBaseL = 1.0f,           ///< @brief m_panL before the swell
         m_panBaseR = 1.0f;                 ///< m_panR before the swell
+    // A sounding voice a new note takes over (27.11.2026): its level and place cross over instead of jumping.
+    float m_xFromL = 0.0f;   ///< the left gain (velocity x depth level x pan) it had when the new note took it
+    float m_xFromR = 0.0f;   ///< and the right
+    float m_xT = 1.0f;       ///< 0 .. 1 of the crossing; 1: none
+    float m_xStep = 0.0f;    ///< what a sample adds to it
     double   m_swellPhase = 0.0;           ///< the swell's phase, 0 .. 1
     float    m_swellNow = 1.0f;            ///< the swell's factor this block
     unsigned m_strikes = 0;                ///< how often this voice has struck

@@ -199,6 +199,9 @@ private:
     std::array<double, Bands> m_block{};              ///< this block's power per band, both channels
     std::array<double, Bands> m_avg{};                ///< the gated averages
     std::array<float, Bands>  m_trim{};               ///< the trims now, dB
+    std::array<float, Bands>  m_eqFrom{};             ///< the equaliser's gains where its glide began, dB
+    std::array<float, Bands>  m_eqNow{};              ///< and where they stand, dB
+    int                       m_eqPos = -1;           ///< samples into its glide toward m_trim; -1: it stands there
     double                    m_loudest = 0.0;        ///< the loudest block's power of the last minute (decaying)
     int                       m_count = 0;            ///< samples in this block so far
     int                       m_blockLength = 4800;   ///< samples a block (100 ms)

@@ -117,6 +117,8 @@ void BalanceMatch::reset()
     m_short = 0.0;
     m_count = 0;
     m_heard = false;
+    m_eqFrom = m_eqNow = m_trim;
+    m_eqPos = -1;
     m_eq.setGains( m_trim.data() );
     m_state.reset();
 }
@@ -140,6 +142,8 @@ void BalanceMatch::prime( const Learnt &learnt )
     m_loudest = learnt.m_loudest;
     m_short = learnt.m_short;
     m_heard = true;
+    m_eqFrom = m_eqNow = m_trim;
+    m_eqPos = -1;
     m_eq.setGains( m_trim.data() );
 }
 
@@ -244,7 +248,13 @@ void BalanceMatch::block()
             moved = true;
         }
     }
-    if ( moved ) m_eq.setGains( m_trim.data() );
+    if ( moved )
+    {   // The equaliser glides there over the next block (27.11.2026). Set at once, every step of a trim was a step in
+        // the signal at the block's edge: ten a second while the trims move, faint, but a third of the jumps a click
+        // finder saw in Zodiacal fell on them (and none once Balance was off).
+        m_eqFrom = m_eqNow;
+        m_eqPos = 0;
+    }
 }
 
 void BalanceMatch::process( float *L, float *R, int n )
@@ -264,7 +274,27 @@ void BalanceMatch::process( float *L, float *R, int n )
                 m_block[k] += static_cast<double>( bl ) * bl + static_cast<double>( br ) * br;
             }
         }
-        m_eq.process( m_state, L + done, R + done, len );
+        for ( int s = 0; s < len; )
+        {
+            int step = len - s;
+            if ( m_eqPos >= 0 )
+            {   // the glide in steps of EqStep samples counted from its start: the same samples whatever the host
+                constexpr int EqStep = 32;
+                if ( m_eqPos % EqStep == 0 )
+                {
+                    const float u = std::min( 1.0f, static_cast<float>( m_eqPos + EqStep ) /
+                                                        static_cast<float>( m_blockLength ) );
+                    for ( size_t b = 0; b < m_eqNow.size(); ++b )
+                        m_eqNow[b] = m_eqFrom[b] + ( m_trim[b] - m_eqFrom[b] ) * u;
+                    m_eq.setGains( m_eqNow.data() );
+                }
+                step = std::min( step, EqStep - m_eqPos % EqStep );
+                m_eqPos += step;
+                if ( m_eqPos >= m_blockLength ) m_eqPos = -1;
+            }
+            m_eq.process( m_state, L + done + s, R + done + s, step );
+            s += step;
+        }
         done += len;
         m_count += len;
         if ( m_count >= m_blockLength )

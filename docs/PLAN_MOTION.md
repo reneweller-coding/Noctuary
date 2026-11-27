@@ -318,6 +318,26 @@ committed state the same evening: 128 of 128.
   in Harmony (the Cast group left the Figures page, the near events took its place; Form, Answer, Pace and Spread
   with it); Zodiacal: a big page "Cast" beside the map (the Cast group left the Harmony page).
 
+### The click hunt (27.11.2026, late evening; the user: "gehe dem Klicken nach", "auch in Noctuary und Zodiacal")
+
+Measured on dense near Sequences (seven minutes, a note every half second) and on the presets alone: the high-passed
+signal's second difference against its running level, by note event and by the position in a block (a step at a
+block's edge piles up in one position; a step every 100 ms is Balance's).
+- Empyrean: a sounding memory ghost was cut for a new one (fixed: it fades out over 50 ms); the Balance's equaliser
+  jumped to new trims every 100 ms; Tame's shelves every block. After: no jump over six times the running level in
+  seven minutes (before 154), the click finder none (before 3).
+- Noctuary: a sounding voice a new note took (the same pitch struck again while it rang out, or a stolen voice) had
+  its level, pan and plane set to the new note's between two samples -- a jump at 58 % of the near events' retriggers.
+  Now the two cross over 10 ms and the plane glides over 50 ms (Voice::noteOn, only for a voice that sounds). Balance
+  and Tame as in Empyrean. After: retriggers at the level of fresh onsets, the block's edge at the level of any other
+  sample in the normal setting, the click finder none (before 5).
+- Zodiacal: the Spread sines' amplitude was set once a block (today's code); the resonators' make-up gain once a
+  block, and a resonance still ringing was emptied when its voice took a new note; Balance as above (its tamer
+  ramped already). After: no pile-up at any block position, the click finder 3 in seven minutes of dense Sequence (7
+  before), single grains 3 .. 5 dB over the highs for 2 ms -- the material, not a step.
+- Balance (Balance.cpp) and Tame (Tame.h) are family modules: the generators' copies (Totality, Parhelion, Phosphene,
+  Ephemeris, Analemma ...) still set their equalisers a block at a time.
+
 ### Not today
 
 - A bed of field recordings under the synths (Nacreous' field engine) -- the largest piece, and a matter of taste.
