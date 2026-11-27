@@ -2,6 +2,12 @@
 
 ## 2.6.0 (16.10.2026, not released)
 
+**The body between 100 and 400 Hz** (27.11.2026, late). The conductor draws a voice into 100 .. 200 Hz (the
+centre or its fifth) and one into 200 .. 400 Hz where nothing sounds there yet; no factory preset plays fewer than four
+voices of the first conductor; the floor and the bass band stand 3 dB lower (the tonal balance had held them at the
+Ultimae masters' level, over Robert Rich's, and the body under them). The cast's two sounds no longer change together:
+B where a piece begins, A in its middle. Noctuary's docs/PLAN_MOTION.md M17.
+
 **No ticks where a voice is taken over** (27.11.2026, late evening). A sounding voice that a new note takes -- the
 same pitch struck again while it rings out, or a voice stolen -- had its level, pan and plane set to the new note's
 between two samples: a jump at more than half of the near events' Sequence steps that struck a pitch again. Now the two

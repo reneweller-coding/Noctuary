@@ -338,6 +338,31 @@ block's edge piles up in one position; a step every 100 ms is Balance's).
 - Balance (Balance.cpp) and Tame (Tame.h) are family modules: the generators' copies (Totality, Parhelion, Phosphene,
   Ephemeris, Analemma ...) still set their equalisers a block at a time.
 
+### M17 -- The body: 100 .. 400 Hz  (27.11.2026, late; the user: "es fehlt der Basskoerper zwischen ca 100 und 200 Hz",
+"extrem duenn"; his choice: Tenor fuellen, Mindestdichte 4, Boden 3 dB leiser)
+
+Third-octave curves against the 40 .. 140 Hz band, against Robert Rich's 228 recordings (median 160 Hz -7, 250 -5,
+400 -3 dB): Noctuary's Steel Span stood at -21 / -17 / -11, Genome Veil -13 / -12 / -19, Empyrean's Lunar Hall -17 / -12 /
+-4 (one take: -24 / -14 / -21); Zodiacal near Rich's. Three causes together:
+- the conductor: under 200 Hz the frame lets the centre and its fifth sound, but nothing drew a voice there, and over
+  200 Hz the colours were six times as welcome -- the chord stood over 200 Hz, the low register spaced wide;
+- the voices: 9041 of Noctuary's 14448 pack presets, 116 of its 256 built-ins and 2727 of Empyrean's 16384 presets
+  played one to three voices of the first conductor (Genome Veil two);
+- the balance's table: Noctuary aimed at Ultimae's and Polymorph's masters, which keep the bass at -5.2 .. -2.4 dB of
+  the whole and 141 .. 449 Hz at -10 .. -5.6 -- Robert Rich's the other way round (-10.6 .. -5.7 and -4.9 .. -2.4).
+Built: the family conductor welcomes a tone the rule allows in 100 .. 200 Hz, and a chord tone in 200 .. 400 Hz, six
+times where nothing sounds there yet; no preset under four voices (both generators clamp too, the draws unchanged);
+the sub and bass bands' ranges and the floor's aims 3 dB lower (Noctuary -8.2 / -14.2, Empyrean's bass -10.6 .. -6.2);
+Empyrean's chord no longer begins an octave over the foundation for Spread. Measured after (same presets, seven
+minutes): 200 .. 500 Hz 4 to 17 dB nearer Rich's (Steel Span 400 Hz -8 -> -4, Genome Veil 200 Hz -25 -> -16, Lunar Hall
+400 Hz -21 -> -4); the band round 160 Hz stays thin in Steel Span and Lunar Hall (there only the centre and its fifth
+may sound). Open, his word: the balance's 141 .. 449 Hz range toward Rich's (-4.9 .. -2.4). Noctuary's soundcheck
+recorded again: the mixes moved 1.0 .. 1.4 LU, the far plane against the mix by up to 4.7 LU (more voices, some of them
+far). The banks' levels moved again (more voices): the re-measure, as before, on his word.
+
+Also that evening, his remark "Die Presets muessen nicht gleichzeitig enden": the cast's B changes where a piece
+begins, A -- when it changes sides, one time in two -- 30 to 70 % through the piece, in all three.
+
 ### Not today
 
 - A bed of field recordings under the synths (Nacreous' field engine) -- the largest piece, and a matter of taste.

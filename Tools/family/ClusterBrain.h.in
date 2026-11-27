@@ -3455,6 +3455,13 @@ private:
                     if ( sl.m_note >= 0 ) count( freqOf( sl.m_note ) );
                 for ( int i = 0; i < m_otherCount; ++i ) count( m_otherHz[i] );
                 if ( hz < FrameSubHz ? sub >= 1 : bass >= 2 ) w *= 1.0f - k;
+                // The body (27.11.2026, the user: "es fehlt der Basskoerper zwischen 100 und 200 Hz nahezu
+                // vollstaendig"): from 100 to 200 Hz the rule lets the centre and its fifth sound, but nothing drew a
+                // voice there while the colours over 200 Hz were six times as welcome -- the chord stood over 200 Hz
+                // and the band 125 .. 400 Hz lay 10 to 15 dB under Robert Rich's. Where nothing sounds there yet, a
+                // tone the rule allows is as welcome as a colour above.
+                else if ( hz >= FrameSubHz && bass == 0 && frameAllows( rel, hz ) )
+                    w *= 1.0f + 5.0f * k;
             }
             // Voiced, not doubled: above the bass a tone of the chord that nothing sounds yet -- its third, its ninth,
             // its seventh -- is welcome six times over, one already sounding a quarter as much. Consonance alone filled
@@ -3479,6 +3486,23 @@ private:
                                                                             clampv( 1.0f + ( p.m_thirds < -0.3f ? p.m_thirds : 0.0f ),
                                                                                     0.0f, 1.0f )
                                                                   : 1.0f );
+                // The tenor (27.11.2026, the user's choice "Tenor fuellen"): from 200 to 400 Hz nothing drew a voice
+                // either -- the colours were as welcome an octave higher, and the low register's spacing kept them up;
+                // with the body under it the band lay 10 to 15 dB under Robert Rich's. Where nothing sounds there yet,
+                // a tone of the chord there is six times as welcome again.
+                if ( hz < FrameTenorHz )
+                {
+                    bool tenor = false;
+                    for ( const auto &sl : m_slots )
+                        if ( sl.m_note >= 0 )
+                        {
+                            const double f = freqOf( sl.m_note );
+                            tenor = tenor || ( f >= FrameBassHz && f < FrameTenorHz );
+                        }
+                    for ( int i = 0; i < m_otherCount; ++i )
+                        tenor = tenor || ( m_otherHz[i] >= FrameBassHz && m_otherHz[i] < FrameTenorHz );
+                    if ( !tenor ) w *= 1.0f + 5.0f * k;
+                }
             }
             // By the pitches the tuning plays (keys that snap to a scale can stand five apart and sound a third), against
             // both conductors. A second or a third whose lower note is under 200 Hz is mud, whichever of the two is the
@@ -5121,6 +5145,7 @@ private:
     static constexpr int    FrameKinds = 19;       ///< the kinds frameKind() knows
     static constexpr double FrameSubHz = 100.0;    ///< under it the frame lets the centre alone sound, one voice
     static constexpr double FrameBassHz = 200.0;   ///< under it the centre and its fifth or octave, two voices at most
+    static constexpr double FrameTenorHz = 400.0;  ///< 200 .. 400 Hz: the tenor, one voice wanted there (27.11.2026)
     static constexpr double FrameSecondHz = 1046.5;   ///< C6: under it no second stands close (27.11.2026)
     static constexpr int    PieceStill = 0;       ///< a piece on one chord: only the voicing breathes
     static constexpr int    PieceField = 1;       ///< a piece on the mode's tones, coming and going one by one

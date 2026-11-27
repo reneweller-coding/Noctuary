@@ -1869,12 +1869,31 @@ void Engine::stepCast()
 void Engine::castFollowPiece()
 {
     const int pc = m_brain.pieceCount();
-    if ( pc == m_castPiece ) return;
-    const bool opening = m_castPiece < 0 || !m_castPieces;
-    m_castPiece = pc;
-    int guests[CastGuests], n = 0;
+    int       guests[CastGuests], n = 0;
     for ( int gi = 0; gi < CastGuests; ++gi )
         if ( m_castReady[gi] && !m_castLvl[gi + 1].m_dropped ) guests[n++] = gi + 1;
+    // A changes sides in the piece's middle, not where it begins (27.11.2026): the two sounds never end together.
+    if ( pc == m_castPiece )
+    {
+        if ( m_castAWaits && n > 0 && m_brain.piecePhase() >= static_cast<double>( m_castAAt ) )
+        {
+            m_castAWaits = false;
+            if ( m_castA != 0 )
+                m_castA = 0;
+            else
+            {
+                int other[CastGuests], o = 0;
+                for ( int i = 0; i < n; ++i )
+                    if ( guests[i] != m_castB ) other[o++] = guests[i];
+                if ( o > 0 )
+                    m_castA = other[std::min( o - 1, static_cast<int>( m_castRng.uniform() * static_cast<float>( o ) ) )];
+            }
+        }
+        return;
+    }
+    const bool opening = m_castPiece < 0 || !m_castPieces;
+    m_castPiece = pc;
+    m_castAWaits = false;
     if ( n == 0 )
     {
         m_castA = m_castB = 0;
@@ -1894,20 +1913,10 @@ void Engine::castFollowPiece()
         for ( int i = 0; i < n; ++i )
             if ( guests[i] != m_castA ) cand[c++] = guests[i];
     if ( c > 0 ) m_castB = cand[std::min( c - 1, static_cast<int>( m_castRng.uniform() * static_cast<float>( c ) ) )];
-    // A stays one time in two; else it changes sides: home to a guest other than B, a guest to home.
-    if ( m_castRng.uniform() < 0.5f )
-    {
-        if ( m_castA != 0 )
-            m_castA = 0;
-        else
-        {
-            int other[CastGuests], o = 0;
-            for ( int i = 0; i < n; ++i )
-                if ( guests[i] != m_castB ) other[o++] = guests[i];
-            if ( o > 0 )
-                m_castA = other[std::min( o - 1, static_cast<int>( m_castRng.uniform() * static_cast<float>( o ) ) )];
-        }
-    }
+    // A stays one time in two; else it changes sides -- home to a guest other than B, a guest to home -- somewhere
+    // between 30 and 70 % of the piece (above).
+    m_castAWaits = m_castRng.uniform() < 0.5f;
+    m_castAAt = 0.3f + 0.4f * m_castRng.uniform();
 }
 
 int Engine::castPick( int note, int owner )

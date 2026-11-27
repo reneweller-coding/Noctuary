@@ -111,6 +111,8 @@ def fmt(key, value):
     """Clamp to the parameter's range and print it the way a preset string wants it."""
     section, lo, hi, _ = PARAMS[key]
     v = min(max(float(value), lo), hi)
+    if key == "brain_density":   # 27.11.2026: no preset with fewer than four voices ("Mindestdichte 4")
+        v = max(v, 4.0)
     if abs(v - round(v)) < 1e-6:
         return str(int(round(v)))
     return f"{v:.4g}"

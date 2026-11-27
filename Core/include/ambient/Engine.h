@@ -2324,6 +2324,8 @@ private:
     /** @brief Publishes castPicture()'s values (audio thread, every block). */
     void publishCastPicture();
     int         m_castPiece = -1;           ///< the first conductor's piece the cast was drawn for, -1 none yet
+    bool        m_castAWaits = false;       ///< A changes sides in this piece, at m_castAAt (27.11.2026)
+    float       m_castAAt = 0.5f;           ///< the piece's phase where it does
     bool        m_castLive = false;         ///< Cast on and a guest present: the cast plays this block
     bool        m_castOn = true;            ///< @brief cast_on
     bool        m_castPieces = true;        ///< cast_pieces

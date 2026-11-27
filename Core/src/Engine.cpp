@@ -196,15 +196,19 @@ void Engine::prepare( double sampleRate, int maxBlockSize )
     // -18.0 .. -12.5, -25.9 .. -17.5) was worked out with the recordings' third-octave curve read as if it began at
     // 40 Hz; it begins at 24.8 Hz, so every band stood two thirds of an octave too low -- a sub aimed 15 to 20 dB
     // under the recordings', presence and air 2 to 4 dB over them.
-    static const float BalanceLo[BalanceMatch::Bands] = { -11.2f, -5.2f, -10.0f, -14.0f, -21.2f, -30.2f };
-    static const float BalanceHi[BalanceMatch::Bands] = { -4.6f, -2.4f, -5.6f, -9.3f, -14.9f, -19.5f };
+    // 27.11.2026, the user's choice "Boden 3 dB leiser": the sub and the bass band 3 dB lower. The Ultimae and Polymorph
+    // masters keep the bass at -5.2 .. -2.4 dB and the band 141 .. 449 Hz at -10 .. -5.6; Robert Rich's 228 recordings
+    // the other way round (-10.6 .. -5.7 and -4.9 .. -2.4): the balance held the floor up and kept the body down
+    // ("es fehlt der Basskoerper zwischen 100 und 200 Hz").
+    static const float BalanceLo[BalanceMatch::Bands] = { -14.2f, -8.2f, -10.0f, -14.0f, -21.2f, -30.2f };
+    static const float BalanceHi[BalanceMatch::Bands] = { -7.6f, -5.4f, -5.6f, -9.3f, -14.9f, -19.5f };
     m_balance.prepare( m_sr );
     m_tame.prepare( m_sr );
     // The floor's aims (21.10.2026, corrected with the table 11.11.2026): the bass band and the sub both at the
     // first quartile of 308 Ultimae and 75 Polymorph masters (-5.2 and -11.2 dB of the whole) -- the quiet edge of
     // what those masters keep. (They were -4.5 and -27.1: the shifted reading's bass quartile and sub median.)
     m_floorMatch.prepare( m_sr );
-    m_floorMatch.setAims( -5.2f, -11.2f );
+    m_floorMatch.setAims( -8.2f, -14.2f );   // the table's lower edges, 3 dB lower since 27.11.2026
     for ( std::vector<float> *b : { &m_floorAL, &m_floorAR, &m_floorBL, &m_floorBR, &m_floorOL, &m_floorOR } )
         b->assign( static_cast<size_t>( m_maxBlock ), 0.0f );
     m_balance.setRanges( BalanceLo, BalanceHi );
@@ -246,6 +250,7 @@ void Engine::prepare( double sampleRate, int maxBlockSize )
     m_castRng.seed( 0xCA57ull + static_cast<uint64_t>( m_seed + 1 ) );   // the cast's own stream (27.11.2026)
     for ( int s = 0; s <= CastGuests; ++s ) castLevelReset( s );   // and its level measure
     m_castPiece = -1;
+    m_castAWaits = false;
     m_near.reset( 0x4E454152ull + static_cast<uint64_t>( m_seed + 1 ) );
     m_guardEvent = -1;
     m_nearPickRng =
@@ -273,6 +278,7 @@ void Engine::reset()
     m_castRng.seed( 0xCA57ull + static_cast<uint64_t>( m_seed + 1 ) );   // the cast's own stream, likewise
     for ( int s = 0; s <= CastGuests; ++s ) castLevelReset( s );
     m_castPiece = -1;
+    m_castAWaits = false;
     m_strikeExcAvg = 0.0;
     m_near.reset( 0x4E454152ull + static_cast<uint64_t>( m_seed + 1 ) );
     m_guardEvent = -1;
