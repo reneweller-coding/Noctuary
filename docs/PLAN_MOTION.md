@@ -177,6 +177,38 @@ back), notes shorter than their attack 54 -> 114, rubs unchanged, pieces without
 Whether the library should play at 1.5 or 2 by default is the user's to hear: each synth's hoerprobe2711 has one
 example `_tempo2`.
 
+### M13 -- The floor stood five decibels too high  (Noctuary: done; the others: to measure first)
+
+What the yardstick (M11, `Family/tools/motion.py`, 68 reference tracks) and three scratch measures said, 27.11.2026:
+- Timbre over minutes does not separate our renders from the references (drift after 30 s: 3.4 against 4.1 dB, inside
+  their quartiles). Harmony over 200 Hz does not either: the pitch classes there change as much as theirs (0.40
+  against 0.41 after thirty seconds, 0.58 against 0.51 after two minutes).
+- Under 200 Hz nothing moves (0.00 against 0.35), and that register owns the sound: one low semitone holds 66 % of
+  Noctuary's power and is the same one in every frame (references: 14 %, the same one in 40 % of the frames; Empyrean
+  28 % and 68 %, Zodiacal 26 % and 53 %). The band 200 Hz .. 2 kHz lies 6 dB under the band below it; in the
+  references they are level.
+- That tone is not the conductors' (their lowest voice was absent for minutes while it stood): it is the Foundation
+  with the floor (FloorMatch). Its crossover meters read a single tone inside a band low -- the bass voice at 92 Hz
+  at 55 hundredths of its power, the Foundation at 46 Hz at 47 -- so the floor was raised until it held two thirds of
+  the whole for aims that ask for under four tenths.
+Done in Noctuary (`FloorMatch::solve`): the voices' readings are scaled to their whole power. The floor stands
+5.2 dB lower where it is added; over eight presets the strongest low tone holds 50 % instead of 66 %, the band over
+200 Hz lies 2.5 dB under the one below instead of 5.7, the bass band at -3.1 dB of the whole instead of -2.1 (aim
+-5.2; references -6.1, their upper quartile -3.8). Open: the last two decibels to the aim (stages after the floor
+take from the rest), and the same stage in Empyrean, Zodiacal and the generators -- the same code, but their aims
+were tuned on what came out, so measure each before touching it.
+
+### M14 -- The bass goes with the chord  (tried in the worktree branch `brain-motion`; parked)
+
+`BrainParams::m_bassMove`: in a pendulum or a loop the bass rule reads the chord's root instead of the centre
+(under 100 Hz one tone alone, to 200 Hz it and its fifth -- but the chord's), and the Foundation goes down, takes
+the new tone and comes back rather than sliding. Limited to chords on the fourth and the fifth (two bass tones a
+second or a third apart under 200 Hz during a release are what the rule keeps out) the lowest pitch class changed
+11 times an hour instead of 9, and the strongest low tone was the same one in 92 % of the frames instead of 96: too
+little, because the frame's chords seldom stand on those degrees. Without the limit: 17 an hour. To make it count the
+frame would have to choose chords on the fourth and fifth on purpose -- a change of the harmony the user has just
+called good, so his word first.
+
 ### Not today
 
 - A bed of field recordings under the synths (Nacreous' field engine) -- the largest piece, and a matter of taste.
@@ -194,5 +226,6 @@ example `_tempo2`.
 | M4 (engine side) + M6 + knob for M7 | the same worker | B -- goldens recorded again |
 | M9 | the same worker | C |
 | M10 | Empyrean's and Zodiacal's worker | D, if time is left |
-| M5, M4 (density), M7 | lead | beside the workers, synced when tested |
+| M5, M4 (density), M7, M12 | lead | beside the workers, synced when tested |
 | M11 | a fourth worker | independent |
+| M13 | lead (worktree), Noctuary's worker applies it | before Noctuary's listening examples |
