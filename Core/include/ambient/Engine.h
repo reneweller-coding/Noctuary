@@ -66,6 +66,17 @@ namespace ambient
 constexpr int OutTapLen = 16384;
 
 /**
+ * @brief What a guest of the cast brings beside its values (Engine::setCastGuest, 27.11.2026): its clips and its own
+ *        wavetable, read from its files on the message thread (castLoadMedia, Cast.h).
+ */
+struct CastMedia
+{
+    Texture            m_tex[Slots];       ///< a clip per slot, empty for none
+    std::vector<float> m_table;            ///< the wavetable file's samples, cycles end to end; empty for none
+    int                m_tableCycle = 0;   ///< samples per cycle
+};
+
+/**
  * @brief The instrument: sixteen voices, two conductors and the near-event scheduler, the two
  *        planes with their effects, the parameter store, and every hand-over and observer a host
  *        needs around them.
@@ -131,6 +142,66 @@ public:
      * @return false for an index outside the bank, or when a field of the preset did not parse
      */
     bool applyPreset( int index );
+    /// @name The cast (27.11.2026, docs/PLAN_MOTION.md M1-M3)
+    /// @{
+    static constexpr int CastGuests = 3;   ///< how many guests an engine holds beside home
+    /**
+     * @brief Gives a guest's place another preset's sound, or empties it.
+     *
+     * Message thread. The guest brings everything that makes one note's timbre (the sources, the spectrum, the
+     * strands, the air, the strike, the voice filter); home keeps the envelope's times, the conductors, the planes,
+     * the space, every effect and the modulation. The place is taken over at a block boundary, and only while no
+     * voice plays the sound it held: until then the request waits. The caller has checked that the preset can be a
+     * guest (castEligible in Cast.h).
+     * @param[in] place    0 .. CastGuests - 1
+     * @param[in] raw      NumParams values in each parameter's own units (applyPreset over the defaults), or nullptr
+     *                     to empty the place
+     * @param[in] envs     the preset's envelope shapes (Preset::m_envs), or nullptr for the defaults
+     * @param[in] levelDb  the guest's notes against home's, from the two presets' measured levels
+     * @param[in] preset   the preset's index, for the note log and the panel; -1 when unknown
+     * @param[in,out] media  the guest's clips and wavetable (CastMedia), taken over (moved from); nullptr for none
+     */
+    void setCastGuest( int place, const float *raw, const char *envs, float levelDb, int preset,
+                       CastMedia *media = nullptr );
+    /** @brief Empties every guest's place (message thread; see setCastGuest). */
+    void clearCast();
+    /**
+     * @brief Which preset a guest's place holds as the audio thread sees it.
+     * @param[in] place  0 .. CastGuests - 1
+     * @return the preset index given to setCastGuest, or -1 for an empty place
+     */
+    int castGuestPreset( int place ) const;
+    /**
+     * @brief Which sound a sounding note of an owner took (the note log): 0 home, 1 .. 3 a guest.
+     * @param[in] note   MIDI note
+     * @param[in] owner  an Owner
+     * @return the sound, or -1 when no voice plays that note for that owner
+     */
+    int noteSound( int note, int owner ) const;
+    /**
+     * @brief How many voices play a sound now (or ring out its strike); the tests ask.
+     * @param[in] sound  0 home, 1 .. 3 a guest
+     * @return the count, near events included under home
+     */
+    int castVoices( int sound ) const;
+    /**
+     * @brief Puts every conductor's note on one sound (the tools' level check: a guest alone inside home).
+     * @param[in] sound  0 .. 3, or -1 for the cast as the knobs say (the default)
+     */
+    void setCastForce( int sound ) { m_castForce = sound; }
+    /**
+     * @brief The two sounds of the piece that plays now (plan M2).
+     * @param[out] a  the first conductor's (and the low register's) sound
+     * @param[out] b  the second conductor's (and the high register's) sound
+     * @return whether the cast is playing at all (Cast on and a guest present)
+     */
+    bool castSounds( int &a, int &b ) const
+    {
+        a = m_castA;
+        b = m_castB;
+        return m_castLive;
+    }
+    /// @}
     /**
      * @brief The conductors alone -- no voices, no audio -- for `seconds` at `dt`, every event handed to
      *        `sink` with its time and which conductor made it (1 or 2), every root change to `rootSink`.
@@ -2115,8 +2186,86 @@ private:
     float m_fbHpXL = 0.0f, m_fbHpXR = 0.0f, m_fbHpYL = 0.0f,
           m_fbHpYR = 0.0f;   ///< loop DC blocker (m_fbHpYR: previous output, right)
     /** @} */
-    VoiceParams m_vp;    ///< what the voices render with this block
-    BrainParams m_bp;    ///< the first conductor's parameters this block
+    VoiceParams m_vp;   ///< what the voices render with this block
+    /**
+     * @brief Fills the part of a VoiceParams that one note's timbre is made of from a parameter getter: home's with
+     *        the glide and the matrix (readParams), a guest's from its raw values (the cast).
+     * @param[in,out] vp   the parameters to fill
+     * @param[in]     g    the value of a parameter, as the block is to hear it
+     * @param[in]     raw  the value of a choice that is read unglided (the slots' sync)
+     * @tparam GetT  callable as float( ParamIdE )
+     * @tparam RawT  callable as float( ParamIdE )
+     */
+    template <class GetT, class RawT>
+    void readSound( VoiceParams &vp, GetT &&g, RawT &&raw );
+    /** @brief The guests' VoiceParams for this block, built on home's (readParams, after home's). */
+    void readCast();
+    /** @brief Takes up a guest that was set (setCastGuest) where its place is free, and a new cast per piece. */
+    void stepCast();
+    /**
+     * @brief Which sound a conductor's note takes (plan M3), from the cast's own stream.
+     * @param[in] note   MIDI note
+     * @param[in] owner  an Owner
+     * @return 0 home, 1 .. 3 a guest
+     */
+    int castPick( int note, int owner );
+    /**
+     * @brief Whether a voice is playing a sound (or ringing out its strike).
+     * @param[in] sound  1 .. 3
+     * @return true while any voice renders with it
+     */
+    bool castPlaying( int sound ) const;
+    /** @brief A new cast when the first conductor has begun a new piece (plan M2); the opening cast first. */
+    void castFollowPiece();
+    /**
+     * @brief What a conductor's note of a sound is given as it starts (Voice::shapeNote): a guest's level.
+     * @param[in] sound  0 home, 1 .. 3 a guest
+     * @return the shape
+     */
+    NoteShape castShape( int sound ) const;
+    std::atomic<unsigned> m_castWant[CastGuests] = { 0u, 0u, 0u };   ///< the request each place is asked for
+    unsigned              m_castSerial = 0;   ///< numbers the requests (message thread, under m_castLock)
+    /** @brief One guest's place: the preset's values and shapes, and the caches built from them. */
+    struct CastGuest
+    {
+        float    m_raw[NumParams] = {};   ///< the preset's values in each parameter's own units
+        ModEnv   m_env[NumModEnvs];       ///< its six modulation envelopes' shapes (a slot may borrow one)
+        ModEnv   m_srcEnv[Slots];         ///< its sources' own shapes
+        float    m_levelDb = 0.0f;        ///< its notes against home's
+        int      m_preset = -1;           ///< the preset's index, -1 unknown
+        Texture    m_tex[Slots];           ///< its clips, one per slot (empty: none)
+        Wavetable  m_table;                ///< its own wavetable as spectra (m_hasTable)
+        CycleTable m_cycles;               ///< and as single cycles
+        bool       m_hasTable = false;     ///< it brought a wavetable
+        bool     m_set = false;           ///< the place holds a guest
+        unsigned m_version = 0;           ///< which request this is (setCastGuest counts them)
+    };
+    CastGuest             m_castPending[CastGuests];             ///< what the message thread asks for, under m_castLock
+    CastGuest             m_cast[CastGuests];                    ///< what the audio thread plays
+    std::atomic_flag      m_castLock = ATOMIC_FLAG_INIT;         ///< guards m_castPending
+    std::atomic<unsigned> m_castAsked{ 0 };                      ///< bumped by every setCastGuest
+    unsigned              m_castTaken = 0;                       ///< the last m_castAsked every place was taken up for
+    std::atomic<int> m_castShown[CastGuests] = { -1, -1, -1 };   ///< the presets in the places, for castGuestPreset
+    VoiceParams      m_vpCast[CastGuests];                       ///< what a guest's voices render with this block
+    ModEnvSpec       m_castEnvSpec[CastGuests][NumModEnvs];      ///< the guests' envelope settings
+    ModEnvSpec       m_castSrcSpec[CastGuests][Slots];           ///< the guests' sources' own envelope settings
+    bool             m_castReady[CastGuests] = {};               ///< m_vpCast was built this block
+    /** @var float m_castMatchRatio
+     *  @brief the guests' Match ratios, cached like home's (m_matchRatio) */
+    float m_castMatchRatio[CastGuests][MaxPartials] = {};
+    float m_castMatchKey[CastGuests][4] = {};   ///< what the cache was built for: match, stiffness, scale, root
+    Rng   m_castRng;                            ///< the cast's own stream: no other draw moves (seeded in reset)
+    /** @var int m_castA
+     *  @brief the piece's first sound (plan M2): 0 home, 1 .. 3 a guest */
+    int         m_castA = 0, m_castB = 1;   ///< m_castB: the piece's second sound
+    int         m_castPiece = -1;           ///< the first conductor's piece the cast was drawn for, -1 none yet
+    bool        m_castLive = false;         ///< Cast on and a guest present: the cast plays this block
+    bool        m_castOn = true;            ///< @brief cast_on
+    bool        m_castPieces = true;        ///< cast_pieces
+    float       m_castSplit = 0.35f;        ///< @brief cast_split
+    float       m_castLevelDb = 0.0f;       ///< cast_level
+    int         m_castForce = -1;           ///< setCastForce: every conductor's note on this sound, -1 off
+    BrainParams m_bp;                       ///< the first conductor's parameters this block
     /**
      * @brief The arrival repairs both conductors play with (BrainParams::m_arrive, plan F1b, 20.11.2026): all four
      *        (BrainParams::ArriveAll), decided by Rene after the listening comparison on 20.11.2026. Only the tools

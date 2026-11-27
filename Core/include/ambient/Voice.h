@@ -191,6 +191,20 @@ struct VoiceParams
 };
 
 /**
+ * @brief What one conductor's note is given on top of its sound when it starts (the cast, 27.11.2026,
+ *        docs/PLAN_MOTION.md M1, M4 and M6): kept for the life of the note. The defaults change nothing at all.
+ */
+struct NoteShape
+{
+    float m_gain = 1.0f;      ///< the note's level as a factor (a guest levelled against home)
+    float m_bright = 1.0f;    ///< brightness and the voice filter's cutoff as a factor
+    float m_detune = 1.0f;    ///< the strands' detune as a factor
+    float m_attack = 1.0f;    ///< the attack time as a factor
+    float m_swellDb = 0.0f;   ///< the depth of a slow swell of the note's level, dB either way; 0 none
+    float m_swellHz = 0.0f;   ///< its rate in Hz
+};
+
+/**
  * @brief One voice of the pool: the strands, the source slots, the filters and the whole spatial
  *        chain from the plane to the two ears.
  *
@@ -267,6 +281,19 @@ public:
     int note() const { return m_note; }
     /** @return who plays this note (see noteOn) */
     int owner() const { return m_owner; }
+    /** @return which sound of the cast the note was started with: 0 home, 1 .. 3 a guest (Engine::castPick) */
+    int sound() const { return m_sound; }
+    /**
+     * @brief Sets which sound of the cast the note renders with; the engine calls it as the note starts.
+     * @param[in] s  0 home, 1 .. 3 a guest
+     */
+    void setSound( int s ) { m_sound = s; }
+    /**
+     * @brief Gives a note that has just started its shape (NoteShape): level, brightness, detune, attack, swell.
+     *        Call right after noteOn(); a retrigger keeps the shape it had.
+     * @param[in] s  the shape
+     */
+    void shapeNote( const NoteShape &s );
     /** @return where the voice is right now (breath included) */
     float distance() const { return m_distEff; }
     /** @return the role it took, for the matrix source Layer */
@@ -771,9 +798,14 @@ private:
     float m_spreadAmt = 0.0f;              ///< partialSpread, 0 .. 1
     float m_spreadSum[MaxPartials] = {},   ///< @brief each partial's left plus right weight
         m_spreadDif[MaxPartials] = {};     ///< each partial's left minus right weight
-    double   m_spreadPhase = 0.0;          ///< the pattern's turn, 0 .. 1, once every fifty seconds
-    int      m_note = -1;                  ///< the MIDI note, -1 when none
-    int      m_owner = 0;                  ///< who plays it (see noteOn)
+    double    m_spreadPhase = 0.0;         ///< the pattern's turn, 0 .. 1, once every fifty seconds
+    int       m_note = -1;                 ///< the MIDI note, -1 when none
+    int       m_owner = 0;                 ///< who plays it (see noteOn)
+    int       m_sound = 0;                 ///< which sound of the cast it renders with (setSound), 0 home
+    NoteShape m_shape;                     ///< the note's shape (shapeNote), the defaults for any other note
+    float     m_panBaseL = 1.0f,           ///< @brief m_panL before the swell
+        m_panBaseR = 1.0f;                 ///< m_panR before the swell
+    double   m_swellPhase = 0.0;           ///< the swell's phase, 0 .. 1
     unsigned m_strikes = 0;                ///< how often this voice has struck
     int      m_lastUnison = 0;   ///< the strand count of the previous block, to silence strands that were switched off
 };

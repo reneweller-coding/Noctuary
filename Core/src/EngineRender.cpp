@@ -282,6 +282,7 @@ void Engine::process( float *L, float *R, int n )
     updateBlend( n );
     stepClock( n / m_sr );
     stepModulation( static_cast<float>( n / m_sr ) );
+    stepCast();   // a guest asked for takes its place where it is free (27.11.2026)
     readParams();
     // Transpose glides: an octave in two seconds, whichever way, and stops exactly on the ratio.
     if ( m_transposeCur != m_transposeTarget )
@@ -603,7 +604,9 @@ void Engine::renderChunk( float *L, float *R, int n )
             }
             else
             {
-                v.render( nl + p, nr + p, fl + p, fr + p, len, v.owner() == OWNER_NEAR ? m_vpNear : m_vp, fm, couple );
+                v.render( nl + p, nr + p, fl + p, fr + p, len,
+                          v.owner() == OWNER_NEAR ? m_vpNear : ( v.sound() > 0 ? m_vpCast[v.sound() - 1] : m_vp ), fm,
+                          couple );
             }
         }
     }

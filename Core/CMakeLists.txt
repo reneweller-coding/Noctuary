@@ -12,6 +12,7 @@ add_library(NoctuaryCore STATIC
     src/Engine.cpp
     src/EngineControl.cpp
     src/EngineRender.cpp
+    src/Cast.cpp
     src/Presets.cpp
     src/Cosmos.cpp
     src/Gesture.cpp

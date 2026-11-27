@@ -20,6 +20,7 @@
  *                  four, the default; 0 = the conductor as it was; also from AMBIENT_BRAIN_ARRIVE)
  *                  [--jam-lead FILE | --jam-follow FILE [--jam-hear 0|1] [--jam-seed N] [--jam-loss P]]
  *                  (the family jam offline, plan E3: JamSim.h, as ambient_brain_audit)
+ *                  [--cast auto|off|"Name;Name;Name"] (the cast's guests, Cast.h; off by default)
  * @endcode
  *
  * The usage line is the tool as it started; runOnce() reads the whole list, which has grown to
@@ -39,6 +40,7 @@
 #include "ambient/Timeline.h"
 #include "ambient/Score.h"
 #include "ambient/Journey.h"
+#include "ambient/Cast.h"
 #include "ambient/NameList.h"
 #include "ambient/Cosmos.h"         // Fft, for the tonal probe
 #include "ambient/ClusterBrain.h"   // peakRoughness: one Plomp-Levelt curve for the conductor and the map
@@ -730,8 +732,12 @@ static int runOnce( int argc, char **argv )
     // tap. For asking what the near layer played against what was sounding (19.11.2026). A note-on line
     // goes on with "| sounding" (the keys), "| hz" (the note's pitch, then theirs, as the tuning plays
     // them) and, in a journey's crossfade, "| fading" (the pitches of the engine going out; 27.11.2026).
-    bool                            noteLog = false;
-    NoteTap                         noteTap;
+    bool    noteLog = false;
+    NoteTap noteTap;
+    // --cast (27.11.2026, docs/PLAN_MOTION.md M8): the guests that lend their sound to some of the conductors' notes.
+    // auto: a journey's other steps, otherwise the map's neighbours (Cast.h); "Name;Name;Name" by hand; off (the
+    // default, so every older command line renders as it did). With guests the note log says which sound a note took.
+    std::string                     castMode = "off";
     bool                            tonal = false;
     double                          tonalSeconds = 14.0;
     std::string                     tapPath, tapDir;
@@ -830,6 +836,22 @@ static int runOnce( int argc, char **argv )
             nearLog = true;
         else if ( a == "--note-log" )
             noteLog = true;
+        else if ( a == "--cast" )
+            castMode = next();
+        else if ( a == "--cast-solo" )   // every conductor's note on one sound: 1 .. 3 a guest alone inside home
+            engine.setCastForce( std::atoi( next().c_str() ) );
+        else if ( a == "--cast-survey" )
+        {   // how much of the library can be a guest (Cast.h, castEligible), per pack
+            int all = 0, fit = 0;
+            for ( int p = 0; p < numPresets(); ++p )
+            {
+                ++all;
+                fit += castEligible( p ) ? 1 : 0;
+            }
+            std::printf( "cast survey: %d of %d presets can be guests (%.1f %%), %d cannot (%.1f %%)\n", fit, all,
+                         100.0 * fit / std::max( all, 1 ), all - fit, 100.0 * ( all - fit ) / std::max( all, 1 ) );
+            return 0;
+        }
         else if ( a == "--measure" )
             measure = true;   // print descriptors instead of writing a file
         else if ( a == "--bands" )
@@ -1435,6 +1457,25 @@ static int runOnce( int argc, char **argv )
         if ( !secondsGiven ) seconds = std::min( journey.meanLength(), 4.0 * 3600.0 );
     }
 
+    // The cast's guests for a preset that begins to play on an engine (--cast).
+    auto applyCast = [&]( Engine &e, int idx, int journeyStep )
+    {
+        if ( castMode == "off" || idx < 0 ) return;
+        int pool[Engine::CastGuests] = { -1, -1, -1 };
+        int n = 0;
+        if ( castMode == "auto" )
+            n = journeyStep >= 0 ? castPoolFromJourney( journey, journeyStep, idx, pool )
+                                 : castPoolFromMap( idx, pool );
+        else
+            n = castPoolFromNames( castMode, idx, pool );
+        castApply( e, idx, pool, n );
+        std::printf( "cast for %s:", preset( idx ).m_name );
+        for ( int k = 0; k < n; ++k )
+            std::printf( " [%d] %s (%+.1f dB)", k + 1, preset( pool[k] ).m_name, castLevelDb( idx, pool[k] ) );
+        std::printf( n == 0 ? " no guests\n" : "\n" );
+    };
+    if ( presetIndex >= 0 ) applyCast( engine, presetIndex, haveJourney ? journeyPlayer.step() : -1 );
+
     if ( tapPath.empty() && !tapDir.empty() && presetIndex >= 0 )
     {
         // A RUN of non-alphanumerics becomes ONE underscore, which is what
@@ -1574,6 +1615,7 @@ static int runOnce( int argc, char **argv )
             keepKey( out );
             loadPresetMedia( out, idx, true );
             applyNearAutoTo( out, idx, false );
+            applyCast( out, idx, journeyPlayer.step() );
             return;
         }
         // Only ever two engines: a step whose fade is still running arrives on the one that is
@@ -1612,6 +1654,7 @@ static int runOnce( int argc, char **argv )
             in.setImpulseB( irBChannels[0].data(), irBChannels.size() > 1 ? irBChannels[1].data() : nullptr,
                             static_cast<int>( irBChannels[0].size() ), irBRate );
         loadPresetMedia( in, idx, true );
+        applyCast( in, idx, journeyPlayer.step() );
         // The conductor takes the chord over from the one it is replacing: a crossfade is meant to
         // change the instrument and not the music. With nothing to inherit it fills instead.
         {
@@ -1818,6 +1861,11 @@ static int runOnce( int argc, char **argv )
                     std::printf( " | hz %.2f", live().frequencyOf( nt.m_pitch ) );
                     for ( int k2 = 0; k2 < 128; ++k2 )
                         if ( sounding[k2] ) std::printf( " %.2f", live().frequencyOf( k2 ) );
+                    {   // which sound of the cast it took (27.11.2026), only while the cast plays
+                        int ca = 0, cb = 0;
+                        if ( live().castSounds( ca, cb ) )
+                            std::printf( " | sound %d", live().noteSound( nt.m_pitch, nt.m_channel ) );
+                    }
                     if ( fadingEngine != nullptr )
                     {
                         fadingEngine->soundingNotes( sounding );

@@ -342,6 +342,11 @@ public:
      * @param[in] soundIndex  the sound preset whose table entry is looked up
      */
     void applyNearAuto( int soundIndex );
+    /**
+     * @brief Hands the cast's guests for a preset to the engine being prepared (ambient::castApply); none for -1.
+     * @param[in] soundIndex  the preset that begins to play, or -1
+     */
+    void pushCast( int soundIndex );
     /** @brief Brings the Auto foreground for the sound preset playing now (the switch was just turned on). */
     void nearAutoNow() { applyNearAuto( m_soundIndex ); }
     /**

@@ -707,6 +707,148 @@ void Engine::midiClockStop()
     m_midiRunning = false;
 }
 
+/**
+ * The timbre of one note (the cast, 27.11.2026): every field of a VoiceParams a guest brings. Home's comes through here
+ * with the glide and the matrix (readParams); a guest's with its own raw values (readCast). What stays home's -- the
+ * envelope's times, the planes, the space, Key Dark, the low cut -- readParams fills on its own.
+ */
+template <class GetT, class RawT>
+void Engine::readSound( VoiceParams &vp, GetT &&g, RawT &&raw )
+{
+    vp.m_level = g( ParamIdE::OSC_LEVEL );
+    vp.m_partials = static_cast<int>( std::lround( g( ParamIdE::PARTIALS ) ) );
+    vp.m_tilt = g( ParamIdE::TILT );
+    vp.m_brightness = g( ParamIdE::BRIGHTNESS );
+    vp.m_oddEven = g( ParamIdE::ODD_EVEN );
+    vp.m_inharmonic = g( ParamIdE::INHARMONIC );
+    vp.m_match = g( ParamIdE::TUNE_MATCH );   // its ratios are the caller's (a cache per sound)
+    vp.m_shimmer = g( ParamIdE::SHIMMER );
+    vp.m_shimmerRate = g( ParamIdE::SHIMMER_RATE );
+    vp.m_unison = static_cast<int>( std::lround( g( ParamIdE::UNISON ) ) );
+    vp.m_detune = g( ParamIdE::DETUNE );
+    vp.m_drift = g( ParamIdE::DRIFT );
+    vp.m_lowDetune = g( ParamIdE::STRAND_LOW_DETUNE );
+    vp.m_beatCeiling = g( ParamIdE::BEAT_CEILING );
+    vp.m_driftRate = g( ParamIdE::DRIFT_RATE );
+    vp.m_spread = g( ParamIdE::SPREAD );
+    vp.m_bloom = g( ParamIdE::BLOOM );
+    vp.m_bloomTime = g( ParamIdE::BLOOM_TIME );
+    vp.m_stack = static_cast<int>( std::lround( g( ParamIdE::STACK ) ) );
+    vp.m_rateWander = g( ParamIdE::RATE_WANDER );
+    {   // Source slots: 24 fields each. Source 2 and 3 are laid out consecutively from their Type;
+        // Source 1's fields are scattered (its level and spectrum are the classic Oscillator
+        // parameters, read above), so every slot goes through one table of ids.
+        // The ids come from Params.h; they used to be written out here and again in the editor.
+        for ( int k = 0; k < Slots; ++k )
+        {
+            // Source 1's level and spectrum were read into vp above; reading them again would step
+            // their inertia twice per block, so they are copied instead.
+            const ParamIdE *ids = slotParamIds( k );
+            auto            at = [&]( int off ) { return g( ids[off] ); };
+            SlotParams     &s = vp.m_slot[k];
+            if ( k == 0 )
+            {
+                s.m_level = vp.m_level;
+                s.m_partials = vp.m_partials;
+                s.m_tilt = vp.m_tilt;
+                s.m_bright = vp.m_brightness;
+                s.m_oddEven = vp.m_oddEven;
+                s.m_inharm = vp.m_inharmonic;
+                s.m_shimmer = vp.m_shimmer;
+                s.m_shimmerRate = vp.m_shimmerRate;
+            }
+            else
+            {
+                s.m_level = at( 1 );
+                s.m_partials = static_cast<int>( std::lround( at( 17 ) ) );
+                s.m_tilt = at( 18 );
+                s.m_bright = at( 19 );
+                s.m_oddEven = at( 20 );
+                s.m_inharm = at( 21 );
+                s.m_shimmer = at( 22 );
+                s.m_shimmerRate = at( 23 );
+            }
+            s.m_type =
+                static_cast<SourceTypeE>( clampv( static_cast<int>( std::lround( at( 0 ) ) ), 0, NumSourceTypes - 1 ) );
+            s.m_drift = at( 25 );
+            s.m_octave = static_cast<int>( std::lround( at( 2 ) ) );
+            s.m_ratio = static_cast<int>( std::lround( at( 3 ) ) );
+            s.m_pan = at( 4 );
+            s.m_table = static_cast<int>( std::lround( at( 5 ) ) );
+            s.m_position = at( 6 );
+            s.m_positionDrift = at( 7 );
+            s.m_fmRatio = at( 8 );
+            s.m_fmIndex = at( 9 );
+            s.m_grainMs = at( 10 );
+            s.m_density = at( 11 );
+            {   // Sync: a grain (or a crackle) per division instead of per second
+                const int dsync = clampv( static_cast<int>( std::lround( raw( ids[24] ) ) ), 0, NumSyncDivs - 1 );
+                if ( syncOn( dsync ) ) s.m_density = static_cast<float>( syncHz( dsync, m_bpm ) );
+            }
+            s.m_follow = at( 12 ) >= 0.5f;
+            s.m_grains = static_cast<int>( std::lround( at( 13 ) ) );
+            s.m_spread = at( 14 );
+            s.m_noise =
+                static_cast<NoiseKindE>( clampv( static_cast<int>( std::lround( at( 15 ) ) ), 0, NumNoiseKinds - 1 ) );
+            s.m_noiseQ = at( 16 );
+            s.m_stretch = at( 26 );
+            s.m_xfade = at( 27 );
+            s.m_bowForce = at( 28 );
+            s.m_bowSpeed = at( 29 );
+            s.m_specRate = at( 30 );
+            s.m_specBreath = at( 31 );
+            s.m_transport = at( 32 );
+            s.m_interp = static_cast<int>( std::lround( at( 36 ) ) );
+            s.m_unison = static_cast<int>( std::lround( at( 37 ) ) );
+            s.m_uniDetune = at( 38 );
+            s.m_uniWidth = at( 39 );
+            s.m_root = at( 40 );
+            s.m_delaySec = at( 33 );
+            s.m_riseSec = at( 34 );
+            s.m_role =
+                static_cast<SlotRoleE>( clampv( static_cast<int>( std::lround( at( 41 ) ) ), 0, NumSlotRoles - 1 ) );
+            {   // The choice is "Off" first, then the six shapes -- one off the shape's index --
+                // and "Own" last, the slot's own shape.
+                const int env = static_cast<int>( std::lround( at( 35 ) ) );
+                s.m_envIndex = ( env >= 1 && env <= NumModEnvs ) ? env - 1 : -1;
+                s.m_ownEnv = env == NumModEnvs + 1;
+            }
+        }
+    }
+    vp.m_air = g( ParamIdE::AIR );
+    vp.m_airColor = g( ParamIdE::AIR_COLOR );
+    vp.m_airQ = g( ParamIdE::AIR_Q );
+    vp.m_filterOn = g( ParamIdE::FILTER_ON ) >= 0.5f;
+    vp.m_filterParallel = std::lround( g( ParamIdE::Z_ROUTE ) ) == 1;
+    vp.m_filterModel = static_cast<int>( std::lround( g( ParamIdE::FILTER_MODEL ) ) );
+    vp.m_filterDrive = g( ParamIdE::FILTER_DRIVE );
+    vp.m_filterMorph = g( ParamIdE::FILTER_MORPH );
+    vp.m_fold = g( ParamIdE::FILTER_FOLD );
+    vp.m_cutoff = g( ParamIdE::CUTOFF ) * m_jamCutoff;
+    vp.m_resonance = g( ParamIdE::RESONANCE );
+    vp.m_filterEnv = g( ParamIdE::FILTER_ENV );
+    vp.m_filterDrift = g( ParamIdE::FILTER_DRIFT );
+    vp.m_keyTrack = g( ParamIdE::KEY_TRACK );
+    vp.m_zMode = static_cast<int>( std::lround( g( ParamIdE::Z_MODE ) ) );
+    vp.m_zShape = static_cast<int>( std::lround( g( ParamIdE::Z_SHAPE ) ) );
+    vp.m_zX = g( ParamIdE::ZX );
+    vp.m_zY = g( ParamIdE::ZY );
+    vp.m_zZ = g( ParamIdE::ZZ );
+    vp.m_zDecay = g( ParamIdE::Z_DECAY );
+    vp.m_zDamp = g( ParamIdE::Z_DAMP );
+    vp.m_zRate = g( ParamIdE::Z_RATE );
+    vp.m_zDepth = g( ParamIdE::Z_DEPTH );
+    vp.m_zRes = g( ParamIdE::Z_RESONANCE );
+    vp.m_zKeyTrack = g( ParamIdE::Z_KEY_TRACK );
+    vp.m_zMix = g( ParamIdE::Z_MIX );
+    vp.m_partialSpread = g( ParamIdE::PARTIAL_SPREAD );
+    vp.m_strikeLevel = g( ParamIdE::STRIKE_LEVEL );
+    vp.m_strikeType = static_cast<int>( std::lround( g( ParamIdE::STRIKE_TYPE ) ) );
+    vp.m_strikeDecay = g( ParamIdE::STRIKE_DECAY );
+    vp.m_strikeDamp = g( ParamIdE::STRIKE_DAMP );
+    vp.m_strikeBrain = std::lround( g( ParamIdE::STRIKE_WHO ) ) == 1;
+}
+
 void Engine::readParams()
 {
     // Inertia: every float parameter glides to its effective value with the Inertia time
@@ -741,18 +883,20 @@ void Engine::readParams()
         m_inertiaCur[i] = d.m_min + span * std::pow( pc + ( pt - pc ) * inertiaCoef, 1.0f / d.m_skew );
         return mod != 0.0f ? clampv( m_inertiaCur[i] + mod, d.m_min, d.m_max ) : m_inertiaCur[i];
     };
-    m_vp.m_level = g( ParamIdE::OSC_LEVEL );
-    m_vp.m_partials = static_cast<int>( std::lround( g( ParamIdE::PARTIALS ) ) );
-    m_vp.m_tilt = g( ParamIdE::TILT );
-    m_vp.m_brightness = g( ParamIdE::BRIGHTNESS );
-    m_vp.m_oddEven = g( ParamIdE::ODD_EVEN );
-    m_vp.m_inharmonic = g( ParamIdE::INHARMONIC );
+    // The family jam (02.10.2026): the leader's energy on the voices' filters -- half the cutoff at an energy of 0.3, as
+    // written at full energy --, gliding block by block.
+    {
+        const float target =
+            m_jamEnergy >= 0.0f ? std::exp2( ( std::clamp( m_jamEnergy, 0.0f, 1.0f ) - 1.0f ) * 1.5f ) : 1.0f;
+        m_jamCutoff += ( target - m_jamCutoff ) * 0.05f;
+    }
+    // Everything one note's timbre is made of (readSound): the same code fills a guest's from its own values.
+    readSound( m_vp, g, [this]( ParamIdE id ) { return getParam( id ); } );
     // Match: the partials placed on the current scale instead of on the harmonic series. Sethares'
     // other direction -- the timbre scale takes a spectrum and finds its scale; this takes a scale
     // and bends the spectrum until that scale is the smooth one. Milne, Sethares and Plamondon
     // (2009) call the pair dynamic tonality. Computed here once per block for the voice and for
     // the conductor's ear alike, so both hear the same partials.
-    m_vp.m_match = g( ParamIdE::TUNE_MATCH );
     // Thirty-two partials, each two logarithms and an exponential, plus a walk over the
     // scale's degrees inside matchedPartialRatio -- a hundred transcendentals, recomputed on
     // every block for an answer that changes only when the knob, the spectrum's stiffness or
@@ -785,101 +929,9 @@ void Engine::readParams()
             }
         }
     }
-    m_vp.m_shimmer = g( ParamIdE::SHIMMER );
-    m_vp.m_shimmerRate = g( ParamIdE::SHIMMER_RATE );
-    m_vp.m_unison = static_cast<int>( std::lround( g( ParamIdE::UNISON ) ) );
-    m_vp.m_detune = g( ParamIdE::DETUNE );
-    m_vp.m_drift = g( ParamIdE::DRIFT );
-    m_vp.m_lowDetune = g( ParamIdE::STRAND_LOW_DETUNE );
-    m_vp.m_beatCeiling = g( ParamIdE::BEAT_CEILING );
     m_vp.m_velAttack = g( ParamIdE::ENV_VEL_ATTACK );
     m_layerDepth = g( ParamIdE::LAYER_DEPTH );
-    m_vp.m_driftRate = g( ParamIdE::DRIFT_RATE );
-    m_vp.m_spread = g( ParamIdE::SPREAD );
-    m_vp.m_bloom = g( ParamIdE::BLOOM );
-    m_vp.m_bloomTime = g( ParamIdE::BLOOM_TIME );
-    m_vp.m_stack = static_cast<int>( std::lround( g( ParamIdE::STACK ) ) );
-    m_vp.m_rateWander = g( ParamIdE::RATE_WANDER );
-    {   // Source slots: 24 fields each. Source 2 and 3 are laid out consecutively from their Type;
-        // Source 1's fields are scattered (its level and spectrum are the classic Oscillator
-        // parameters, read above), so every slot goes through one table of ids.
-        // The ids come from Params.h; they used to be written out here and again in the editor.
-        for ( int k = 0; k < Slots; ++k )
-        {
-            // Source 1's level and spectrum were read into m_vp above; reading them again would step
-            // their inertia twice per block, so they are copied instead.
-            const ParamIdE *ids = slotParamIds( k );
-            auto            at = [&]( int off ) { return g( ids[off] ); };
-            SlotParams     &s = m_vp.m_slot[k];
-            if ( k == 0 )
-            {
-                s.m_level = m_vp.m_level;
-                s.m_partials = m_vp.m_partials;
-                s.m_tilt = m_vp.m_tilt;
-                s.m_bright = m_vp.m_brightness;
-                s.m_oddEven = m_vp.m_oddEven;
-                s.m_inharm = m_vp.m_inharmonic;
-                s.m_shimmer = m_vp.m_shimmer;
-                s.m_shimmerRate = m_vp.m_shimmerRate;
-            }
-            else
-            {
-                s.m_level = at( 1 );
-                s.m_partials = static_cast<int>( std::lround( at( 17 ) ) );
-                s.m_tilt = at( 18 );
-                s.m_bright = at( 19 );
-                s.m_oddEven = at( 20 );
-                s.m_inharm = at( 21 );
-                s.m_shimmer = at( 22 );
-                s.m_shimmerRate = at( 23 );
-            }
-            s.m_type =
-                static_cast<SourceTypeE>( clampv( static_cast<int>( std::lround( at( 0 ) ) ), 0, NumSourceTypes - 1 ) );
-            s.m_drift = at( 25 );
-            s.m_octave = static_cast<int>( std::lround( at( 2 ) ) );
-            s.m_ratio = static_cast<int>( std::lround( at( 3 ) ) );
-            s.m_pan = at( 4 );
-            s.m_table = static_cast<int>( std::lround( at( 5 ) ) );
-            s.m_position = at( 6 );
-            s.m_positionDrift = at( 7 );
-            s.m_fmRatio = at( 8 );
-            s.m_fmIndex = at( 9 );
-            s.m_grainMs = at( 10 );
-            s.m_density = at( 11 );
-            {   // Sync: a grain (or a crackle) per division instead of per second
-                const int dsync = clampv( static_cast<int>( std::lround( getParam( ids[24] ) ) ), 0, NumSyncDivs - 1 );
-                if ( syncOn( dsync ) ) s.m_density = static_cast<float>( syncHz( dsync, m_bpm ) );
-            }
-            s.m_follow = at( 12 ) >= 0.5f;
-            s.m_grains = static_cast<int>( std::lround( at( 13 ) ) );
-            s.m_spread = at( 14 );
-            s.m_noise =
-                static_cast<NoiseKindE>( clampv( static_cast<int>( std::lround( at( 15 ) ) ), 0, NumNoiseKinds - 1 ) );
-            s.m_noiseQ = at( 16 );
-            s.m_stretch = at( 26 );
-            s.m_xfade = at( 27 );
-            s.m_bowForce = at( 28 );
-            s.m_bowSpeed = at( 29 );
-            s.m_specRate = at( 30 );
-            s.m_specBreath = at( 31 );
-            s.m_transport = at( 32 );
-            s.m_interp = static_cast<int>( std::lround( at( 36 ) ) );
-            s.m_unison = static_cast<int>( std::lround( at( 37 ) ) );
-            s.m_uniDetune = at( 38 );
-            s.m_uniWidth = at( 39 );
-            s.m_root = at( 40 );
-            s.m_delaySec = at( 33 );
-            s.m_riseSec = at( 34 );
-            s.m_role =
-                static_cast<SlotRoleE>( clampv( static_cast<int>( std::lround( at( 41 ) ) ), 0, NumSlotRoles - 1 ) );
-            {   // The choice is "Off" first, then the six shapes -- one off the shape's index --
-                // and "Own" last, the slot's own shape.
-                const int env = static_cast<int>( std::lround( at( 35 ) ) );
-                s.m_envIndex = ( env >= 1 && env <= NumModEnvs ) ? env - 1 : -1;
-                s.m_ownEnv = env == NumModEnvs + 1;
-            }
-        }
-        // The shapes a slot may borrow for its entrance. Pointers into the engine, valid for the
+    {   // The shapes a slot may borrow for its entrance. Pointers into the engine, valid for the
         // block like every other pointer in VoiceParams.
         for ( int i = 0; i < NumModEnvs; ++i )
         {
@@ -964,46 +1016,13 @@ void Engine::readParams()
             }
     }
     m_hold = hold;
-    m_vp.m_air = g( ParamIdE::AIR );
-    m_vp.m_airColor = g( ParamIdE::AIR_COLOR );
-    m_vp.m_airQ = g( ParamIdE::AIR_Q );
     m_vp.m_attack = g( ParamIdE::ATTACK );
     m_vp.m_decay = g( ParamIdE::DECAY );
     m_vp.m_sustain = g( ParamIdE::SUSTAIN );
     m_vp.m_release = g( ParamIdE::RELEASE );
-    m_vp.m_filterOn = g( ParamIdE::FILTER_ON ) >= 0.5f;
-    m_vp.m_filterParallel = std::lround( g( ParamIdE::Z_ROUTE ) ) == 1;
-    m_vp.m_filterModel = static_cast<int>( std::lround( g( ParamIdE::FILTER_MODEL ) ) );
-    m_vp.m_filterDrive = g( ParamIdE::FILTER_DRIVE );
-    m_vp.m_filterMorph = g( ParamIdE::FILTER_MORPH );
-    m_vp.m_fold = g( ParamIdE::FILTER_FOLD );
     m_vp.m_binaural = std::lround( getParam( ParamIdE::BINAURAL ) ) == 1;
     m_vp.m_headYawDeg = m_headYawDeg.load( std::memory_order_relaxed );
-    // The family jam (02.10.2026): the leader's energy on the voices' filters -- half the cutoff at an energy of 0.3, as
-    // written at full energy --, gliding block by block.
-    {
-        const float target =
-            m_jamEnergy >= 0.0f ? std::exp2( ( std::clamp( m_jamEnergy, 0.0f, 1.0f ) - 1.0f ) * 1.5f ) : 1.0f;
-        m_jamCutoff += ( target - m_jamCutoff ) * 0.05f;
-    }
-    m_vp.m_cutoff = g( ParamIdE::CUTOFF ) * m_jamCutoff;
-    m_vp.m_resonance = g( ParamIdE::RESONANCE );
-    m_vp.m_filterEnv = g( ParamIdE::FILTER_ENV );
-    m_vp.m_filterDrift = g( ParamIdE::FILTER_DRIFT );
-    m_vp.m_keyTrack = g( ParamIdE::KEY_TRACK );
     m_vp.m_keyDark = g( ParamIdE::KEY_DARK );   // 25.11.2026
-    m_vp.m_zMode = static_cast<int>( std::lround( g( ParamIdE::Z_MODE ) ) );
-    m_vp.m_zShape = static_cast<int>( std::lround( g( ParamIdE::Z_SHAPE ) ) );
-    m_vp.m_zX = g( ParamIdE::ZX );
-    m_vp.m_zY = g( ParamIdE::ZY );
-    m_vp.m_zZ = g( ParamIdE::ZZ );
-    m_vp.m_zDecay = g( ParamIdE::Z_DECAY );
-    m_vp.m_zDamp = g( ParamIdE::Z_DAMP );
-    m_vp.m_zRate = g( ParamIdE::Z_RATE );
-    m_vp.m_zDepth = g( ParamIdE::Z_DEPTH );
-    m_vp.m_zRes = g( ParamIdE::Z_RESONANCE );
-    m_vp.m_zKeyTrack = g( ParamIdE::Z_KEY_TRACK );
-    m_vp.m_zMix = g( ParamIdE::Z_MIX );
     m_vp.m_panDrift = g( ParamIdE::PAN_DRIFT );
     m_vp.m_itd = g( ParamIdE::ITD );
     m_vp.m_presence = g( ParamIdE::PRESENCE );
@@ -1022,12 +1041,6 @@ void Engine::readParams()
     m_vp.m_depthLaw = g( ParamIdE::DEPTH_LAW );
     m_vp.m_nearIld = g( ParamIdE::NEAR_ILD );
     m_vp.m_oneEuro = std::lround( g( ParamIdE::KEYS_FILTER ) ) == 1;
-    m_vp.m_partialSpread = g( ParamIdE::PARTIAL_SPREAD );
-    m_vp.m_strikeLevel = g( ParamIdE::STRIKE_LEVEL );
-    m_vp.m_strikeType = static_cast<int>( std::lround( g( ParamIdE::STRIKE_TYPE ) ) );
-    m_vp.m_strikeDecay = g( ParamIdE::STRIKE_DECAY );
-    m_vp.m_strikeDamp = g( ParamIdE::STRIKE_DAMP );
-    m_vp.m_strikeBrain = std::lround( g( ParamIdE::STRIKE_WHO ) ) == 1;
     m_strikeChance = g( ParamIdE::STRIKE_CHANCE );
     m_strikeCluster = g( ParamIdE::STRIKE_CLUSTER );
     m_cosmosSwell = g( ParamIdE::COSMOS_SWELL );
@@ -1692,6 +1705,316 @@ void Engine::readParams()
         m_brain2.reset( 0x2B2A1Full + static_cast<uint64_t>( m_seed ), 48 + rootPc );
         m_arc.init( m_rng );
     }
+    readCast();   // the guests, built on home (the cast, 27.11.2026)
+}
+
+// ---------------------------------------------------------------- the cast (27.11.2026, docs/PLAN_MOTION.md M1-M3)
+
+namespace
+{
+/**
+ * @brief An envelope's settings from a preset's raw values, as stepModulation reads home's (without the matrix).
+ * @param[in] raw     the preset's values, indexed by ParamIdE
+ * @param[in] base    the envelope's first parameter (its Mode)
+ * @param[in] length  the shape's length, for a synced time
+ * @param[in] bpm     the tempo
+ * @return the settings
+ */
+ModEnvSpec castEnvSpec( const float *raw, int base, float length, double bpm )
+{
+    ModEnvSpec sp;
+    sp.m_mode = static_cast<EnvModeE>( clampv( static_cast<int>( std::lround( raw[base] ) ), 0, NumEnvModes - 1 ) );
+    sp.m_timeScale = std::max( 0.01f, raw[base + 1] );
+    const int sync = clampv( static_cast<int>( std::lround( raw[base + 3] ) ), 0, NumSyncDivs - 1 );
+    if ( syncOn( sync ) )
+        sp.m_timeScale = static_cast<float>(
+            std::max( 0.01, syncSeconds( sync, bpm ) / std::max( static_cast<double>( length ), 1e-3 ) ) );
+    sp.m_depth = raw[base + 2];
+    return sp;
+}
+}   // namespace
+
+void Engine::readCast()
+{
+    m_castOn = getParam( ParamIdE::CAST_ON ) >= 0.5f;
+    m_castPieces = getParam( ParamIdE::CAST_PIECES ) >= 0.5f;
+    m_castSplit = clampv( getParam( ParamIdE::CAST_SPLIT ), 0.0f, 1.0f );
+    m_castLevelDb = getParam( ParamIdE::CAST_LEVEL );
+    bool any = false;
+    for ( int gi = 0; gi < CastGuests; ++gi )
+    {
+        m_castReady[gi] = false;
+        const CastGuest &cg = m_cast[gi];
+        if ( !m_castOn || !cg.m_set ) continue;
+        any = true;
+        const float *rv = cg.m_raw;
+        auto         raw = [rv]( ParamIdE id ) { return rv[static_cast<int>( id )]; };
+        VoiceParams &vp = m_vpCast[gi];
+        vp = m_vp;   // home's envelope, planes, space, Key Dark and low cut
+        readSound( vp, raw, raw );
+        if ( vp.m_match > 0.0f )
+        {   // the guest's partials on the current scale, cached like home's
+            const float B = vp.m_inharmonic * vp.m_inharmonic * 0.02f;
+            const float scaleId = static_cast<float>( std::lround( getParam( ParamIdE::SCALE ) ) );
+            float      *key = m_castMatchKey[gi];
+            if ( !( key[0] == vp.m_match && key[1] == B && key[2] == scaleId &&
+                    key[3] == static_cast<float>( m_rootNote ) ) )
+            {
+                key[0] = vp.m_match;
+                key[1] = B;
+                key[2] = scaleId;
+                key[3] = static_cast<float>( m_rootNote );
+                const double m = static_cast<double>( vp.m_match );
+                for ( int h = 1; h <= MaxPartials; ++h )
+                {
+                    const double natural = h * ( B > 0.0f ? std::sqrt( 1.0 + B * static_cast<double>( h * h ) ) : 1.0 );
+                    const double matched = matchedPartialRatio( h );
+                    m_castMatchRatio[gi][h - 1] = static_cast<float>(
+                        std::exp( std::log( natural ) + m * ( std::log( matched ) - std::log( natural ) ) ) );
+                }
+            }
+            for ( int h = 0; h < MaxPartials; ++h ) vp.m_partialRatio[h] = m_castMatchRatio[gi][h];
+        }
+        {   // the guest's Vector where it stands, without the wander (that is a movement, and movement is home's)
+            const float amount = raw( ParamIdE::VEC_AMOUNT );
+            if ( amount > 0.0005f )
+            {
+                const float vx = clampv( raw( ParamIdE::VEC_X ), 0.0f, 1.0f ),
+                            vy = clampv( raw( ParamIdE::VEC_Y ), 0.0f, 1.0f );
+                const float f[Slots] = { ( 1.0f - vx ) * ( 1.0f - vy ), vx * ( 1.0f - vy ), ( 1.0f - vx ) * vy,
+                                         vx * vy };
+                for ( int k = 0; k < Slots; ++k )
+                    vp.m_slot[k].m_level =
+                        clampv( vp.m_slot[k].m_level * ( 1.0f + amount * ( 4.0f * f[k] - 1.0f ) ), 0.0f, 1.0f );
+                vp.m_level = vp.m_slot[0].m_level;
+            }
+        }
+        // The entrances a guest's sources borrow or own are the guest's shapes with the guest's settings.
+        for ( int i = 0; i < NumModEnvs; ++i )
+        {
+            m_castEnvSpec[gi][i] =
+                castEnvSpec( rv, static_cast<int>( ParamIdE::ENV1_MODE ) + i * 4, cg.m_env[i].length(), m_bpm );
+            vp.m_envShape[i] = &cg.m_env[i];
+            vp.m_envSpec[i] = &m_castEnvSpec[gi][i];
+        }
+        for ( int k = 0; k < Slots; ++k )
+        {
+            m_castSrcSpec[gi][k] =
+                castEnvSpec( rv, static_cast<int>( ParamIdE::SRC1_ENV_MODE ) + k * 4, cg.m_srcEnv[k].length(), m_bpm );
+            vp.m_srcEnvShape[k] = &cg.m_srcEnv[k];
+            vp.m_srcEnvSpec[k] = &m_castSrcSpec[gi][k];
+            vp.m_texture[k] = cg.m_tex[k].empty() ? nullptr : &cg.m_tex[k];   // the guest's own clips
+        }
+        vp.m_userTable = cg.m_hasTable ? &cg.m_table : nullptr;   // and its own wavetable
+        vp.m_userCycles = cg.m_hasTable && !cg.m_cycles.empty() ? &cg.m_cycles : nullptr;
+        m_castReady[gi] = true;
+    }
+    m_castLive = any;
+}
+
+bool Engine::castPlaying( int sound ) const
+{
+    for ( const auto &v : m_voices )
+        if ( ( v.isActive() || v.isStriking() ) && v.sound() == sound ) return true;
+    return false;
+}
+
+void Engine::stepCast()
+{
+    const unsigned asked = m_castAsked.load( std::memory_order_acquire );
+    if ( asked == m_castTaken ) return;
+    if ( m_castLock.test_and_set( std::memory_order_acquire ) ) return;   // tried, never waited for
+    bool all = true, changed = false;
+    for ( int gi = 0; gi < CastGuests; ++gi )
+    {
+        if ( m_castPending[gi].m_version == m_cast[gi].m_version ) continue;
+        // A place is given to another preset only while no voice plays what it holds: its notes ring out first.
+        if ( m_cast[gi].m_set && castPlaying( gi + 1 ) )
+        {
+            all = false;
+            continue;
+        }
+        // Swapped, not copied: the clips are vectors, and the audio thread allocates nothing. What went out lands in
+        // the pending place and is freed on the message thread by the next request.
+        std::swap( m_cast[gi], m_castPending[gi] );
+        m_castPending[gi].m_version = m_cast[gi].m_version;
+        m_castMatchKey[gi][0] = -1.0f;
+        m_castShown[gi].store( m_cast[gi].m_set ? m_cast[gi].m_preset : -1, std::memory_order_relaxed );
+        changed = true;
+    }
+    m_castLock.clear( std::memory_order_release );
+    if ( all ) m_castTaken = asked;
+    if ( changed ) m_castPiece = -1;   // a new pool opens as a preset does
+}
+
+void Engine::castFollowPiece()
+{
+    const int pc = m_brain.pieceCount();
+    if ( pc == m_castPiece ) return;
+    const bool opening = m_castPiece < 0 || !m_castPieces;
+    m_castPiece = pc;
+    int guests[CastGuests], n = 0;
+    for ( int gi = 0; gi < CastGuests; ++gi )
+        if ( m_castReady[gi] ) guests[n++] = gi + 1;
+    if ( n == 0 )
+    {
+        m_castA = m_castB = 0;
+        return;
+    }
+    if ( opening )
+    {   // the first piece: home and the pool's first guest
+        m_castA = 0;
+        m_castB = guests[0];
+        return;
+    }
+    // B: a guest other than the old B and other than A, as far as the pool allows.
+    int cand[CastGuests], c = 0;
+    for ( int i = 0; i < n; ++i )
+        if ( guests[i] != m_castB && guests[i] != m_castA ) cand[c++] = guests[i];
+    if ( c == 0 )
+        for ( int i = 0; i < n; ++i )
+            if ( guests[i] != m_castA ) cand[c++] = guests[i];
+    if ( c > 0 ) m_castB = cand[std::min( c - 1, static_cast<int>( m_castRng.uniform() * static_cast<float>( c ) ) )];
+    // A stays one time in two; else it changes sides: home to a guest other than B, a guest to home.
+    if ( m_castRng.uniform() < 0.5f )
+    {
+        if ( m_castA != 0 )
+            m_castA = 0;
+        else
+        {
+            int other[CastGuests], o = 0;
+            for ( int i = 0; i < n; ++i )
+                if ( guests[i] != m_castB ) other[o++] = guests[i];
+            if ( o > 0 )
+                m_castA = other[std::min( o - 1, static_cast<int>( m_castRng.uniform() * static_cast<float>( o ) ) )];
+        }
+    }
+}
+
+int Engine::castPick( int note, int owner )
+{
+    if ( !m_castLive || ( owner != OWNER_BRAIN && owner != OWNER_BRAIN2 ) ) return 0;
+    castFollowPiece();
+    int s;
+    if ( m_castForce >= 0 )
+        s = m_castForce;
+    else if ( m_castRng.uniform() < m_castSplit )
+    {   // by register: under the middle of the conductors' range A, over it B, a coin within two semitones of it
+        int lo = std::min( m_bp.m_low, m_bp.m_high ), hi = std::max( m_bp.m_low, m_bp.m_high );
+        if ( m_brain2On )
+        {
+            lo = std::min( lo, std::min( m_bp2.m_low, m_bp2.m_high ) );
+            hi = std::max( hi, std::max( m_bp2.m_low, m_bp2.m_high ) );
+        }
+        const float split = 0.5f * static_cast<float>( lo + hi );
+        const float d = static_cast<float>( note ) - split;
+        if ( std::fabs( d ) <= 2.0f )
+            s = m_castRng.uniform() < 0.5f ? m_castA : m_castB;
+        else
+            s = d < 0.0f ? m_castA : m_castB;
+    }
+    else if ( owner == OWNER_BRAIN2 )
+        s = m_castB;
+    else if ( !m_brain2On )
+        s = m_castRng.uniform() < 0.5f ? m_castA : m_castB;
+    else
+        s = m_castA;
+    // A guest whose place is asked for by another preset takes no new notes, so its place comes free.
+    if ( s > 0 &&
+         ( !m_castReady[s - 1] || m_castWant[s - 1].load( std::memory_order_relaxed ) != m_cast[s - 1].m_version ) )
+        s = 0;
+    return s;
+}
+
+NoteShape Engine::castShape( int sound ) const
+{
+    NoteShape sh;
+    if ( sound > 0 ) sh.m_gain = dbToGain( clampv( m_cast[sound - 1].m_levelDb, -12.0f, 12.0f ) + m_castLevelDb );
+    return sh;
+}
+
+void Engine::setCastGuest( int place, const float *raw, const char *envs, float levelDb, int preset, CastMedia *media )
+{
+    if ( place < 0 || place >= CastGuests ) return;
+    // The wavetable's analysis is done before the lock, here on the message thread.
+    Wavetable  table;
+    CycleTable cycles;
+    const bool hasTable = raw != nullptr && media != nullptr && !media->m_table.empty() &&
+                          table.analyse( media->m_table.data(), static_cast<int>( media->m_table.size() ),
+                                         media->m_tableCycle ) &&
+                          cycles.build( media->m_table.data(), static_cast<int>( media->m_table.size() ),
+                                        media->m_tableCycle );
+    while ( m_castLock.test_and_set( std::memory_order_acquire ) )
+    {
+    }
+    CastGuest &c = m_castPending[place];
+    c.m_set = raw != nullptr;
+    if ( raw != nullptr ) std::memcpy( c.m_raw, raw, sizeof( c.m_raw ) );
+    c.m_levelDb = levelDb;
+    c.m_preset = raw != nullptr ? preset : -1;
+    for ( auto &e : c.m_env ) e.parse( "0:0/1:1/4:0" );   // the defaults, as clearPendingModulation
+    for ( auto &e : c.m_srcEnv ) e.parse( SrcEnvDefault );
+    for ( int k = 0; k < Slots; ++k )
+    {
+        if ( raw != nullptr && media != nullptr )
+            c.m_tex[k] = std::move( media->m_tex[k] );
+        else
+            c.m_tex[k] = Texture{};
+    }
+    c.m_hasTable = hasTable;
+    if ( hasTable )
+    {
+        c.m_table = table;
+        c.m_cycles = std::move( cycles );
+    }
+    if ( raw != nullptr && envs != nullptr )
+    {   // the six modulation envelopes, then the four sources' own (applyPresetModulation)
+        const char *s = envs;
+        for ( int i = 0; i < NumModEnvs + Slots && *s; ++i )
+        {
+            const char *end = s;
+            while ( *end && *end != '~' ) ++end;
+            char         buf[1024];
+            const size_t len = static_cast<size_t>( end - s );
+            if ( len > 0 && len < sizeof( buf ) )
+            {
+                std::memcpy( buf, s, len );
+                buf[len] = 0;
+                ( i < NumModEnvs ? c.m_env[i] : c.m_srcEnv[i - NumModEnvs] ).parse( buf );
+            }
+            s = ( *end == '~' ) ? end + 1 : end;
+        }
+    }
+    c.m_version = ++m_castSerial;
+    m_castWant[place].store( c.m_version, std::memory_order_relaxed );
+    m_castLock.clear( std::memory_order_release );
+    m_castAsked.fetch_add( 1, std::memory_order_release );
+}
+
+void Engine::clearCast()
+{
+    for ( int gi = 0; gi < CastGuests; ++gi ) setCastGuest( gi, nullptr, nullptr, 0.0f, -1 );
+}
+
+int Engine::castGuestPreset( int place ) const
+{
+    if ( place < 0 || place >= CastGuests ) return -1;
+    return m_castShown[place].load( std::memory_order_relaxed );
+}
+
+int Engine::castVoices( int sound ) const
+{
+    int n = 0;
+    for ( const auto &v : m_voices )
+        if ( ( v.isActive() || v.isStriking() ) && v.sound() == sound ) ++n;
+    return n;
+}
+
+int Engine::noteSound( int note, int owner ) const
+{
+    for ( const auto &v : m_voices )
+        if ( v.isActive() && v.note() == note && v.owner() == owner ) return v.sound();
+    return -1;
 }
 
 }   // namespace ambient

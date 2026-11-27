@@ -243,6 +243,8 @@ void Engine::prepare( double sampleRate, int maxBlockSize )
     m_blur.prepare( m_sr, 0x5EED5EEDull );
     m_auxRng.seed( 0xA5A5A5A5ull );
     m_strikeRng.seed( 0x57A1CEull );
+    m_castRng.seed( 0xCA57ull + static_cast<uint64_t>( m_seed + 1 ) );   // the cast's own stream (27.11.2026)
+    m_castPiece = -1;
     m_near.reset( 0x4E454152ull + static_cast<uint64_t>( m_seed + 1 ) );
     m_guardEvent = -1;
     m_nearPickRng =
@@ -267,6 +269,8 @@ void Engine::reset()
     for ( auto &h : m_midiHeld ) h = false;
     m_brain.reset( m_rng.fork(), m_rootNote - 12 );
     m_strikeRng.seed( 0x57A1CEull );   // its own stream, so a reset gives the same piece back
+    m_castRng.seed( 0xCA57ull + static_cast<uint64_t>( m_seed + 1 ) );   // the cast's own stream, likewise
+    m_castPiece = -1;
     m_strikeExcAvg = 0.0;
     m_near.reset( 0x4E454152ull + static_cast<uint64_t>( m_seed + 1 ) );
     m_guardEvent = -1;
@@ -1075,8 +1079,13 @@ void Engine::startNote( int note, float velocity, int owner, float distance, flo
     // Chance, and with Cluster up the coin is weighted by the cascade's excitation, so the
     // strikes arrive where the events already crowd together and the long gaps stay empty.
     // At Chance 1 no coin is thrown at all, which is what keeps every older preset bit for bit.
-    bool allowStrike = true;
-    if ( owner != OWNER_MIDI && m_vp.m_strikeLevel > 0.0f && m_vp.m_strikeBrain && m_strikeChance < 0.999f )
+    // Which sound of the cast the note takes (27.11.2026, plan M3): a retrigger keeps the one it has, a conductor's
+    // new note draws from the cast's own stream, everything else is home's. Without guests nothing is drawn.
+    const bool         retrigger = v->isActive() && v->note() == note && v->owner() == owner;
+    const int          sound = retrigger ? v->sound() : castPick( note, owner );
+    const VoiceParams &vp = sound > 0 ? m_vpCast[sound - 1] : m_vp;
+    bool               allowStrike = true;
+    if ( owner != OWNER_MIDI && vp.m_strikeLevel > 0.0f && vp.m_strikeBrain && m_strikeChance < 0.999f )
     {
         const double exc = ( owner == OWNER_BRAIN2 ? m_brain2 : m_brain ).excitation();
         m_strikeExcAvg += 0.1 * ( exc - m_strikeExcAvg );   // what this piece's cascade usually runs at
@@ -1103,7 +1112,9 @@ void Engine::startNote( int note, float velocity, int owner, float distance, flo
     }
     else
         v->setPlace( true, true );
-    v->noteOn( note, hz, velocity, owner, distance, m_vp, allowStrike, ageSeconds );
+    v->setSound( sound );
+    v->noteOn( note, hz, velocity, owner, distance, vp, allowStrike, ageSeconds );
+    if ( sound > 0 && !retrigger ) v->shapeNote( castShape( sound ) );
     if ( m_rolesUsed ) updatePlaces();   // the others' places have changed with this note's arrival
     if ( owner == OWNER_MIDI )
     {   // portamento: a key slides in from the previous key
@@ -1199,6 +1210,7 @@ void Engine::startNearNote( const NearNote &e )
     }
     Voice *v = allocate( e.m_note, OWNER_NEAR );
     v->m_order = ++m_order;
+    v->setSound( 0 );   // a near event is home's (the cast plays only the conductors' notes)
     v->setPlace( true, true );
     v->setNearShape( e.m_releaseMul, e.m_cutoffMul, 6.0f * clampv( m_np.m_proximity, 0.0f, 1.0f ), e.m_pan,
                      m_nearGain );

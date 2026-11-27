@@ -2,6 +2,21 @@
 
 ## 2.6.0 (16.10.2026, not released)
 
+**The cast** (27.11.2026, docs/PLAN_MOTION.md M1-M3, M8). Rene found the instrument "sehr, sehr statisch" although the
+notes now fit, and asked for more than one preset at a time -- one for each conductor, or more. Up to three guests now
+lend their sound to some of the conductors' notes: in a journey its other steps (the next, the one before, the one
+after next), otherwise the preset's third, eighth and sixteenth neighbour on the map. A guest brings what one note's
+timbre is made of (the sources, the spectrum, the strands, the air, the strike, the voice filter); home keeps the
+envelope's times, both conductors and the frame, the planes, the space, every effect, the master and the modulation.
+A guest's notes are levelled by both presets' master gains and measured loudness. With every piece the frame plays the
+cast changes: the second sound becomes another guest and the first changes sides one time in two, note by note, with
+no crossfade -- a sounding note keeps its sound, and a guest's place is given to another preset only once its notes
+have rung out. A note takes its sound by register one time in Registers (0.35), otherwise by conductor. A guest brings
+its own clips and wavetable, read from its files beside home's; only a preset that plays a clip or a user wavetable
+without naming a file (a few built-ins) cannot be a guest. New knobs (group Cast, with the second conductor): Cast,
+Per Piece, Registers, Guest Level. The render tool: `--cast auto|off|"Name;Name;Name"` (off by default),
+`--cast-solo N`, `--cast-survey`; the note log names each note's sound. With no guests, or Cast off, nothing changes.
+
 **A harmonic frame for the conductors** (25.11.2026). Rene, after hearing all three ambient synths: the chord
 progressions -- the slow way from one chord to the next, which the conductor is there for -- did not fit. Measured,
 every note had been weighed on its own against the root: under Steel Span the second conductor laid the second degree

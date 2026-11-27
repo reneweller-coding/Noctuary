@@ -960,6 +960,11 @@ const std::array<ParamDesc, NumParams> Table = { {
     F( ParamIdE::BRAIN_FRAME, "brain_frame", "Frame", "Cluster Brain", 0.f, 1.f, 1.f, 1.f, "" ),   // 25.11.2026
     F( ParamIdE::TAME, "tame", "Tame Highs", "Master", 0.f, 1.f, 1.f, 1.f, "" ),         // 25.11.2026 (Tame.h)
     F( ParamIdE::KEY_DARK, "key_dark", "Key Dark", "Filter", 0.f, 1.f, 1.f, 1.f, "" ),   // 25.11.2026 (Voice.cpp)
+    // The cast (27.11.2026, docs/PLAN_MOTION.md M1-M3): guests that lend their sound to some of the notes.
+    B( ParamIdE::CAST_ON, "cast_on", "Cast", "Cast", true ),
+    B( ParamIdE::CAST_PIECES, "cast_pieces", "Per Piece", "Cast", true ),
+    F( ParamIdE::CAST_SPLIT, "cast_split", "Registers", "Cast", 0.f, 1.f, 0.35f, 1.f, "" ),
+    F( ParamIdE::CAST_LEVEL, "cast_level", "Guest Level", "Cast", -12.f, 6.f, 0.f, 1.f, "dB" ),
 } };
 }   // namespace
 
@@ -1103,6 +1108,7 @@ const SectionName Sections[] = {
     { "Cloud", ParamSectionE::CLOUD },
     { "Cluster Brain", ParamSectionE::CLUSTER_BRAIN },
     { "Brain 2", ParamSectionE::BRAIN2 },
+    { "Cast", ParamSectionE::BRAIN2 },   // the cast (27.11.2026) belongs with the conductors
     { "Autoplay", ParamSectionE::AUTOPLAY },
     { "Tuning", ParamSectionE::TUNING },
     { "Coherence", ParamSectionE::COHERENCE },

@@ -162,7 +162,7 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
         // height the left column has over goes to that display, the page refitted taller.
         { "CONDUCTOR",
           ConductorHue,
-          { { "Cluster Brain", "Autoplay", "Brain 2", "Tuning", "Coherence", "Clock" } },
+          { { "Cluster Brain", "Autoplay", "Brain 2", "Cast", "Tuning", "Coherence", "Clock" } },
           {},
           1,
           {},
@@ -202,7 +202,7 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
         { 5,
           0,
           { "BRAIN", "AUTOPLAY", "BRAIN 2", "TUNING", "COHERENCE + CLOCK" },
-          { { "Cluster Brain" }, { "Autoplay" }, { "Brain 2" }, { "Tuning" }, { "Coherence", "Clock" } } },
+          { { "Cluster Brain" }, { "Autoplay" }, { "Brain 2", "Cast" }, { "Tuning" }, { "Coherence", "Clock" } } },
     };
 
     m_content.m_onPaint = [this]( juce::Graphics &g ) { paintContent( g ); };
@@ -570,7 +570,7 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
           {},
           1 },
         { "ANALYSIS", VoiceHue, { {} }, {}, 1, { m_spectrumView.get() }, 80, true },
-        { "MORPH", MorphHue, { { "Morph", "Macros", "Brain 2", "Clock" } }, {}, 2 },
+        { "MORPH", MorphHue, { { "Morph", "Macros", "Brain 2", "Cast", "Clock" } }, {}, 2 },
         { "CONDUCTOR",
           ConductorHue,
           { { "Cluster Brain" }, { "Autoplay" }, { "Tuning" }, { "Coherence" } },
@@ -1852,7 +1852,7 @@ void NoctuaryEditor::buildPages()
         { "Near Layer", "WORLDS", one( "COSMOS", CosmosHue, { { "Near Source" }, { "Near Events" } }, { m_stageView.get() } ) },
         { "Brain", "CONDUCTOR", one( "CONDUCTOR", ConductorHue, { { "Cluster Brain" } }, { m_brainView.get() } ) },
         { "Autoplay", "CONDUCTOR",
-          one( "CONDUCTOR", ConductorHue, { { "Autoplay" }, { "Brain 2" } },
+          one( "CONDUCTOR", ConductorHue, { { "Autoplay" }, { "Brain 2", "Cast" } },
                { m_brainView3.get(), m_brainView2.get() } ) },
         { "Tuning", "CONDUCTOR",
           one( "CONDUCTOR", ConductorHue, { { "Coherence", "Clock" }, { "Tuning" } },

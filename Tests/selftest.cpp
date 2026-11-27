@@ -43,6 +43,7 @@
 #include "ambient/Filter.h"
 #include "ambient/Score.h"
 #include "ambient/Journey.h"
+#include "ambient/Cast.h"
 #include "ambient/NameList.h"
 #include "ambient/NightDirector.h"
 #include "ambient/Gesture.h"
@@ -14518,6 +14519,96 @@ void testNeverAgain()
 }
 
 /**
+ * @brief Self test: the cast (27.11.2026, docs/PLAN_MOTION.md M1-M3).
+ *
+ * With Cast off the guests change no bit; with guests and the notes forced onto them a guest's notes sound; and a
+ * guest's place is given to another preset only while no voice plays it.
+ */
+void testCast()
+{
+    std::printf( "\n--- the cast ---\n" );
+    int   home = -1, g1 = -1, g2 = -1;
+    float v[NumParams];
+    for ( int i = 0; i < builtinPresetCount() && g2 < 0; ++i )
+    {
+        castValues( i, v );
+        if ( v[static_cast<int>( ParamIdE::BRAIN_ON )] < 0.5f || !castEligible( i ) ) continue;
+        ( home < 0 ? home : g1 < 0 ? g1 : g2 ) = i;
+    }
+    CHECK( home >= 0 && g1 >= 0 && g2 >= 0, "cast: three built-ins with a conductor that can be guests" );
+    if ( g2 < 0 ) return;
+    std::printf( "  home %s, guests %s and %s\n", preset( home ).m_name, preset( g1 ).m_name, preset( g2 ).m_name );
+    auto setup = [&]( Engine &e )
+    {
+        e.applyPreset( home );
+        e.setParam( ParamIdE::BRAIN_RATE, 3.0f );   // many notes in little time
+        e.setParam( ParamIdE::BRAIN_HOLD_MIN, 3.0f );
+        e.setParam( ParamIdE::BRAIN_HOLD_MAX, 8.0f );
+        e.setParam( ParamIdE::BRAIN2_ON, 0.0f );   // a coin per note between A and B
+        e.setParam( ParamIdE::CAST_SPLIT, 0.0f );
+        e.prepare( 48000.0, 256 );
+    };
+    const int pool[2] = { g1, g2 };
+    {   // off: bit for bit the engine without guests
+        Engine a, b;
+        setup( a );
+        setup( b );
+        castApply( b, home, pool, 2 );
+        b.setParam( ParamIdE::CAST_ON, 0.0f );
+        std::vector<float> ca, cb;
+        render( a, 20.0, &ca );
+        render( b, 20.0, &cb );
+        CHECK( ca == cb, "cast: with Cast off the guests change no bit" );
+    }
+    {   // on: a guest's notes sound, and the first piece casts home and the first guest
+        Engine e;
+        setup( e );
+        castApply( e, home, pool, 2 );
+        std::vector<float> L( 256 ), R( 256 );
+        int                guestBlocks = 0, homeBlocks = 0;
+        for ( int blk = 0; blk < 48000 * 40 / 256; ++blk )
+        {
+            e.process( L.data(), R.data(), 256 );
+            if ( e.castVoices( 1 ) + e.castVoices( 2 ) > 0 ) ++guestBlocks;
+            if ( e.castVoices( 0 ) > 0 ) ++homeBlocks;
+        }
+        int        a = -1, b = -1;
+        const bool live = e.castSounds( a, b );
+        std::printf( "  [probe] 40 s: blocks with a guest's note %d, with home's %d; sounds %d and %d\n", guestBlocks,
+                     homeBlocks, a, b );
+        CHECK( live && e.castGuestPreset( 0 ) == g1 && e.castGuestPreset( 1 ) == g2, "cast: the guests were taken" );
+        CHECK( guestBlocks > 0 && homeBlocks > 0, "cast: both home's and a guest's notes sound" );
+    }
+    {   // a place is given to another preset only while no voice plays it
+        Engine e;
+        setup( e );
+        castApply( e, home, pool, 1 );
+        std::vector<float> L( 256 ), R( 256 );
+        int                blk = 0;
+        for ( ; blk < 48000 * 60 / 256 && e.castVoices( 1 ) == 0; ++blk ) e.process( L.data(), R.data(), 256 );
+        CHECK( e.castVoices( 1 ) > 0, "cast: the guest plays before it is replaced" );
+        castApply( e, home, pool + 1, 1 );   // the place asked for by the second guest
+        bool sawWait = false, swapped = false, under = false;
+        for ( int k = 0; k < 48000 * 300 / 256 && !swapped; ++k )
+        {
+            const int before = e.castVoices( 1 );   // what sounds as the next block begins
+            e.process( L.data(), R.data(), 256 );
+            if ( e.castGuestPreset( 0 ) == g2 )
+            {
+                swapped = true;
+                under = before > 0;
+            }
+            else
+                sawWait = true;
+        }
+        std::printf( "  [probe] the place waited %s and was taken %s\n", sawWait ? "yes" : "no",
+                     swapped ? "yes" : "no" );
+        CHECK( sawWait, "cast: the request waits while the guest's notes sound" );
+        CHECK( swapped && !under, "cast: the place is taken over once its notes have rung out, never under one" );
+    }
+}
+
+/**
  * @brief One ear instead of many vetoes, step 1 (plan B1, 20.11.2026): the tension of a note against a set
  *        (noteTension(), pairTension()) on fixed spectra.
  *
@@ -14603,6 +14694,7 @@ int main( int argc, char **argv )
     };
     static const TestS tests[] = {
         { "testNearLayer", testNearLayer },
+        { "testCast", testCast },
         { "testCalibrationMenuRecorder", testCalibrationMenuRecorder },
         { "testFeaturesRound7", testFeaturesRound7 },
         { "testOscAndGestures", testOscAndGestures },

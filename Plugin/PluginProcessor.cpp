@@ -25,6 +25,7 @@
 #endif
 #include "ambient/PresetMeta.h"
 #include "ambient/PresetMap.h"
+#include "ambient/Cast.h"
 #include "PluginEditor.h"
 #include "ambient/Tuning.h"
 #include "ambient/Presets.h"
@@ -1044,6 +1045,9 @@ const juce::String NoctuaryProcessor::getProgramName( int index )
 
 void NoctuaryProcessor::loadPresetFiles( int index )
 {
+    // The cast's guests come with the files (27.11.2026): theirs are read from the disk too, so a sweep of program
+    // changes reads them once, for the preset that stays (see setCurrentProgram).
+    pushCast( index );
     // A pack preset can bring its own sample, wavetable and impulses; paths are relative to the pack.
     const juce::String tex( juce::CharPointer_UTF8( presetFilePath( index, 0 ) ) );
     const juce::String tab( juce::CharPointer_UTF8( presetFilePath( index, 1 ) ) );
@@ -1195,6 +1199,22 @@ void NoctuaryProcessor::applySoundPreset( int index )
     loadPresetFiles( index );
     applyLevelMatch( index );
     applyNearAuto( index );
+}
+
+/**
+ * The cast's guests for a preset that begins to play (27.11.2026, docs/PLAN_MOTION.md M8): in a journey its other
+ * steps, the nearest first; otherwise three of the preset's neighbours on the map. Handed to the engine that is being
+ * prepared, the way the preset's knobs are; the engine takes a place over only where no voice plays it.
+ */
+void NoctuaryProcessor::pushCast( int soundIndex )
+{
+    int pool[ambient::Engine::CastGuests] = { -1, -1, -1 };
+    int n = 0;
+    if ( soundIndex >= 0 && soundIndex < numPresets() )
+        n = m_journeyPlayer.running()
+                ? ambient::castPoolFromJourney( m_journeyPlayer.journey(), m_journeyPlayer.step(), soundIndex, pool )
+                : ambient::castPoolFromMap( soundIndex, pool );
+    ambient::castApply( target(), soundIndex, pool, n );
 }
 
 /**
@@ -2340,6 +2360,7 @@ void NoctuaryProcessor::setStateInformation( const void *data, int sizeInBytes )
                 // they kept showing whatever was loaded before the state came in.
                 if ( m_soundIndex >= 0 ) m_currentProgram = m_soundIndex;
             }
+            pushCast( m_soundName.isNotEmpty() ? m_soundIndex : -1 );   // a state of no known preset has no guests
             if ( m_cosmosName.isNotEmpty() )
             {
                 m_cosmosIndex = -1;
@@ -2407,6 +2428,18 @@ void NoctuaryProcessor::setStateInformation( const void *data, int sizeInBytes )
                 }
                 night.setProperty( "value", 1.0f, nullptr );
                 tree.setProperty( "nightDefaultOn", 1, nullptr );
+            }
+            // Parameters newer than the state (the cast's, 27.11.2026) load with their defaults, not with whatever the
+            // instance held before (memory: pluginval passes that only by luck otherwise).
+            for ( const ambient::ParamIdE id : { ambient::ParamIdE::CAST_ON, ambient::ParamIdE::CAST_PIECES,
+                                                 ambient::ParamIdE::CAST_SPLIT, ambient::ParamIdE::CAST_LEVEL } )
+            {
+                const ambient::ParamDesc &d = ambient::paramDesc( id );
+                if ( tree.getChildWithProperty( "id", d.m_key ).isValid() ) continue;
+                juce::ValueTree par( "PARAM" );
+                par.setProperty( "id", d.m_key, nullptr );
+                par.setProperty( "value", d.m_def, nullptr );
+                tree.appendChild( par, nullptr );
             }
             m_apvts.replaceState( tree );
             // Make the parameter objects agree with the state that was just restored. Replacing

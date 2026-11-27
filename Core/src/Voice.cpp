@@ -229,6 +229,12 @@ void Voice::noteOn( int note, double freqHz, float velocity, int owner, float di
     m_rootComp = 1.0f;   // a note beginning now takes the ratios to the root as it is now
     m_velocity = 0.3f + 0.7f * clampv( velocity, 0.0f, 1.0f );
     m_owner = owner;
+    // A note that starts fresh, or is a near event, has no shape until the engine gives it one; a retrigger keeps its own.
+    if ( !wasSounding || owner == 3 )
+    {
+        m_shape = NoteShape{};
+        m_swellPhase = 0.0;
+    }
     m_distance = clampv( distance, 0.0f, 1.0f );
     m_distTarget = m_distance;
     m_distSeconds = 0.0f;
@@ -270,6 +276,11 @@ void Voice::noteOn( int note, double freqHz, float velocity, int owner, float di
         // the sources and the filter, so it changes how loud the event is and nothing about it.
         m_panL = m_nearGain * 1.41421356f * std::cos( angle );
         m_panR = m_nearGain * 1.41421356f * std::sin( angle );
+        // The cast's level rides on the same pair (NoteShape; a factor of one changes no bit).
+        m_panL *= m_shape.m_gain;
+        m_panR *= m_shape.m_gain;
+        m_panBaseL = m_panL;
+        m_panBaseR = m_panR;
     }
     // The slot roles start where the note stands; control() fades them as the cluster changes.
     for ( int k = 0; k < Slots; ++k ) m_roleGain[k] = roleTarget( p.m_slot[k].m_role, m_placeLowest, m_placeHighest );
@@ -425,6 +436,15 @@ void Voice::glideTo( int note, double hz, float seconds, float gravity )
     m_portaGravity = clampv( gravity, 0.0f, 1.0f );
 }
 
+void Voice::shapeNote( const NoteShape &s )
+{
+    m_shape = s;
+    m_panL = m_panBaseL = m_panBaseL * s.m_gain;
+    m_panR = m_panBaseR = m_panBaseR * s.m_gain;
+    m_attackMul *= s.m_attack;
+    m_swellPhase = 0.0;
+}
+
 void Voice::control( int blockLen, const VoiceParams &p )
 {
     const float dtReal = static_cast<float>( blockLen / m_sr );
@@ -432,6 +452,17 @@ void Voice::control( int blockLen, const VoiceParams &p )
     // envelope, filter and effects keep their own time.
     const float dt = p.m_freeze ? 0.0f : dtReal;
     m_env.setTimes( p.m_attack * m_attackMul, p.m_decay, p.m_sustain, p.m_release * m_releaseMul );
+    // The note's slow swell (NoteShape): a sine of its level from the note's start, so it begins at its written level.
+    // A step per block of 1.3 ms is far below a thousandth of a decibel.
+    if ( m_shape.m_swellDb > 0.0f )
+    {
+        m_swellPhase += static_cast<double>( dtReal * m_shape.m_swellHz );
+        m_swellPhase -= std::floor( m_swellPhase );
+        const float sw =
+            dbToGain( m_shape.m_swellDb * static_cast<float>( std::sin( 6.283185307179586 * m_swellPhase ) ) );
+        m_panL = m_panBaseL * sw;
+        m_panR = m_panBaseR * sw;
+    }
     // A plane on its way somewhere (moveTo): an exponential approach that arrives, near enough,
     // in the seconds it was given.
     if ( m_distSeconds > 0.0f && dtReal > 0.0f )
@@ -668,8 +699,8 @@ void Voice::control( int blockLen, const VoiceParams &p )
             if ( std::fabs( m_roleGain[k] - t ) < 1.0e-4f ) m_roleGain[k] = t;
         }
     }
-    const float brightness = clampv( p.m_brightness * ( 1.0f - p.m_bloom * ( 1.0f - bloomOpen ) ) + p.m_cohBrightness +
-                                         p.m_pressBright * m_press,
+    const float brightness = clampv( p.m_brightness * m_shape.m_bright * ( 1.0f - p.m_bloom * ( 1.0f - bloomOpen ) ) +
+                                         p.m_cohBrightness + p.m_pressBright * m_press,
                                      0.0f, 1.0f );
 
     // Base spectrum shared by all strands of this voice. The tilt/odd-even shape is
@@ -735,7 +766,7 @@ void Voice::control( int blockLen, const VoiceParams &p )
         Strand     &s = m_strands[si];
         const float pos =
             ( unison == 1 ) ? 0.0f : ( 2.0f * static_cast<float>( si ) / static_cast<float>( unison - 1 ) - 1.0f );
-        float cents = pos * p.m_detune + s.m_pitch.update( dt, driftRate, m_rng ) * p.m_drift;
+        float cents = pos * p.m_detune * m_shape.m_detune + s.m_pitch.update( dt, driftRate, m_rng ) * p.m_drift;
         // Two limits on how far a strand may stand from its note, and both are about the beat
         // rather than about the pitch. The beat between a strand and its note is f (2^(c/1200) - 1),
         // so the same cents beat faster the higher the note sits: Low Detune thins the detuning
@@ -978,7 +1009,7 @@ void Voice::control( int blockLen, const VoiceParams &p )
     const float octaves = p.m_keyTrack * static_cast<float>( ( m_note >= 0 ? m_note : 60 ) - 60 ) / 12.0f +
                           p.m_filterEnv * 4.0f * m_env.level() + p.m_filterDrift * 2.0f * fd +
                           p.m_slideCutoff * m_slide - 2.5f * m_distEff;
-    const float cut = p.m_cutoff * m_cutoffMul * std::pow( 2.0f, octaves );
+    const float cut = p.m_cutoff * m_cutoffMul * m_shape.m_bright * std::pow( 2.0f, octaves );
     m_filt.set( static_cast<FilterModelE>( clampv( p.m_filterModel, 0, NumFilterModels - 1 ) ), cut, p.m_resonance,
                 p.m_filterDrive, p.m_filterMorph );
     // Binaural phase field: the two ears' all-pass corners drift apart and back on one slow curve;

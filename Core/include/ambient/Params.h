@@ -944,8 +944,12 @@ enum class ParamIdE : int
     /// 1 the root or its fifth alone under C3 and one chord at a time above it, moving by a tone or two.
     BRAIN_FRAME,
     TAME,   ///< 0 .. 1: the highs taken down where they stand over Robert Rich's calm recordings (25.11.2026, Tame.h)
-    KEY_DARK,   ///< 0 .. 1: every voice low-passed at 24 times its pitch, 1.5 .. 14 kHz (25.11.2026, Voice.cpp)
-    COUNT       ///< one past the last: NumParams
+    KEY_DARK,      ///< 0 .. 1: every voice low-passed at 24 times its pitch, 1.5 .. 14 kHz (25.11.2026, Voice.cpp)
+    CAST_ON,       ///< switch: guests lend their sound to some of the conductors' notes (27.11.2026, plan M1)
+    CAST_PIECES,   ///< switch: a new cast with every piece the frame plays (plan M2)
+    CAST_SPLIT,    ///< 0 .. 1: the share of notes cast by register rather than by conductor (plan M3)
+    CAST_LEVEL,    ///< -12 .. +6 dB: the guests' notes against home's (plan M1)
+    COUNT          ///< one past the last: NumParams
 };
 
 extern const char *const NearKindNames[3];    ///< "Note", "Phrase", "Sequence"
