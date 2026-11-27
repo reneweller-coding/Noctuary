@@ -1115,6 +1115,13 @@ struct BrainParams
      *        speak and then answers, rather than keeping its own clock. 0 as before.
      */
     float m_answer = 0.0f;
+    /**
+     * @brief Pace (27.11.2026): how often anything begins -- the mean gap between events, the shortest gap, the holds
+     *        and the frame's dwell are all divided by it, so as many voices sound as before and they change Pace times
+     *        as often. 1 as before. The library's conductors begin a note a minute between them; the pieces' lengths
+     *        (minutes, from the albums) stay.
+     */
+    float m_pace = 1.0f;
     /** @} */
     // ---- the review against ambient harmony (25.09.2026)
     /**
@@ -1368,6 +1375,10 @@ public:
         m_rootMoves = 0;
         m_frame = Frame{};
         m_frameRng.seed( seed ^ 0x6A09E667F3BCC909ull );   // its own stream: the frame's dice move none of the others
+        m_answerRng.seed( seed ^ 0xBB67AE8584CAA73Bull );
+        m_answerSeen = 1.0e9;
+        m_answerWaits = 0;
+        m_answerDue = false;
         m_settled = false;
     }
 
@@ -2125,7 +2136,7 @@ public:
         // appearing together is an edit, not a piece of music. The first tick takes the value as it
         // stands, so nothing ramps in from nowhere when the instrument starts.
         {
-            const double tgt = static_cast<double>( clampv( p.m_density, 1, Slots ) );
+            const double tgt = static_cast<double>( formDensity( p ) );
             if ( m_densityNow < 0.0 || p.m_densitySlew <= 0.0f )
             {
                 m_densityNow = tgt;
@@ -2303,6 +2314,7 @@ public:
                 if ( s.m_note >= 0 ) m_pcWeight[pitchClassOf( freqOf( s.m_note ) )] += static_cast<float>( dt );
         }
         stepFrame( dt, p, freqOf );   // the chord in force and its changes (25.11.2026)
+        answerClock( p, freqOf );     // a follower answers its leader (27.11.2026)
         if ( p.m_mode == BrainModeE::CHORDS )
         {
             updateChords( dt, p, freqOf, emit );
@@ -2408,7 +2420,8 @@ public:
         // A gust (Cascade, R5.5) is the one thing allowed under it: while the excitation is up
         // the floor comes down with it, so events can breed events as the rule intends.
         {
-            const double least = std::min( 20.0, 0.5 * static_cast<double>( p.m_rateSeconds ) ) / ( 1.0 + m_excite );
+            const double least = std::min( 20.0, 0.5 * static_cast<double>( p.m_rateSeconds ) * formPace( p ) ) /
+                                 ( ( 1.0 + m_excite ) * paceOf( p ) );
             if ( !m_filling && m_sinceOn > 0.03 && m_sinceOn < least )
             {
                 m_timer = least - m_sinceOn;
@@ -2761,7 +2774,7 @@ private:
     void updateChords( double dt, const BrainParams &p, FreqFnT &&freqOf, EmitFnT &&emit )
     {
         const int low = std::min( p.m_low, p.m_high ), high = std::max( p.m_low, p.m_high );
-        const int density = clampv( p.m_density, 1, Slots );
+        const int density = formDensity( p );
         for ( auto &s : m_slots )
             if ( s.m_note >= 0 ) s.m_remaining += dt;   // in this mode it counts age, not time left
 
@@ -2853,7 +2866,8 @@ private:
         }
 
         {   // Anti 2, as in Free mode: no decision inside twenty seconds of the last one.
-            const double least = std::min( 20.0, 0.5 * static_cast<double>( p.m_rateSeconds ) ) / ( 1.0 + m_excite );
+            const double least = std::min( 20.0, 0.5 * static_cast<double>( p.m_rateSeconds ) * formPace( p ) ) /
+                                 ( ( 1.0 + m_excite ) * paceOf( p ) );
             if ( !m_filling && m_sinceOn > 0.03 && m_sinceOn < least )
             {
                 m_timer = least - m_sinceOn;
@@ -3732,7 +3746,8 @@ private:
      */
     double holdFor( int note, int low, int high, const BrainParams &p, bool lowest )
     {
-        const float hmin = std::min( p.m_holdMin, p.m_holdMax ), hmax = std::max( p.m_holdMin, p.m_holdMax );
+        const float pace = static_cast<float>( paceOf( p ) );
+        const float hmin = std::min( p.m_holdMin, p.m_holdMax ) / pace, hmax = std::max( p.m_holdMin, p.m_holdMax ) / pace;
         double      hold = hmin + p.shaped( m_rng.uniform() ) * ( hmax - hmin );
         m_holdWhy = "hold";   // for M_OffWhy only
         m_holdDrawn = hold;   // for keepArrival(): the hold before Layers scaled it
@@ -4864,7 +4879,7 @@ private:
         // library's rates is a slow tide rather than a change of tempo.
         double mean = std::max( 0.5, static_cast<double>( p.m_rateSeconds ) );
         if ( p.m_rateBreath > 0.0f ) mean *= std::pow( 2.0, static_cast<double>( p.m_rateBreath * m_breathValue ) );
-        return mean;
+        return mean * formPace( p ) / paceOf( p );
     }
 
     /**
@@ -5390,7 +5405,7 @@ private:
         m_frame.m_chord = chord;
         m_frame.m_away = root == 0 ? 0 : m_frame.m_away + 1;
         m_frame.m_root = root;
-        const double unit = clampv( static_cast<double>( p.m_rateSeconds ) / 3.0, 4.0, 20.0 );
+        const double unit = clampv( static_cast<double>( p.m_rateSeconds ) / ( 3.0 * paceOf( p ) ), 4.0, 20.0 );
         m_frame.m_left = unit * static_cast<double>( 3 + m_frameRng.below( 3 ) ) * ( m_frame.m_mood < 0 ? 1.25 : 1.0 );
         ++m_frame.m_serial;
     }
@@ -5589,6 +5604,87 @@ private:
         retireOutOfFrame( p, freqOf );
     }
     /**
+     * @brief Form (27.11.2026): the density a piece asks for where it stands -- Density at its height; at its edges
+     *        Form times half of it fewer, but never under three voices (a chord with its third: thinned to two, sixty
+     *        pieces in a hundred had no third, fifty-six without). The clock does the rest (formPace()). A follower
+     *        reads its leader's piece: both conductors thin out and fill together.
+     * @param[in] p  the knobs: Density, Form, Frame
+     * @return the number of voices to aim at, 1 .. Slots
+     */
+    int formDensity( const BrainParams &p ) const
+    {
+        const int d = clampv( p.m_density, 1, Slots );
+        if ( p.m_form <= 0.0f || !m_frame.m_on || p.m_frame <= 0.0f ) return d;
+        const float cut = clampv( p.m_form, 0.0f, 1.0f ) * ( 1.0f - pieceArc() ) * std::max( 1.2f, 0.5f * static_cast<float>( d ) );
+        return clampv( d - static_cast<int>( std::lround( cut ) ), std::min( d, 3 ), d );
+    }
+    /**
+     * @brief Pace within its range.
+     * @param[in] p  the knobs: Pace
+     * @return 0.5 .. 4; 1 as before
+     */
+    static double paceOf( const BrainParams &p ) { return static_cast<double>( clampv( p.m_pace, 0.5f, 4.0f ) ); }
+    /**
+     * @brief Form's say over the clock (27.11.2026): the events gather where the piece stands highest -- at Form 1 the
+     *        mean gap is half itself there and double at the piece's edges (Rate Breath's range), and since the number
+     *        of voices settles at Hold over the gap, the piece fills and thins with it. The shortest gap between two
+     *        decisions follows, or the height could not be had.
+     * @param[in] p  the knobs: Form, Frame
+     * @return the factor on the mean gap, 0.5 .. 2; 1 without Form or a frame
+     */
+    double formPace( const BrainParams &p ) const
+    {
+        if ( p.m_form <= 0.0f || !m_frame.m_on || p.m_frame <= 0.0f ) return 1.0;
+        return std::pow( 2.0, static_cast<double>( clampv( p.m_form, 0.0f, 1.0f ) * ( 1.0f - 2.0f * pieceArc() ) ) );
+    }
+    /**
+     * @brief Answer (27.11.2026): a conductor that follows another's frame waits for the leader to speak and comes in
+     *        shortly after, instead of keeping a clock of its own -- call and answer. When the leader's note begins,
+     *        the follower's next decision is drawn in (Answer is the chance) to half its attack and two to eight
+     *        seconds behind it; a decision that falls due of itself while the chord is full and the leader has been
+     *        silent is put off (the same chance), twice at most, so a leader that rests does not silence it. Its dice
+     *        are its own: at 0 nothing is drawn and nothing moves.
+     * @param[in] p       the knobs: Answer
+     * @param[in] freqOf  frequency of a MIDI note in the engine's current scale
+     * @tparam FreqFn  callable `double(int note)`
+     */
+    template <class FreqFnT>
+    void answerClock( const BrainParams &p, FreqFnT &&freqOf )
+    {
+        if ( m_frameLeader == nullptr || p.m_answer <= 0.0f )
+        {
+            m_answerSeen = 1.0e9;
+            m_answerWaits = 0;
+            return;
+        }
+        const double since = m_frameLeader->sinceOnset();
+        const double mean = tickSeconds( p );
+        const double least = 0.5 * static_cast<double>( p.attackFor( 0.7f ) ) + 2.0;   // the call has begun to swell
+        if ( since < m_answerSeen )   // the leader has just spoken
+        {
+            if ( m_answerRng.uniform() < p.m_answer )
+            {
+                m_timer = std::min( 0.5 * mean, least + 6.0 * static_cast<double>( m_answerRng.uniform() ) );
+                m_answerWaits = 0;
+                m_answerDue = true;
+            }
+        }
+        else if ( m_timer <= 0.0 && !m_answerDue && !m_stepRequested && m_answerWaits < 2 &&
+                  since > 2.0 * ( least + 6.0 ) && activeCount() >= formDensity( p ) )
+        {
+            bool outside = false;   // a voice the frame has left goes without waiting
+            for ( const auto &sl : m_slots )
+                if ( sl.m_note >= 0 && m_frame.m_on && !frameHolds( sl.m_note, p, freqOf ) ) outside = true;
+            if ( !outside && m_answerRng.uniform() < p.m_answer )
+            {
+                m_timer = ( 0.25 + 0.25 * static_cast<double>( m_answerRng.uniform() ) ) * mean;
+                ++m_answerWaits;
+            }
+        }
+        if ( m_timer <= 0.0 ) m_answerDue = false;
+        m_answerSeen = since;
+    }
+    /**
      * @brief Whether the frame plays pieces: it is in force and leads (the follower takes the leader's).
      * @param[in] p  the knobs
      * @return true when the root moves only where a piece ends
@@ -5624,7 +5720,9 @@ private:
         m_frame.m_dueFor = 0.0;
         m_rootAsked = false;
         const float g = m_frameRng.uniform();
-        m_frame.m_grade = g < 0.2f ? PieceStill : g < 0.45f ? PieceField : g < 0.75f ? PiecePendulum : PieceLoop;
+        // 27.11.2026, later: a tenth still, a fifth a field (they were a fifth and a quarter, as the albums' flux
+        // read) -- an album's standing piece still moves in its sound, ours stood in both: "sehr, sehr statisch".
+        m_frame.m_grade = g < 0.1f ? PieceStill : g < 0.3f ? PieceField : g < 0.65f ? PiecePendulum : PieceLoop;
         m_frame.m_loopLen =
             m_frame.m_grade == PiecePendulum ? 2 : m_frame.m_grade == PieceLoop ? 3 + static_cast<int>( m_frameRng.below( 2 ) ) : 0;
         m_frame.m_loopFill = 0;
@@ -5668,6 +5766,10 @@ private:
     Frame               m_frame;                   ///< the harmonic frame in force (stepFrame())
     const ClusterBrain *m_frameLeader = nullptr;   ///< the conductor whose frame this one keeps to (followFrame())
     Rng                 m_frameRng;                ///< the frame's own stream, seeded by reset()
+    Rng                 m_answerRng;               ///< Answer's own stream (answerClock())
+    double              m_answerSeen = 1.0e9;      ///< the leader's seconds since its last onset, a tick ago
+    int                 m_answerWaits = 0;         ///< decisions put off in a row, waiting for the leader
+    bool                m_answerDue = false;       ///< the decision coming is an answer: it is not put off
 
     Slot   m_slots[Slots];          ///< the cluster: one voice per slot, note -1 when empty
     double m_otherHz[OtherMax] = {};   ///< the other conductor's notes as they sound, Hz (listenTo()): slots and Overlap,
