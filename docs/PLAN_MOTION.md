@@ -1,0 +1,176 @@
+# Motion -- the plan against "sehr, sehr statisch" (Noctuary, Empyrean, Zodiacal)
+
+Written 27.11.2026 (Fable 5.2) for Opus 5.5, who carries out the programming. State of the code it refers to:
+Noctuary e34e70e, Empyrean 9fcfdab, Zodiacal 15b8ab5, plus the conductor interface of section 2 (same day).
+
+The user, after the frame learned to play pieces (27.11.2026): "Es klingt im Prinzip gut (von der Tonauswahl),
+jedenfalls deutlich besser als bisher, aber sehr, sehr statisch. Da wäre die Idee, nicht nur ein einzelnes Preset zu
+verwenden, sondern mehrere (minimal ein Preset für Dirigent 1, ein zweites für Dirigent 2), vielleicht sogar noch
+flexibler?"
+
+What is known: both conductors of a preset play the same sound (the second only stands on another plane and in another
+register); a preset's sound never changes while it plays; 45 pieces in a hundred hold one chord or one field for their
+whole length (3 .. 22 minutes); and the texture survey of 11.11.2026 measured both synths as standing (Noctuary 3.5
+onsets a minute, Empyrean 1.5, the references 25).
+
+## 1. Ground rules for whoever carries a part out
+
+- One repository per worker; never edit another repository. `Tools/family/ClusterBrain.h.in` and every
+  `ClusterBrain.h` copy belong to the session's lead (Fable) alone -- they may change under you while you work (an
+  additive sync); if the music audit's golden moves because of that, record it again and say so. Never run
+  `sync_brain.py` yourself. If you need something from the conductor, write it into your report.
+- Local commits only, staged **by path** (other sessions leave untracked files: Noctuary's `Level*.obj`,
+  `MeshBuilder.obj`, `Tools/make_textures.py`, `build.log` are not yours). German commit title without umlauts, the
+  body ends with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Never push, never publish.
+- Builds through `<scratch>\agents\build.ps1 <Repo>` (hidden, below normal, 6 jobs). Everything that opens CUDA
+  (Empyrean's and Zodiacal's ctest, their render and audit tools) through `<scratch>\agents\gpu_run.ps1` and nothing
+  else: one user of the card at a time across all sessions. Keep each claim short.
+- Every run that makes sound is muted (`AMBIENT_MUTE`, `ADDITIV_MUTE`, `GRANULAR_MUTE`, `ZODIACAL_MUTE` = 1; the two
+  scripts set them). Long renders below normal priority, at most three at once.
+- No bank work: no re-measure, no `rebuild_all`, no change to pack files, nothing written to the installed copies
+  (ProgramData, Common Files) or to `%APPDATA%`. Never write into Noctuary's `Tools/TextureGen/.venv`.
+- Code style as the repository's `docs/STYLE.md` (CGVR names, Doxygen with `@param[in]`, 120 columns; the doc check
+  fails on any warning). New parameters go at the **end** of the parameter list; an old state must load with their
+  defaults (set them in `setState`, pluginval's state test passes only by luck otherwise).
+- Tests once per phase, before its commit -- not after every edit.
+- Stop starting new things at 16:30; the last tested commit by 16:45; then the report.
+
+## 2. Words and the conductor's interface
+
+- **Home**: the preset that is loaded. **Guest**: another preset that lends its sound. **Sound**: what one note is
+  made of. **Cast**: which sound plays whose notes. **Piece**: what the frame plays between two root changes.
+- The conductor (already synced into all three copies; reading it costs nothing and changes nothing):
+  - `int ClusterBrain::pieceCount()` -- pieces begun since reset; 0 without a frame. A new number = a new piece.
+  - `double piecePhase()` -- 0 .. 1 through the piece.
+  - `float pieceArc()` -- the piece's form: 0 at its edges, 1 at its height (45 .. 70 hundredths of the way); the
+    first piece begins at its height, so a preset opens as it always did; 1 without a frame.
+  - `int pieceGrade()` -- PieceStill .. PieceLoop.
+  - `BrainParams::m_form` (0 .. 1, neutral 0) and `BrainParams::m_answer` (0 .. 1, neutral 0, read by the second
+    conductor): the engines only hand the knobs over; the behaviour behind them is the lead's (M4, M7).
+  Read these from the **first** conductor; the second follows it.
+
+## 3. The ideas
+
+### M1 -- Cast: a second sound for the second conductor  (all three; the user's own idea)
+
+An engine keeps up to four sounds: 0 is home (it follows the knobs, the modulation, the morph and the map as today),
+1 .. 3 are guests, set from outside as another preset's raw parameter values. Every sounding note belongs to one
+sound, chosen when it starts and kept until it has rung out. A guest's place may be given to another preset only
+while no voice plays it (the request waits otherwise).
+
+What a guest brings and what stays home's:
+- **The guest**: everything that makes one note's timbre -- sources and spectrum (Noctuary: the slots, partials,
+  tilt, brightness, odd/even, inharmonicity, unison, detune, stack, air, strike, FM, fold, the voice filter's
+  character; Empyrean: the cloud's spectrum and width and whatever else a `CloudVoice` carries per voice; Zodiacal: the
+  guest's own clips and its grain shape).
+- **Home**: the amplitude envelope's times (attack, decay, sustain, release -- the conductor's sense of time rests on
+  them), both conductors and the frame, the planes and the space, every effect, the master, Key Dark, Tame, the low
+  cuts and floors, the modulation (it moves home's sound only).
+- **Level**: a guest's notes are as loud as home's would be. Correct by the two presets' measured levels where the
+  bank stores them, then check by ear's measure: the guest alone inside the home (all notes cast on it) within
+  2 LU of home alone (render as `measure_packs` does: skip the attack, 60 s).
+- A guest that needs something the engine cannot hold beside home's (a resource, an engine-wide mode) is not a
+  guest: leave it out of the pool and report how much of the library that concerns.
+
+Knobs (the same ids in all three, group "Cast"): `cast_on` (switch, default on), `cast_pieces` (switch, default on),
+`cast_split` (0 .. 1, default 0.35, "Registers"), `cast_level` (-12 .. +6 dB, default 0, "Guest Level").
+
+With no guests, or `cast_on` off, the output is **bit-identical** to before (the goldens hold): every draw of the
+cast comes from a random stream of its own.
+
+### M2 -- A new cast for every piece  (all three)
+
+Per piece the engine holds two sounds, A and B.
+- Opening (the first piece, or `cast_pieces` off): A = home, B = the pool's first guest.
+- Every new piece (`pieceCount()` of the first conductor changed): B becomes a guest other than the old B and other
+  than A (as far as the pool allows); A stays one time in two, else it changes sides (home -> a guest other than B,
+  guest -> home). So at least one sound changes with every piece and home keeps coming back.
+- Notes that sound keep their sound and go when the conductor lets them go: the change spreads note by note, there is
+  no crossfade and nothing is cut.
+
+### M3 -- Cast by register  (all three)
+
+Which sound a new note takes:
+- A keyboard note and a near event: as today.
+- One time in `cast_split` by register: under the split pitch A, over it B (the split: the middle of the lowest and
+  the highest note the conductors may play; within two semitones of it a coin).
+- Otherwise by conductor: the first conductor's notes A, the second's B; in a preset whose second conductor is off, a
+  coin per note.
+
+### M4 -- Form: a piece sets out, rises and recedes  (conductor: lead; engines: all three)
+
+Knob `piece_form` (0 .. 1, default 0.5, "Form", with the conductor's knobs). The engine hands it to both conductors
+as `BrainParams::m_form` (the lead builds the density behind it) and uses it itself when a conductor's note starts,
+with a = `pieceArc()`:
+- brightness (the engine's own measure of it) down by up to `piece_form` x 30 % at a = 0, never above the preset's;
+- the plane farther by up to `piece_form` x 0.2 at a = 0, at the preset's place at a = 1.
+A note keeps what it started with.
+
+### M5 -- Fewer standing pieces  (conductor: lead)
+
+Still 20 -> 10, field 25 -> 20, pendulum 30 -> 35, loop 25 -> 35 in a hundred.
+
+### M6 -- Every note a little different  (all three)
+
+Knob `note_vary` (0 .. 1, default 0.3, "Vary", group "Cast"). When a conductor's note starts, from the cast's
+stream: brightness within +-15 % x v, detune or cloud width within +-25 % x v, the attack between x0.75 and x1.5
+(scaled by v), the plane within +-0.08 x v, and a slow swell of the note's level (depth up to 2 dB x v, a period of
+20 .. 60 s drawn per note; where the engine has a breath or shimmer per voice already, vary its depth and rate
+instead of adding a second one). Nothing moves inside a block in steps (no zipper, no clicks).
+
+### M7 -- Call and answer  (conductor: lead; engines hand the knob over)
+
+Knob `brain2_answer` (0 .. 1, default 0.5, "Answer", with the second conductor's knobs) -> the second conductor's
+`BrainParams::m_answer`. Behind it: the second conductor waits for the first to speak and answers shortly after,
+instead of keeping a clock of its own.
+
+### M8 -- The pool: who may be a guest  (all three, the layer above the engine: plugin and render tool)
+
+Up to three guests, handed to the engine when a preset is applied (the way the preset map's vectors or the near
+bank's preset reach the audio thread -- never a race):
+- in a journey: the journey's other steps, the nearest first (the next, the one before, the one after next);
+- otherwise the preset's 3rd, 8th and 16th nearest neighbour on the preset map (the nearest two are near twins);
+- no map, a user preset, nothing fitting: no guests, and nothing changes.
+Render tool: `--cast auto` (the rule above), `--cast "Name;Name;Name"` (by hand), `--cast off`; the note log, where
+the tool has one, says which sound a note took. The plugin: on by default.
+
+### M9 -- Listening examples and checks  (all three)
+
+`work/renders/hoerprobe2711/` in each repository: four presets of different families, each twice -- `vorher`
+(cast off, `note_vary` 0, `piece_form` 0, `brain2_answer` 0) and `nachher` (the defaults, `--cast auto`), twelve
+minutes, both at -20 LUFS; Noctuary also twenty minutes of the Dream Depth journey `nachher`. A `LIESMICH.txt`
+(German) says what each file is. Checks: no clicks at a change of cast (`<scratch>\clicks.py`), the bass share of
+`nachher` within 2 dB of `vorher`, the level within 2 LU.
+
+### M10 -- Journeys of Empyrean and Zodiacal keep their key  (Empyrean, Zodiacal; last)
+
+Noctuary's journey steps changed key by a semitone or a tritone until `journeyKey()` (Core/include/ambient/Journey.h,
+27.11.2026: a step keeps its own key unless it lies a semitone or a tritone from the one before; then the same key,
+or the fifth). Check whether the two GPU synths' journeys do the same and, if so, give them the rule.
+
+### M11 -- A yardstick for motion  (Family/tools; its own worker)
+
+`Family/tools/motion.py`: how much a stretch of music changes over minutes -- the timbre's drift (a log-mel picture
+per ten seconds, its distance at lags of 30 s, 2, 5 and 10 minutes), onsets and loudness range per minute
+(`texture.py`'s measures), measured on whole reference tracks of ten minutes and more (Rich, Roach, Stars of the Lid,
+Eno, Lustmord) and on our `vorher` / `nachher` renders. It tells whether "static" moved; it tunes nothing.
+
+### Not today
+
+- A bed of field recordings under the synths (Nacreous' field engine) -- the largest piece, and a matter of taste.
+- Near events for Empyrean (waits for the user's verdict on Zodiacal's hoerprobe2611).
+- A page of its own for the cast in the panels (the knobs are reachable; no picture of who plays what yet).
+- The banks: every level moves again -> re-measure (Noctuary ~8 h CPU, Zodiacal ~5 h and Empyrean ~11 h GPU), only
+  on the user's word.
+
+## 4. Order and who
+
+| Part | Who | Phase |
+|---|---|---|
+| Conductor interface (section 2) | lead | done before the workers start |
+| M1 + M8 + M2 + M3 | one worker per synth | A -- goldens must hold with no guests |
+| M4 (engine side) + M6 + knob for M7 | the same worker | B -- goldens recorded again |
+| M9 | the same worker | C |
+| M10 | Empyrean's and Zodiacal's worker | D, if time is left |
+| M5, M4 (density), M7 | lead | beside the workers, synced when tested |
+| M11 | a fourth worker | independent |

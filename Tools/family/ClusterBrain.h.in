@@ -1104,6 +1104,17 @@ struct BrainParams
      *        under 200 Hz but the centre and its fifth, and nothing above outside the chord in force.
      */
     float m_frame = 0.0f;
+    /**
+     * @brief Form (27.11.2026): how far a piece's density follows its form (ClusterBrain::pieceArc()) -- at 1 a piece
+     *        sets out and ends on six voices in ten of Density (never fewer than one, never more than Density), at 0
+     *        the density stands as before.
+     */
+    float m_form = 0.0f;
+    /**
+     * @brief Answer (27.11.2026), read by a conductor that follows another's frame: how far it waits for the leader to
+     *        speak and then answers, rather than keeping its own clock. 0 as before.
+     */
+    float m_answer = 0.0f;
     /** @} */
     // ---- the review against ambient harmony (25.09.2026)
     /**
@@ -1450,6 +1461,44 @@ public:
      * @return the centre, MIDI; -1 without a frame
      */
     int frameCentre() const { return m_frame.m_on ? m_frame.m_centre : -1; }
+    /**
+     * @brief How many pieces the frame has begun since reset() (27.11.2026): an engine that casts its sounds anew for
+     *        every piece watches this number. A follower reports its leader's.
+     * @return the count; 0 without a frame
+     */
+    int pieceCount() const { return m_frame.m_on ? m_frame.m_pieces : 0; }
+    /**
+     * @brief How far the piece in force has come.
+     * @return 0 at its beginning .. 1 at its end (and while the end waits for the root); 0 without a frame
+     */
+    double piecePhase() const
+    {
+        if ( !m_frame.m_on || m_frame.m_pieceLen <= 0.0 ) return 0.0;
+        return clampv( 1.0 - m_frame.m_pieceLeft / m_frame.m_pieceLen, 0.0, 1.0 );
+    }
+    /**
+     * @brief The piece's way of moving.
+     * @return PieceStill .. PieceLoop; -1 without a frame
+     */
+    int pieceGrade() const { return m_frame.m_on ? m_frame.m_grade : -1; }
+    /**
+     * @brief The piece's form (27.11.2026): it sets out low, stands highest somewhere between 45 and 70 hundredths of
+     *        its way (the place comes from the piece's number, no dice) and falls back before the root moves. The
+     *        first piece after reset() begins at its height, so that a preset opens as it always did and only then
+     *        recedes. What follows the form -- how many voices, how bright, how near -- is the engine's and the
+     *        knobs' say.
+     * @return 0 at a piece's edges .. 1 at its height; 1 without a frame
+     */
+    float pieceArc() const
+    {
+        if ( !m_frame.m_on || m_frame.m_pieces <= 0 ) return 1.0f;
+        const double   ph = piecePhase();
+        const uint32_t h = static_cast<uint32_t>( m_frame.m_pieces ) * 2654435761u;
+        const double   peak = 0.45 + 0.25 * static_cast<double>( h >> 8 ) / 16777216.0;
+        double         x = ph < peak ? ph / peak : ( 1.0 - ph ) / ( 1.0 - peak );
+        if ( m_frame.m_pieces == 1 && ph < peak ) x = 1.0;
+        return static_cast<float>( 0.5 - 0.5 * std::cos( 3.14159265358979 * clampv( x, 0.0, 1.0 ) ) );
+    }
     /**
      * @brief How many chords the frame has stood on since reset(), for the tests and the audit.
      * @return the count
@@ -5009,6 +5058,8 @@ private:
         bool        m_pendulum = false;    ///< this centre swings between two chords (unused since the pieces)
         int         m_grade = 2;           ///< the piece's way of moving (27.11.2026): PieceStill .. PieceLoop
         double      m_pieceLeft = 0.0;     ///< seconds the piece still has
+        double      m_pieceLen = 0.0;      ///< seconds it was drawn to last (piecePhase())
+        int         m_pieces = 0;          ///< pieces begun since reset() (pieceCount())
         bool        m_pieceDue = false;    ///< the piece is over: the root is asked to move
         double      m_dueFor = 0.0;        ///< seconds it has been over
         uint16_t    m_loop[4] = {};        ///< a pendulum's or a loop's chords as they were first drawn
@@ -5567,6 +5618,8 @@ private:
         int                 i = 1;
         while ( i < 6 && u > at[i] ) ++i;
         m_frame.m_pieceLeft = len[i - 1] + ( len[i] - len[i - 1] ) * ( u - at[i - 1] ) / ( at[i] - at[i - 1] );
+        m_frame.m_pieceLen = m_frame.m_pieceLeft;
+        ++m_frame.m_pieces;
         m_frame.m_pieceDue = false;
         m_frame.m_dueFor = 0.0;
         m_rootAsked = false;
