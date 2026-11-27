@@ -953,6 +953,7 @@ private:
     double m_mapExitDiscardUntil = 0.0;
     int    m_routeMirrorLeft = 0;   ///< samples until the route's cursor is told to the host again
     int    m_pendingPreset = -1;    ///< a change waiting for the audio thread to free an engine
+    int    m_journeyKeyFrom = -1;   ///< a journey's step: the key it comes from (ambient::journeyKey), -1 none
     /**
      * @brief message thread: prepare the incoming engine and publish it
      * @param[in] index  the preset to build on the other engine

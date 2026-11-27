@@ -295,6 +295,37 @@ inline Journey journeyPassingOver( const Journey &j, const std::vector<std::stri
 }
 
 /**
+ * @brief The key a journey's step comes in (27.11.2026): the key of the step before it, or a fifth or a fourth from it,
+ *        whichever lies nearest the preset's own (the same key first, then the fifth) -- a preset moves by a whole
+ *        tone at most and the music by a related key at most.
+ *
+ * The library's presets stand in all twelve keys, and a journey drawn from the map walks them as they come: Dream
+ * Depth's went G, D sharp, D, D, G, E, E, A, A sharp, A, D, C sharp, four of its twelve steps a semitone. For the length
+ * of a crossfade both presets sound, and two keys a semitone apart rub everywhere (Rene: "kein mir bekannter Akkord
+ * ... sehr viele Sekunden"). The register a preset plays in stays its own; only the key moves.
+ * @param[in] from  the key of the step before, 0 .. 11 (C .. B)
+ * @param[in] own   the preset's own key, 0 .. 11
+ * @return the key to play the preset in, 0 .. 11
+ */
+inline int journeyKey( int from, int own )
+{
+    from = ( ( from % 12 ) + 12 ) % 12;
+    own = ( ( own % 12 ) + 12 ) % 12;
+    int best = from, bestDist = 99;
+    for ( int step : { 0, 7, 5 } )
+    {
+        const int key = ( from + step ) % 12;
+        const int d = std::min( std::abs( key - own ), 12 - std::abs( key - own ) );
+        if ( d < bestDist )
+        {
+            bestDist = d;
+            best = key;
+        }
+    }
+    return best;
+}
+
+/**
  * @brief Plays a journey: which step is on, how long it has left, and what the next one asks for.
  *
  * The

@@ -21,7 +21,26 @@ Mixolydian; the dark families Phrygian or Aeolian). The conductor is one source 
 % -> 0.28 % of the time, between the two 1.14 % -> 0.28 %; the seconds and thirds over a note under 200 Hz, 20 to 45 %
 of the time in the presets sampled, are gone. 42 of the 400 conductors now hold one pitch for the hour: second
 conductors whose register lies under 100 Hz, where only the root may sound -- a pedal. The near layer's tones keep to
-the chord too.
+the chord too. The chord is voiced open (27.11.2026): under C6 no second stands close, whichever conductor holds the
+other note, so the ninth sounds as a ninth and the major seventh as a seventh. Rene heard Dream Depth's journey as
+"sehr viele Sekunden": the old cluster rule took a close second down only under middle C and only against the
+conductor's own notes, and the welcome of a chord tone not yet sounding, with the Seconds knob the Troum presets set
+to 0.2 .. 0.57, won it back -- G4 and A4 a third of Mirage Bed's ten minutes, C sharp 4 and D4 three of Undertow
+Night's. Over the journey's twelve presets a close second sounded 6 to 45 % of the time, now none; under the frame the
+Seconds knob seeks only the spread second, the ninth.
+
+**Journeys keep their key** (27.11.2026). The same evening's other half: a journey drawn from the map walks the presets
+in their own keys, and Dream Depth's went G, D sharp, D, D, G, E, E, A, A sharp, A, D, C sharp -- four of twelve steps a
+semitone. For the length of each crossfade both presets sounded, and the arriving one took the leaving chord over by
+its keys, which its own tuning played elsewhere: Mirage Descent's C4 D4 G4 F5 G5 became B3 F sharp 4 B flat 4 E flat 5
+F sharp 5 in Trance Descent's just minor on D sharp, under the leaving C4 D4 G4 F5 G5, for 57 seconds. Now a step comes
+in the key of the one before it or a fifth or a fourth from it, whichever lies nearest the preset's own (a whole tone at
+most; the register stays the preset's; the first step and one skipped to keep their own key) -- Trance Descent plays on
+D. While the two sound together the arriving conductors place no close second against the leaving engine's notes, and
+neither does the near layer. The near layer also voices by where its source plays a note: a near preset an octave or
+two from its key (Low Voice two down, Ting-Sha two up) took a chord tone by its pitch class and stood a whole tone from a
+conductor's note there; and a sequence step that fits nowhere is a rest rather than a rub. The render's note log gives
+the pitches as the tuning plays them and, in a crossfade, the leaving engine's (ambient_render --note-log).
 
 **The Microshift ensemble clicked** (26.11.2026). Rene heard clicks now and then. The Ensemble's Microshift mode is two
 delay-line pitch shifters, the left a few cents up, the right as many down; at the end of each 200 ms ramp a second

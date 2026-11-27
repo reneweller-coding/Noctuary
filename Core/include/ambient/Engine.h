@@ -304,6 +304,19 @@ public:
         for ( int k = 0; k < m_jamHeardCount; ++k ) m_jamHeard[k] = hz[k];
     }
     /**
+     * @brief A preset change's crossfade (27.11.2026), audio thread: the notes the engine fading out still sounds
+     *        (its jamNotes()), against which neither conductor of this one places a close second
+     *        (ClusterBrain::hearFading) until the next call. The host hands them here every block of the fade and
+     *        @p n 0 after it.
+     * @param[in] hz  the notes, Hz
+     * @param[in] n   how many (at most 2 * ClusterBrain::Slots are kept)
+     */
+    void setFadeHeard( const float *hz, int n )
+    {
+        m_fadeHeardCount = hz != nullptr ? std::clamp( n, 0, 2 * ClusterBrain::Slots ) : 0;
+        for ( int k = 0; k < m_fadeHeardCount; ++k ) m_fadeHeard[k] = static_cast<double>( hz[k] );
+    }
+    /**
      * @brief The notes both conductors sound now, in Hz, as another conductor would hear them (plan E3): the first's,
      *        then the second's while it is on (ClusterBrain::soundingHz). What a leader of the family jam sends.
      * @param[out] hz   receives the notes
@@ -1514,6 +1527,13 @@ private:
         in.m_sinceOnset = m_brain.sinceOnset();
         in.m_frameCentre = m_brain.frameCentre();   // the harmonic frame (25.11.2026)
         in.m_frameChord = m_brain.frameChord();
+        in.m_fadeCount = std::min( m_fadeHeardCount, 24 );   // a crossfade's leaving notes (setFadeHeard, 27.11.2026)
+        for ( int k = 0; k < in.m_fadeCount; ++k ) in.m_fadeHz[k] = m_fadeHeard[k];
+        {   // where the near source plays a note: its ratio and its octave (27.11.2026)
+            const SlotParams &ns = m_vpNear.m_slot[Slots - 1];
+            in.m_sourceRatio = SlotRatios[clampv( ns.m_ratio, 0, NumSlotRatios - 1 )] *
+                               std::pow( 2.0, static_cast<double>( clampv( ns.m_octave, -2, 2 ) ) );
+        }
         for ( const auto &v : m_voices )
             if ( v.isActive() && v.isReleasing() && v.owner() != OWNER_NEAR && v.owner() != OWNER_MIDI )
             {
@@ -2514,6 +2534,8 @@ private:
     float m_jamCutoff = 1.0f;   ///< the factor on the voices' cutoff the jam's energy asks for, glided (readParams)
     double m_jamHeard[ClusterBrain::HeardMax] = {};   ///< the jam leader's notes, Hz (setJamHeard)
     int    m_jamHeardCount = 0;                       ///< how many; 0 unless a follower hears the leader
+    double m_fadeHeard[2 * ClusterBrain::Slots] = {};   ///< a crossfade's leaving notes, Hz (setFadeHeard)
+    int    m_fadeHeardCount = 0;                        ///< how many; 0 outside a crossfade
     /** @brief The family jam: the first conductor's root moved onto the leader's pitch class (setJam), the nearest. */
     void followJamRoot();
     std::atomic<float> m_arcValue{ 0.0f };    ///< the arc times its Amount, for arcValue()

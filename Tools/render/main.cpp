@@ -727,7 +727,9 @@ static int runOnce( int argc, char **argv )
     bool nearLog = false;
     // --note-log: every note the conductors and the near layer start or release, with its time and MIDI
     // channel (1 the Cluster Brain, 2 the second conductor, 3 the near events), from the engine's MIDI-out
-    // tap. For asking what the near layer played against what was sounding (19.11.2026).
+    // tap. For asking what the near layer played against what was sounding (19.11.2026). A note-on line
+    // goes on with "| sounding" (the keys), "| hz" (the note's pitch, then theirs, as the tuning plays
+    // them) and, in a journey's crossfade, "| fading" (the pitches of the engine going out; 27.11.2026).
     bool                            noteLog = false;
     NoteTap                         noteTap;
     bool                            tonal = false;
@@ -1558,9 +1560,18 @@ static int runOnce( int argc, char **argv )
     auto               beginJourneyStep = [&]( int idx, double fade )
     {
         Engine &out = live();
+        // The step comes in the key of the one before it or a fifth or a fourth from it (Journey.h, journeyKey;
+        // 27.11.2026), as in the plugin.
+        const int from = clampv( static_cast<int>( std::lround( out.getParam( ParamIdE::ROOT_NOTE ) ) ), 0, 11 );
+        auto      keepKey = [from]( Engine &e )
+        {
+            const int own = clampv( static_cast<int>( std::lround( e.getParam( ParamIdE::ROOT_NOTE ) ) ), 0, 11 );
+            e.setParam( ParamIdE::ROOT_NOTE, static_cast<float>( journeyKey( from, own ) ) );
+        };
         if ( fade < 0.05 )
         {
             out.applyPreset( idx );
+            keepKey( out );
             loadPresetMedia( out, idx, true );
             applyNearAutoTo( out, idx, false );
             return;
@@ -1588,6 +1599,7 @@ static int runOnce( int argc, char **argv )
             in.setParam( static_cast<ParamIdE>( i ), out.getParam( static_cast<ParamIdE>( i ) ) );
         in.setNearGuard( out.nearGuard() );   // the near preset's night guard goes with it (Auto may bring another)
         in.applyPreset( idx );
+        keepKey( in );
         applyNearAutoTo( in, idx, false );
         in.setClockHourOverride( clockHour );
         in.prepare( sr, block );
@@ -1778,6 +1790,11 @@ static int runOnce( int argc, char **argv )
             noteTap.clear();
             live().setNoteTap( &noteTap );
         }
+        {   // a crossfade: what the leaving engine sounds, for the arriving conductors (as the plugin, 27.11.2026)
+            float     leaving[2 * ClusterBrain::Slots];
+            const int k = fadingEngine != nullptr ? fadingEngine->jamNotes( leaving, 2 * ClusterBrain::Slots ) : 0;
+            live().setFadeHeard( leaving, k );
+        }
         live().process( L.data(), R.data(), n );
         if ( noteLog )
         {
@@ -1795,6 +1812,19 @@ static int runOnce( int argc, char **argv )
                     std::printf( " | sounding" );
                     for ( int k2 = 0; k2 < 128; ++k2 )
                         if ( sounding[k2] ) std::printf( " %d", k2 );
+                    // The same as the tuning plays them, the note's own first, and during a journey's crossfade the
+                    // notes of the engine going out (27.11.2026): in a just scale the keys snap, and a key a semitone
+                    // from another may sound the same degree; the pitches are what rubs.
+                    std::printf( " | hz %.2f", live().frequencyOf( nt.m_pitch ) );
+                    for ( int k2 = 0; k2 < 128; ++k2 )
+                        if ( sounding[k2] ) std::printf( " %.2f", live().frequencyOf( k2 ) );
+                    if ( fadingEngine != nullptr )
+                    {
+                        fadingEngine->soundingNotes( sounding );
+                        std::printf( " | fading" );
+                        for ( int k2 = 0; k2 < 128; ++k2 )
+                            if ( sounding[k2] ) std::printf( " %.2f", fadingEngine->frequencyOf( k2 ) );
+                    }
                 }
                 std::printf( "\n" );
             }

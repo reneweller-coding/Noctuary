@@ -880,6 +880,12 @@ void NoctuaryProcessor::renderBlock( juce::AudioBuffer<float> &buffer, juce::Mid
             }
         }
     }
+    {   // A crossfade (27.11.2026): the arriving conductors place no close second against what the leaving engine
+        // still sounds (Engine::setFadeHeard); with both presets in the air, its chord was theirs to rub against.
+        float     leaving[2 * ambient::ClusterBrain::Slots];
+        const int k = m_fading >= 0 ? m_engines[m_fading]->jamNotes( leaving, 2 * ambient::ClusterBrain::Slots ) : 0;
+        live().setFadeHeard( leaving, k );
+    }
     live().process( m_scratch.getWritePointer( 0 ), m_scratch.getWritePointer( 1 ), n );
     if ( m_fading >= 0 )
     {
@@ -1139,6 +1145,16 @@ void NoctuaryProcessor::setCurrentProgram( int index )
     // with nothing in the near field. Nothing of the sort happens for a built-in or for a pack
     // with no table: nearAutoPick says so and applyNearAuto returns.
     applyNearAuto( index );
+    // A journey's step comes in the key of the step before it or a fifth or a fourth from it (27.11.2026): the two
+    // presets sound together for the length of the crossfade, and Dream Depth's journey moved by a semitone at four of
+    // its twelve steps. Set here, where the step's preset is applied, on either way in (a crossfade or a cut).
+    if ( m_journeyKeyFrom >= 0 )
+    {
+        const int own = juce::jlimit( 0, 11, static_cast<int>(
+                                                 std::lround( m_raw[static_cast<size_t>( ParamIdE::ROOT_NOTE )]->load() ) ) );
+        setParam( ParamIdE::ROOT_NOTE, static_cast<float>( ambient::journeyKey( m_journeyKeyFrom, own ) ) );
+        m_journeyKeyFrom = -1;
+    }
     // The knobs are a tenth of a millisecond. The files a preset names -- its clips, its
     // wavetable, its room -- are a sixth of a SECOND, because they are read off the disk and
     // decoded, and a host can automate the program number like any other parameter. Every step
@@ -1894,6 +1910,7 @@ juce::Array<juce::File> NoctuaryProcessor::journeyFiles()
 void NoctuaryProcessor::journeyTick()
 {
     const double now = juce::Time::getMillisecondCounterHiRes() * 0.001;
+    const bool   begun = m_journeyLastTick <= 0.0;   // the journey's first step, or one skipped to: its own key
     if ( m_journeyLastTick <= 0.0 ) m_journeyLastTick = now;
     const double dt = juce::jlimit( 0.0, 5.0, now - m_journeyLastTick );
     m_journeyLastTick = now;
@@ -1913,6 +1930,10 @@ void NoctuaryProcessor::journeyTick()
     // a name pins that one; nothing, or auto, leaves it to the sound preset's Auto.
     if ( st.m_nearPreset == "keep" ) setNearAuto( false );
     setMorphSelectSeconds( static_cast<float>( fade ) );
+    m_journeyKeyFrom =
+        begun ? -1
+              : juce::jlimit( 0, 11,
+                              static_cast<int>( std::lround( m_raw[static_cast<size_t>( ParamIdE::ROOT_NOTE )]->load() ) ) );
     selectPreset( index, true );
     if ( !st.m_nearPreset.empty() && st.m_nearPreset != "auto" && st.m_nearPreset != "keep" )
         for ( int i = 0; i < numNearPresets(); ++i )

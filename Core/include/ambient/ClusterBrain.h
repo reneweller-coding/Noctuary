@@ -1562,6 +1562,27 @@ public:
     }
 
     /**
+     * @brief The notes the engine fading out still sounds, while a preset change crossfades (27.11.2026): no close
+     *        second against them, under the frame, as against this instrument's own (ruleWeight()). Nothing else weighs
+     *        them -- the conductor takes the leaving chord over (adopt()) and goes on from it, and a jam's yielding or
+     *        its unisons would undo that. Called with the leaving engine's notes every block of the fade and with
+     *        @p n 0 otherwise.
+     *
+     * Rene in Dream Depth's journey: "kein mir bekannter Akkord ... sehr viele Sekunden". For the length of each
+     * crossfade both presets sounded, the arriving conductor chose its chord against its own notes alone, and the
+     * leaving one's stood a semitone beside it.
+     * @param[in] hz  the notes, Hz (a value that is not a positive finite number is skipped)
+     * @param[in] n   how many; at most 2 * Slots are taken
+     */
+    void hearFading( const double *hz, int n )
+    {
+        m_fadeCount = 0;
+        if ( hz == nullptr ) return;
+        for ( int k = 0; k < n && m_fadeCount < 2 * Slots; ++k )
+            if ( hz[k] > 0.0 && std::isfinite( hz[k] ) ) m_fadeHz[m_fadeCount++] = hz[k];
+    }
+
+    /**
      * @brief Notes another instrument sounds, weighed as the other conductor's are: added to what listenTo() set, until
      *        its next call (plan E3, 20.11.2026).
      *
@@ -3304,8 +3325,9 @@ private:
                         amount *= octaveFade;
                         counts = amount != 0.0f;
                     }
-                    else
-                        counts = d >= 12 || ( ic != 11 && pc >= static_cast<double>( std::max( p.m_thirdFloor, 60 ) ) );
+                    else   // under the frame only the spread one, the ninth (27.11.2026): a close second is a rub there
+                        counts = d >= 12 || ( !( m_frame.m_on && p.m_frame > 0.0f ) && ic != 11 &&
+                                              pc >= static_cast<double>( std::max( p.m_thirdFloor, 60 ) ) );
                     if ( counts ) w *= amount >= 0.0f ? ( 1.0f + 1.5f * amount ) : ( 1.0f + 0.95f * amount );
                 }
                 if ( ic == 10 && p.m_seventh > 0.0f ) w *= 1.0f + 1.5f * p.m_seventh;
@@ -3348,25 +3370,30 @@ private:
                 for ( int i = 0; i < m_otherCount; ++i ) have |= 1u << framePcOfHz( m_otherHz[i], freqOf );
                 w *= ( ( have >> rel ) & 1u ) != 0u ? 1.0f - 0.75f * k : 1.0f + 5.0f * k;
             }
-            for ( int i = 0; i < n; ++i )
+            // By the pitches the tuning plays (keys that snap to a scale can stand five apart and sound a third), against
+            // both conductors. A second or a third whose lower note is under 200 Hz is mud, whichever of the two is the
+            // candidate: a bass note at 185 Hz with a chord tone a minor third above it (Steel Span, 23 % of the time).
+            // And a close second is a rub, not a colour, under C6 (27.11.2026): the chord's ninth sounds as a ninth,
+            // its major seventh as a seventh. Above C5 a whole tone is as rough as anywhere (the critical band grows
+            // with the pitch there), and with C5 as the line Trance Descent stood on C sharp, E flat, F a fifth of
+            // the time.
+            // Rene in Dream Depth: "sehr viele Sekunden ... keinesfalls Harmonie"; G4-A4 had sounded a third of Mirage
+            // Bed's ten minutes, C sharp 4 and D4 three of Undertow Night's. The cluster rule that stood here took a
+            // second down to a twentieth only under middle C and only against the conductor's own notes, and the
+            // welcome of a chord tone not yet sounding (six) with the Seconds knob (up to 1.85) won it back.
+            auto rubs = [&]( double fi )
             {
-                // By the pitches the tuning plays: keys that snap to a scale can stand five apart and sound a third.
-                const double fi = freqOf( heard[i] );
                 const double st = fi > 0.0 && hz > 0.0 ? std::fabs( 12.0 * std::log2( hz / fi ) ) : 12.0;
-                if ( st < 0.5 || st > 4.5 ) continue;
-                // A second or a third whose lower note is under 200 Hz is mud, whichever of the two is the candidate:
-                // a bass note at 185 Hz with a chord tone a minor third above it (Steel Span, 23 % of the time).
-                if ( std::min( hz, fi ) < FrameBassHz )
-                {
-                    w *= 1.0f - k;
-                    break;
-                }
-                if ( pc < 60.0 && st <= 2.5 )
-                {
-                    w *= 1.0f - 0.95f * k;   // a cluster belongs up high (glass and ice), not in the middle
-                    break;
-                }
-            }
+                if ( st < 0.5 || st > 4.5 ) return false;
+                const double lower = std::min( hz, fi );
+                if ( lower < FrameBassHz ) return true;
+                return st <= 2.5 && lower < FrameSecondHz;
+            };
+            bool rub = false;
+            for ( int i = 0; i < n && !rub; ++i ) rub = rubs( freqOf( heard[i] ) );
+            for ( int i = 0; i < m_otherCount && !rub; ++i ) rub = rubs( m_otherHz[i] );
+            for ( int i = 0; i < m_fadeCount && !rub; ++i ) rub = rubs( m_fadeHz[i] );   // a crossfade's leaving notes
+            if ( rub ) w *= 1.0f - k;
         }
         // The one degree a root change may have exchanged (Degree Swap). Nothing at all until a
         // change has actually swapped one, and then only that pair.
@@ -4954,6 +4981,7 @@ private:
     static constexpr int    FrameKinds = 19;       ///< the kinds frameKind() knows
     static constexpr double FrameSubHz = 100.0;    ///< under it the frame lets the centre alone sound, one voice
     static constexpr double FrameBassHz = 200.0;   ///< under it the centre and its fifth or octave, two voices at most
+    static constexpr double FrameSecondHz = 1046.5;   ///< C6: under it no second stands close (27.11.2026)
 
     /**
      * @brief The kinds of chord the frame uses: sus2, sus4, add9, minor add9, maj7, maj9, m7, m9, 6/9, 7sus4, two
@@ -5415,6 +5443,8 @@ private:
                                        ///< then another instrument's (hearAlso())
     int    m_otherCount = 0;        ///< how many of them (0: it hears no other)
     int    m_heardCount = 0;        ///< of them, the last ones another instrument sounds (hearAlso()); 0 without
+    double m_fadeHz[2 * Slots] = {};   ///< the notes of the engine fading out, Hz (hearFading())
+    int    m_fadeCount = 0;            ///< how many of them (0 outside a crossfade)
     mutable Rng
         m_rng;   ///< the conductor's own random stream, seeded by reset(); mutable so that chooseNote() can add its little life while const
     static constexpr int Ring = 16;   ///< places in the deja-vu ring; Loop may use fewer

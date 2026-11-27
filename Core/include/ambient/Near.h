@@ -109,6 +109,9 @@ struct NearInputs
     bool   m_releasing = false;    ///< a conductor's voice is letting go right now
     int    m_frameCentre = -1;     ///< the conductor's harmonic frame: its centre, MIDI; -1 without one (25.11.2026)
     int    m_frameChord = 0;       ///< the frame's chord above the centre, bit k for k semitones
+    double m_fadeHz[24] = {};      ///< a crossfade's leaving engine: its sounding notes, Hz (27.11.2026)
+    int    m_fadeCount = 0;        ///< how many (0 outside a crossfade)
+    double m_sourceRatio = 1.0;    ///< what the near source plays a note at: its ratio and octave (27.11.2026)
 };
 
 /**
@@ -324,16 +327,40 @@ private:
      * @param[in] in      the cluster
      * @param[in] freqOf  the tuning
      * @return 3 a chord tone (in any octave, within 25 cents); 1 a third, a fourth, a fifth or a sixth to every
-     *         sounding note; 0 a second, a seventh (the harmonic one too), a ninth or a tritone against one of them.
-     *         With nothing sounding, everything is 1.
+     *         sounding note; 0 a second, a seventh (the harmonic one too), a ninth or a tritone against one of them,
+     *         or against a note a crossfade's leaving engine still sounds. With nothing sounding, everything is 1.
      * @tparam FreqFnT  the tuning (see update)
      */
     template <class FreqFnT>
     static float fit( int note, const NearInputs &in, FreqFnT &&freqOf )
     {
-        if ( in.m_count <= 0 ) return 1.0f;
         const double f = freqOf( note );
-        float        w = 1.0f;
+        // Where it sounds (27.11.2026): the source plays a note an octave or two from its key (Low Voice two down,
+        // Ting-Sha two up), and a chord tone by its pitch class stood a whole tone from a conductor's note there --
+        // the conductors' voicing rule, no close second under C6, holds for the foreground too.
+        {
+            const double played = f * in.m_sourceRatio;
+            auto         close = [played]( double g )
+            {
+                const double st = std::fabs( 12.0 * std::log2( played / g ) );
+                return g > 0.0 && st >= 0.5 && st <= 2.5 && std::min( played, g ) < 1046.5;
+            };
+            for ( int k = 0; k < in.m_count; ++k )
+                if ( close( freqOf( in.m_cluster[k] ) ) ) return 0.0f;
+            for ( int k = 0; k < in.m_fadeCount; ++k )
+                if ( close( in.m_fadeHz[k] ) ) return 0.0f;
+        }
+        // Against a crossfade's leaving notes (27.11.2026): a sequence carries on over a journey's step and was
+        // fitted to the arriving chord alone while the leaving one still sounded -- 84 of a hundred notes rubbed.
+        for ( int k = 0; k < in.m_fadeCount; ++k )
+        {
+            double c = std::fmod( 1200.0 * std::log2( f / in.m_fadeHz[k] ), 1200.0 );
+            if ( c < 0.0 ) c += 1200.0;
+            const double ic = std::min( c, 1200.0 - c );
+            if ( ic >= 25.0 && ( ic < 290.0 || ic > 525.0 ) ) return 0.0f;
+        }
+        if ( in.m_count <= 0 ) return 1.0f;
+        float w = 1.0f;
         for ( int k = 0; k < in.m_count; ++k )
         {
             double c = std::fmod( 1200.0 * std::log2( f / freqOf( in.m_cluster[k] ) ), 1200.0 );
@@ -459,6 +486,22 @@ private:
     }
 
     /**
+     * @brief Whether a step, refitted, fits now (27.11.2026): when nothing near it does, refit() falls back to the
+     *        nearest chord tone in any octave, which can stand a close second from another, or from a crossfade's
+     *        leaving note -- and a step that fits nowhere is better a rest than a rub.
+     * @param[in] st      the step
+     * @param[in] in      the root and the cluster
+     * @param[in] freqOf  the tuning
+     * @return true when fit() gives it any weight
+     * @tparam FreqFnT  the tuning (see update)
+     */
+    template <class FreqFnT>
+    static bool fits( const Step &st, const NearInputs &in, FreqFnT &&freqOf )
+    {
+        return fit( clampv( in.m_root + st.m_offset + st.m_octave, 0, 127 ), in, freqOf ) > 0.0f;
+    }
+
+    /**
      * @brief When the harmony has moved under the line, a step that no longer fits goes to its nearest neighbour that
      *        does, and stays there (Empyrean's figures).
      * @param[in,out] st      the step
@@ -540,6 +583,23 @@ private:
                 const double f0 = freqOf( in.m_frameCentre );
                 const int    d = f0 > 0.0 ? static_cast<int>( std::lround( 12.0 * std::log2( f / f0 ) ) ) : 0;
                 if ( ( ( in.m_frameChord >> ( ( d % 12 + 12 ) % 12 ) ) & 1 ) == 0 ) continue;
+                // and no close second under C6 where the source plays it (27.11.2026, as fit())
+                const double played = f * in.m_sourceRatio;
+                bool         rub = false;
+                for ( int i = 0; i < in.m_count + in.m_fadeCount && !rub; ++i )
+                {
+                    const double g = i < in.m_count ? freqOf( in.m_cluster[i] ) : in.m_fadeHz[i - in.m_count];
+                    const double st = g > 0.0 ? std::fabs( 12.0 * std::log2( played / g ) ) : 12.0;
+                    rub = st >= 0.5 && st <= 2.5 && std::min( played, g ) < 1046.5;
+                }
+                if ( rub ) continue;
+            }
+            for ( int i = 0; i < in.m_fadeCount; ++i )   // a crossfade's leaving notes (27.11.2026)
+            {
+                const double fk = in.m_fadeHz[i];
+                w *= 0.35f + 0.65f * static_cast<float>( consonance( f, fk ) );
+                const double erb = 24.7 * ( 0.00437 * 0.5 * ( f + fk ) + 1.0 );
+                if ( std::fabs( f - fk ) < erb && std::fabs( f - fk ) > 1.0e-6 ) w *= 0.05f;
             }
             int nearest = 128;
             for ( int i = 0; i < in.m_count; ++i )
@@ -836,7 +896,7 @@ private:
             m_stepLeft += 0.5 * stepSec + micro;
             Step &prev = m_steps[( m_stepPos + m_stepsUsed - 1 ) % m_stepsUsed];
             refit( prev, in, freqOf );
-            if ( !prev.m_rest && m_rng.uniform() < 0.5f * p.m_scatter * gate )
+            if ( !prev.m_rest && m_rng.uniform() < 0.5f * p.m_scatter * gate && fits( prev, in, freqOf ) )
                 play( prev, in.m_root, q, p, 0.3f, 0.2f, emit, true );
             return;
         }
@@ -871,7 +931,7 @@ private:
         }
         Step &st = m_steps[m_stepPos];
         refit( st, in, freqOf );
-        if ( !st.m_rest && ( gate >= 0.999f || m_rng.uniform() < gate ) )
+        if ( !st.m_rest && ( gate >= 0.999f || m_rng.uniform() < gate ) && fits( st, in, freqOf ) )
             play( st, in.m_root, q, p, st.m_velocity, st.m_open ? 0.5f : 0.15f, emit );
         m_stepPos = ( m_stepPos + 1 ) % m_stepsUsed;
         m_stepLeft += 0.5 * stepSec + micro;

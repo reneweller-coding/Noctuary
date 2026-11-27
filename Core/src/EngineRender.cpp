@@ -530,6 +530,7 @@ void Engine::renderChunk( float *L, float *R, int n )
             // the two conductors hear each other (19.11.2026): each weighs its choices against the other's notes too
             m_brain.listenTo( m_brain2On ? &m_brain2 : nullptr, freqOf );
             m_brain.hearAlso( m_jamHeard, m_jamHeardCount );   // the jam's leader, when heard (plan E3)
+            m_brain.hearFading( m_fadeHeard, m_fadeHeardCount );   // a crossfade's leaving engine (27.11.2026)
             if ( syncOn( m_brainQuant ) && m_running )
             {
                 m_quantAcc += dt;
@@ -554,6 +555,7 @@ void Engine::renderChunk( float *L, float *R, int n )
                 m_brain2.listenTo( &m_brain, freqOf );
                 m_brain2.followFrame( &m_brain );   // the second conductor keeps to the first one's chord (25.11.2026)
                 m_brain2.hearAlso( m_jamHeard, m_jamHeardCount );
+                m_brain2.hearFading( m_fadeHeard, m_fadeHeardCount );
                 m_brain2.update( dt, m_bp2, -1, freqOf, emit2 );
             }
             stepNear( dt, [this]( const NearNote &e ) { nearEmit( e ); } );
