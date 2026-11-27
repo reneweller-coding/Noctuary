@@ -294,6 +294,17 @@ public:
      * @param[in] s  the shape
      */
     void shapeNote( const NoteShape &s );
+    /**
+     * @brief The level factor the note's shape puts on it now (its gain times its swell), so the cast's level
+     *        measure can take a note without it.
+     * @return the factor, 1 for a note without a shape
+     */
+    float shapeGain() const { return m_shape.m_gain * m_swellNow; }
+    /** @return whether the note is past its attack and not yet released (the cast's level measure counts it) */
+    bool holding() const
+    {
+        return m_env.stage() == Envelope::StageE::DECAY || m_env.stage() == Envelope::StageE::SUSTAIN;
+    }
     /** @return where the voice is right now (breath included) */
     float distance() const { return m_distEff; }
     /** @return the role it took, for the matrix source Layer */
@@ -806,6 +817,7 @@ private:
     float     m_panBaseL = 1.0f,           ///< @brief m_panL before the swell
         m_panBaseR = 1.0f;                 ///< m_panR before the swell
     double   m_swellPhase = 0.0;           ///< the swell's phase, 0 .. 1
+    float    m_swellNow = 1.0f;            ///< the swell's factor this block
     unsigned m_strikes = 0;                ///< how often this voice has struck
     int      m_lastUnison = 0;   ///< the strand count of the previous block, to silence strands that were switched off
 };

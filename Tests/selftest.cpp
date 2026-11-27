@@ -14608,6 +14608,24 @@ void testCast()
         CHECK( sawWait, "cast: the request waits while the guest's notes sound" );
         CHECK( swapped && !under, "cast: the place is taken over once its notes have rung out, never under one" );
     }
+    {   // the cast levels itself: home as its own guest, its voice 6 dB down, is brought back to home's level per note
+        Engine e;
+        setup( e );
+        float quiet[NumParams];
+        castValues( home, quiet );
+        for ( int k = 0; k < Slots; ++k )
+            if ( const ParamIdE *ids = slotParamIds( k ) ) quiet[static_cast<int>( ids[1] )] *= 0.5f;
+        quiet[static_cast<int>( ParamIdE::STRIKE_LEVEL )] *= 0.5f;
+        e.setCastGuest( 0, quiet, preset( home ).m_envs, 0.0f, home );
+        render( e, 120.0 );
+        const Engine::CastLevelS h = e.castLevel( 0 ), g = e.castLevel( 1 );
+        std::printf( "  [probe] level: home %.1f dB, guest %.1f dB untrimmed (%.1f dB heard), trim %+.1f dB, known %d %d\n",
+                     h.m_rawDb, g.m_rawDb, g.m_heardDb, g.m_trimDb, h.m_known ? 1 : 0, g.m_known ? 1 : 0 );
+        CHECK( h.m_known && g.m_known, "cast level: both sounds are measured within two minutes" );
+        CHECK( std::fabs( h.m_rawDb - ( g.m_rawDb + g.m_trimDb ) ) < 1.5f,
+               "cast level: a guest 6 dB down ends within 1.5 dB of home per note" );
+        CHECK( g.m_trimDb > 3.0f, "cast level: the trim lifts the quiet guest" );
+    }
 }
 
 /**

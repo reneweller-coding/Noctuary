@@ -1830,6 +1830,12 @@ bool Engine::castPlaying( int sound ) const
 
 void Engine::stepCast()
 {
+    const unsigned home = m_castHomeAsked.load( std::memory_order_acquire );
+    if ( home != m_castHomeTaken )
+    {   // a new home preset: every sound is measured afresh
+        m_castHomeTaken = home;
+        for ( int s = 0; s <= CastGuests; ++s ) castLevelReset( s );
+    }
     const unsigned asked = m_castAsked.load( std::memory_order_acquire );
     if ( asked == m_castTaken ) return;
     if ( m_castLock.test_and_set( std::memory_order_acquire ) ) return;   // tried, never waited for
@@ -1849,6 +1855,7 @@ void Engine::stepCast()
         m_castPending[gi].m_version = m_cast[gi].m_version;
         m_castMatchKey[gi][0] = -1.0f;
         m_castShown[gi].store( m_cast[gi].m_set ? m_cast[gi].m_preset : -1, std::memory_order_relaxed );
+        castLevelReset( gi + 1 );   // a new guest is measured afresh
         changed = true;
     }
     m_castLock.clear( std::memory_order_release );
@@ -1938,7 +1945,7 @@ int Engine::castPick( int note, int owner )
 NoteShape Engine::castShape( int sound ) const
 {
     NoteShape sh;
-    if ( sound > 0 ) sh.m_gain = dbToGain( clampv( m_cast[sound - 1].m_levelDb, -12.0f, 12.0f ) + m_castLevelDb );
+    if ( sound > 0 ) sh.m_gain = dbToGain( m_castLvl[sound].m_trimDb + m_castLevelDb );
     return sh;
 }
 
@@ -2009,6 +2016,54 @@ int Engine::castGuestPreset( int place ) const
 {
     if ( place < 0 || place >= CastGuests ) return -1;
     return m_castShown[place].load( std::memory_order_relaxed );
+}
+
+void Engine::castLevelReset( int sound )
+{
+    if ( sound < 0 || sound > CastGuests ) return;
+    m_castLvl[sound] = CastLevelS{};
+    m_castLvlSeconds[sound] = 0.0f;
+    if ( sound > 0 ) m_castLvl[sound].m_trimDb = clampv( m_cast[sound - 1].m_levelDb, -15.0f, 15.0f );
+}
+
+/**
+ * The cast levels itself (27.11.2026): each sound's mean power per holding note -- past its attack, not released, its
+ * NoteShape taken out so the trim cannot chase itself -- over about twenty seconds; once home and a guest have been
+ * heard for ten seconds each, the guest's trim walks towards the difference at half a decibel a second, within 15 dB
+ * either way. Until then the static estimate (castLevelDb) stands. A sounding note keeps the gain it started with.
+ * Plain power, not K-weighted loudness: a guest much brighter or darker than home is levelled by its power, not by
+ * how loud it is heard.
+ */
+void Engine::castLevelStep( const double *pw, const double *heard, const int *count, float dt )
+{
+    const float a = 1.0f - std::exp( -dt / 20.0f );
+    for ( int s = 0; s <= CastGuests; ++s )
+    {
+        if ( count[s] <= 0 ) continue;
+        const float raw = static_cast<float>( pw[s] / count[s] ), hd = static_cast<float>( heard[s] / count[s] );
+        CastLevelS &l = m_castLvl[s];
+        if ( m_castLvlSeconds[s] <= 0.0f )
+        {
+            l.m_rawDb = 10.0f * std::log10( raw + 1.0e-30f );
+            l.m_heardDb = 10.0f * std::log10( hd + 1.0e-30f );
+        }
+        else
+        {   // the mean of the power, kept in dB only for the reading
+            const float r0 = std::pow( 10.0f, l.m_rawDb / 10.0f ), h0 = std::pow( 10.0f, l.m_heardDb / 10.0f );
+            l.m_rawDb = 10.0f * std::log10( r0 + a * ( raw - r0 ) + 1.0e-30f );
+            l.m_heardDb = 10.0f * std::log10( h0 + a * ( hd - h0 ) + 1.0e-30f );
+        }
+        m_castLvlSeconds[s] += dt;
+        l.m_known = m_castLvlSeconds[s] >= 10.0f;
+    }
+    for ( int s = 1; s <= CastGuests; ++s )
+    {
+        CastLevelS &l = m_castLvl[s];
+        if ( !m_cast[s - 1].m_set || !l.m_known || !m_castLvl[0].m_known ) continue;
+        const float target = clampv( m_castLvl[0].m_rawDb - l.m_rawDb, -15.0f, 15.0f );
+        const float step = 0.5f * dt;
+        l.m_trimDb += clampv( target - l.m_trimDb, -step, step );
+    }
 }
 
 int Engine::castVoices( int sound ) const

@@ -234,6 +234,7 @@ void Voice::noteOn( int note, double freqHz, float velocity, int owner, float di
     {
         m_shape = NoteShape{};
         m_swellPhase = 0.0;
+        m_swellNow = 1.0f;
     }
     m_distance = clampv( distance, 0.0f, 1.0f );
     m_distTarget = m_distance;
@@ -443,6 +444,7 @@ void Voice::shapeNote( const NoteShape &s )
     m_panR = m_panBaseR = m_panBaseR * s.m_gain;
     m_attackMul *= s.m_attack;
     m_swellPhase = 0.0;
+    m_swellNow = 1.0f;
 }
 
 void Voice::control( int blockLen, const VoiceParams &p )
@@ -462,6 +464,7 @@ void Voice::control( int blockLen, const VoiceParams &p )
             dbToGain( m_shape.m_swellDb * static_cast<float>( std::sin( 6.283185307179586 * m_swellPhase ) ) );
         m_panL = m_panBaseL * sw;
         m_panR = m_panBaseR * sw;
+        m_swellNow = sw;
     }
     // A plane on its way somewhere (moveTo): an exponential approach that arrives, near enough,
     // in the seconds it was given.

@@ -211,6 +211,7 @@ int castPoolFromNames( const std::string &names, int home, int *out )
 
 void castApply( Engine &engine, int home, const int *pool, int count )
 {
+    engine.castNewHome();   // the level measure starts again
     for ( int place = 0; place < Engine::CastGuests; ++place )
     {
         if ( place >= count || pool[place] < 0 || pool[place] >= numPresets() )

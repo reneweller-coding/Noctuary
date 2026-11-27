@@ -189,6 +189,25 @@ public:
      * @param[in] sound  0 .. 3, or -1 for the cast as the knobs say (the default)
      */
     void setCastForce( int sound ) { m_castForce = sound; }
+    /** @brief What the cast's level measure knows of one sound (castLevel). */
+    struct CastLevelS
+    {
+        float m_rawDb = -200.0f;    ///< the mean power per holding note, the note's shape taken out, dB
+        float m_heardDb = -200.0f;  ///< the same as heard (the shape's gain and the trim in), dB
+        bool  m_known = false;      ///< measured for long enough to be trusted (about 10 s of notes)
+        float m_trimDb = 0.0f;      ///< the trim a new note of this sound gets now (home: 0), cast_level not included
+    };
+    /**
+     * @brief The cast's level measure for one sound (tests and tools).
+     * @param[in] sound  0 home, 1 .. 3 a guest
+     * @return its state; the defaults for a sound out of range
+     */
+    CastLevelS castLevel( int sound ) const
+    {
+        return sound >= 0 && sound <= CastGuests ? m_castLvl[sound] : CastLevelS{};
+    }
+    /** @brief A new home preset: the level measure starts again for every sound (message thread; castApply calls it). */
+    void castNewHome() { m_castHomeAsked.fetch_add( 1, std::memory_order_release ); }
     /**
      * @brief The two sounds of the piece that plays now (plan M2).
      * @param[out] a  the first conductor's (and the low register's) sound
@@ -2266,6 +2285,23 @@ private:
     float       m_castLevelDb = 0.0f;       ///< cast_level
     float m_noteVary = 0.0f;                     ///< note_vary (plan M6)
     float m_pieceForm = 0.0f;                    ///< piece_form (plan M4)
+    CastLevelS m_castLvl[CastGuests + 1];        ///< the level measure per sound (castLevel)
+    float m_castLvlSeconds[CastGuests + 1] = {};   ///< seconds of blocks with a holding note, per sound
+    std::atomic<unsigned> m_castHomeAsked{ 0 };  ///< bumped by castNewHome
+    unsigned m_castHomeTaken = 0;                ///< the last m_castHomeAsked the measure was reset for
+    /**
+     * @brief Resets one sound's level measure and sets its trim to the static estimate.
+     * @param[in] sound  0 .. CastGuests
+     */
+    void castLevelReset( int sound );
+    /**
+     * @brief One block of the level measure: each sound's power per holding note, then the guests' trims.
+     * @param[in] pw     per sound, the block's summed power of its holding notes, shape taken out
+     * @param[in] heard  per sound, the same as heard
+     * @param[in] count  per sound, how many holding notes
+     * @param[in] dt     the block's length in seconds
+     */
+    void castLevelStep( const double *pw, const double *heard, const int *count, float dt );
     int         m_castForce = -1;           ///< setCastForce: every conductor's note on this sound, -1 off
     BrainParams m_bp;                       ///< the first conductor's parameters this block
     /**

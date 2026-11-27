@@ -738,6 +738,7 @@ static int runOnce( int argc, char **argv )
     // auto: a journey's other steps, otherwise the map's neighbours (Cast.h); "Name;Name;Name" by hand; off (the
     // default, so every older command line renders as it did). With guests the note log says which sound a note took.
     std::string                     castMode = "off";
+    bool castLevels = false;   // --cast-levels: the cast's level measure per sound at the end
     bool                            tonal = false;
     double                          tonalSeconds = 14.0;
     std::string                     tapPath, tapDir;
@@ -838,6 +839,8 @@ static int runOnce( int argc, char **argv )
             noteLog = true;
         else if ( a == "--cast" )
             castMode = next();
+        else if ( a == "--cast-levels" )
+            castLevels = true;
         else if ( a == "--cast-solo" )   // every conductor's note on one sound: 1 .. 3 a guest alone inside home
             engine.setCastForce( std::atoi( next().c_str() ) );
         else if ( a == "--cast-survey" )
@@ -1980,6 +1983,13 @@ static int runOnce( int argc, char **argv )
     std::printf( "rendered %.1f s @ %d Hz: rms %.1f / %.1f dBFS, peak %.3f, non-finite %ld, voices at end %d\n",
                  seconds, sr, 20.0 * std::log10( rmsL + 1e-20 ), 20.0 * std::log10( rmsR + 1e-20 ), peak, nans,
                  live().activeVoices() );
+    if ( castLevels )
+        for ( int s = 0; s <= Engine::CastGuests; ++s )
+        {
+            const Engine::CastLevelS l = live().castLevel( s );
+            std::printf( "cast level %d: raw %.2f dB heard %.2f dB known %d trim %+.2f dB\n", s, l.m_rawDb, l.m_heardDb,
+                         l.m_known ? 1 : 0, l.m_trimDb );
+        }
     if ( loudness )
     {
         // The engine's own meter, which has seen every sample of the render rather than a window

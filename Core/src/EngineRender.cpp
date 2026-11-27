@@ -564,6 +564,8 @@ void Engine::renderChunk( float *L, float *R, int n )
         const float *fm = ( fbOn && m_fbFm > 0.0f ) ? fbm + p : nullptr;
         const float *couple = m_sympathy > 0.0f ? m_coupleBuf.data() + p : nullptr;
         const float  dry = clampv( m_np.m_dry, 0.0f, 1.0f );
+        double       castRaw[CastGuests + 1] = {}, castHeard[CastGuests + 1] = {};   // the cast's level measure
+        int          castCount[CastGuests + 1] = {};
         for ( auto &v : m_voices )
         {
             if ( !( v.isActive() || v.isStriking() ) ) continue;
@@ -602,6 +604,34 @@ void Engine::renderChunk( float *L, float *R, int n )
                         scr[p + i] += sR * foreCo;
                     }
             }
+            else if ( m_castLive && ( v.owner() == OWNER_BRAIN || v.owner() == OWNER_BRAIN2 ) )
+            {
+                // The cast levels itself (27.11.2026): while a guest is set, a conductor's voice is rendered apart, its
+                // power taken before any effect (castLevelStep), and then added where it always went.
+                float tnl[ControlBlock], tnr[ControlBlock], tfl[ControlBlock], tfr[ControlBlock];
+                std::memset( tnl, 0, sizeof( float ) * static_cast<size_t>( len ) );
+                std::memset( tnr, 0, sizeof( float ) * static_cast<size_t>( len ) );
+                std::memset( tfl, 0, sizeof( float ) * static_cast<size_t>( len ) );
+                std::memset( tfr, 0, sizeof( float ) * static_cast<size_t>( len ) );
+                const int s = clampv( v.sound(), 0, CastGuests );
+                v.render( tnl, tnr, tfl, tfr, len, s > 0 ? m_vpCast[s - 1] : m_vp, fm, couple );
+                double e = 0.0;
+                for ( int i = 0; i < len; ++i )
+                {
+                    nl[p + i] += tnl[i];
+                    nr[p + i] += tnr[i];
+                    fl[p + i] += tfl[i];
+                    fr[p + i] += tfr[i];
+                    e += static_cast<double>( tnl[i] * tnl[i] + tnr[i] * tnr[i] + tfl[i] * tfl[i] + tfr[i] * tfr[i] );
+                }
+                if ( v.holding() )
+                {
+                    const double heard = e / std::max( len, 1 ), g = v.shapeGain();
+                    castHeard[s] += heard;
+                    castRaw[s] += heard / std::max( g * g, 1.0e-12 );
+                    ++castCount[s];
+                }
+            }
             else
             {
                 v.render( nl + p, nr + p, fl + p, fr + p, len,
@@ -609,6 +639,7 @@ void Engine::renderChunk( float *L, float *R, int n )
                           couple );
             }
         }
+        if ( m_castLive ) castLevelStep( castRaw, castHeard, castCount, static_cast<float>( len / m_sr ) );
     }
     if ( m_asleep && !anyVoice )
     {   // sleeping: the whole effect chain is skipped, output stays silent

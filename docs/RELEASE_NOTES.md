@@ -2,6 +2,14 @@
 
 ## 2.6.0 (16.10.2026, not released)
 
+**The cast levels itself** (27.11.2026). While a guest is set, each sound's mean power per sounding note (past its
+attack, before any effect, the note's own shape taken out) is measured over about twenty seconds; once home and a guest
+have been heard for ten seconds each, the guest's new notes are trimmed towards home's at half a decibel a second, within
+15 dB either way (until then the estimate from the two presets' master gains and loudness). Plain power, not loudness.
+Over fifteen guests in five homes, three minutes each: 11 land on home's level per note, 4 stop at the 15 dB limit (1.2,
+1.6, 1.7 and 12.9 dB short). Before, a guest alone stood -6.9 .. +7.3 LU from home. The render tool prints the measure
+with `--cast-levels`.
+
 **The floor counts its own voices at their whole power** (27.11.2026). FloorMatch read its two voices through crossover
 meters that under-read a single tone inside a band, and so stood about 5 dB over its own aims; every preset's level moves.
 
