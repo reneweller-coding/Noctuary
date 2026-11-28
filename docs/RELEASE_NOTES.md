@@ -2,6 +2,13 @@
 
 ## 2.6.0 (16.10.2026, not released)
 
+**A journey's step keeps the chord in tune** (28.11.2026). At a step (any crossfade) the arriving preset took the
+leaving one's MIDI keys and played them in its own tuning and key: Far Relay's G major (G2 A2 D3 B3 D4 G4 A5) became
+G#1 G#2 C#3 A#3 C#4 F#4 G#5 in B flat minor, a chord nobody chose, and it stood for most of the step. Now only the
+common tones go over -- the notes the arriving preset plays within 15 cents of where they sounded -- and the conductor
+fills its own chord around them. Far Relay, eight minutes: a tritone between two of the conductors' notes 18 % of the
+time before, none after.
+
 **The body between 100 and 400 Hz** (27.11.2026, late). The conductor draws a voice into 100 .. 200 Hz (the
 centre or its fifth) and one into 200 .. 400 Hz where nothing sounds there yet; no factory preset plays fewer than four
 voices of the first conductor; the floor and the bass band stand 3 dB lower (the tonal balance had held them at the

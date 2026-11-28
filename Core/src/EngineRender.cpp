@@ -53,7 +53,55 @@ namespace ambient
  * The notes are started exactly as the conductor's own would be, so they carry this preset's
  * depth, its spatial placing and its envelopes -- the same chord, played by another instrument.
  */
-void Engine::adoptCluster( const int *notes, const float *vels, int count, bool second )
+void Engine::adoptCluster( const int *notes, const float *vels, int count, bool second, const double *hz )
+{
+    if ( hz != nullptr )
+    {   // only the common tones, decided at the first block, when this engine's tuning is read (takeAdoption)
+        const int w = second ? 1 : 0, n = clampv( count, 0, ClusterBrain::Slots );
+        for ( int i = 0; i < n; ++i )
+        {
+            m_adoptNote[w][i] = notes[i];
+            m_adoptVel[w][i] = vels[i];
+            m_adoptHz[w][i] = hz[i];
+        }
+        m_adoptCount[w] = n;
+        m_adoptWaits.store( true, std::memory_order_release );
+        return;
+    }
+    adoptNow( notes, vels, count, second );
+}
+
+void Engine::takeAdoption()
+{
+    if ( !m_adoptWaits.exchange( false, std::memory_order_acquire ) ) return;
+    // A crossfade's cluster (28.11.2026): only what sounds the same here. Keys started in this preset's own tuning
+    // and key had become a chord nobody chose -- in Far Relay a semitone between two of the conductors' notes three
+    // quarters of the time, against none in the same presets alone.
+    for ( int w = 0; w < 2; ++w )
+    {
+        int   keep[ClusterBrain::Slots];
+        float vel[ClusterBrain::Slots];
+        int   k = 0;
+        for ( int i = 0; i < m_adoptCount[w]; ++i )
+        {
+            const double here = frequencyOf( m_adoptNote[w][i] ), there = m_adoptHz[w][i];
+            if ( here > 0.0 && there > 0.0 && std::fabs( 1200.0 * std::log2( here / there ) ) <= 15.0 )
+            {
+                keep[k] = m_adoptNote[w][i];
+                vel[k++] = m_adoptVel[w][i];
+            }
+        }
+        const bool second = w == 1;
+        if ( k > 0 )
+            adoptNow( keep, vel, k, second );   // (it fills on where the cluster is thinner than asked)
+        else if ( m_adoptCount[w] > 0 &&
+                  getParam( second ? ParamIdE::BRAIN2_ON : ParamIdE::BRAIN_ON ) >= 0.5f )
+            ( second ? m_brain2 : m_brain ).requestFill();   // nothing in common: its own chord, filled
+        m_adoptCount[w] = 0;
+    }
+}
+
+void Engine::adoptNow( const int *notes, const float *vels, int count, bool second )
 {
     // The inherited notes are not new notes. They were sounding on the engine that is leaving and
     // they go on sounding here, so they arrive already grown: the Bloom open, and every source
@@ -284,6 +332,7 @@ void Engine::process( float *L, float *R, int n )
     stepModulation( static_cast<float>( n / m_sr ) );
     stepCast();   // a guest asked for takes its place where it is free (27.11.2026)
     readParams();
+    takeAdoption();         // a crossfade's common tones, now that the tuning is read (28.11.2026)
     publishCastPicture();   // the Cast page's picture (27.11.2026)
     // Transpose glides: an octave in two seconds, whichever way, and stops exactly on the ratio.
     if ( m_transposeCur != m_transposeTarget )

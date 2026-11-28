@@ -1667,8 +1667,10 @@ static int runOnce( int argc, char **argv )
             {
                 const bool second = which == 1;
                 const int  n = out.soundingCluster( cn, cv, second );
+                double     hz[ClusterBrain::Slots];   // only the common tones go over (28.11.2026)
+                for ( int i = 0; i < n; ++i ) hz[i] = out.frequencyOf( cn[i] );
                 if ( n > 0 )
-                    in.adoptCluster( cn, cv, n, second );
+                    in.adoptCluster( cn, cv, n, second, hz );
                 else if ( !second )
                     in.requestBrainFill();
             }

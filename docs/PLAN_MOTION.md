@@ -363,6 +363,17 @@ far). The banks' levels moved again (more voices): the re-measure, as before, on
 Also that evening, his remark "Die Presets muessen nicht gleichzeitig enden": the cast's B changes where a piece
 begins, A -- when it changes sides, one time in two -- 30 to 70 % through the piece, in all three.
 
+### M18 -- Dissonant journeys (28.11.2026; the user: "noch nie ein wirklich harmonisches Beispiel ... immer dissonant")
+
+Far Relay's journey, eight minutes, measured on the engine's own lists of what sounds at each onset: a semitone class
+(minor second, major seventh, minor ninth, any octave) 36 % of the time, a tritone 18 %; the same presets alone 0 / 0
+(Ion Span's Harmonic 8-16 tuning: tritones 45 %). The golden sample of 200 presets with this wider ear: median 0 / 0,
+6 presets over 50 %. The cause was the step: the arriving preset adopted the leaving one's MIDI keys and played them in
+its own tuning and key. Now only common tones go over (Engine::adoptCluster with the leaving pitches, decided at the
+first block in takeAdoption). After: semitone class 33 %, tritone 0 %. What is left is the frame's colour chords (a
+minor ninth chord: its minor third and its ninth a major seventh apart) -- the harmony paper's choice; a switch towards
+plain triads would be the user's.
+
 ### Not today
 
 - A bed of field recordings under the synths (Nacreous' field engine) -- the largest piece, and a matter of taste.

@@ -2112,8 +2112,10 @@ void NoctuaryProcessor::beginTransition( int index )
         {
             const bool second = which == 1;
             const int  n = live().soundingCluster( notes, vels, second );
+            double     hz[ambient::ClusterBrain::Slots];   // what they sound at here: only common tones go over
+            for ( int i = 0; i < n; ++i ) hz[i] = live().frequencyOf( notes[i] );
             if ( n > 0 )
-                in.adoptCluster( notes, vels, n, second );
+                in.adoptCluster( notes, vels, n, second, hz );
             else if ( !second )
                 in.requestBrainFill();
         }

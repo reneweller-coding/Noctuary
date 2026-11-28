@@ -1419,9 +1419,14 @@ public:
      * @param[in] vels    their velocities
      * @param[in] count   how many
      * @param[in] second  false for the first conductor, true for the background one
+     * @param[in] hz      the pitch each note sounds at in the engine that is leaving, or nullptr: then every note is
+     *                    taken as it is. With it (28.11.2026) only the common tones are: the notes this engine's
+     *                    tuning plays within 15 cents of that pitch, decided at this engine's first block (its tuning
+     *                    is read there); the rest is not taken, and the conductor fills its own chord instead.
      * @pre called on the message thread
      */
-    void adoptCluster( const int *notes, const float *vels, int count, bool second = false );
+    void adoptCluster( const int *notes, const float *vels, int count, bool second = false,
+                       const double *hz = nullptr );
     /**
      * @brief The key the conductor has found itself in, measured from what has been sounding and
      *        for how long.
@@ -2315,6 +2320,22 @@ private:
     /** @var int m_castA
      *  @brief the piece's first sound (plan M2): 0 home, 1 .. 3 a guest */
     int         m_castA = 0, m_castB = 1;   ///< m_castB: the piece's second sound
+    // A crossfade's cluster, waiting for this engine's first block to know its tuning (adoptCluster, 28.11.2026)
+    int               m_adoptNote[2][ClusterBrain::Slots] = {};    ///< per conductor: the notes handed over
+    float             m_adoptVel[2][ClusterBrain::Slots] = {};     ///< their velocities
+    double            m_adoptHz[2][ClusterBrain::Slots] = {};      ///< the pitch each sounded at in the engine leaving
+    int               m_adoptCount[2] = { 0, 0 };                  ///< how many
+    std::atomic<bool> m_adoptWaits{ false };                       ///< a cluster waits for the first block
+    /**
+     * @brief Takes a cluster over at once (the body of adoptCluster).
+     * @param[in] notes   the notes
+     * @param[in] vels    their velocities
+     * @param[in] count   how many
+     * @param[in] second  the background conductor's
+     */
+    void adoptNow( const int *notes, const float *vels, int count, bool second );
+    /** @brief At a block's start: the waiting cluster's common tones taken over (audio thread). */
+    void takeAdoption();
     std::atomic<int>   m_picHead{ 0 };       ///< castPicture(): A, B, the grade + 1 and the cast on, packed
     std::atomic<int>   m_picPiece{ 0 };      ///< castPicture(): the piece
     std::atomic<float> m_picPhase{ 0.0f };   ///< castPicture(): its phase
