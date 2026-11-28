@@ -576,7 +576,7 @@ const HelpEntry Help[] = {
       "Pitch bend range in semitones. With MPE every finger bends on its own channel; without it the wheel bends everything." },
     { "mpe",
       "MPE: channels 2 to 16 each carry one note with its own bend, pressure and slide, the way a Seaboard or Linnstrument plays. Off, pressure and the wheel apply to every sounding voice." },
-    { "brain_quantize", "Holds the conductor's decisions until the next note value of the clock: the notes land on the grid instead of wherever the dice fell. Free is how it has always worked." },
+    { "brain_quantize", "Holds the conductor's decisions until the next note value of the clock: the notes land on the grid instead of wherever the dice fell. A value over one bar holds until the next bar line too: on a grid of 8 or 16 bars the conductor had become a metronome, one decision every 21 or 43 seconds. Free is how it has always worked." },
     { "auto_mode",
       "Free is the conductor as it has always been: notes start and stop on their own timers, so the cluster breathes but never really moves. Chords keeps it full and exchanges one voice at a time -- the chord travels instead of churning. Everything else in this section only matters in Chords." },
     { "auto_rate",

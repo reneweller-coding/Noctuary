@@ -582,10 +582,17 @@ void Engine::renderChunk( float *L, float *R, int n )
             m_brain.listenTo( m_brain2On ? &m_brain2 : nullptr, freqOf );
             m_brain.hearAlso( m_jamHeard, m_jamHeardCount );   // the jam's leader, when heard (plan E3)
             m_brain.hearFading( m_fadeHeard, m_fadeHeardCount );   // a crossfade's leaving engine (27.11.2026)
-            if ( syncOn( m_brainQuant ) && m_running )
+            // Quantize puts the conductor on the clock's grid, at most on the next bar line (28.11.2026). It had been
+            // updated once per grid line, and on 8 or 16 bars it became a metronome: Starfield Bloom's onsets four times
+            // in a row 21.33 s apart, whatever its own clock (20 .. 100 s) said -- a pattern an ear learns at once. On
+            // the bar line the dice decide again and the notes still land on the beat. And a fill -- after a journey's
+            // step, or the top-up under four voices -- runs every block: after a step that carried no common tone the
+            // chord had come back one note per grid line.
+            if ( syncOn( m_brainQuant ) && m_running && !m_brain.filling() )
             {
                 m_quantAcc += dt;
-                const double b = syncBeats( m_brainQuant );
+                constexpr double OneBar = 4.0;   // SyncBeats' "1 bar"
+                const double     b = std::min( syncBeats( m_brainQuant ), OneBar );
                 const double now = std::floor( m_beat / b ), before = std::floor( m_lastBeat / b );
                 m_lastBeat = m_beat;
                 if ( now != before )
@@ -596,9 +603,9 @@ void Engine::renderChunk( float *L, float *R, int n )
             }
             else
             {
-                m_quantAcc = 0.0;
                 m_lastBeat = m_beat;
-                m_brain.update( dt, *bpNow, anchor, freqOf, emit );
+                m_brain.update( dt + m_quantAcc, *bpNow, anchor, freqOf, emit );
+                m_quantAcc = 0.0;
             }
             if ( m_brain2On )
             {

@@ -2018,7 +2018,23 @@ public:
     void requestFill()
     {
         m_filling = true;
+        m_topUp = false;
         m_timer = 0.0;
+    }
+    /**
+     * @brief The top-up (28.11.2026): under min(Density, MinVoices) sounding voices the conductor fills at
+     *        TopUpSeconds a note, not at its event rate. Density had been a ceiling only -- the number that sounds
+     *        settles at Hold over Event Rate, 2.8 voices in the median against a Density of 4 -- and after a journey's
+     *        step that carried no common tone the chord grew one note every twenty seconds and more. A pace an ear
+     *        follows note by note, not a block.
+     * @param[in] density  the density in force
+     */
+    void topUp( int density )
+    {
+        if ( m_filling || activeCount() >= std::min( density, MinVoices ) ) return;
+        m_filling = true;
+        m_topUp = true;
+        m_timer = std::min( m_timer, TopUpSeconds );
     }
     /**
      * @brief Whether the cluster is being filled at speed.
@@ -2414,6 +2430,7 @@ public:
         if ( m_timerMean > 0.0 && mean != m_timerMean ) m_timer *= mean / m_timerMean;
         m_timerMean = mean;
         advanceTimer( dt, p, mean );
+        topUp( clampv( static_cast<int>( std::lround( m_densityNow ) ), 1, Slots ) );   // (28.11.2026)
         if ( m_onsetHold )
         {
             m_timer = std::max( m_timer, 0.2 );
@@ -2822,6 +2839,7 @@ private:
         int sounding = activeCount();
         m_lastLean = leanOf( p );
         if ( m_filling && sounding >= density ) m_filling = false;
+        topUp( density );   // under min(Density, 4) voices: the next note within seconds (28.11.2026)
         advanceTimer( dt, p, tickSeconds( p ) );
         const bool asked = m_stepRequested;
         if ( m_onsetHold && !asked )
@@ -4919,7 +4937,7 @@ private:
         // 0.685 -> 0.694): with the chord always full, notes are only ever chosen at an
         // exchange, and that is where Even has least to decide. Left as it is until the two
         // can be had together.
-        if ( m_filling ) return 0.35;
+        if ( m_filling ) return m_topUp ? TopUpSeconds : 0.35;
         // The mean gap breathes. A constant mean is the one thing a Poisson clock cannot hide: the
         // density is then the same at minute three and at minute fifty, and the piece has no
         // shape. At 1 the mean swings between half and double over its period, which for the
@@ -5928,6 +5946,9 @@ private:
     double               m_timer = 1.0;           ///< seconds until the next decision, run down by advanceTimer()
     double               m_timerMean = 0.0;   ///< the rate the standing wait was drawn against, so it can be rescaled
     bool                 m_filling = false;   ///< fill the cluster at speed, then go back to the event rate
+    bool                 m_topUp = false;     ///< the fill is a top-up (topUp): at TopUpSeconds a note, not 0.35
+    static constexpr int    MinVoices = 4;        ///< the conductor tops up to min(Density, this) (28.11.2026)
+    static constexpr double TopUpSeconds = 4.0;   ///< a top-up's note to note
     int                  m_root = 48;         ///< the root the cluster is built around, MIDI
     bool m_wasOn = false;           ///< the conductor was on at the last tick, so a switch-off releases the voices once
     bool m_stepRequested = false;   ///< requestStep() has asked for an exchange that has not happened yet

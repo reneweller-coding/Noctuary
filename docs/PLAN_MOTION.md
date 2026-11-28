@@ -374,6 +374,30 @@ first block in takeAdoption). After: semitone class 33 %, tritone 0 %. What is l
 minor ninth chord: its minor third and its ninth a major seventh apart) -- the harmony paper's choice; a switch towards
 plain triads would be the user's.
 
+### M19 -- Thin after the step, and the 8-bar metronome (28.11.2026; the user: "deutlich duenner ... teils nur zwei
+Noten gleichzeitig", then: "Macht das Sinn, wenn sich alles nur innerhalb eines solcherart starren Rasters von 16 Takten
+aendert?")
+
+With only common tones going over (M18), a step that shared none began on an empty chord, and the conductor filled it
+at its event rate. Two things kept it thin. Density was a ceiling only: what sounds settles at Hold over Event Rate,
+2.8 voices in the median. And Quantize: 1616 of the library's presets (and 15 built-ins) put the conductor on a grid of
+4, 8 or 16 bars, and the engine updated it once per grid line -- a fill placed one note every 21 s (8 bars at 90 BPM),
+and the conductor itself became a metronome: Starfield Bloom's onsets four times in a row 21.33 s apart, whatever its
+own clock said.
+
+- The family conductor tops up (ClusterBrain::topUp): under min(Density, 4) sounding voices the next note comes within
+  four seconds, one at a time (all five copies).
+- A fill runs every block, Quantize or not; and Quantize holds a decision at most to the next bar line (2.67 s at
+  90 BPM): the notes stay on the beat, the dice decide when. The packs' and built-ins' 2 .. 16 bars became "1 bar",
+  the generator draws 1 bar or 1/2.
+
+Far Relay, the same eight minutes: two or fewer conductor notes 18 % of the time before, 1 % after; 4.7 notes on
+average before, 7.1 after; the lowest 100 Hz on average before, 72 Hz after. The golden sample's 200 presets with the
+wider ear (both conductors, any octave): semitone class median 0 -> 2 %, quartiles 0 .. 6 -> 0 .. 13 %, still 6 over
+half; tritone quartiles 0 .. 1 -> 0 .. 4 %; music_audit's own/cross rubs 0.2 / 0.8 -> 0.2 / 0.9 %. More notes, more
+pairs a major seventh or ninth apart; the close rubs stayed where they were. The soundcheck's three built-ins play
+1.8 .. 4 LU louder with the voices that now sound (re-recorded) -- the banks' levels move with it (re-measure: below).
+
 ### Not today
 
 - A bed of field recordings under the synths (Nacreous' field engine) -- the largest piece, and a matter of taste.

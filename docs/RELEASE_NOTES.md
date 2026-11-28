@@ -2,6 +2,13 @@
 
 ## 2.6.0 (16.10.2026, not released)
 
+**Four voices, and no 8-bar metronome** (28.11.2026). The conductor tops up: under min(Density, 4) sounding voices the
+next note comes within four seconds, one at a time -- after a journey's step that kept no common tone the chord had
+come back one note per event, and two notes stood alone for long stretches. Quantize holds the conductor at most to the
+next bar line: on 8 or 16 bars it had decided once per grid line, onsets 21.33 s apart four times in a row, a pattern
+the ear learns at once. The factory presets' 2 .. 16 bars are "1 bar" now (1631). Far Relay, eight minutes: two or
+fewer conductor notes 18 % of the time before, 1 % after.
+
 **A journey's step keeps the chord in tune** (28.11.2026). At a step (any crossfade) the arriving preset took the
 leaving one's MIDI keys and played them in its own tuning and key: Far Relay's G major (G2 A2 D3 B3 D4 G4 A5) became
 G#1 G#2 C#3 A#3 C#4 F#4 G#5 in B flat minor, a chord nobody chose, and it stood for most of the step. Now only the

@@ -641,7 +641,9 @@ def open_up(p, mod, extra, rng):
             if extra.random() < 0.5:
                 p["brain_harmonic"] = round(u(extra, 0.2, 0.8), 3)
         if want("quantize"):
-            p["brain_quantize"] = extra.choice(["8 bars", "4 bars", "2 bars", "1 bar", "1/2"])
+            # At most a bar (28.11.2026): the engine holds a decision no longer than to the next bar line, a longer
+            # grid had made the conductor a metronome.
+            p["brain_quantize"] = extra.choice(["1 bar", "1 bar", "1/2"])
         # Spacing keeps the voices out of each other's critical bands; NEGATIVE seeks that crowding
         # instead, which is what a cluster is -- the seconds that sit next to each other in a
         # Rich-style voicing and beat against each other on purpose. Only a style that asks for
