@@ -2035,10 +2035,11 @@ private:
         void paint( juce::Graphics & ) override;
         /** @brief Writes the sounding notes into the newest column, widens the range, advances the head. */
         void timerCallback() override;
-        NoctuaryProcessor                 &m_proc;       ///< the processor
-        static constexpr int               Cols = 240;   ///< 16 s at 15 Hz
-        std::vector<std::array<bool, 128>> m_hist =
-            std::vector<std::array<bool, 128>>( Cols );   ///< the ring of columns: which notes sounded at each tick
+        NoctuaryProcessor &m_proc;       ///< the processor
+        static constexpr int Cols = 240;   ///< 16 s at 15 Hz
+        /// the ring of columns: per note at each tick 0 silent, 1 sounding (home's sound), 2 .. 4 a guest's (28.11.2026)
+        std::vector<std::array<std::uint8_t, 128>> m_hist = std::vector<std::array<std::uint8_t, 128>>( Cols );
+        int m_who = 0;   ///< 0 every note; 2 the second conductor's alone (Brain 2's roll, 28.11.2026)
         int m_head = 0;                                   ///< the column written next
         int m_lo = 36,                                    ///< the bottom of the note range in view
             m_hi = 84;                                    ///< the note range in view, widened as notes arrive

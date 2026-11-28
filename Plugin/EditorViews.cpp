@@ -35,18 +35,28 @@ using namespace ambient;
 void NoctuaryEditor::BrainView::timerCallback()
 {
     if ( !isShowing() ) return;
-    bool now[128] = {};
-    m_proc.engine().soundingNotes( now );
+    // Every sounding note (the roll of the first conductor's pages), or the second conductor's alone (Brain 2's roll:
+    // until 28.11.2026 every roll showed every note, and Brain 2's looked like the first one's); a conductor's note in
+    // the colour of the sound it plays -- home, or the cast's guest 1, 2, 3 (the Cast page names them).
     auto &col = m_hist[static_cast<size_t>( m_head )];
-    for ( int n = 0; n < 128; ++n )
+    col.fill( 0 );
+    if ( m_who == 0 )
     {
-        col[static_cast<size_t>( n )] = now[n];
-        if ( now[n] )
+        bool now[128] = {};
+        m_proc.engine().soundingNotes( now );
+        for ( int n = 0; n < 128; ++n )
+            if ( now[n] ) col[static_cast<size_t>( n )] = 1;
+    }
+    const ambient::Engine::CastPicture pic = m_proc.engine().castPicture();
+    for ( int i = 0; i < pic.m_count; ++i )
+        if ( ( m_who == 0 || pic.m_source[i] == m_who ) && pic.m_note[i] >= 0 && pic.m_note[i] < 128 )
+            col[static_cast<size_t>( pic.m_note[i] )] = static_cast<std::uint8_t>( 1 + juce::jlimit( 0, 3, pic.m_sound[i] ) );
+    for ( int n = 0; n < 128; ++n )
+        if ( col[static_cast<size_t>( n )] != 0 )
         {
             m_lo = juce::jmin( m_lo, n - 2 );
             m_hi = juce::jmax( m_hi, n + 2 );
         }
-    }
     m_head = ( m_head + 1 ) % Cols;
     repaint();
 }
@@ -58,7 +68,22 @@ void NoctuaryEditor::BrainView::paint( juce::Graphics &g )
     g.fillRoundedRectangle( r, 5.0f );
     g.setColour( ui::CondCol.withAlpha( 0.85f ) );
     g.setFont( ui::title( 10.0f ) );
-    g.drawText( "NOTES", r.reduced( 8.0f, 4.0f ), juce::Justification::topLeft );
+    g.drawText( m_who == 2 ? "BRAIN 2" : "NOTES", r.reduced( 8.0f, 4.0f ), juce::Justification::topLeft );
+    static const juce::Colour Sound[5] = { ui::CondCol, ui::CondCol, ui::VoiceCol, ui::ForeCol, ui::BackCol };
+    {   // the colours' key: home and the three guests (who they are: the Cast page)
+        g.setFont( ui::body( 9.5f ) );
+        float       kx = r.getX() + 70.0f;
+        const float ky = r.getY() + 4.0f;
+        static const char *const Key[4] = { "home", "guest 1", "guest 2", "guest 3" };
+        for ( int k = 0; k < 4; ++k )
+        {
+            g.setColour( Sound[k + 1] );
+            g.fillRect( kx, ky + 4.0f, 8.0f, 5.0f );
+            g.setColour( ui::Dim );
+            g.drawText( Key[k], juce::roundToInt( kx + 11.0f ), juce::roundToInt( ky ), 44, 12, juce::Justification::left );
+            kx += 56.0f;
+        }
+    }
     const auto  plot = r.reduced( 8.0f ).withTrimmedTop( 16.0f );
     const int   span = juce::jmax( 12, m_hi - m_lo );
     const float rowH = plot.getHeight() / static_cast<float>( span );
@@ -76,10 +101,12 @@ void NoctuaryEditor::BrainView::paint( juce::Graphics &g )
         const auto &col = m_hist[static_cast<size_t>( ( m_head + k ) % Cols )];
         const float x = plot.getX() + k * colW;
         const float age = static_cast<float>( k ) / static_cast<float>( Cols );
-        g.setColour( ui::CondCol.withAlpha( 0.25f + 0.7f * age ) );
         for ( int n = juce::jmax( 0, m_lo ); n < juce::jmin( 128, m_lo + span ); ++n )
-            if ( col[static_cast<size_t>( n )] )
+            if ( const int s = col[static_cast<size_t>( n )]; s != 0 )
+            {
+                g.setColour( Sound[juce::jlimit( 1, 4, s )].withAlpha( 0.25f + 0.7f * age ) );
                 g.fillRect( x, plot.getBottom() - ( n - m_lo + 1 ) * rowH + rowH * 0.15f, colW + 0.6f, rowH * 0.7f );
+            }
     }
     g.setColour( ui::Dim );
     g.setFont( ui::body( 9.5f ) );
@@ -101,7 +128,7 @@ void NoctuaryEditor::BrainView::paint( juce::Graphics &g )
     }
     // The deja-vu ring, when it is in use: the loop's places as note names, the place the ring
     // stands on lit. A figure that is coming back can be read off before it is heard.
-    if ( rawParam( m_proc, "brain_dejavu" ) > 0.0f )
+    if ( m_who == 0 && rawParam( m_proc, "brain_dejavu" ) > 0.0f )   // (the first conductor's ring)
     {
         const int   len = juce::jlimit( 1, 16, static_cast<int>( std::lround( rawParam( m_proc, "brain_loop" ) ) ) );
         const int   pos = m_proc.engine().brainRingPos();
@@ -125,7 +152,7 @@ void NoctuaryEditor::BrainView::paint( juce::Graphics &g )
     }
     // The homeostat's needle, when it is steering: where the lean stands between "more
     // predictable" and "more surprising" than the aim.
-    if ( rawParam( m_proc, "brain_homeostat" ) > 0.0f )
+    if ( m_who == 0 && rawParam( m_proc, "brain_homeostat" ) > 0.0f )   // (the first conductor's)
     {
         const float lean = juce::jlimit( -1.0f, 1.0f, m_proc.engine().brainLean() );
         const float w = 90.0f, x0 = plot.getRight() - w - 52.0f,

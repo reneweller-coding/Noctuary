@@ -498,6 +498,7 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
     m_source4View = std::make_unique<SourceView>( m_proc, 4 );
     m_brainView = std::make_unique<BrainView>( m_proc );
     m_brainView2 = std::make_unique<BrainView>( m_proc );
+    m_brainView2->m_who = 2;   // Brain 2's roll: its notes alone (28.11.2026)
     m_brainView3 = std::make_unique<BrainView>( m_proc );
     m_stageView = std::make_unique<StageView>( m_proc );
     m_cosmosView = std::make_unique<CosmosView>( m_proc );
