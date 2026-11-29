@@ -50,10 +50,12 @@ constexpr int MaxModRoutes = 32;   ///< rows a ModMatrix holds at most
  * @brief The waveforms an LFO can run, read at a phase in 0..1 and returning -1..1 (Lfo::shapeAt()).
  *
  * Sine; Triangle (0 at phase 0, 1 at a quarter, -1 at three quarters); RampUp from -1 to 1;
- * RampDown from 1 to -1; Square with its edges ramped over 7 percent of the cycle, because a
- * modulator here may not step; Random, a smoothstep from one random value to the next, one pair
- * a cycle; StepRandom, four random holds a cycle, each reached over a short ramp; Table, a frame
- * of the user wavetable resynthesised from its spectrum. Count is the size of the choice.
+ * RampDown from 1 to -1, both with their way back ramped over 7 percent of the cycle around the
+ * wrap (29.11.2026); Square with its edges ramped the same, because a modulator here may not step;
+ * Random, a smoothstep from one random value to the next, one pair a cycle; StepRandom, four
+ * random holds a cycle, each reached over a short ramp -- both moving on where the shape wraps,
+ * Phase included; Table, a frame of the user wavetable resynthesised from its spectrum. Count is
+ * the size of the choice.
  */
 enum class LfoShapeE : int
 {

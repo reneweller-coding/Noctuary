@@ -3916,23 +3916,25 @@ void testModulation()
         sp.m_shape = LfoShapeE::TRIANGLE;
         CHECK( std::fabs( Lfo::shapeAt( sp, 0.25f, nullptr ) - 1.0f ) < 1e-5f, "triangle peaks at a quarter" );
         CHECK( std::fabs( Lfo::shapeAt( sp, 0.75f, nullptr ) + 1.0f ) < 1e-5f, "triangle troughs at three quarters" );
-        sp.m_shape = LfoShapeE::RAMP_UP;
-        CHECK( Lfo::shapeAt( sp, 0.0f, nullptr ) < -0.99f && Lfo::shapeAt( sp, 0.999f, nullptr ) > 0.99f,
-               "ramp up runs -1 to 1" );
+        sp.m_shape = LfoShapeE::RAMP_UP;   // its way back ramped around the wrap (29.11.2026)
+        CHECK( Lfo::shapeAt( sp, 0.035f, nullptr ) < -0.99f && Lfo::shapeAt( sp, 0.965f, nullptr ) > 0.99f &&
+                   std::fabs( Lfo::shapeAt( sp, 0.0f, nullptr ) ) < 1e-5f,
+               "ramp up runs -1 to 1 and falls back through 0 at the wrap" );
         sp.m_shape = LfoShapeE::RAMP_DOWN;
-        CHECK( Lfo::shapeAt( sp, 0.0f, nullptr ) > 0.99f && Lfo::shapeAt( sp, 0.999f, nullptr ) < -0.99f,
+        CHECK( Lfo::shapeAt( sp, 0.035f, nullptr ) > 0.99f && Lfo::shapeAt( sp, 0.965f, nullptr ) < -0.99f,
                "ramp down runs 1 to -1" );
     }
     {   // Continuity: the standing rule of this instrument is that no modulator may step. At the
-        // control block's rate, every shape has to move smoothly even at a fast setting.
+        // control block's rate, every shape has to move smoothly even at a fast setting -- the ramps too since
+        // 29.11.2026 (their wrap had clicked), and at a Phase other than 0 (Random had stepped twice a cycle there).
         const float dt = 64.0f / 48000.0f;
-        for ( int sh = 0; sh < NumLfoShapes; ++sh )
+        for ( int run = 0; run < 2 * NumLfoShapes; ++run )
         {
-            if ( sh == static_cast<int>( LfoShapeE::RAMP_UP ) || sh == static_cast<int>( LfoShapeE::RAMP_DOWN ) )
-                continue;   // a ramp's wrap is its shape
-            LfoSpec sp;
+            const int sh = run % NumLfoShapes;
+            LfoSpec   sp;
             sp.m_shape = static_cast<LfoShapeE>( sh );
             sp.m_rateHz = 4.0f;
+            sp.m_phase = run < NumLfoShapes ? 0.0f : 0.95f;
             Lfo l;
             l.reset( 7, 0.0f );
             float prev = l.step( dt, sp, nullptr ), worst = 0.0f;
@@ -4526,6 +4528,26 @@ void testModulation()
         CHECK( l.loopFrom() == 0 && l.loopTo() == 2, "loop read" );
         CHECK( std::fabs( l.at( 1.0f, EnvModeE::LOOP, true ) - l.at( 3.0f, EnvModeE::LOOP, true ) ) < 1e-4f,
                "the loop repeats its segment" );
+        ModEnv o;   // a loop whose end and start differ does not step at its turn (29.11.2026)
+        CHECK( o.parse( "0:0/2:1!l0-1" ), "envelope with an open loop" );
+        float jump = 0.0f, last = o.at( 0.0f, EnvModeE::LOOP, true ), lastWhole = 0.0f;
+        for ( int i = 1; i <= 1000; ++i )
+        {
+            const float v = o.at( 0.01f * static_cast<float>( i ), EnvModeE::LOOP, true );
+            jump = std::max( jump, std::fabs( v - last ) );
+            last = v;
+        }
+        ModEnv w;
+        CHECK( w.parse( "0:0/2:1" ), "envelope looped whole" );
+        last = w.at( 0.0f, EnvModeE::LOOP, true );
+        for ( int i = 1; i <= 1000; ++i )
+        {
+            const float v = w.at( 0.01f * static_cast<float>( i ), EnvModeE::LOOP, true );
+            lastWhole = std::max( lastWhole, std::fabs( v - last ) );
+            last = v;
+        }
+        CHECK( jump < 0.2f && lastWhole < 0.2f, "a loop's turn glides back to its start" );
+        CHECK( std::fabs( o.at( 2.0f + 0.05f, EnvModeE::LOOP, true ) - 0.5f ) < 1e-3f, "half way back at half its way" );
     }
 
     // --- matrix ---------------------------------------------------------------------------

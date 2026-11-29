@@ -2,6 +2,14 @@
 
 ## 2.6.0 (16.10.2026, not released)
 
+**Modulators that no longer click** (29.11.2026). Ramp Up and Ramp Down jumped by their whole range at every turn of
+the cycle -- Catacomb Vault's Ramp on Air every 50.4 s, at a control block's edge; their way back now takes 7 % of the
+cycle around the turn, as the square's edges always did. Random and Steps stepped twice a cycle at any Phase but 0
+(their next values were drawn where the LFO's own phase turned, not where the shape does). And a looping modulation
+envelope whose end and start differ jumped at every turn (Deep Earth Night's Nadir Pressure, on Far Rotate); the
+way back now takes 5 % of the loop. Deep Earth, Far Relay and Deep Earth Night, seven minutes each: no click left
+that a finder at a tenth of the old threshold sees (before: four).
+
 **No infrasound, and the sub as it is heard** (29.11.2026). Subsonic is a real 24 dB/oct high-pass now (a
 fourth-order Butterworth), at 25 Hz by default and in every factory preset: the old one took 5 dB at 14 Hz, and the
 Foundation two octaves under a low root put 14 .. 21 Hz tones into the output, about 10 dB over what real masters keep

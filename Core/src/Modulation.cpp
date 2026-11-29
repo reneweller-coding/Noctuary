@@ -84,6 +84,25 @@ inline float smoothstep( float t )
  * @param[in] p  phase in 0 .. 1, already wrapped
  * @return -1 .. 1, high in the first half of the cycle
  */
+inline float softSquare( float p );
+
+/**
+ * @brief The rising ramp, its drop back ramped over 7 percent of the cycle centred on the wrap (29.11.2026).
+ *
+ * A plain ramp jumps by its whole range once a cycle: Catacomb Vault's lfo5 (Ramp Up at 0.0198 Hz on Air) clicked every
+ * 50.4 s, at a control block's edge. Now it rises from -1 at 3.5 percent to 1 at 96.5 percent and falls through 0 at
+ * the wrap, as the square's edges do.
+ * @param[in] p  phase in 0 .. 1, already wrapped
+ * @return -1 .. 1
+ */
+inline float softRamp( float p )
+{
+    const float w = 0.035f;
+    if ( p >= 1.0f - w ) return 1.0f - 2.0f * smoothstep( ( p - ( 1.0f - w ) ) / ( 2.0f * w ) );
+    if ( p < w ) return 1.0f - 2.0f * smoothstep( ( p + w ) / ( 2.0f * w ) );
+    return -1.0f + 2.0f * ( p - w ) / ( 1.0f - 2.0f * w );
+}
+
 inline float softSquare( float p )
 {
     const float w = 0.035f;
@@ -146,8 +165,8 @@ float Lfo::shapeAt( const LfoSpec &spec, float phase01, const Wavetable *table, 
     {
     case LfoShapeE::SINE: return std::sin( TwoPi * p );
     case LfoShapeE::TRIANGLE: return p < 0.25f ? 4.0f * p : ( p < 0.75f ? 2.0f - 4.0f * p : 4.0f * p - 4.0f );
-    case LfoShapeE::RAMP_UP: return 2.0f * p - 1.0f;
-    case LfoShapeE::RAMP_DOWN: return 1.0f - 2.0f * p;
+    case LfoShapeE::RAMP_UP: return softRamp( p );
+    case LfoShapeE::RAMP_DOWN: return -softRamp( p );
     case LfoShapeE::SQUARE: return softSquare( p );
     case LfoShapeE::RANDOM:
     {   // smoothstep between two random values, one pair per cycle
@@ -171,17 +190,20 @@ float Lfo::shapeAt( const LfoSpec &spec, float phase01, const Wavetable *table, 
 float Lfo::step( float dt, const LfoSpec &spec, const Wavetable *table )
 {
     const double inc = static_cast<double>( spec.m_rateHz ) * static_cast<double>( dt );
-    const double before = m_phase;
+    // The random material moves on where the SHAPE wraps -- the phase plus Phase, which is where it is read -- not
+    // where this phase does (29.11.2026). With a Phase of 0.95 Random had stepped twice a cycle: to the next pair at
+    // this phase's wrap, back at the shape's.
+    const double off = static_cast<double>( wrap01( spec.m_phase ) );
+    const double before = m_phase + off;
     m_phase += inc;
-    if ( m_phase >= 1.0 )
+    if ( std::floor( m_phase + off ) != std::floor( before ) )
     {
-        m_phase -= std::floor( m_phase );
         m_prev = m_next;
         m_next = m_rng.bipolar();
         m_steps[0] = m_steps[4];   // the last hold carries over, so the wrap is not a step
         for ( int i = 1; i < 5; ++i ) m_steps[i] = m_rng.bipolar();
     }
-    (void)before;
+    if ( m_phase >= 1.0 ) m_phase -= std::floor( m_phase );
     // A phase just under one rounds to exactly 1.0f on the cast to float, and wrapping that gives
     // zero -- the shape then jumps back to its start one control block before the cycle ends.
     // Measured on Random: a step of 1.994 out of a range of 2.
@@ -225,6 +247,36 @@ float shape( float t, float curve )
 }
 }   // namespace
 
+namespace
+{
+constexpr float LoopClose = 0.05f;   ///< a loop's way back from its end to its start, a share of its length (29.11.2026)
+
+/**
+ * @brief Where a loop stands past its end: on its way back, or in its next turn (29.11.2026).
+ *
+ * The loop runs a .. b; where the values there differ it closes over LoopClose of its length with a smoothstep from
+ * the end's value to the start's, so a turn does not step. A loop that is seamless already keeps its period.
+ * @param[in]  t      the time, past b
+ * @param[in]  a      the loop's start
+ * @param[in]  b      its end
+ * @param[in]  va     the value at its start
+ * @param[in]  vb     the value at its end
+ * @param[out] value  the value on the way back, when the result is negative
+ * @return the time within the loop, or -1 while on the way back (then @p value holds the value)
+ */
+float loopTime( float t, float a, float b, float va, float vb, float &value )
+{
+    const float len = b - a, close = std::fabs( vb - va ) > 1.0e-4f ? LoopClose * len : 0.0f;
+    const float r = std::fmod( t - b, len + close );
+    if ( r < close )
+    {
+        value = vb + ( va - vb ) * smoothstep( r / close );
+        return -1.0f;
+    }
+    return a + ( r - close );
+}
+}   // namespace
+
 float ModEnv::at( float seconds, EnvModeE mode, bool held ) const
 {
     if ( m_count <= 0 ) return 0.0f;
@@ -236,11 +288,18 @@ float ModEnv::at( float seconds, EnvModeE mode, bool held ) const
     if ( looping && m_loopFrom >= 0 && m_loopTo > m_loopFrom && m_loopTo < m_count )
     {
         const float a = m_points[m_loopFrom].m_time, b = m_points[m_loopTo].m_time;
-        if ( b > a && t > b ) t = a + std::fmod( t - a, b - a );
+        float       v = 0.0f;
+        if ( b > a && t > b )
+        {
+            t = loopTime( t, a, b, m_points[m_loopFrom].m_value, m_points[m_loopTo].m_value, v );
+            if ( t < 0.0f ) return v;
+        }
     }
     else if ( mode == EnvModeE::LOOP && end > 0.0f && t > end )
     {
-        t = std::fmod( t, end );
+        float v = 0.0f;
+        t = loopTime( t, 0.0f, end, at( 0.0f, EnvModeE::ONE_SHOT, true ), m_points[m_count - 1].m_value, v );
+        if ( t < 0.0f ) return v;
     }
     else if ( mode == EnvModeE::SUSTAIN_LOOP && held && m_sustain >= 0 && m_sustain < m_count )
     {
@@ -270,11 +329,18 @@ float ModEnv::readTime( float seconds, EnvModeE mode, bool held ) const
     if ( looping && m_loopFrom >= 0 && m_loopTo > m_loopFrom && m_loopTo < m_count )
     {
         const float a = m_points[m_loopFrom].m_time, b = m_points[m_loopTo].m_time;
-        if ( b > a && t > b ) t = a + std::fmod( t - a, b - a );
+        float       v = 0.0f;
+        if ( b > a && t > b )
+        {
+            t = loopTime( t, a, b, m_points[m_loopFrom].m_value, m_points[m_loopTo].m_value, v );
+            if ( t < 0.0f ) return b;   // on the way back the dot rests at the loop's end
+        }
     }
     else if ( mode == EnvModeE::LOOP && end > 0.0f && t > end )
     {
-        t = std::fmod( t, end );
+        float v = 0.0f;
+        t = loopTime( t, 0.0f, end, at( 0.0f, EnvModeE::ONE_SHOT, true ), m_points[m_count - 1].m_value, v );
+        if ( t < 0.0f ) return end;
     }
     else if ( mode == EnvModeE::SUSTAIN_LOOP && held && m_sustain >= 0 && m_sustain < m_count )
     {
