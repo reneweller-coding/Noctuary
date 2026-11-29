@@ -2411,7 +2411,11 @@ public:
         for ( auto &s : m_slots )
         {
             if ( s.m_note < 0 ) continue;
-            s.m_remaining -= dt;
+            // While the foreground speaks (holdOnsets) the background stands still under it, its holds as well as its
+            // onsets (29.11.2026): at Rich's pace -- holds of 6 .. 10 s -- a near Phrase of fifteen seconds and the ten
+            // after it had let every voice go, and the soloist played into silence (Zodiacal's audit: 11 times the
+            // silence). Chords mode exchanges only on its clock, which the hold stops already.
+            if ( !m_onsetHold ) s.m_remaining -= dt;
             s.m_age += dt;
             if ( s.m_remaining > 0.0 ) continue;
             // Two guards on letting go. Overlap keeps a voice sounding until the one that replaces
@@ -3133,8 +3137,8 @@ private:
             m_extraHeard = -1;
             m_slots[moving].m_note = leaving;
         }
-        // And when the whole range found nothing (29.11.2026): the rests and the constellation memory waived, then the
-        // frame's chord a leaning above 200 Hz -- the chord had stood for minutes under the frame (see m_relax).
+        // And when the whole range found nothing (29.11.2026): the constellation memory waived (never the rests), then
+        // the frame's chord a leaning above 200 Hz -- the chord had stood for minutes under the frame (see m_relax).
         // Every voice that may go is tried, the chosen one first: the top voice of a narrow register can have no
         // successor where another has (Crimson Giant's G4, 73 times in two minutes).
         // At the last step the register opens an octave upward: a chord full in a narrow register (Crimson Giant:
@@ -4228,8 +4232,10 @@ private:
             // What Free mode asks of every candidate, asked here too: a pitch is resting after its
             // release (R7.4), a constellation was heard lately (R6.6), and the register and interval
             // rules as one weight -- a veto ends the candidate.
-            if ( m_relax < 1 && resting( c, p, freqOf ) ) continue;              // (m_relax: an exchange that
-            if ( m_relax < 1 && constellationHeard( c, p, freqOf ) ) continue;   //  found nothing, 29.11.2026)
+            // The rest holds even where an exchange relaxes (29.11.2026, afternoon): waived, the pitch just let go came
+            // straight back -- Empyrean's audit 79 % of the onsets a restrike within 30 s, Zodiacal's selftest red.
+            if ( resting( c, p, freqOf ) ) continue;
+            if ( m_relax < 1 && constellationHeard( c, p, freqOf ) ) continue;   // (m_relax: found nothing, 29.11.2026)
             const float rule = ruleWeight( c, low, high, rootSounding, p, freqOf );
             if ( rule <= 0.0f ) continue;
             const double fc = freqOf( c );
@@ -6044,9 +6050,9 @@ private:
     double               m_timer = 1.0;           ///< seconds until the next decision, run down by advanceTimer()
     double               m_timerMean = 0.0;   ///< the rate the standing wait was drawn against, so it can be rescaled
     bool                 m_filling = false;   ///< fill the cluster at speed, then go back to the event rate
-    /// A Chords exchange that found nothing tries again relaxed (29.11.2026): 1 waives the rests and the constellation
-    /// memory, 2 also makes the frame's chord a leaning above 200 Hz (and its last step opens the register an octave
-    /// upward). 0 everywhere else.
+    /// A Chords exchange that found nothing tries again relaxed (29.11.2026): 1 waives the constellation memory (the
+    /// rests stay), 2 also makes the frame's chord a leaning above 200 Hz (and its last step opens the register an
+    /// octave upward). 0 everywhere else.
     int                  m_relax = 0;
     bool                 m_topUp = false;     ///< the fill is a top-up (topUp): at TopUpSeconds a note, not 0.35
     static constexpr int    MinVoices = 4;        ///< the conductor tops up to min(Density, this) (28.11.2026)

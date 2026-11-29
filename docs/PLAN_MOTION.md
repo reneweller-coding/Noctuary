@@ -528,10 +528,21 @@ the chosen one first. The bass under 200 Hz stays the frame's. Empyrean, conduct
 Crimson Giant 4 -> 115, Coiling Fern 4 -> 115, Ghost Lawn 6 -> 118; of 41 sampled presets 2 still barely move (low,
 narrow registers with the second conductor one or two octaves under -- the frame leaves them almost nothing).
 
+### M28 -- The rests stay, and the background stands still under the foreground (29.11.2026, afternoon)
+
+Found by the music audits after Empyrean got Noctuary's near layer and Zodiacal's bank its near events. (1) M27's first
+relaxation waived the rests: Empyrean's audit counted 79 % of the onsets as a pitch struck again within 30 s of its
+release, and Zodiacal's selftest "a pitch let go rests" failed (79 of 1037). The rests now hold at every relaxation --
+the constellation memory, the frame's leaning and the wider register remain. (2) Hold Brain stopped the conductor's
+onsets while a near Note or Phrase spoke, but its holds ran on: at M22's pace (holds of 6 .. 10 s) a phrase of fifteen
+seconds and the ten after it let every voice of a Free-mode conductor go, and the soloist played into silence --
+Zodiacal's audit 24,315 s of silence where the golden had 2,176. Now its holds wait too (Chords mode exchanges only on
+its clock, which the hold stops already): 634 s. Zodiacal's harmony then moves 14.7 times a minute, in Rich's 7 .. 15.
+
 ### Not today
 
 - A bed of field recordings under the synths (Nacreous' field engine) -- the largest piece, and a matter of taste.
-- Near events in Empyrean's bank (none has them; after listening).
+- (Near events in Empyrean: Noctuary's near layer since 29.11.2026, Auto in 96 % of the bank; its recordings next.)
 - The banks: every level moves again -> re-measure (Noctuary ~8 h CPU, Zodiacal ~5 h and Empyrean ~11 h GPU), only
   on the user's word.
 

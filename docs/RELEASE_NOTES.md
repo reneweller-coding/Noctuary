@@ -2,6 +2,11 @@
 
 ## 2.6.0 (16.10.2026, not released)
 
+**The background stands still under the foreground, and a let-go pitch rests** (29.11.2026, afternoon). While a near
+Note or Phrase speaks (Hold Brain) the conductor now neither begins nor lets go a note: at the quicker pace every voice
+of a Free-mode conductor had gone before a phrase was over. And where an exchange finds nothing and relaxes, the pitch
+just let go keeps its rest (it had come straight back).
+
 **Fewer mids** (29.11.2026). After the tonal balance a bell takes 6 dB at 775 Hz -- the version the user chose by ear
 in a listening test. By ear the mids had carried 52 .. 61 % of the loudness against Robert Rich's 44 %; now 47 .. 53 %.
 

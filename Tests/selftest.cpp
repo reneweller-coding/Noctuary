@@ -11328,7 +11328,9 @@ static void testNearLayer()
         CHECK( nearSpans.size() >= 10, "the near notes come" );
         CHECK( onsInside == 0, "the conductor begins nothing while a near note speaks" );
         CHECK( brainOns.size() > 60, "and still plays between them" );
-        CHECK( offsInside > 0, "while its releases go on happening under the soloist" );
+        // and lets none go (M28, 29.11.2026): the background stands still under the soloist -- at Rich's pace its
+        // releases had gone on, 34 inside 39 near notes of six seconds, and the chord thinned under every one
+        CHECK( offsInside == 0, "and lets none of its notes go while a near note speaks" );
     }
     // ---- inside the engine: the events sound on the near source, near
     {
