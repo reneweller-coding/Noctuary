@@ -20,7 +20,7 @@ What the guide asks for and what each window does -- the values are the guide's 
     presence         the near plane full and bright: at least 1 dB of the 3.2 kHz bell.
     pad_low_cut      the drone's fundament high-passed at 70 to 90 Hz, so the sub owns its register.
     bass_mono        no side under 100 Hz.
-    subsonic         the 15 to 20 Hz high-pass on the output: 18 Hz.
+    subsonic         the high-pass on the output, a fourth-order Butterworth: 25 Hz (29.11.2026).
     purity           pure intervals for a drone that stands longer than ten seconds: at least 0.9
                      wherever the scale is not 12-TET.
     detune           no unison cloud: the outer strands at most 4 cents apart; beat_ceiling at
@@ -116,7 +116,7 @@ def apply(p):
     # the low end
     clamp("pad_low_cut", 70.0, 90.0, default=0.0)
     floor("bass_mono", 100.0, default=150.0)
-    floor("subsonic", 18.0, default=0.0)
+    floor("subsonic", 25.0, default=25.0)   # 25 Hz since 29.11.2026 (a fourth-order Butterworth)
     if _num(p, "sub_level", 0.0) > 0.0:
         if p.get("sub_octave", "-2") != "-2":
             p["sub_octave"] = "-2"; changed += 1

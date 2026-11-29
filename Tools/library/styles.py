@@ -920,7 +920,7 @@ STYLES = [
        "far_highcut": ("log", 2200.0, 9000.0), "near_mix": (0.1, 0.4),
        "room_level": (0.25, 0.7), "room_lowcut": ("log", 90.0, 260.0),
        "sub_level": (0.2, 0.5), "sub_tone": (0.0, 0.35), "bass_mono": ("log", 110.0, 190.0),
-       "air": (0.0, 0.12), "master_gain": (-9.0, -4.0), "subsonic": ("log", 18.0, 30.0)},
+       "air": (0.0, 0.12), "master_gain": (-9.0, -4.0), "subsonic": ("log", 25.0, 30.0)},
       # Everything the desk has, and the field recordings underneath it.
       {"narrow": 1.0, "haas": 0.8, "microshift": 0.75, "fold": 0.35, "hands": 0.9,
        "stretch": 0.55, "src2": 0.9, "src3": 0.6, "src4": 0.3, "texture": 0.25,

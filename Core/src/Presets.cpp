@@ -99,7 +99,7 @@ const Preset Presets[] = {
       "lfo4_shape=Steps;lfo4_phase=0.496;lfo4_depth=0.882;env1_time=3.433;env1_mode=Loop;env1_depth=0.793;"
       "env2_time=5.555;env2_mode=Loop;env2_depth=0.534;env3_time=8.989;env3_mode=One Shot;env3_depth=0.579;"
       "src3_delay=17.45;src3_rise=3.93;brain_release_gap=2.153;far_unmask=0.142;far_unmask_spread=0.496;"
-      "presence=2.72;subsonic=18;brain_root_targets=Modal;brain_utonal=0.1037;brain_series=0.2493;"
+      "presence=2.72;subsonic=25;brain_root_targets=Modal;brain_utonal=0.1037;brain_series=0.2493;"
       "arc_harmony=0.382",
       nullptr, nullptr, nullptr,
       "lfo1>far_rotate:0.175;lfo2>partials:-0.240:macro_e;lorenz_z>src3_pos:0.276;lfo4>brain_spread:0.083;"
@@ -145,7 +145,7 @@ const Preset Presets[] = {
       "mem_seek=0.627;mem_grain=133.1;seed=8060;lfo1_rate=0.007657;lfo1_shape=Table;lfo1_phase=0.364;"
       "lfo1_depth=0.899;lfo1_table=16;lfo3_rate=0.004733;lfo3_shape=Random;lfo3_phase=0.97;lfo3_depth=0.89;"
       "lfo3_mode=Retrigger;lfo3_sync=4 bars;env1_time=3.204;env1_mode=One Shot;env1_depth=0.521;"
-      "brain_release_gap=2.176;far_unmask=0.1397;far_unmask_spread=0.396;subsonic=18;purity_adapt=0.7976;"
+      "brain_release_gap=2.176;far_unmask=0.1397;far_unmask_spread=0.396;subsonic=25;purity_adapt=0.7976;"
       "brain_root_targets=Modal;brain_utonal=0.07374;brain_series=0.2695;arc_harmony=0.3635",
       nullptr, nullptr, nullptr,
       "lfo1>shimmer:-0.200;random>dly_mix:0.144:none:u;lfo3>elev_far:-0.123:none:u;env1>src2_transport:-0.363;"
@@ -188,7 +188,7 @@ const Preset Presets[] = {
       "mono_guard=on;z_route=Parallel;seed=3119;lfo1_rate=0.0008;lfo1_shape=Table;lfo1_phase=0.412;"
       "lfo1_depth=0.7;lfo1_table=9;chaos_period=386.8;lfo3_rate=0.0008;lfo3_shape=Sine;lfo3_phase=0.091;"
       "lfo3_depth=0.794;src2_delay=5.6;src2_rise=3.54;brain_release_gap=3.104;far_unmask=0.1737;"
-      "far_unmask_spread=0.435;presence=2.5;subsonic=18;purity_adapt=0.5054;brain_root_targets=Modal;"
+      "far_unmask_spread=0.435;presence=2.5;subsonic=25;purity_adapt=0.5054;brain_root_targets=Modal;"
       "brain_utonal=0.1889;brain_series=0.2956;arc_harmony=0.2686;filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr,
       "lfo1>shimmer:0.333;rossler_z>body_tone:-0.248;lfo3>inharmonic:-0.089;pressure>resonance:0.105:u;"
@@ -243,7 +243,7 @@ const Preset Presets[] = {
       "env2_time=4.263;env2_mode=Loop;env2_depth=0.714;env3_time=6.897;env3_mode=Loop;env3_depth=0.704;"
       "env4_time=11.16;env4_mode=Loop;env4_depth=0.92;env5_time=18.06;env5_mode=Loop;env5_depth=0.562;"
       "src4_delay=3.87;src4_rise=11.78;brain_release_gap=2.968;far_unmask=0.1393;far_unmask_spread=0.368;"
-      "subsonic=18;brain_root_targets=Modal;brain_utonal=0.04285;brain_series=0.2851",
+      "subsonic=25;brain_root_targets=Modal;brain_utonal=0.04285;brain_series=0.2851",
       nullptr, nullptr, nullptr,
       "lfo1>air:0.145;lfo2>src4_pos:0.153;lfo3>doppler:0.158;lfo4>elev_far:0.179;lfo5>near_mix:0.151;"
       "env1>far_size:0.180;env2>resonance:-0.132;env3>brain_dejavu:-0.279;env4>blur_smear:0.135;"
@@ -294,7 +294,7 @@ const Preset Presets[] = {
       "src3_uni_detune=9.28;src3_uni_width=0.389;seed=903;lfo1_rate=0.001576;lfo1_shape=Triangle;"
       "lfo1_phase=0.277;lfo1_depth=0.62;lfo1_mode=Retrigger;src2_delay=15.77;src2_env=Own;"
       "src2_env_mode=One Shot;src2_env_time=1.575;src3_delay=14.87;src3_rise=10.06;brain_release_gap=3.44;"
-      "far_unmask=0.1527;far_unmask_spread=0.442;presence=2.59;subsonic=18;brain_root_targets=Modal;"
+      "far_unmask=0.1527;far_unmask_spread=0.442;presence=2.59;subsonic=25;brain_root_targets=Modal;"
       "brain_utonal=0.04536;brain_series=0.2031;filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr, "lfo1>presence:-0.198", "~~~~~~~0:0/2.13:1:-0.45" },
     { "Somnus Expanse",
@@ -341,7 +341,7 @@ const Preset Presets[] = {
       "lfo4_rate=0.007416;lfo4_shape=Steps;lfo4_phase=0.75;lfo4_depth=0.839;env1_time=17.65;"
       "env1_mode=One Shot;env1_depth=0.882;env2_time=20;env2_mode=One Shot;env2_depth=0.577;env3_time=20;"
       "env3_mode=One Shot;env3_depth=0.77;env4_time=20;env4_mode=One Shot;env4_depth=0.513;"
-      "brain_release_gap=2.32;far_unmask=0.1607;far_unmask_spread=0.307;presence=2.3;subsonic=18;"
+      "brain_release_gap=2.32;far_unmask=0.1607;far_unmask_spread=0.307;presence=2.3;subsonic=25;"
       "purity_adapt=0.4567;brain_root_targets=Modal;brain_utonal=0.1042;brain_series=0.4671;"
       "arc_harmony=0.313;filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr,
@@ -391,7 +391,7 @@ const Preset Presets[] = {
       "lfo4_depth=0.816;lfo4_mode=Retrigger;env1_time=2.685;env1_mode=Sustain Loop;env1_depth=0.808;"
       "env2_time=4.344;env2_mode=Sustain Loop;env2_depth=0.552;env3_time=7.029;env3_mode=Sustain Loop;"
       "env3_depth=0.752;env4_time=11.37;env4_mode=Loop;env4_depth=0.779;src3_delay=20.8;src3_rise=5.2;"
-      "brain_release_gap=2.471;far_unmask=0.1583;far_unmask_spread=0.479;presence=2.06;subsonic=18;"
+      "brain_release_gap=2.471;far_unmask=0.1583;far_unmask_spread=0.479;presence=2.06;subsonic=25;"
       "sub_beat=0.25;brain_root_targets=Modal;brain_utonal=0.1722;brain_series=0.3456;arc_harmony=0.2448;"
       "filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr,
@@ -441,7 +441,7 @@ const Preset Presets[] = {
       "env1_mode=Loop;env1_depth=0.978;env2_time=7.7;env2_mode=Loop;env2_depth=0.549;env3_time=12.46;"
       "env3_mode=One Shot;env3_depth=0.729;env4_time=20;env4_mode=Loop;env4_depth=0.847;env5_time=20;"
       "env5_mode=Loop;env5_depth=0.953;src3_delay=5.97;src3_rise=4.69;brain_release_gap=2.267;"
-      "far_unmask=0.1543;far_unmask_spread=0.393;presence=2.74;subsonic=18;purity_adapt=0.6007;"
+      "far_unmask=0.1543;far_unmask_spread=0.393;presence=2.74;subsonic=25;purity_adapt=0.6007;"
       "brain_root_targets=Modal;brain_utonal=0.1245;brain_series=0.2958;arc_harmony=0.3377",
       nullptr, nullptr, nullptr,
       "lfo1>src2_shimmer:-0.137;lfo2>src2_level:-0.136;env1>depth:-0.062;env2>dly_mix:0.065;"
@@ -486,7 +486,7 @@ const Preset Presets[] = {
       "src2_uni_width=0.318;seed=258;lfo1_rate=0.00495;lfo1_shape=Ramp Up;lfo1_phase=0.837;lfo1_depth=0.99;"
       "chaos_period=43;env1_time=8.686;env1_mode=One Shot;env1_depth=0.926;env2_time=14.05;env2_mode=Loop;"
       "env2_depth=0.939;lfo8_shape=Steps;lfo8_rate=0.00362;lfo8_depth=0.53;src2_delay=9.57;src2_rise=8.78;"
-      "brain_release_gap=2.964;far_unmask=0.158;far_unmask_spread=0.417;subsonic=18;purity_adapt=0.7483;"
+      "brain_release_gap=2.964;far_unmask=0.158;far_unmask_spread=0.417;subsonic=25;purity_adapt=0.7483;"
       "brain_root_targets=Modal;brain_utonal=0.07079;brain_series=0.3983;arc_harmony=0.3802;filter_morph=0;"
       "filter_model=SEM",
       nullptr, nullptr, nullptr,
@@ -534,7 +534,7 @@ const Preset Presets[] = {
       "lfo4_phase=0.556;lfo4_depth=0.999;lfo5_rate=0.0008498;lfo5_shape=Random;lfo5_phase=0.004;"
       "lfo5_depth=0.612;lfo5_mode=Retrigger;lfo5_sync=8 bars;env1_time=7.156;env1_mode=One Shot;"
       "env1_depth=0.573;env2_time=11.58;env2_mode=One Shot;env2_depth=0.625;src2_delay=6.91;src2_rise=2.97;"
-      "brain_release_gap=2.698;far_unmask=0.158;far_unmask_spread=0.461;presence=2.4;subsonic=18;"
+      "brain_release_gap=2.698;far_unmask=0.158;far_unmask_spread=0.461;presence=2.4;subsonic=25;"
       "brain_root_targets=Modal;brain_utonal=0.03488;brain_series=0.2711;arc_harmony=0.2512",
       nullptr, nullptr, nullptr,
       "rossler_z>pan_drift:0.159;lfo2>resonance:-0.075;lfo3>blur_smear:0.286:macro_g;lfo4>src2_level:0.244:macro_b;"
@@ -580,7 +580,7 @@ const Preset Presets[] = {
       "mem_age=0.686;seed=7492;lfo1_rate=0.01946;lfo1_shape=Sine;lfo1_phase=0.513;lfo1_depth=0.986;"
       "lfo1_mode=Retrigger;env1_time=7.087;env1_mode=Loop;env1_depth=0.586;env1_sync=8 bars;"
       "src2_delay=6.31;src2_rise=7.4;brain_release_gap=2.431;far_unmask=0.168;far_unmask_spread=0.463;"
-      "presence=2.05;subsonic=18;brain_root_targets=Modal;brain_utonal=0.03249;brain_series=0.2066;"
+      "presence=2.05;subsonic=25;brain_root_targets=Modal;brain_utonal=0.03249;brain_series=0.2066;"
       "arc_harmony=0.3994",
       nullptr, nullptr, nullptr,
       "lfo1>brain_cascade:0.175;env1>body_tone:0.172;slide>tilt:0.173:u;wheel>dly_mix:0.262:u",
@@ -631,7 +631,7 @@ const Preset Presets[] = {
       "lfo5_depth=0.712;lfo7_rate=0.02743;lfo7_shape=Triangle;lfo7_phase=0.314;lfo7_depth=0.731;"
       "env1_time=2.6;env1_mode=Sustain Loop;env1_depth=0.86;env2_time=4.207;env2_mode=One Shot;"
       "env2_depth=0.842;env3_time=6.807;env3_mode=Loop;env3_depth=0.873;src3_delay=13.76;src3_rise=2.56;"
-      "brain_release_gap=3.467;far_unmask=0.1727;far_unmask_spread=0.313;presence=3.19;subsonic=18;"
+      "brain_release_gap=3.467;far_unmask=0.1727;far_unmask_spread=0.313;presence=3.19;subsonic=25;"
       "sub_beat=0.25;brain_root_targets=Modal;brain_utonal=0.07554;brain_series=0.4233;arc_harmony=0.3163",
       nullptr, nullptr, nullptr,
       "lfo1>resonance:0.178;kura4>elev_far:-0.289;lfo3>brightness:0.108;rossler_x>dly_mix:-0.056;"
@@ -681,7 +681,7 @@ const Preset Presets[] = {
       "env2_time=9.469;env2_mode=Loop;env2_depth=0.628;env3_time=15.32;env3_mode=One Shot;env3_depth=0.951;"
       "env4_time=20;env4_mode=One Shot;env4_depth=0.964;env4_sync=8 bars;env5_time=20;env5_mode=Loop;"
       "env5_depth=0.695;env6_time=20;env6_mode=One Shot;env6_depth=0.669;src3_delay=20.17;src3_rise=8.18;"
-      "brain_release_gap=2.826;far_unmask=0.1417;far_unmask_spread=0.326;presence=3.29;subsonic=18;"
+      "brain_release_gap=2.826;far_unmask=0.1417;far_unmask_spread=0.326;presence=3.29;subsonic=25;"
       "sub_beat=0.25;brain_root_targets=Modal;brain_utonal=0.01992;brain_series=0.2827",
       nullptr, nullptr, nullptr,
       "lenia1>elev_far:-0.218;lfo2>src3_shimmer:0.103;env1>src2_bright:0.206;env2>src3_shimmer:0.260;"
@@ -731,7 +731,7 @@ const Preset Presets[] = {
       "seed=6443;lfo1_rate=0.002092;lfo1_shape=Triangle;lfo1_phase=0.566;lfo1_depth=0.783;"
       "lfo2_rate=0.001293;lfo2_shape=Triangle;lfo2_phase=0.622;lfo2_depth=0.883;lfo3_rate=0.0008;"
       "lfo3_shape=Random;lfo3_phase=0.946;lfo3_depth=0.979;lfo3_mode=Retrigger;src3_delay=2.75;"
-      "src3_rise=3.7;brain_release_gap=3.163;far_unmask=0.1333;far_unmask_spread=0.357;subsonic=18;"
+      "src3_rise=3.7;brain_release_gap=3.163;far_unmask=0.1333;far_unmask_spread=0.357;subsonic=25;"
       "purity_adapt=0.4524;brain_root_targets=Modal;brain_utonal=0.1514;brain_series=0.3624;"
       "arc_harmony=0.3594;filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr,
@@ -777,7 +777,7 @@ const Preset Presets[] = {
       "env1_mode=Sustain Loop;env1_depth=0.905;env1_sync=32 bars;env2_time=20;env2_mode=Loop;"
       "env2_depth=0.667;env3_time=20;env3_mode=One Shot;env3_depth=0.975;env4_time=20;env4_mode=One Shot;"
       "env4_depth=0.692;env5_time=20;env5_mode=Loop;env5_depth=0.851;brain_release_gap=3.242;"
-      "far_unmask=0.1787;far_unmask_spread=0.31;subsonic=18;sub_beat=0.25;brain_root_targets=Modal;"
+      "far_unmask=0.1787;far_unmask_spread=0.31;subsonic=25;sub_beat=0.25;brain_root_targets=Modal;"
       "brain_utonal=0.1633;brain_series=0.2343;arc_harmony=0.3419",
       nullptr, nullptr, nullptr,
       "amp>brain_cascade:0.253;lfo2>ens_depth:0.315;lfo3>purity_adapt:0.252;env1>src2_bright:0.295;"
@@ -824,7 +824,7 @@ const Preset Presets[] = {
       "lenia_growth=0.162;mono_guard=on;dly_sync_l=1 bar;dly_sync_r=1 bar;arc_sync=64 bars;src1_unison=2;"
       "src1_uni_detune=24.74;src1_uni_width=0.644;seed=4153;lfo1_rate=0.003763;lfo1_shape=Ramp Up;"
       "lfo1_phase=0.523;lfo1_depth=0.813;lfo1_mode=Retrigger;src2_delay=9.44;src2_rise=2.9;"
-      "brain_release_gap=3.072;far_unmask=0.1613;far_unmask_spread=0.435;subsonic=18;purity_adapt=0.708;"
+      "brain_release_gap=3.072;far_unmask=0.1613;far_unmask_spread=0.435;subsonic=25;purity_adapt=0.708;"
       "brain_root_targets=Mediant;brain_utonal=0.03823;brain_series=0.0009001",
       nullptr, nullptr, nullptr, "lfo1>brightness:0.187;note>air:-0.148;pressure>shimmer:0.255:u" },
     { "Bell Veil",
@@ -869,7 +869,7 @@ const Preset Presets[] = {
       "lfo3_phase=0.798;lfo3_depth=0.898;lfo4_rate=0.01247;lfo4_shape=Sine;lfo4_phase=0.535;"
       "lfo4_depth=0.713;lfo4_sync=16 bars;env1_time=3.369;env1_mode=One Shot;env1_depth=0.671;"
       "env2_time=5.45;env2_mode=One Shot;env2_depth=0.667;env2_sync=8 bars;brain_release_gap=3.54;"
-      "far_unmask=0.1583;far_unmask_spread=0.356;subsonic=18;purity_adapt=0.6568;"
+      "far_unmask=0.1583;far_unmask_spread=0.356;subsonic=25;purity_adapt=0.6568;"
       "brain_root_targets=Mediant;brain_utonal=0.02244;brain_series=0.04757;arc_harmony=0.3711;"
       "filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr,
@@ -911,7 +911,7 @@ const Preset Presets[] = {
       "bend_range=12;src1_unison=2;src1_uni_detune=21.71;src1_uni_width=0.699;seed=8368;lfo1_rate=0.0008;"
       "lfo1_shape=Random;lfo1_phase=0.001;lfo1_depth=0.654;env1_time=16.43;env1_mode=One Shot;"
       "env1_depth=0.906;src2_delay=5.44;src2_rise=2.36;brain_release_gap=2.818;far_unmask=0.159;"
-      "far_unmask_spread=0.5;subsonic=18;purity_adapt=0.4145;brain_root_targets=Mediant;"
+      "far_unmask_spread=0.5;subsonic=25;purity_adapt=0.4145;brain_root_targets=Mediant;"
       "brain_utonal=0.01736;brain_series=0.006238;arc_harmony=0.4735",
       nullptr, nullptr, nullptr, "lfo1>dly_feedback:0.077;env1>brightness:0.225;pressure>resonance:0.256:u",
       "0:0:0.04/2.14:0.337:-0.2/3.92:0.465:-0.47/6.49:0.205:-0.2/8.81:0.67:-0.17/9.55:0:-0.03" },
@@ -953,7 +953,7 @@ const Preset Presets[] = {
       "lfo2_phase=0.051;lfo2_depth=0.921;lenia_rate=2.031;lenia_growth=0.266;lfo4_rate=0.05617;"
       "lfo4_shape=Random;lfo4_phase=0.911;lfo4_depth=0.639;lfo5_rate=0.03471;lfo5_shape=Random;"
       "lfo5_phase=0.086;lfo5_depth=0.757;env1_time=9.486;env1_mode=Loop;env1_depth=0.843;"
-      "brain_release_gap=2.356;far_unmask=0.166;far_unmask_spread=0.383;presence=3.37;subsonic=18;"
+      "brain_release_gap=2.356;far_unmask=0.166;far_unmask_spread=0.383;presence=3.37;subsonic=25;"
       "purity_adapt=0.785;brain_root_targets=Mediant;brain_utonal=0.08906;brain_series=0.02614",
       nullptr, nullptr, nullptr,
       "rossler_y>cosmos_nebula:0.160;lfo2>brain_spread:0.249;lenia2>dly_feedback:0.067;lfo4>ens_depth:-0.155;"
@@ -998,7 +998,7 @@ const Preset Presets[] = {
       "slide_cutoff=0.41;src3_unison=2;src3_uni_detune=8.73;src3_uni_width=0.538;seed=8697;"
       "lfo2_rate=0.0008;lfo2_shape=Ramp Up;lfo2_phase=0.38;lfo2_depth=0.984;lfo2_mode=Retrigger;"
       "env1_time=5.707;env1_mode=Loop;env1_depth=0.957;env2_time=9.234;env2_mode=One Shot;env2_depth=0.939;"
-      "brain_release_gap=3.481;far_unmask=0.15;far_unmask_spread=0.36;presence=3.95;subsonic=18;"
+      "brain_release_gap=3.481;far_unmask=0.15;far_unmask_spread=0.36;presence=3.95;subsonic=25;"
       "purity_adapt=0.5185;brain_root_targets=Mediant;brain_utonal=0.002905;brain_series=0.005756;"
       "arc_harmony=0.3429",
       nullptr, nullptr, nullptr,
@@ -1050,7 +1050,7 @@ const Preset Presets[] = {
       "lfo3_shape=Random;lfo3_phase=0.161;lfo3_depth=0.963;lfo4_rate=0.0008;lfo4_shape=Sine;"
       "lfo4_phase=0.49;lfo4_depth=0.641;lfo5_rate=0.0008;lfo5_shape=Random;lfo5_phase=0.637;"
       "lfo5_depth=0.796;env1_time=2.769;env1_mode=Loop;env1_depth=0.805;src4_delay=3.42;src4_rise=1.73;"
-      "brain_release_gap=3.879;far_unmask=0.1727;far_unmask_spread=0.397;presence=2.55;subsonic=18;"
+      "brain_release_gap=3.879;far_unmask=0.1727;far_unmask_spread=0.397;presence=2.55;subsonic=25;"
       "brain_root_targets=Mediant;brain_utonal=0.03526;brain_series=0.1275;arc_harmony=0.4786",
       nullptr, nullptr, nullptr,
       "lenia4>osc_level:-0.182;lfo2>cloud_pitch:0.225;lfo3>far_size:0.124:none:u;lfo4>cutoff:0.050;lfo5>tide:0.126;"
@@ -1100,7 +1100,7 @@ const Preset Presets[] = {
       "lfo4_mode=Retrigger;lfo5_rate=0.004183;lfo5_shape=Ramp Up;lfo5_phase=0.336;lfo5_depth=0.677;"
       "env1_time=19.47;env1_mode=One Shot;env1_depth=0.544;src2_delay=23.44;src2_rise=2.01;"
       "src3_delay=21.01;src3_rise=1.9;brain_release_gap=3.101;far_unmask=0.1737;far_unmask_spread=0.422;"
-      "presence=2.62;subsonic=18;purity_adapt=0.5951;brain_root_targets=Mediant;brain_utonal=0.02891;"
+      "presence=2.62;subsonic=25;purity_adapt=0.5951;brain_root_targets=Mediant;brain_utonal=0.02891;"
       "brain_series=0.1269;arc_harmony=0.329",
       nullptr, nullptr, nullptr,
       "lenia4>cloud_density:-0.148;lfo2>detune:0.218;lfo3>body_tone:0.177;lfo4>z_res:0.098;lfo5>patina:0.095;"
@@ -1149,7 +1149,7 @@ const Preset Presets[] = {
       "lfo4_shape=Triangle;lfo4_phase=0.49;lfo4_depth=0.812;lfo4_mode=Retrigger;env1_time=3.227;"
       "env1_mode=Loop;env1_depth=0.538;env2_time=5.222;env2_mode=One Shot;env2_depth=0.942;"
       "src3_delay=12.23;src3_rise=2.42;brain_release_gap=2.059;far_unmask=0.176;far_unmask_spread=0.397;"
-      "presence=3.29;subsonic=18;purity_adapt=0.4279;brain_root_targets=Mediant;brain_utonal=0.03843;"
+      "presence=3.29;subsonic=25;purity_adapt=0.4279;brain_root_targets=Mediant;brain_utonal=0.03843;"
       "brain_series=0.1556;arc_harmony=0.4",
       nullptr, nullptr, nullptr,
       "lfo1>src4_pos:-0.188;rossler_x>src4_level:0.216;lenia2>body_tone:0.231;lfo4>brain_dejavu:0.240;"
@@ -1198,7 +1198,7 @@ const Preset Presets[] = {
       "lfo3_rate=0.01033;lfo3_shape=Ramp Up;lfo3_phase=0.469;lfo3_depth=0.737;env1_time=2.594;"
       "env1_mode=Loop;env1_depth=0.932;src2_delay=23.77;src2_env=Own;src2_env_mode=One Shot;"
       "src2_env_time=2.393;src2_env_depth=0.894;brain_release_gap=2.318;far_unmask=0.1583;"
-      "far_unmask_spread=0.5;presence=2.31;subsonic=18;purity_adapt=0.4186;brain_root_targets=Mediant;"
+      "far_unmask_spread=0.5;presence=2.31;subsonic=25;purity_adapt=0.4186;brain_root_targets=Mediant;"
       "brain_utonal=0.04572;brain_series=0.1198;arc_harmony=0.3986",
       nullptr, nullptr, nullptr,
       "kura2>far_envelop:0.130;lfo2>patina:-0.156;lfo3>elev_far:0.226:macro_g;env1>brain_consonance:0.102;"
@@ -1247,7 +1247,7 @@ const Preset Presets[] = {
       "env2_depth=0.914;env2_sync=32 bars;env3_time=20;env3_mode=Loop;env3_depth=0.729;env4_time=20;"
       "env4_mode=One Shot;env4_depth=0.917;env5_time=20;env5_mode=One Shot;env5_depth=0.539;"
       "env5_sync=4 bars;src3_delay=4.71;src3_rise=4.37;brain_release_gap=3.951;far_unmask=0.1383;"
-      "far_unmask_spread=0.479;presence=3.9;subsonic=18;purity_adapt=0.6413;brain_root_targets=Mediant;"
+      "far_unmask_spread=0.479;presence=3.9;subsonic=25;purity_adapt=0.6413;brain_root_targets=Mediant;"
       "brain_utonal=0.08119;brain_series=0.1562;arc_harmony=0.4999",
       nullptr, nullptr, nullptr,
       "lfo1>blur_smear:0.265:none:u;lfo2>brain_spread:0.263;lfo3>far_unmask_spread:-0.087:macro_c;"
@@ -1297,7 +1297,7 @@ const Preset Presets[] = {
       "src4_unison=2;src4_uni_detune=10.63;src4_uni_width=0.492;cosmos_shimmer_pitch=+12;cosmos_smear=0.75;"
       "cosmos_shimmer=0.75;cosmos_nebula=0.2;seed=8769;env1_time=6.006;env1_mode=One Shot;env1_depth=0.868;"
       "env2_time=9.718;env2_mode=One Shot;env2_depth=0.762;src3_delay=4.2;src3_rise=1.5;"
-      "brain_release_gap=2.384;far_unmask=0.1587;far_unmask_spread=0.455;subsonic=18;"
+      "brain_release_gap=2.384;far_unmask=0.1587;far_unmask_spread=0.455;subsonic=25;"
       "brain_root_targets=Mediant;brain_utonal=0.03391;brain_series=0.002639;arc_harmony=0.38;"
       "filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr,
@@ -1351,7 +1351,7 @@ const Preset Presets[] = {
       "lfo6_phase=0.56;lfo6_depth=0.641;lfo7_rate=0.02067;lfo7_shape=Table;lfo7_phase=0.743;"
       "lfo7_depth=0.793;lfo7_table=13;env1_time=9.397;env1_mode=Loop;env1_depth=0.756;env2_time=15.21;"
       "env2_mode=Loop;env2_depth=0.854;src4_delay=13.49;src4_rise=2.34;brain_release_gap=2.773;"
-      "far_unmask=0.1387;far_unmask_spread=0.421;subsonic=18;purity_adapt=0.7901;"
+      "far_unmask=0.1387;far_unmask_spread=0.421;subsonic=25;purity_adapt=0.7901;"
       "brain_root_targets=Mediant;brain_utonal=0.02987;brain_series=0.08553;arc_harmony=0.4725",
       nullptr, nullptr, nullptr,
       "lfo1>air:0.090:none:u;lfo2>cosmos_vowel:0.295;lfo3>brain_consonance:0.072;note>src1_transport:-0.120;"
@@ -1401,7 +1401,7 @@ const Preset Presets[] = {
       "src2_uni_detune=14.8;src2_uni_width=0.517;seed=7515;lfo2_rate=0.0008758;lfo2_shape=Sine;"
       "lfo2_phase=0.662;lfo2_depth=0.799;env1_time=3.973;env1_mode=Loop;env1_depth=0.692;env1_sync=8 bars;"
       "env2_time=6.429;env2_mode=Loop;env2_depth=0.519;src2_delay=4.95;src2_rise=3.36;"
-      "brain_release_gap=3.401;far_unmask=0.1557;far_unmask_spread=0.3;presence=3.75;subsonic=18;"
+      "brain_release_gap=3.401;far_unmask=0.1557;far_unmask_spread=0.3;presence=3.75;subsonic=25;"
       "sub_beat=0.25;purity_adapt=0.4682;brain_root_targets=Mediant;brain_utonal=0.09074;"
       "brain_series=0.006639;arc_harmony=0.3377",
       nullptr, nullptr, nullptr,
@@ -1448,7 +1448,7 @@ const Preset Presets[] = {
       "lfo3_rate=0.02084;lfo3_shape=Sine;lfo3_phase=0.031;lfo3_depth=0.64;lfo4_rate=0.01288;"
       "lfo4_shape=Sine;lfo4_phase=0.052;lfo4_depth=0.925;lfo4_mode=Retrigger;env1_time=2.987;"
       "env1_mode=Loop;env1_depth=0.552;env1_sync=32 bars;env2_time=4.833;env2_mode=Sustain Loop;"
-      "env2_depth=0.539;brain_release_gap=3.849;far_unmask=0.1567;far_unmask_spread=0.432;subsonic=18;"
+      "env2_depth=0.539;brain_release_gap=3.849;far_unmask=0.1567;far_unmask_spread=0.432;subsonic=25;"
       "sub_beat=0.25;purity_adapt=0.4997;brain_root_targets=Mediant;brain_utonal=0.07729;"
       "brain_series=0.02744;arc_harmony=0.4914",
       nullptr, nullptr, nullptr,
@@ -1496,7 +1496,7 @@ const Preset Presets[] = {
       "lfo3_depth=0.789;lfo3_sync=32 bars;lfo4_rate=0.000804;lfo4_shape=Random;lfo4_phase=0.638;"
       "lfo4_depth=0.808;env1_time=2.881;env1_mode=Loop;env1_depth=0.574;env2_time=4.662;"
       "env2_mode=Sustain Loop;env2_depth=0.702;env3_time=7.543;env3_mode=Loop;env3_depth=0.905;"
-      "brain_release_gap=2.294;far_unmask=0.1823;far_unmask_spread=0.491;subsonic=18;purity_adapt=0.6364;"
+      "brain_release_gap=2.294;far_unmask=0.1823;far_unmask_spread=0.491;subsonic=25;purity_adapt=0.6364;"
       "brain_root_targets=Mediant;brain_utonal=0.002597;brain_series=0.08685;arc_harmony=0.4055;"
       "filter_morph=1",
       nullptr, nullptr, nullptr,
@@ -1550,7 +1550,7 @@ const Preset Presets[] = {
       "lfo3_shape=Sine;lfo3_phase=0.889;lfo3_depth=0.73;lfo3_mode=Retrigger;lfo4_rate=0.00828;"
       "lfo4_shape=Sine;lfo4_phase=0.983;lfo4_depth=0.767;env1_time=18.64;env1_mode=Loop;env1_depth=0.717;"
       "src3_delay=10.43;src3_env=Own;src3_env_mode=One Shot;src3_env_time=1.056;brain_release_gap=2.799;"
-      "far_unmask=0.155;far_unmask_spread=0.321;presence=3.84;subsonic=18;brain_root_targets=Mediant;"
+      "far_unmask=0.155;far_unmask_spread=0.321;presence=3.84;subsonic=25;brain_root_targets=Mediant;"
       "brain_utonal=0.08232;brain_series=0.06804;arc_harmony=0.4017",
       nullptr, nullptr, nullptr,
       "lfo1>depth:0.171;lfo2>near_mix:0.099;lfo3>purity_adapt:0.180;lfo4>brain_dejavu:0.288;env1>doppler:0.191",
@@ -1601,7 +1601,7 @@ const Preset Presets[] = {
       "env3_depth=0.654;env4_time=11.61;env4_mode=One Shot;env4_depth=0.852;env5_time=18.79;env5_mode=Loop;"
       "env5_depth=0.682;env6_time=20;env6_mode=Loop;env6_depth=0.787;src2_delay=3.95;src2_env=Own;"
       "src2_env_mode=One Shot;src2_env_time=1.286;src3_delay=8.2;src3_rise=1.66;brain_release_gap=3.677;"
-      "far_unmask=0.1283;far_unmask_spread=0.371;presence=2.19;subsonic=18;purity_adapt=0.6884;"
+      "far_unmask=0.1283;far_unmask_spread=0.371;presence=2.19;subsonic=25;purity_adapt=0.6884;"
       "brain_root_targets=Phrygian;brain_utonal=0.4797;brain_series=0.07135;arc_harmony=0.2842",
       nullptr, nullptr, nullptr,
       "lfo1>dly_mix:0.122:none:u;lfo2>cosmos_nebula:-0.198;env1>dly_feedback:0.069;env2>near_mix:-0.171;"
@@ -1648,7 +1648,7 @@ const Preset Presets[] = {
       "lenia_rate=0.973;lenia_growth=0.132;env1_time=17.15;env1_mode=One Shot;env1_depth=0.681;"
       "env2_time=20;env2_mode=Sustain Loop;env2_depth=0.904;env3_time=20;env3_mode=One Shot;"
       "env3_depth=0.52;env4_time=20;env4_mode=Loop;env4_depth=0.923;brain_release_gap=2.716;"
-      "far_unmask=0.161;far_unmask_spread=0.382;presence=1.49;subsonic=18;purity_adapt=0.5242;"
+      "far_unmask=0.161;far_unmask_spread=0.382;presence=1.49;subsonic=25;purity_adapt=0.5242;"
       "brain_root_targets=Phrygian;brain_utonal=0.6031;brain_series=0.03275;arc_harmony=0.3784",
       nullptr, nullptr, nullptr,
       "lfo1>doppler:0.153:none:u;cascade>dly_mix:-0.155;lfo3>brain_wander:0.080;lenia3>sub_pulse:0.248;"
@@ -1699,7 +1699,7 @@ const Preset Presets[] = {
       "lenia_growth=0.147;lfo2_rate=0.0009801;lfo2_shape=Table;lfo2_phase=0.082;lfo2_depth=0.724;"
       "lfo2_table=29;lfo2_mode=Retrigger;src2_delay=11.64;src2_env=Own;src2_env_mode=One Shot;"
       "src2_env_time=2.631;src3_delay=2.75;src3_rise=3.46;brain_release_gap=3.936;far_unmask=0.1347;"
-      "far_unmask_spread=0.309;presence=2.23;subsonic=18;purity_adapt=0.7894;brain_root_targets=Phrygian;"
+      "far_unmask_spread=0.309;presence=2.23;subsonic=25;purity_adapt=0.7894;brain_root_targets=Phrygian;"
       "brain_utonal=0.4141;brain_series=0.08316",
       nullptr, nullptr, nullptr, "lenia4>cosmos_shimmer:-0.130;lfo2>cosmos_swell:0.126", "~~~~~~~0:0/6.98:1:-0.43" },
     { "Formant Bed",
@@ -1745,7 +1745,7 @@ const Preset Presets[] = {
       "lfo5_rate=0.0009989;lfo5_shape=Random;lfo5_phase=0.295;lfo5_depth=0.916;env1_time=5.649;"
       "env1_mode=One Shot;env1_depth=0.891;env2_time=9.141;env2_mode=Loop;env2_depth=0.79;env3_time=14.79;"
       "env3_mode=One Shot;env3_depth=0.579;src2_delay=4.52;src2_rise=4.69;src3_delay=13.91;src3_rise=6.86;"
-      "brain_release_gap=3.444;far_unmask=0.1447;far_unmask_spread=0.493;subsonic=18;purity_adapt=0.5408;"
+      "brain_release_gap=3.444;far_unmask=0.1447;far_unmask_spread=0.493;subsonic=25;purity_adapt=0.5408;"
       "brain_root_targets=Phrygian;brain_utonal=0.4844;brain_series=0.08512;arc_harmony=0.3776",
       nullptr, nullptr, nullptr,
       "lfo1>far_comod:0.224;beat>near_mix:-0.117;lfo3>air:0.143;lfo4>depth:-0.155:macro_c;lfo5>brain_cascade:0.112;"
@@ -1795,7 +1795,7 @@ const Preset Presets[] = {
       "lfo1_rate=0.04313;lfo1_shape=Steps;lfo1_phase=0.177;lfo1_depth=0.636;lfo1_mode=Retrigger;"
       "lfo2_rate=0.02665;lfo2_shape=Table;lfo2_phase=0.906;lfo2_depth=0.81;lfo2_table=23;src3_delay=21.15;"
       "src3_rise=2.8;brain_release_gap=2.714;far_unmask=0.16;far_unmask_spread=0.487;presence=2.35;"
-      "subsonic=18;purity_adapt=0.6254;brain_root_targets=Phrygian;brain_utonal=0.6131;"
+      "subsonic=25;purity_adapt=0.6254;brain_root_targets=Phrygian;brain_utonal=0.6131;"
       "brain_series=0.07135;arc_harmony=0.304",
       nullptr, nullptr, nullptr, "lfo1>brain_bias:-0.082;lfo2>far_highcut:0.050;velocity>brain_spread:-0.160:none:u" },
     { "Choir Veil",
@@ -1839,7 +1839,7 @@ const Preset Presets[] = {
       "lfo3_depth=0.628;lfo4_rate=0.001858;lfo4_shape=Sine;lfo4_phase=0.533;lfo4_depth=0.787;"
       "lfo4_mode=Retrigger;env1_time=4.122;env1_mode=One Shot;env1_depth=0.546;src2_delay=6.48;"
       "src2_rise=7.57;brain_release_gap=2.98;far_unmask=0.13;far_unmask_spread=0.481;presence=2.38;"
-      "subsonic=18;purity_adapt=0.6066;brain_root_targets=Phrygian;brain_utonal=0.6949;"
+      "subsonic=25;purity_adapt=0.6066;brain_root_targets=Phrygian;brain_utonal=0.6949;"
       "brain_series=0.001198;arc_harmony=0.2134",
       nullptr, nullptr, nullptr,
       "rossler_z>src1_pos:-0.228;lfo2>purity:-0.119;lfo3>brain_bias:0.143;lfo4>near_ild:-0.198;"
@@ -1884,7 +1884,7 @@ const Preset Presets[] = {
       "env1_depth=0.547;env2_time=12.83;env2_mode=Sustain Loop;env2_depth=0.959;env3_time=20;"
       "env3_mode=Loop;env3_depth=0.579;env3_sync=4 bars;env4_time=20;env4_mode=One Shot;env4_depth=0.97;"
       "src3_delay=19.61;src3_env=Own;src3_env_mode=One Shot;src3_env_time=1.091;brain_release_gap=2.754;"
-      "far_unmask=0.1583;far_unmask_spread=0.406;presence=1.48;subsonic=18;purity_adapt=0.7242;"
+      "far_unmask=0.1583;far_unmask_spread=0.406;presence=1.48;subsonic=25;purity_adapt=0.7242;"
       "brain_root_targets=Phrygian;brain_utonal=0.64;brain_series=0.05557;arc_harmony=0.3837;"
       "filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr,
@@ -1933,7 +1933,7 @@ const Preset Presets[] = {
       "seed=1351;lfo1_rate=0.02393;lfo1_shape=Random;lfo1_phase=0.87;lfo1_depth=0.844;lfo2_rate=0.04615;"
       "lfo2_shape=Triangle;lfo2_phase=0.287;lfo2_depth=0.639;lfo2_mode=Retrigger;env1_time=7.248;"
       "env1_mode=Loop;env1_depth=0.793;env2_time=11.73;env2_mode=Loop;env2_depth=0.994;"
-      "brain_release_gap=2.46;far_unmask=0.125;far_unmask_spread=0.301;presence=1.79;subsonic=18;"
+      "brain_release_gap=2.46;far_unmask=0.125;far_unmask_spread=0.301;presence=1.79;subsonic=25;"
       "purity_adapt=0.7789;brain_root_targets=Phrygian;brain_utonal=0.5704;brain_series=0.0526;"
       "arc_harmony=0.2305",
       nullptr, nullptr, nullptr,
@@ -1986,7 +1986,7 @@ const Preset Presets[] = {
       "lfo3_mode=Retrigger;env1_time=12.48;env1_mode=Loop;env1_depth=0.511;env2_time=20;env2_mode=Loop;"
       "env2_depth=0.747;env3_time=20;env3_mode=Loop;env3_depth=0.539;src3_delay=12.86;src3_rise=1.75;"
       "src4_delay=8.72;src4_env=Own;src4_env_mode=Sustain Loop;src4_env_time=1.84;brain_release_gap=2.864;"
-      "far_unmask=0.1463;far_unmask_spread=0.435;presence=1.52;subsonic=18;sub_beat=0.25;"
+      "far_unmask=0.1463;far_unmask_spread=0.435;presence=1.52;subsonic=25;sub_beat=0.25;"
       "brain_root_targets=Phrygian;brain_utonal=0.6132;brain_series=0.02395;arc_harmony=0.2763",
       nullptr, nullptr, nullptr,
       "lfo1>z_res:0.154;cascade>depth:0.154;lfo3>air:-0.143;env1>src4_bright:0.198;env2>src2_noise_q:-0.104;"
@@ -2036,7 +2036,7 @@ const Preset Presets[] = {
       "lfo3_rate=0.02528;lfo3_shape=Sine;lfo3_phase=0.862;lfo3_depth=0.85;lfo4_rate=0.01562;"
       "lfo4_shape=Ramp Up;lfo4_phase=0.068;lfo4_depth=0.63;env1_time=3.468;env1_mode=Loop;env1_depth=0.69;"
       "src4_delay=8.38;src4_env=Own;src4_env_mode=Loop;src4_env_time=1.971;brain_release_gap=3.81;"
-      "far_unmask=0.1283;far_unmask_spread=0.458;subsonic=18;brain_root_targets=Phrygian;"
+      "far_unmask=0.1283;far_unmask_spread=0.458;subsonic=25;brain_root_targets=Phrygian;"
       "brain_utonal=0.556;brain_series=0.09761;arc_harmony=0.3171",
       nullptr, nullptr, nullptr,
       "cascade>body_tone:0.259;lfo2>osc_level:0.115:none:u;lfo3>elev_far:0.246:macro_e;lfo4>resonance:0.213;"
@@ -2083,7 +2083,7 @@ const Preset Presets[] = {
       "slide_cutoff=0.19;seed=5177;lfo1_rate=0.005721;lfo1_shape=Ramp Up;lfo1_phase=0.396;lfo1_depth=0.666;"
       "lfo1_mode=Retrigger;lfo1_sync=4 bars;lenia_rate=4.202;lenia_growth=0.167;chaos_period=174.3;"
       "src3_delay=17.81;src3_env=Own;src3_env_mode=Loop;src3_env_time=2.769;src3_env_depth=0.673;"
-      "brain_release_gap=3.638;far_unmask=0.1287;far_unmask_spread=0.382;presence=1.6;subsonic=18;"
+      "brain_release_gap=3.638;far_unmask=0.1287;far_unmask_spread=0.382;presence=1.6;subsonic=25;"
       "sub_beat=0.25;purity_adapt=0.55;brain_root_targets=Phrygian;brain_utonal=0.5445;"
       "brain_series=0.07631;arc_harmony=0.2819",
       nullptr, nullptr, nullptr, "lfo1>src2_transport:0.126:macro_h;lenia3>purity:-0.079;lorenz_y>sub_pulse:-0.222",
@@ -2131,7 +2131,7 @@ const Preset Presets[] = {
       "lfo3_phase=0.989;lfo3_depth=0.939;lfo3_table=22;lfo4_rate=0.008928;lfo4_shape=Table;"
       "lfo4_phase=0.483;lfo4_depth=0.623;lfo4_table=3;env1_time=12.9;env1_mode=Sustain Loop;"
       "env1_depth=0.676;env2_time=20;env2_mode=Loop;env2_depth=0.884;brain_release_gap=3.298;"
-      "far_unmask=0.1597;far_unmask_spread=0.383;presence=2.38;subsonic=18;brain_root_targets=Phrygian;"
+      "far_unmask=0.1597;far_unmask_spread=0.383;presence=2.38;subsonic=25;brain_root_targets=Phrygian;"
       "brain_utonal=0.6692;brain_series=0.04273;arc_harmony=0.2076",
       nullptr, nullptr, nullptr,
       "lorenz_z>brain_cascade:0.162;kura3>itd:0.157;lfo3>purity_adapt:-0.181;lfo4>ens_depth:0.182:macro_h;"
@@ -2176,7 +2176,7 @@ const Preset Presets[] = {
       "lfo3_rate=0.001351;lfo3_shape=Ramp Up;lfo3_phase=0.527;lfo3_depth=0.751;env1_time=15.6;"
       "env1_mode=Sustain Loop;env1_depth=0.877;env2_time=20;env2_mode=Loop;env2_depth=0.581;env3_time=20;"
       "env3_mode=Loop;env3_depth=0.586;brain_release_gap=2.266;far_unmask=0.1347;far_unmask_spread=0.374;"
-      "subsonic=18;purity_adapt=0.4282;brain_root_targets=Phrygian;brain_utonal=0.4434;"
+      "subsonic=25;purity_adapt=0.4282;brain_root_targets=Phrygian;brain_utonal=0.4434;"
       "brain_series=0.03325;arc_harmony=0.3311",
       nullptr, nullptr, nullptr,
       "lfo1>z_res:-0.186;kura3>src2_transport:0.334;lfo3>z_x:-0.261;env1>purity_adapt:0.185;env2>tide:0.211;"
@@ -2225,7 +2225,7 @@ const Preset Presets[] = {
       "lfo4_depth=0.904;env1_time=10.77;env1_mode=Loop;env1_depth=0.959;env1_sync=32 bars;env2_time=17.42;"
       "env2_mode=Sustain Loop;env2_depth=0.89;env3_time=20;env3_mode=One Shot;env3_depth=0.842;"
       "env3_sync=16 bars;src2_delay=3.43;src2_rise=3.21;src3_delay=21.1;src3_rise=3.46;"
-      "brain_release_gap=2.034;far_unmask=0.123;far_unmask_spread=0.456;presence=2.42;subsonic=18;"
+      "brain_release_gap=2.034;far_unmask=0.123;far_unmask_spread=0.456;presence=2.42;subsonic=25;"
       "brain_root_targets=Phrygian;brain_utonal=0.6771;brain_series=0.03285;arc_harmony=0.2245",
       nullptr, nullptr, nullptr,
       "lfo1>shimmer:0.292;lenia2>far_highcut:0.141;lfo3>elev_far:-0.295;lfo4>src2_shimmer:0.190;"
@@ -2273,7 +2273,7 @@ const Preset Presets[] = {
       "lfo4_shape=Table;lfo4_phase=0.563;lfo4_depth=0.985;lfo4_table=29;lfo5_rate=0.004388;"
       "lfo5_shape=Random;lfo5_phase=0.264;lfo5_depth=0.883;lfo6_rate=0.002712;lfo6_shape=Sine;"
       "lfo6_phase=0.343;lfo6_depth=0.859;env1_time=2.988;env1_mode=Loop;env1_depth=0.895;"
-      "brain_release_gap=2.963;far_unmask=0.1653;far_unmask_spread=0.374;subsonic=18;purity_adapt=0.4022;"
+      "brain_release_gap=2.963;far_unmask=0.1653;far_unmask_spread=0.374;subsonic=25;purity_adapt=0.4022;"
       "brain_root_targets=Phrygian;brain_utonal=0.6517;brain_series=0.0104;arc_harmony=0.3234",
       nullptr, nullptr, nullptr,
       "lfo1>brain_cascade:0.176;cascade>far_envelop:0.136;lfo3>ens_depth:-0.341;lfo4>resonance:-0.165;"
@@ -2316,7 +2316,7 @@ const Preset Presets[] = {
       "early_size=21.03;early_absorb=0.223;early_width=0.905;chaos_period=138.7;patina=0.133;"
       "patina_wow=0.347;patina_hiss=0.164;patina_age=0.389;dly_sync_l=4 bars;dly_sync_r=2 bars;"
       "arc_sync=32 bars;seed=4803;lenia_rate=4.944;lenia_growth=0.145;src2_delay=4.11;src2_rise=2.54;"
-      "brain_release_gap=2.438;far_unmask=0.1263;far_unmask_spread=0.409;presence=2.5;subsonic=18;"
+      "brain_release_gap=2.438;far_unmask=0.1263;far_unmask_spread=0.409;presence=2.5;subsonic=25;"
       "purity_adapt=0.5463;brain_root_targets=Phrygian;brain_utonal=0.5111;brain_series=0.08849;"
       "arc_harmony=0.2598",
       nullptr, nullptr, nullptr, "lorenz_x>brain_bias:0.096;lenia2>width:0.159" },
@@ -2355,7 +2355,7 @@ const Preset Presets[] = {
       "src3_table=Vocal;src3_pos=0.8843;src3_pos_drift=0.2762;phase_width=0.6973;phase_rate=0.06947;"
       "doppler=0.4066;arc_harmony=0.2268;seed=1804;src2_delay=4.92;src2_env=Own;src2_env_mode=One Shot;"
       "src2_env_time=1.025;src3_delay=11.91;src3_env=Own;src3_env_mode=Sustain Loop;src3_env_time=2.211;"
-      "brain_release_gap=3.2;far_unmask=0.15;far_unmask_spread=0.347;presence=1;subsonic=18;"
+      "brain_release_gap=3.2;far_unmask=0.15;far_unmask_spread=0.347;presence=1;subsonic=25;"
       "purity_adapt=0.7793;brain_root_targets=Modal;brain_utonal=0.7481;brain_series=0.04314;"
       "filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr, "cascade>far_size:0.110;beat>itd:-0.070;wheel>air:0.238:u",
@@ -2402,7 +2402,7 @@ const Preset Presets[] = {
       "cosmos_shimmer=0.3;seed=4555;chaos_period=182.6;env1_time=11.16;env1_mode=One Shot;env1_depth=0.974;"
       "env2_time=18.06;env2_mode=Loop;env2_depth=0.722;env3_time=20;env3_mode=Sustain Loop;"
       "env3_depth=0.921;src4_delay=3.65;src4_rise=8.18;brain_release_gap=2.959;far_unmask=0.1487;"
-      "far_unmask_spread=0.359;presence=1;subsonic=18;sub_beat=0.25;purity_adapt=0.7472;"
+      "far_unmask_spread=0.359;presence=1;subsonic=25;sub_beat=0.25;purity_adapt=0.7472;"
       "brain_root_targets=Modal;brain_utonal=0.865;brain_series=0.07005;arc_harmony=0.1262",
       nullptr, nullptr, nullptr,
       "kura3>src3_shimmer:0.175;lorenz_y>brain_dejavu:-0.166;env1>src2_level:0.098;env2>detune:0.133;"
@@ -2452,7 +2452,7 @@ const Preset Presets[] = {
       "env1_mode=Loop;env1_depth=0.588;env2_time=7.353;env2_mode=Sustain Loop;env2_depth=0.935;"
       "env3_time=11.9;env3_mode=One Shot;env3_depth=0.538;src2_delay=5.94;src2_env=Own;"
       "src2_env_mode=One Shot;src2_env_time=0.89;brain_release_gap=3.243;far_unmask=0.163;"
-      "far_unmask_spread=0.486;presence=1;subsonic=18;sub_beat=0.25;brain_root_targets=Modal;"
+      "far_unmask_spread=0.486;presence=1;subsonic=25;sub_beat=0.25;brain_root_targets=Modal;"
       "brain_utonal=0.893;brain_series=0.02504;arc_harmony=0.193;filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr,
       "lfo1>purity:-0.107;env1>purity_drift:0.107;env2>src4_bright:-0.168;env3>dly_mix:0.176",
@@ -2501,7 +2501,7 @@ const Preset Presets[] = {
       "lfo4_rate=0.001138;lfo4_shape=Sine;lfo4_phase=0.256;lfo4_depth=0.664;env1_time=9.238;"
       "env1_mode=One Shot;env1_depth=0.842;src2_delay=6.53;src2_rise=1.53;src3_delay=7.1;src3_rise=3.89;"
       "src4_delay=5.9;src4_rise=3.32;brain_release_gap=3.724;far_unmask=0.1287;far_unmask_spread=0.407;"
-      "presence=1;subsonic=18;brain_root_targets=Modal;brain_utonal=0.7238;brain_series=0.05058;"
+      "presence=1;subsonic=25;brain_root_targets=Modal;brain_utonal=0.7238;brain_series=0.05058;"
       "arc_harmony=0.1296",
       nullptr, nullptr, nullptr,
       "lfo1>far_size:-0.205;lfo2>src2_bright:-0.219;lfo3>brain_cascade:0.226;lfo4>patina:-0.244;env1>doppler:0.128;"
@@ -2552,7 +2552,7 @@ const Preset Presets[] = {
       "env2_mode=Loop;env2_depth=0.572;env3_time=20;env3_mode=Loop;env3_depth=0.673;env4_time=20;"
       "env4_mode=Sustain Loop;env4_depth=0.745;src3_delay=17.74;src3_env=Own;src3_env_mode=One Shot;"
       "src3_env_time=2.589;src3_env_depth=0.83;brain_release_gap=3.723;far_unmask=0.1283;"
-      "far_unmask_spread=0.359;subsonic=18;sub_beat=0.25;purity_adapt=0.7171;brain_root_targets=Modal;"
+      "far_unmask_spread=0.359;subsonic=25;sub_beat=0.25;purity_adapt=0.7171;brain_root_targets=Modal;"
       "brain_utonal=0.6176;brain_series=0.02389;arc_harmony=0.1012",
       nullptr, nullptr, nullptr,
       "lfo1>blur_smear:0.135;beat>brain_dejavu:-0.101;lfo3>src3_transport:0.216;env1>osc_level:-0.233;"
@@ -2604,7 +2604,7 @@ const Preset Presets[] = {
       "lfo2_depth=0.712;lfo2_table=22;lfo2_mode=Retrigger;lfo3_rate=0.01297;lfo3_shape=Triangle;"
       "lfo3_phase=0.079;lfo3_depth=0.781;env1_time=3.848;env1_mode=One Shot;env1_depth=0.545;"
       "env2_time=6.226;env2_mode=One Shot;env2_depth=0.62;src3_delay=3.71;src3_rise=9.81;"
-      "brain_release_gap=2.475;far_unmask=0.123;far_unmask_spread=0.339;presence=1;subsonic=18;"
+      "brain_release_gap=2.475;far_unmask=0.123;far_unmask_spread=0.339;presence=1;subsonic=25;"
       "sub_beat=0.25;brain_root_targets=Modal;brain_utonal=0.8981;brain_series=0.005903;arc_harmony=0.1007",
       nullptr, nullptr, nullptr,
       "lfo1>far_decay:0.200:macro_e;lfo2>elev_far:0.252;lfo3>itd:-0.102;env1>near_ild:0.259;"
@@ -2650,7 +2650,7 @@ const Preset Presets[] = {
       "seed=5454;lfo2_rate=0.00201;lfo2_shape=Table;lfo2_phase=0.807;lfo2_depth=0.899;lfo2_table=14;"
       "lenia_rate=4.718;lenia_growth=0.219;lfo4_rate=0.001242;lfo4_shape=Random;lfo4_phase=0.996;"
       "lfo4_depth=0.959;lfo4_mode=Retrigger;env1_time=3.677;env1_mode=One Shot;env1_depth=0.814;"
-      "brain_release_gap=2.839;far_unmask=0.133;far_unmask_spread=0.424;presence=1;subsonic=18;"
+      "brain_release_gap=2.839;far_unmask=0.133;far_unmask_spread=0.424;presence=1;subsonic=25;"
       "purity_adapt=0.6303;brain_root_targets=Modal;brain_utonal=0.6004;brain_series=0.07409;"
       "arc_harmony=0.1411",
       nullptr, nullptr, nullptr,
@@ -2697,7 +2697,7 @@ const Preset Presets[] = {
       "depth_law=0.619;far_mode=Colourless;partial_spread=0.52;cosmos_swell=0.376;seed=1658;"
       "lenia_rate=0.913;lenia_growth=0.147;lfo3_rate=0.0239;lfo3_shape=Sine;lfo3_phase=0.41;"
       "lfo3_depth=0.913;env1_time=2.252;env1_mode=Loop;env1_depth=0.869;brain_release_gap=2.883;"
-      "far_unmask=0.1403;far_unmask_spread=0.3;presence=1;subsonic=18;sub_beat=0.25;purity_adapt=0.6356;"
+      "far_unmask=0.1403;far_unmask_spread=0.3;presence=1;subsonic=25;sub_beat=0.25;purity_adapt=0.6356;"
       "brain_root_targets=Modal;brain_utonal=0.6232;brain_series=0.03271;arc_harmony=0.2775",
       nullptr, nullptr, nullptr,
       "lenia1>cutoff:0.129;velocity>brain_dejavu:-0.295;lfo3>far_rotate:-0.244;env1>shimmer:-0.317",
@@ -2744,7 +2744,7 @@ const Preset Presets[] = {
       "lfo1_sync=4 bars;lfo2_rate=0.04324;lfo2_shape=Ramp Up;lfo2_phase=0.563;lfo2_depth=0.761;"
       "lfo3_rate=0.02672;lfo3_shape=Sine;lfo3_phase=0.302;lfo3_depth=0.928;lfo3_sync=Free;"
       "lfo4_rate=0.01651;lfo4_shape=Sine;lfo4_phase=0.064;lfo4_depth=0.742;src3_delay=5.87;src3_rise=1.97;"
-      "brain_release_gap=2.728;far_unmask=0.1183;far_unmask_spread=0.444;subsonic=18;purity_adapt=0.7149;"
+      "brain_release_gap=2.728;far_unmask=0.1183;far_unmask_spread=0.444;subsonic=25;purity_adapt=0.7149;"
       "brain_root_targets=Modal;brain_utonal=0.7348;brain_series=0.0284;arc_harmony=0.135",
       nullptr, nullptr, nullptr, "lfo1>z_y:0.355;lfo2>purity_adapt:-0.165;lfo3>z_x:0.265;lfo4>doppler:0.107" },
     { "Bedrock Floor",
@@ -2782,7 +2782,7 @@ const Preset Presets[] = {
       "lfo4_depth=0.647;env1_time=9.619;env1_mode=Sustain Loop;env1_depth=0.792;env2_time=15.56;"
       "env2_mode=Loop;env2_depth=0.75;env3_time=20;env3_mode=One Shot;env3_depth=0.999;env4_time=20;"
       "env4_mode=Sustain Loop;env4_depth=0.971;brain_release_gap=3.483;far_unmask=0.1237;"
-      "far_unmask_spread=0.326;presence=1;subsonic=18;purity_adapt=0.5222;brain_root_targets=Modal;"
+      "far_unmask_spread=0.326;presence=1;subsonic=25;purity_adapt=0.5222;brain_root_targets=Modal;"
       "brain_utonal=0.8789;brain_series=0.01128;arc_harmony=0.1077",
       nullptr, nullptr, nullptr,
       "kura2>detune:0.130;lfo2>brain_consonance:-0.104:none:u;cascade>osc_level:0.178;lfo4>far_decay:0.107;"
@@ -2830,7 +2830,7 @@ const Preset Presets[] = {
       "slide_cutoff=0.322;bend_range=5;seed=7147;lfo1_rate=0.0008;lfo1_shape=Triangle;lfo1_phase=0.549;"
       "lfo1_depth=0.689;lfo1_mode=Retrigger;lfo2_rate=0.0008;lfo2_shape=Random;lfo2_phase=0.312;"
       "lfo2_depth=0.601;env1_time=2.92;env1_mode=Loop;env1_depth=0.881;src3_delay=14.5;src3_rise=2.86;"
-      "brain_release_gap=3.822;far_unmask=0.145;far_unmask_spread=0.394;presence=1;subsonic=18;"
+      "brain_release_gap=3.822;far_unmask=0.145;far_unmask_spread=0.394;presence=1;subsonic=25;"
       "purity_adapt=0.6027;brain_root_targets=Modal;brain_utonal=0.8889;brain_series=0.03975;"
       "arc_harmony=0.1559",
       nullptr, nullptr, nullptr, "lfo1>patina:-0.218;lfo2>pan_drift:-0.163;env1>detune:0.061",
@@ -2877,7 +2877,7 @@ const Preset Presets[] = {
       "lfo4_depth=0.988;lfo4_table=4;lfo4_mode=Retrigger;env1_time=2.56;env1_mode=One Shot;"
       "env1_depth=0.922;env2_time=4.142;env2_mode=Sustain Loop;env2_depth=0.706;env2_sync=32 bars;"
       "env3_time=6.702;env3_mode=One Shot;env3_depth=0.584;brain_release_gap=3.557;far_unmask=0.1537;"
-      "far_unmask_spread=0.306;presence=1;subsonic=18;purity_adapt=0.4336;brain_root_targets=Modal;"
+      "far_unmask_spread=0.306;presence=1;subsonic=25;purity_adapt=0.4336;brain_root_targets=Modal;"
       "brain_utonal=0.6613;brain_series=0.07494",
       nullptr, nullptr, nullptr,
       "lfo1>odd_even:0.331;lfo2>dly_mix:0.061;rossler_z>blur_smear:-0.254;lfo4>purity:-0.153;"
@@ -2926,7 +2926,7 @@ const Preset Presets[] = {
       "chaos_period=43.2;press_bright=0.432;press_distance=0.423;seed=8077;lfo1_rate=0.0008253;"
       "lfo1_shape=Random;lfo1_phase=0.354;lfo1_depth=0.662;env1_time=3.268;env1_mode=Sustain Loop;"
       "env1_depth=0.897;env2_time=5.288;env2_mode=One Shot;env2_depth=0.539;brain_release_gap=2.853;"
-      "far_unmask=0.132;far_unmask_spread=0.386;presence=1;subsonic=18;sub_beat=0.25;purity_adapt=0.6569;"
+      "far_unmask=0.132;far_unmask_spread=0.386;presence=1;subsonic=25;sub_beat=0.25;purity_adapt=0.6569;"
       "brain_root_targets=Modal;brain_utonal=0.7527;brain_series=0.08358;arc_harmony=0.1302",
       nullptr, nullptr, nullptr,
       "lfo1>cutoff:0.120;lorenz_z>far_decay:0.192;env1>tide:-0.061;env2>doppler:0.169;slide>odd_even:0.262:u",
@@ -2973,7 +2973,7 @@ const Preset Presets[] = {
       "lfo1_mode=Retrigger;lfo1_sync=16 bars;lfo3_rate=0.0122;lfo3_shape=Random;lfo3_phase=0.233;"
       "lfo3_depth=0.845;lfo4_rate=0.007541;lfo4_shape=Sine;lfo4_phase=0.886;lfo4_depth=0.783;"
       "env1_time=6.679;env1_mode=Loop;env1_depth=0.601;env2_time=10.81;env2_mode=Loop;env2_depth=0.877;"
-      "brain_release_gap=3.508;far_unmask=0.1633;far_unmask_spread=0.385;presence=1;subsonic=18;"
+      "brain_release_gap=3.508;far_unmask=0.1633;far_unmask_spread=0.385;presence=1;subsonic=25;"
       "purity_adapt=0.7271;brain_root_targets=Modal;brain_utonal=0.7455;brain_series=0.08382;"
       "arc_harmony=0.147",
       nullptr, nullptr, nullptr,
@@ -3023,7 +3023,7 @@ const Preset Presets[] = {
       "lfo2_shape=Triangle;lfo2_phase=0.831;lfo2_depth=0.613;lfo3_rate=0.00109;lfo3_shape=Ramp Up;"
       "lfo3_phase=0.02;lfo3_depth=0.734;src2_delay=11.77;src2_env=Own;src2_env_mode=Sustain Loop;"
       "src2_env_time=1.932;brain_release_gap=3.684;far_unmask=0.16;far_unmask_spread=0.417;presence=1;"
-      "subsonic=18;purity_adapt=0.4307;brain_root_targets=Modal;brain_utonal=0.6519;brain_series=0.01703;"
+      "subsonic=25;purity_adapt=0.4307;brain_root_targets=Modal;brain_utonal=0.6519;brain_series=0.01703;"
       "arc_harmony=0.1198",
       nullptr, nullptr, nullptr,
       "lfo1>purity_drift:0.088:macro_d;lfo2>src2_shimmer:-0.154;lfo3>cutoff:-0.083;slide>tilt:0.312:u",
@@ -3067,7 +3067,7 @@ const Preset Presets[] = {
       "seed=7942;chaos_period=62.3;lfo3_rate=0.001733;lfo3_shape=Sine;lfo3_phase=0.629;lfo3_depth=0.699;"
       "lfo3_mode=Retrigger;env1_time=19.92;env1_mode=One Shot;env1_depth=0.776;src4_delay=8.15;"
       "src4_env=Own;src4_env_mode=One Shot;src4_env_time=2.463;brain_release_gap=3.952;far_unmask=0.164;"
-      "far_unmask_spread=0.425;presence=1;subsonic=18;purity_adapt=0.5135;brain_root_targets=Modal;"
+      "far_unmask_spread=0.425;presence=1;subsonic=25;purity_adapt=0.5135;brain_root_targets=Modal;"
       "brain_utonal=0.7535;brain_series=0.005702",
       nullptr, nullptr, nullptr,
       "rossler_y>patina:0.258;random>air:0.245:none:u;lfo3>odd_even:0.181:none:u;env1>body_tone:-0.208;"
@@ -3113,7 +3113,7 @@ const Preset Presets[] = {
       "far_mode=Rotating;far_rotate=0.295;early_level=0.33;early_size=7.6;early_absorb=0.314;"
       "early_width=0.513;master_tilt=-0.74;tilt_pivot=399;near_lowcut=50.6;seed=2909;lfo1_rate=0.06552;"
       "lfo1_shape=Sine;lfo1_phase=0.784;lfo1_depth=0.732;lfo1_mode=Retrigger;src4_delay=5.1;src4_rise=4.07;"
-      "brain_release_gap=2.269;far_unmask=0.136;far_unmask_spread=0.351;subsonic=18;purity_adapt=0.6031;"
+      "brain_release_gap=2.269;far_unmask=0.136;far_unmask_spread=0.351;subsonic=25;purity_adapt=0.6031;"
       "brain_root_targets=Modal;brain_utonal=0.0608;brain_series=0.08434;arc_harmony=0.1112",
       nullptr, nullptr, nullptr,
       "lfo1>far_decay:0.130;cascade>patina:0.242;slide>z_y:0.189:u;pressure>cutoff:0.368:u" },
@@ -3154,7 +3154,7 @@ const Preset Presets[] = {
       "lfo1_phase=0.792;lfo1_depth=0.833;lfo1_sync=32 bars;lfo2_rate=0.03616;lfo2_shape=Table;"
       "lfo2_phase=0.658;lfo2_depth=0.645;lfo2_table=31;lfo3_rate=0.02235;lfo3_shape=Sine;lfo3_phase=0.63;"
       "lfo3_depth=0.721;src2_delay=3.06;src2_env=Own;src2_env_mode=One Shot;src2_env_time=1.738;"
-      "brain_release_gap=3.747;far_unmask=0.1337;far_unmask_spread=0.373;presence=1;subsonic=18;"
+      "brain_release_gap=3.747;far_unmask=0.1337;far_unmask_spread=0.373;presence=1;subsonic=25;"
       "purity_adapt=0.6952;brain_root_targets=Modal;brain_utonal=0.1636;brain_series=0.0634;"
       "arc_harmony=0.06525;filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr, "lfo1>osc_level:-0.118;lfo2>itd:0.081;lfo3>brain_wander:0.212",
@@ -3194,7 +3194,7 @@ const Preset Presets[] = {
       "lenia_rate=1.173;lenia_growth=0.17;seed=4629;lfo1_rate=0.01323;lfo1_shape=Table;lfo1_phase=0.813;"
       "lfo1_depth=0.705;lfo1_table=1;lfo2_rate=0.008174;lfo2_shape=Ramp Up;lfo2_phase=0.485;"
       "lfo2_depth=0.684;lfo2_mode=Retrigger;src4_delay=6.22;src4_rise=1.94;brain_release_gap=3.737;"
-      "far_unmask=0.1327;far_unmask_spread=0.331;presence=1;subsonic=18;purity_adapt=0.4155;"
+      "far_unmask=0.1327;far_unmask_spread=0.331;presence=1;subsonic=25;purity_adapt=0.4155;"
       "brain_root_targets=Modal;brain_utonal=0.09855;brain_series=0.03351;arc_harmony=0.03981",
       nullptr, nullptr, nullptr, "lfo1>shimmer:0.243:none:u;lfo2>width:0.159:macro_h;slide>tilt:0.173:u" },
     { "Fiddle Strings",
@@ -3241,7 +3241,7 @@ const Preset Presets[] = {
       "lfo5_rate=0.05839;lfo5_shape=Sine;lfo5_phase=0.287;lfo5_depth=0.886;lfo6_rate=0.03609;"
       "lfo6_shape=Steps;lfo6_phase=0.583;lfo6_depth=0.946;lfo6_mode=Retrigger;chaos_period=171.6;"
       "env1_time=5.029;env1_mode=Sustain Loop;env1_depth=0.948;env1_sync=32 bars;brain_release_gap=2.07;"
-      "far_unmask=0.1477;far_unmask_spread=0.39;presence=1;subsonic=18;sub_beat=0.25;purity_adapt=0.4657;"
+      "far_unmask=0.1477;far_unmask_spread=0.39;presence=1;subsonic=25;sub_beat=0.25;purity_adapt=0.4657;"
       "brain_root_targets=Modal;brain_utonal=0.1737;brain_series=0.06612;arc_harmony=0.1225",
       nullptr, nullptr, nullptr,
       "kura2>src1_bow_speed:0.198;cascade>dly_feedback:0.136;lfo3>patina:0.258;lfo4>resonance:-0.165:none:u;"
@@ -3292,7 +3292,7 @@ const Preset Presets[] = {
       "cosmos_res_fb=0.955;seed=1553;lfo1_rate=0.002402;lfo1_shape=Steps;lfo1_phase=0.573;lfo1_depth=0.809;"
       "lfo2_rate=0.001485;lfo2_shape=Sine;lfo2_phase=0.642;lfo2_depth=0.714;lfo8_shape=Steps;"
       "lfo8_rate=0.008713;lfo8_depth=0.771;src2_delay=20.33;src2_rise=10.98;brain_release_gap=3.474;"
-      "far_unmask=0.105;far_unmask_spread=0.426;subsonic=18;purity_adapt=0.4922;brain_root_targets=Modal;"
+      "far_unmask=0.105;far_unmask_spread=0.426;subsonic=25;purity_adapt=0.4922;brain_root_targets=Modal;"
       "brain_utonal=0.1497;brain_series=0.02798;arc_harmony=0.07758",
       nullptr, nullptr, nullptr, "lfo1>src3_bow_speed:0.331;lfo2>pan_drift:-0.298;lfo8>root:0.412" },
     { "Bridge Hollow",
@@ -3337,7 +3337,7 @@ const Preset Presets[] = {
       "lfo2_table=16;lfo4_rate=0.002214;lfo4_shape=Sine;lfo4_phase=0.271;lfo4_depth=0.985;"
       "lfo4_mode=Retrigger;lfo5_rate=0.001369;lfo5_shape=Steps;lfo5_phase=0.121;lfo5_depth=0.838;"
       "lfo5_mode=Retrigger;src3_delay=2.6;src3_rise=6.02;brain_release_gap=3.844;far_unmask=0.1167;"
-      "far_unmask_spread=0.385;presence=1;subsonic=18;brain_root_targets=Modal;brain_utonal=0.02121;"
+      "far_unmask_spread=0.385;presence=1;subsonic=25;brain_root_targets=Modal;brain_utonal=0.02121;"
       "brain_series=0.04209;arc_harmony=0.1379",
       nullptr, nullptr, nullptr,
       "lfo1>body_tone:0.214;lfo2>src3_bow_speed:0.274:macro_d;kura2>dly_mix:-0.057;lfo4>src2_bright:-0.233;"
@@ -3381,7 +3381,7 @@ const Preset Presets[] = {
       "lfo2_mode=Retrigger;lfo3_rate=0.01028;lfo3_shape=Sine;lfo3_phase=0.263;lfo3_depth=0.785;"
       "lfo4_rate=0.006354;lfo4_shape=Sine;lfo4_phase=0.272;lfo4_depth=0.991;lfo5_rate=0.003927;"
       "lfo5_shape=Sine;lfo5_phase=0.99;lfo5_depth=0.71;env1_time=2.523;env1_mode=Loop;env1_depth=0.544;"
-      "brain_release_gap=3.226;far_unmask=0.1317;far_unmask_spread=0.436;presence=1;subsonic=18;"
+      "brain_release_gap=3.226;far_unmask=0.1317;far_unmask_spread=0.436;presence=1;subsonic=25;"
       "purity_adapt=0.4602;brain_root_targets=Modal;brain_utonal=0.1201;brain_series=0.09016;"
       "arc_harmony=0.003417",
       nullptr, nullptr, nullptr,
@@ -3423,7 +3423,7 @@ const Preset Presets[] = {
       "far_envelop=0.42;chaos_period=75.1;sympathy=0.672;coherence=0.259;master_tilt=0.24;tilt_pivot=581;"
       "dly_sync_l=1 bar;dly_sync_r=2 bars;arc_sync=64 bars;seed=7964;env1_time=2.171;env1_mode=Loop;"
       "env1_depth=0.89;env2_time=3.513;env2_mode=Loop;env2_depth=0.916;src2_delay=2.73;src2_rise=1.82;"
-      "brain_release_gap=3.131;far_unmask=0.1393;far_unmask_spread=0.484;presence=1;subsonic=18;"
+      "brain_release_gap=3.131;far_unmask=0.1393;far_unmask_spread=0.484;presence=1;subsonic=25;"
       "purity_adapt=0.6381;brain_root_targets=Modal;brain_utonal=0.04765;brain_series=0.004235;"
       "arc_harmony=0.1316",
       nullptr, nullptr, nullptr,
@@ -3474,7 +3474,7 @@ const Preset Presets[] = {
       "env1_mode=Sustain Loop;env1_depth=0.717;env2_time=11.04;env2_mode=One Shot;env2_depth=0.784;"
       "src2_delay=10.67;src2_env=Own;src2_env_mode=One Shot;src2_env_time=0.998;src3_delay=5.68;"
       "src3_env=Own;src3_env_mode=One Shot;src3_env_time=1.586;brain_release_gap=2.795;far_unmask=0.121;"
-      "far_unmask_spread=0.433;subsonic=18;purity_adapt=0.7706;brain_root_targets=Modal;"
+      "far_unmask_spread=0.433;subsonic=25;purity_adapt=0.7706;brain_root_targets=Modal;"
       "brain_utonal=0.1401;brain_series=0.05213",
       nullptr, nullptr, nullptr,
       "lfo1>cutoff:0.136:none:u;lfo2>purity_drift:0.192;lfo3>src2_bow_force:0.211;kura1>far_unmask_spread:-0.134;"
@@ -3518,7 +3518,7 @@ const Preset Presets[] = {
       "lenia_growth=0.263;lfo3_rate=0.00182;lfo3_shape=Triangle;lfo3_phase=0.812;lfo3_depth=0.748;"
       "lfo3_mode=Retrigger;env1_time=10.6;env1_mode=One Shot;env1_depth=0.95;env2_time=17.14;"
       "env2_mode=One Shot;env2_depth=0.954;src3_delay=5.97;src3_rise=3.09;brain_release_gap=3.1;"
-      "far_unmask=0.12;far_unmask_spread=0.323;presence=1;subsonic=18;sub_beat=0.25;"
+      "far_unmask=0.12;far_unmask_spread=0.323;presence=1;subsonic=25;sub_beat=0.25;"
       "brain_root_targets=Modal;brain_utonal=0.02771;brain_series=0.03621;arc_harmony=0.1339;"
       "filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr,
@@ -3563,7 +3563,7 @@ const Preset Presets[] = {
       "press_distance=0.209;slide_cutoff=0.403;bend_range=5;seed=7206;lenia_rate=3.443;lenia_growth=0.14;"
       "env1_time=11.1;env1_mode=One Shot;env1_depth=0.837;env2_time=17.96;env2_mode=Sustain Loop;"
       "env2_depth=0.853;env3_time=20;env3_mode=Loop;env3_depth=0.529;src2_delay=3.25;src2_rise=1.89;"
-      "brain_release_gap=2.795;far_unmask=0.139;far_unmask_spread=0.412;presence=1;subsonic=18;"
+      "brain_release_gap=2.795;far_unmask=0.139;far_unmask_spread=0.412;presence=1;subsonic=25;"
       "purity_adapt=0.4875;brain_root_targets=Modal;brain_utonal=0.09934;brain_series=0.05935;"
       "arc_harmony=0.02109;filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr,
@@ -3611,7 +3611,7 @@ const Preset Presets[] = {
       "lfo3_rate=0.02517;lfo3_shape=Steps;lfo3_phase=0.777;lfo3_depth=0.71;chaos_period=199.3;"
       "lfo6_rate=0.01556;lfo6_shape=Sine;lfo6_phase=0.704;lfo6_depth=0.728;env1_time=12.81;"
       "env1_mode=One Shot;env1_depth=0.713;brain_release_gap=2.68;far_unmask=0.1293;"
-      "far_unmask_spread=0.364;presence=1;subsonic=18;purity_adapt=0.6018;brain_root_targets=Modal;"
+      "far_unmask_spread=0.364;presence=1;subsonic=25;purity_adapt=0.6018;brain_root_targets=Modal;"
       "brain_utonal=0.1557;brain_series=0.03252;arc_harmony=0.1362",
       nullptr, nullptr, nullptr,
       "cascade>brain_wander:0.217;lenia3>purity:-0.068;lfo3>near_mix:0.184:none:u;"
@@ -3652,7 +3652,7 @@ const Preset Presets[] = {
       "patina_wow=0.558;patina_hiss=0.104;patina_age=0.415;src3_unison=2;src3_uni_detune=4.63;"
       "src3_uni_width=0.51;seed=2407;lenia_rate=5.125;lenia_growth=0.137;env1_time=2.169;"
       "env1_mode=Sustain Loop;env1_depth=0.561;env2_time=3.509;env2_mode=Loop;env2_depth=0.817;"
-      "brain_release_gap=3.935;far_unmask=0.1177;far_unmask_spread=0.332;presence=1;subsonic=18;"
+      "brain_release_gap=3.935;far_unmask=0.1177;far_unmask_spread=0.332;presence=1;subsonic=25;"
       "purity_adapt=0.7116;brain_root_targets=Modal;brain_utonal=0.05307;brain_series=0.01648;"
       "arc_harmony=0.0883",
       nullptr, nullptr, nullptr, "lenia1>far_comod:0.286;env1>presence:0.167;env2>brightness:0.126",
@@ -3697,7 +3697,7 @@ const Preset Presets[] = {
       "lfo1_phase=0.874;lfo1_depth=0.649;lfo2_rate=0.002059;lfo2_shape=Triangle;lfo2_phase=0.912;"
       "lfo2_depth=0.916;lfo2_mode=Retrigger;lfo3_rate=0.001272;lfo3_shape=Sine;lfo3_phase=0.809;"
       "lfo3_depth=0.914;env1_time=8.333;env1_mode=One Shot;env1_depth=0.576;brain_release_gap=2.302;"
-      "far_unmask=0.1367;far_unmask_spread=0.44;presence=1;subsonic=18;purity_adapt=0.7623;"
+      "far_unmask=0.1367;far_unmask_spread=0.44;presence=1;subsonic=25;purity_adapt=0.7623;"
       "brain_root_targets=Modal;brain_utonal=0.04792;brain_series=0.03573;arc_harmony=0.08735",
       nullptr, nullptr, nullptr,
       "lfo1>ens_depth:-0.230;lfo2>body_tone:0.181;lfo3>patina:0.236;note>near_ild:0.264;env1>brain_spread:0.151",
@@ -3743,7 +3743,7 @@ const Preset Presets[] = {
       "lfo2_shape=Steps;lfo2_phase=0.253;lfo2_depth=0.942;lfo3_rate=0.004748;lfo3_shape=Table;"
       "lfo3_phase=0.311;lfo3_depth=0.608;lfo3_table=17;chaos_period=50.6;env1_time=6.588;env1_mode=Loop;"
       "env1_depth=0.878;src3_delay=10.69;src3_env=Own;src3_env_mode=One Shot;src3_env_time=2.153;"
-      "brain_release_gap=2.06;far_unmask=0.1387;far_unmask_spread=0.349;presence=1;subsonic=18;"
+      "brain_release_gap=2.06;far_unmask=0.1387;far_unmask_spread=0.349;presence=1;subsonic=25;"
       "sub_beat=0.25;purity_adapt=0.7222;brain_root_targets=Modal;brain_utonal=0.01206;"
       "brain_series=0.06721;arc_harmony=0.1358",
       nullptr, nullptr, nullptr,
@@ -3787,7 +3787,7 @@ const Preset Presets[] = {
       "lfo2_depth=0.829;lfo3_rate=0.0008;lfo3_shape=Triangle;lfo3_phase=0.754;lfo3_depth=0.644;"
       "lenia_rate=3.77;lenia_growth=0.112;env1_time=17.31;env1_mode=One Shot;env1_depth=0.55;env2_time=20;"
       "env2_mode=Loop;env2_depth=0.808;env3_time=20;env3_mode=One Shot;env3_depth=0.583;"
-      "brain_release_gap=2.701;far_unmask=0.134;far_unmask_spread=0.308;presence=1;subsonic=18;"
+      "brain_release_gap=2.701;far_unmask=0.134;far_unmask_spread=0.308;presence=1;subsonic=25;"
       "purity_adapt=0.459;brain_root_targets=Modal;brain_utonal=0.01697;brain_series=0.01072;"
       "arc_harmony=0.1273",
       nullptr, nullptr, nullptr,
@@ -3843,7 +3843,7 @@ const Preset Presets[] = {
       "lfo3_rate=0.003968;lfo3_shape=Steps;lfo3_phase=0.134;lfo3_depth=0.994;env1_time=7.264;"
       "env1_mode=One Shot;env1_depth=0.877;src3_delay=7.93;src3_env=Own;src3_env_mode=One Shot;"
       "src3_env_time=0.983;brain_release_gap=2.485;far_unmask=0.154;far_unmask_spread=0.396;presence=1.16;"
-      "subsonic=18;purity_adapt=0.5374;brain_root_targets=Phrygian;brain_utonal=0.546;brain_series=0.02129;"
+      "subsonic=25;purity_adapt=0.5374;brain_root_targets=Phrygian;brain_utonal=0.546;brain_series=0.02129;"
       "arc_harmony=0.2839",
       nullptr, nullptr, nullptr, "lfo1>cosmos_shift:0.086;lenia2>detune:0.127;lfo3>z_x:-0.323;env1>tide:0.120",
       "0:0:-0.25/2.29:0.805:0.42/4.82:0:0.23~~~~~~~~0:0/2.24:1:-0.45" },
@@ -3883,7 +3883,7 @@ const Preset Presets[] = {
       "seed=9944;lenia_rate=0.684;lenia_growth=0.11;lfo2_rate=0.001559;lfo2_shape=Steps;lfo2_phase=0.43;"
       "lfo2_depth=0.63;lfo2_mode=Retrigger;env1_time=9.254;env1_mode=Loop;env1_depth=0.816;src2_delay=18.4;"
       "src2_env=Own;src2_env_mode=One Shot;src2_env_time=2.531;brain_release_gap=3.696;far_unmask=0.143;"
-      "far_unmask_spread=0.411;presence=1.57;subsonic=18;purity_adapt=0.4464;brain_root_targets=Phrygian;"
+      "far_unmask_spread=0.411;presence=1.57;subsonic=25;purity_adapt=0.4464;brain_root_targets=Phrygian;"
       "brain_utonal=0.4759;brain_series=0.08584;arc_harmony=0.3333",
       nullptr, nullptr, nullptr, "lenia2>fb_tone:0.100;lfo2>body_tone:0.122;env1>src1_transport:0.376",
       "0:0:0.07/0.853:0.712:0.09/2.46:0.182:0.42/4.73:-0.648:-0.5/6.52:0:0.14!l0-3~~~~~~~"
@@ -3928,7 +3928,7 @@ const Preset Presets[] = {
       "mem_drift=0.274;mem_hold=0.684;mem_age=0.607;src4_unison=4;src4_uni_detune=4.34;"
       "src4_uni_width=0.574;cosmos_shimmer_mode=Grain;seed=2089;lfo1_rate=0.02523;lfo1_shape=Sine;"
       "lfo1_phase=0.235;lfo1_depth=0.821;src4_delay=2.79;src4_rise=2.14;brain_release_gap=2.796;"
-      "far_unmask=0.1397;far_unmask_spread=0.427;presence=1.42;subsonic=18;purity_adapt=0.6808;"
+      "far_unmask=0.1397;far_unmask_spread=0.427;presence=1.42;subsonic=25;purity_adapt=0.6808;"
       "brain_root_targets=Phrygian;brain_utonal=0.6532;brain_series=0.0471;arc_harmony=0.2652;"
       "filter_morph=1",
       nullptr, nullptr, nullptr,
@@ -3972,7 +3972,7 @@ const Preset Presets[] = {
       "lfo1_sync=32 bars;chaos_period=181.3;env1_time=7.828;env1_mode=One Shot;env1_depth=0.972;"
       "src3_delay=18.69;src3_env=Own;src3_env_mode=One Shot;src3_env_time=2.001;src4_delay=11.39;"
       "src4_env=Own;src4_env_mode=Loop;src4_env_time=0.751;brain_release_gap=3.509;far_unmask=0.1193;"
-      "far_unmask_spread=0.491;presence=1.6;subsonic=18;purity_adapt=0.4137;brain_root_targets=Phrygian;"
+      "far_unmask_spread=0.491;presence=1.6;subsonic=25;purity_adapt=0.4137;brain_root_targets=Phrygian;"
       "brain_utonal=0.4384;brain_series=0.05076",
       nullptr, nullptr, nullptr,
       "lfo1>far_rotate:-0.179;distance>src3_level:0.215;lorenz_x>resonance:-0.069;rossler_z>detune:-0.175;"
@@ -4019,7 +4019,7 @@ const Preset Presets[] = {
       "press_bright=0.682;dly_sync_l=2 bars;dly_sync_r=4 bars;arc_sync=32 bars;seed=4023;lfo1_rate=0.02124;"
       "lfo1_shape=Random;lfo1_phase=0.363;lfo1_depth=0.929;lfo2_rate=0.01313;lfo2_shape=Ramp Up;"
       "lfo2_phase=0.844;lfo2_depth=0.95;lfo2_mode=Retrigger;src3_delay=3.72;src3_rise=11.45;"
-      "brain_release_gap=3.341;far_unmask=0.121;far_unmask_spread=0.323;presence=1.13;subsonic=18;"
+      "brain_release_gap=3.341;far_unmask=0.121;far_unmask_spread=0.323;presence=1.13;subsonic=25;"
       "purity_adapt=0.7361;brain_root_targets=Phrygian;brain_utonal=0.4486;brain_series=0.08116;"
       "arc_harmony=0.3482",
       nullptr, nullptr, nullptr,
@@ -4065,7 +4065,7 @@ const Preset Presets[] = {
       "lfo2_shape=Random;lfo2_phase=0.653;lfo2_depth=0.892;lfo4_rate=0.0147;lfo4_shape=Sine;"
       "lfo4_phase=0.991;lfo4_depth=0.937;env1_time=8.454;env1_mode=Loop;env1_depth=0.563;env2_time=13.68;"
       "env2_mode=Sustain Loop;env2_depth=0.797;brain_release_gap=2.731;far_unmask=0.1437;"
-      "far_unmask_spread=0.487;subsonic=18;purity_adapt=0.518;brain_root_targets=Phrygian;"
+      "far_unmask_spread=0.487;subsonic=25;purity_adapt=0.518;brain_root_targets=Phrygian;"
       "brain_utonal=0.5514;brain_series=0.0497;arc_harmony=0.2024",
       nullptr, nullptr, nullptr,
       "lfo1>resonance:0.151;lfo2>partial_spread:0.104;kura2>cutoff:-0.137;lfo4>far_unmask_spread:-0.271;"
@@ -4112,7 +4112,7 @@ const Preset Presets[] = {
       "lfo4_phase=0.712;lfo4_depth=0.969;lfo5_rate=0.0177;lfo5_shape=Sine;lfo5_phase=0.858;"
       "lfo5_depth=0.799;env1_time=14.38;env1_mode=One Shot;env1_depth=0.613;src2_delay=5.24;src2_env=Own;"
       "src2_env_mode=Sustain Loop;src2_env_time=2.012;brain_release_gap=2.722;far_unmask=0.1183;"
-      "far_unmask_spread=0.336;presence=1.33;subsonic=18;purity_adapt=0.7505;brain_root_targets=Phrygian;"
+      "far_unmask_spread=0.336;presence=1.33;subsonic=25;purity_adapt=0.7505;brain_root_targets=Phrygian;"
       "brain_utonal=0.6851;brain_series=0.09375;arc_harmony=0.329",
       nullptr, nullptr, nullptr,
       "lfo1>near_ild:0.169;lfo2>fb_bias:-0.222;kura2>itd:0.193;lfo4>brain_consonance:0.164;"
@@ -4157,7 +4157,7 @@ const Preset Presets[] = {
       "lenia_growth=0.146;lfo3_rate=0.003653;lfo3_shape=Triangle;lfo3_phase=0.505;lfo3_depth=0.686;"
       "lfo3_mode=Retrigger;lfo4_rate=0.002258;lfo4_shape=Sine;lfo4_phase=0.484;lfo4_depth=0.637;"
       "lfo4_mode=Retrigger;env1_time=15.71;env1_mode=Loop;env1_depth=0.772;src2_delay=3.88;src2_rise=8.18;"
-      "brain_release_gap=3.849;far_unmask=0.1513;far_unmask_spread=0.491;presence=1.94;subsonic=18;"
+      "brain_release_gap=3.849;far_unmask=0.1513;far_unmask_spread=0.491;presence=1.94;subsonic=25;"
       "purity_adapt=0.6737;brain_root_targets=Phrygian;brain_utonal=0.5923;brain_series=0.06308;"
       "arc_harmony=0.2677;filter_morph=0.5",
       nullptr, nullptr, nullptr,
@@ -4203,7 +4203,7 @@ const Preset Presets[] = {
       "lfo2_depth=0.823;lfo2_mode=Retrigger;lfo4_rate=0.0008;lfo4_shape=Triangle;lfo4_phase=0.394;"
       "lfo4_depth=0.655;env1_time=3.479;env1_mode=Loop;env1_depth=0.973;src2_delay=13.44;src2_rise=6.09;"
       "src4_delay=11.43;src4_env=Own;src4_env_mode=One Shot;src4_env_time=2.735;src4_env_depth=0.574;"
-      "brain_release_gap=2.608;far_unmask=0.122;far_unmask_spread=0.448;presence=1.6;subsonic=18;"
+      "brain_release_gap=2.608;far_unmask=0.122;far_unmask_spread=0.448;presence=1.6;subsonic=25;"
       "purity_adapt=0.6662;brain_root_targets=Phrygian;brain_utonal=0.5336;brain_series=0.03345;"
       "arc_harmony=0.3407",
       nullptr, nullptr, nullptr,
@@ -4250,7 +4250,7 @@ const Preset Presets[] = {
       "seed=6162;lfo2_rate=0.00837;lfo2_shape=Sine;lfo2_phase=0.745;lfo2_depth=0.784;lfo3_rate=0.005173;"
       "lfo3_shape=Ramp Up;lfo3_phase=0.838;lfo3_depth=0.99;lfo3_mode=Retrigger;env1_time=8.616;"
       "env1_mode=Loop;env1_depth=0.781;src2_delay=2.62;src2_rise=11.88;brain_release_gap=3.239;"
-      "far_unmask=0.1347;far_unmask_spread=0.308;presence=1.19;subsonic=18;brain_root_targets=Phrygian;"
+      "far_unmask=0.1347;far_unmask_spread=0.308;presence=1.19;subsonic=25;brain_root_targets=Phrygian;"
       "brain_utonal=0.5855;brain_series=0.09372;arc_harmony=0.3419",
       nullptr, nullptr, nullptr,
       "lenia1>brain_consonance:0.096;lfo2>depth:-0.128;lfo3>brain_dejavu:0.143;env1>resonance:0.107;"
@@ -4299,7 +4299,7 @@ const Preset Presets[] = {
       "lfo3_rate=0.0008;lfo3_shape=Sine;lfo3_phase=0.623;lfo3_depth=0.833;lfo3_mode=Retrigger;"
       "lfo3_sync=Free;env1_time=9.36;env1_mode=Loop;env1_depth=0.568;src4_delay=2.61;src4_env=Own;"
       "src4_env_mode=Sustain Loop;src4_env_time=0.964;brain_release_gap=2.618;far_unmask=0.15;"
-      "far_unmask_spread=0.332;presence=2.28;subsonic=18;brain_root_targets=Phrygian;brain_utonal=0.5214;"
+      "far_unmask_spread=0.332;presence=2.28;subsonic=25;brain_root_targets=Phrygian;brain_utonal=0.5214;"
       "brain_series=0.0155;arc_harmony=0.2266",
       nullptr, nullptr, nullptr,
       "lfo1>purity_drift:0.152;rossler_z>pan_drift:0.223;lfo3>early_size:0.098:none:u;env1>itd:0.217",
@@ -4350,7 +4350,7 @@ const Preset Presets[] = {
       "env4_time=19.19;env4_mode=One Shot;env4_depth=0.81;env5_time=20;env5_mode=One Shot;env5_depth=0.644;"
       "env5_sync=4 bars;src2_delay=5.72;src2_env=Own;src2_env_mode=One Shot;src2_env_time=1.186;"
       "src4_delay=3.19;src4_rise=2.77;brain_release_gap=2.861;far_unmask=0.1253;far_unmask_spread=0.427;"
-      "presence=2.06;subsonic=18;purity_adapt=0.5493;brain_root_targets=Phrygian;brain_utonal=0.6926;"
+      "presence=2.06;subsonic=25;purity_adapt=0.5493;brain_root_targets=Phrygian;brain_utonal=0.6926;"
       "brain_series=0.01808;arc_harmony=0.275",
       nullptr, nullptr, nullptr,
       "distance>elev_far:0.146;lfo2>far_highcut:0.154;cascade>brain_wander:0.174;lfo4>src3_level:0.097;"
@@ -4401,7 +4401,7 @@ const Preset Presets[] = {
       "partial_spread=0.39;src3_transport=0.802;seed=6281;lfo1_rate=0.02501;lfo1_shape=Sine;"
       "lfo1_phase=0.003;lfo1_depth=0.967;env1_time=9.937;env1_mode=One Shot;env1_depth=0.765;"
       "env2_time=16.08;env2_mode=One Shot;env2_depth=0.67;src3_delay=19.95;src3_rise=4.17;src4_delay=5.5;"
-      "src4_rise=4.12;brain_release_gap=2.396;far_unmask=0.147;far_unmask_spread=0.45;subsonic=18;"
+      "src4_rise=4.12;brain_release_gap=2.396;far_unmask=0.147;far_unmask_spread=0.45;subsonic=25;"
       "purity_adapt=0.7422;brain_root_targets=Phrygian;brain_utonal=0.5108;brain_series=0.001261;"
       "arc_harmony=0.3702",
       nullptr, nullptr, nullptr, "lfo1>brain_consonance:0.178;env1>far_comod:-0.149;env2>near_ild:0.225",
@@ -4447,7 +4447,7 @@ const Preset Presets[] = {
       "lfo2_shape=Ramp Up;lfo2_phase=0.215;lfo2_depth=0.899;lenia_rate=2.11;lenia_growth=0.104;"
       "chaos_period=296.3;env1_time=12.88;env1_mode=Loop;env1_depth=0.882;env2_time=20;env2_mode=Loop;"
       "env2_depth=0.535;src2_delay=4.48;src2_env=Own;src2_env_mode=One Shot;src2_env_time=1.547;"
-      "brain_release_gap=2.889;far_unmask=0.163;far_unmask_spread=0.393;presence=2.49;subsonic=18;"
+      "brain_release_gap=2.889;far_unmask=0.163;far_unmask_spread=0.393;presence=2.49;subsonic=25;"
       "purity_adapt=0.7094;brain_root_targets=Phrygian;brain_utonal=0.5562;brain_series=0.03747;"
       "arc_harmony=0.3539",
       nullptr, nullptr, nullptr,
@@ -4491,7 +4491,7 @@ const Preset Presets[] = {
       "press_distance=0.236;press_level=0.236;slide_cutoff=0.58;seed=8573;lfo1_rate=0.006979;"
       "lfo1_shape=Random;lfo1_phase=0.137;lfo1_depth=0.918;lenia_rate=2.508;lenia_growth=0.125;"
       "src3_delay=5.23;src3_rise=2.32;brain_release_gap=3.098;far_unmask=0.161;far_unmask_spread=0.398;"
-      "presence=1.06;subsonic=18;purity_adapt=0.4868;brain_root_targets=Phrygian;brain_utonal=0.6977;"
+      "presence=1.06;subsonic=25;purity_adapt=0.4868;brain_root_targets=Phrygian;brain_utonal=0.6977;"
       "brain_series=0.0852;arc_harmony=0.3119",
       nullptr, nullptr, nullptr, "lfo1>src2_transport:-0.285;beat>dly_mix:0.150;lenia3>width:0.133" },
     { "Pipe Threshold",
@@ -4532,7 +4532,7 @@ const Preset Presets[] = {
       "lfo1_shape=Sine;lfo1_phase=0.058;lfo1_depth=0.636;lfo1_mode=Retrigger;env1_time=4.167;"
       "env1_mode=One Shot;env1_depth=0.872;env2_time=6.743;env2_mode=Loop;env2_depth=0.613;src2_delay=6.18;"
       "src2_env=Own;src2_env_mode=Sustain Loop;src2_env_time=2.483;src2_env_depth=0.53;"
-      "brain_release_gap=2.631;far_unmask=0.1333;far_unmask_spread=0.421;presence=1.94;subsonic=18;"
+      "brain_release_gap=2.631;far_unmask=0.1333;far_unmask_spread=0.421;presence=1.94;subsonic=25;"
       "purity_adapt=0.693;brain_root_targets=Phrygian;brain_utonal=0.4015;brain_series=0.06217;"
       "arc_harmony=0.2196",
       nullptr, nullptr, nullptr,
@@ -4586,7 +4586,7 @@ const Preset Presets[] = {
       "lfo1_phase=0.753;lfo1_depth=0.802;env1_time=9.187;env1_mode=One Shot;env1_depth=0.926;"
       "env2_time=14.86;env2_mode=One Shot;env2_depth=0.551;lfo8_shape=Steps;lfo8_rate=0.007039;"
       "lfo8_depth=0.535;src2_delay=3.24;src2_rise=2.7;src4_delay=14.84;src4_rise=2.86;"
-      "brain_release_gap=3.238;far_unmask=0.1387;far_unmask_spread=0.436;subsonic=18;"
+      "brain_release_gap=3.238;far_unmask=0.1387;far_unmask_spread=0.436;subsonic=25;"
       "brain_root_targets=Mediant;brain_utonal=0.005578;brain_series=0.08189;arc_harmony=0.447",
       nullptr, nullptr, nullptr,
       "lfo1>src2_bright:0.199;kura1>doppler:-0.077;env1>doppler:-0.193;env2>air:0.149;lfo8>strike_type:0.430;"
@@ -4634,7 +4634,7 @@ const Preset Presets[] = {
       "lfo4_shape=Ramp Up;lfo4_phase=0.429;lfo4_depth=0.695;env1_time=11.7;env1_mode=One Shot;"
       "env1_depth=0.997;env2_time=18.93;env2_mode=One Shot;env2_depth=0.885;env3_time=20;env3_mode=Loop;"
       "env3_depth=0.666;env4_time=20;env4_mode=Sustain Loop;env4_depth=0.562;brain_release_gap=2.279;"
-      "far_unmask=0.155;far_unmask_spread=0.351;presence=2.41;subsonic=18;brain_root_targets=Mediant;"
+      "far_unmask=0.155;far_unmask_spread=0.351;presence=2.41;subsonic=25;brain_root_targets=Mediant;"
       "brain_utonal=0.03569;brain_series=0.04544;arc_harmony=0.4758;filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr,
       "lfo1>cosmos_smear:0.136;lfo2>purity_drift:0.149;lfo3>sub_pulse:0.236;lfo4>cosmos_shimmer:0.114;"
@@ -4678,7 +4678,7 @@ const Preset Presets[] = {
       "press_distance=0.444;seed=9595;lfo1_rate=0.006033;lfo1_shape=Sine;lfo1_phase=0.002;lfo1_depth=0.949;"
       "lfo2_rate=0.003728;lfo2_shape=Random;lfo2_phase=0.051;lfo2_depth=0.868;env1_time=15.69;"
       "env1_mode=One Shot;env1_depth=0.668;brain_release_gap=3.578;far_unmask=0.1623;"
-      "far_unmask_spread=0.441;subsonic=18;purity_adapt=0.6911;brain_root_targets=Mediant;"
+      "far_unmask_spread=0.441;subsonic=25;purity_adapt=0.6911;brain_root_targets=Mediant;"
       "brain_utonal=0.07568;brain_series=0.000512;arc_harmony=0.4856",
       nullptr, nullptr, nullptr,
       "lfo1>far_envelop:0.162;lfo2>brain_wander:0.100;random>blur_smear:-0.206:none:u;env1>purity:0.142;"
@@ -4732,7 +4732,7 @@ const Preset Presets[] = {
       "env2_time=4.264;env2_mode=One Shot;env2_depth=0.505;env2_sync=32 bars;env3_time=6.9;"
       "env3_mode=One Shot;env3_depth=0.698;env4_time=11.16;env4_mode=One Shot;env4_depth=0.578;"
       "src2_delay=3.41;src2_rise=5.65;brain_release_gap=3.837;far_unmask=0.1743;far_unmask_spread=0.405;"
-      "subsonic=18;sub_beat=0.25;purity_adapt=0.7621;brain_root_targets=Mediant;brain_utonal=0.09321;"
+      "subsonic=25;sub_beat=0.25;purity_adapt=0.7621;brain_root_targets=Mediant;brain_utonal=0.09321;"
       "brain_series=0.1661;arc_harmony=0.313",
       nullptr, nullptr, nullptr,
       "lenia3>src2_pos:0.333;note>ens_depth:0.284;lfo3>osc_level:0.199;lfo4>far_size:-0.172;lfo5>z_res:0.113;"
@@ -4785,7 +4785,7 @@ const Preset Presets[] = {
       "lfo3_shape=Steps;lfo3_phase=0.942;lfo3_depth=0.875;lfo3_mode=Retrigger;lfo3_sync=8 bars;"
       "env1_time=10.75;env1_mode=One Shot;env1_depth=0.592;src4_delay=7.13;src4_env=Own;"
       "src4_env_mode=One Shot;src4_env_time=1.095;brain_release_gap=3.626;far_unmask=0.1657;"
-      "far_unmask_spread=0.331;subsonic=18;sub_beat=0.25;brain_root_targets=Mediant;brain_utonal=0.05195;"
+      "far_unmask_spread=0.331;subsonic=25;sub_beat=0.25;brain_root_targets=Mediant;brain_utonal=0.05195;"
       "brain_series=0.1212",
       nullptr, nullptr, nullptr,
       "note>cosmos_vowel:-0.200;lfo2>cutoff:0.109:none:u;lfo3>shimmer:0.268;env1>cosmos_vowel:0.110;"
@@ -4834,7 +4834,7 @@ const Preset Presets[] = {
       "lfo4_depth=0.626;env1_time=6.627;env1_mode=Sustain Loop;env1_depth=0.868;src2_delay=7.63;"
       "src2_env=Own;src2_env_mode=One Shot;src2_env_time=1.311;src4_delay=9.84;src4_env=Own;"
       "src4_env_mode=One Shot;src4_env_time=2.334;src4_env_depth=0.544;brain_release_gap=3.307;"
-      "far_unmask=0.176;far_unmask_spread=0.336;subsonic=18;purity_adapt=0.5638;brain_root_targets=Mediant;"
+      "far_unmask=0.176;far_unmask_spread=0.336;subsonic=25;purity_adapt=0.5638;brain_root_targets=Mediant;"
       "brain_utonal=0.04422;brain_series=0.06854;arc_harmony=0.493",
       nullptr, nullptr, nullptr,
       "lfo1>brightness:0.263;lfo2>brain_spread:0.282;lenia3>src2_pos:0.193;lfo4>osc_level:-0.126;env1>air:0.136;"
@@ -4890,7 +4890,7 @@ const Preset Presets[] = {
       "env4_depth=0.964;env5_time=17.42;env5_mode=One Shot;env5_depth=0.837;env6_time=20;"
       "env6_mode=One Shot;env6_depth=0.927;env6_sync=32 bars;src2_delay=4.36;src2_rise=6.09;"
       "src3_delay=2.77;src3_rise=3.67;brain_release_gap=3.258;far_unmask=0.1477;far_unmask_spread=0.42;"
-      "subsonic=18;purity_adapt=0.4026;brain_root_targets=Mediant;brain_utonal=0.06171;"
+      "subsonic=25;purity_adapt=0.4026;brain_root_targets=Mediant;brain_utonal=0.06171;"
       "brain_series=0.02152",
       nullptr, nullptr, nullptr,
       "lfo1>brain_bias:0.150;lfo2>z_x:-0.171;lfo3>tide:-0.067;env1>early_size:0.164;env2>doppler:0.072;"
@@ -4939,7 +4939,7 @@ const Preset Presets[] = {
       "lfo1_shape=Random;lfo1_phase=0.45;lfo1_depth=0.983;lfo1_mode=Retrigger;lenia_rate=0.608;"
       "lenia_growth=0.114;env1_time=15.2;env1_mode=One Shot;env1_depth=0.761;env2_time=20;"
       "env2_mode=Sustain Loop;env2_depth=0.513;src2_delay=6.16;src2_rise=2.58;brain_release_gap=2.055;"
-      "far_unmask=0.137;far_unmask_spread=0.405;subsonic=18;purity_adapt=0.7987;brain_root_targets=Mediant;"
+      "far_unmask=0.137;far_unmask_spread=0.405;subsonic=25;purity_adapt=0.7987;brain_root_targets=Mediant;"
       "brain_utonal=0.08884;brain_series=0.09672;arc_harmony=0.41;filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr,
       "lfo1>osc_level:-0.149;kura3>brain_spread:0.242;lenia3>brain_wander:0.110;env1>src2_level:0.107;"
@@ -4985,7 +4985,7 @@ const Preset Presets[] = {
       "press_level=0.312;dly_sync_l=2 bars;dly_sync_r=1 bar;seed=1768;lfo1_rate=0.02165;lfo1_shape=Sine;"
       "lfo1_phase=0.055;lfo1_depth=0.846;lfo3_rate=0.01338;lfo3_shape=Sine;lfo3_phase=0.776;"
       "lfo3_depth=0.945;env1_time=3.491;env1_mode=One Shot;env1_depth=0.861;src2_delay=13.24;"
-      "src2_rise=9.38;brain_release_gap=2.31;far_unmask=0.1707;far_unmask_spread=0.462;subsonic=18;"
+      "src2_rise=9.38;brain_release_gap=2.31;far_unmask=0.1707;far_unmask_spread=0.462;subsonic=25;"
       "brain_root_targets=Mediant;brain_utonal=0.05015;brain_series=0.0003174;arc_harmony=0.3111",
       nullptr, nullptr, nullptr,
       "lfo1>dly_mix:-0.100;velocity>far_envelop:-0.172;lfo3>early_size:0.258:none:u;env1>itd:-0.112;"
@@ -5032,7 +5032,7 @@ const Preset Presets[] = {
       "lfo2_phase=0.082;lfo2_depth=0.699;lfo2_mode=Retrigger;lfo3_rate=0.0008;lfo3_shape=Random;"
       "lfo3_phase=0.454;lfo3_depth=0.962;env1_time=3.576;env1_mode=Sustain Loop;env1_depth=0.844;"
       "src3_delay=3.85;src3_rise=1.7;brain_release_gap=3.25;far_unmask=0.1587;far_unmask_spread=0.301;"
-      "presence=2.84;subsonic=18;brain_root_targets=Mediant;brain_utonal=0.055;brain_series=0.1056;"
+      "presence=2.84;subsonic=25;brain_root_targets=Mediant;brain_utonal=0.055;brain_series=0.1056;"
       "arc_harmony=0.334",
       nullptr, nullptr, nullptr,
       "lfo1>sub_pulse:0.180;lfo2>purity_adapt:0.278;lfo3>doppler:0.182;kura3>pan_drift:-0.295;"
@@ -5075,7 +5075,7 @@ const Preset Presets[] = {
       "cloud_scatter=0.42;seed=2377;lfo1_rate=0.006458;lfo1_shape=Table;lfo1_phase=0.028;lfo1_depth=0.735;"
       "lfo1_table=27;env1_time=4.256;env1_mode=Loop;env1_depth=0.86;env2_time=6.886;env2_mode=One Shot;"
       "env2_depth=0.504;src2_delay=2.63;src2_rise=3.65;brain_release_gap=2.507;far_unmask=0.1437;"
-      "far_unmask_spread=0.47;subsonic=18;purity_adapt=0.6092;brain_root_targets=Mediant;"
+      "far_unmask_spread=0.47;subsonic=25;purity_adapt=0.6092;brain_root_targets=Mediant;"
       "brain_utonal=0.01044;brain_series=0.06301;arc_harmony=0.3686;filter_morph=1",
       nullptr, nullptr, nullptr, "lfo1>cutoff:0.051;env1>purity_drift:-0.208;env2>early_size:0.176",
       "0:0:0.2/2.83:-0.394:0.15/4.19:-0.612:0.1/6.35:-0.172:-0.41/8.3:0.032:-0.33/11.3:0.708:0.11/12.4:0.342:-0.09/15.2:0.416:0.17/16.9:-0.676:0.22/18.4:0:0.25!l0-8~"
@@ -5124,7 +5124,7 @@ const Preset Presets[] = {
       "lfo3_depth=0.799;lfo5_rate=0.02225;lfo5_shape=Steps;lfo5_phase=0.643;lfo5_depth=0.76;"
       "lfo5_mode=Retrigger;env1_time=4.061;env1_mode=Loop;env1_depth=0.87;env2_time=6.571;env2_mode=Loop;"
       "env2_depth=0.766;src3_delay=23.55;src3_env=Own;src3_env_mode=One Shot;src3_env_time=0.797;"
-      "brain_release_gap=3.622;far_unmask=0.178;far_unmask_spread=0.356;subsonic=18;purity_adapt=0.6737;"
+      "brain_release_gap=3.622;far_unmask=0.178;far_unmask_spread=0.356;subsonic=25;purity_adapt=0.6737;"
       "brain_root_targets=Mediant;brain_utonal=0.06344;brain_series=0.1821;arc_harmony=0.308",
       nullptr, nullptr, nullptr,
       "kura3>sub_pulse:-0.095;lfo2>src3_shimmer:0.192;lfo3>dly_feedback:0.132;cascade>purity_adapt:0.111;"
@@ -5176,7 +5176,7 @@ const Preset Presets[] = {
       "src1_uni_detune=8.81;src1_uni_width=0.871;ens_mode=Velvet;seed=416;lfo1_rate=0.008466;"
       "lfo1_shape=Random;lfo1_phase=0.237;lfo1_depth=0.853;lfo2_rate=0.005232;lfo2_shape=Triangle;"
       "lfo2_phase=0.972;lfo2_depth=0.647;chaos_period=47.7;brain_release_gap=3.967;far_unmask=0.1767;"
-      "far_unmask_spread=0.437;subsonic=18;sub_beat=0.25;purity_adapt=0.7466;brain_root_targets=Mediant;"
+      "far_unmask_spread=0.437;subsonic=25;sub_beat=0.25;purity_adapt=0.7466;brain_root_targets=Mediant;"
       "brain_utonal=0.03439;brain_series=0.03863;filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr,
       "lfo1>brain_cascade:-0.119;lfo2>blur_smear:0.146;lorenz_z>cosmos_nebula:-0.238;slide>odd_even:0.364:u;"
@@ -5219,7 +5219,7 @@ const Preset Presets[] = {
       "far_comod=0.451;depth_law=0.497;presence=2.9;arc_harmony=0.3516;master_tilt=1.23;tilt_pivot=788;"
       "src1_unison=3;src1_uni_detune=17.56;src1_uni_width=0.784;seed=3300;src2_delay=9.14;src2_env=Own;"
       "src2_env_mode=One Shot;src2_env_time=1.275;src3_delay=5.14;src3_rise=10.69;brain_release_gap=2.422;"
-      "far_unmask=0.1723;far_unmask_spread=0.351;subsonic=18;purity_adapt=0.5288;"
+      "far_unmask=0.1723;far_unmask_spread=0.351;subsonic=25;purity_adapt=0.5288;"
       "brain_root_targets=Mediant;brain_utonal=0.03746;brain_series=0.1834;filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr,
       "kura1>resonance:-0.069;distance>far_comod:0.221;kura4>src3_pos:0.107;pressure>cutoff:0.346:u",
@@ -5260,7 +5260,7 @@ const Preset Presets[] = {
       "far_diffuse=0.293;chaos_period=296.6;near_lowcut=101.5;seed=5144;lfo3_rate=0.002337;"
       "lfo3_shape=Triangle;lfo3_phase=0.085;lfo3_depth=0.64;env1_time=2.804;env1_mode=Loop;env1_depth=0.86;"
       "env2_time=4.537;env2_mode=Sustain Loop;env2_depth=0.732;brain_release_gap=2.54;far_unmask=0.1737;"
-      "far_unmask_spread=0.381;presence=3.57;subsonic=18;purity_adapt=0.5973;brain_root_targets=Mediant;"
+      "far_unmask_spread=0.381;presence=3.57;subsonic=25;purity_adapt=0.5973;brain_root_targets=Mediant;"
       "brain_utonal=0.02536;brain_series=0.06131;arc_harmony=0.4818",
       nullptr, nullptr, nullptr,
       "note>brightness:0.167;rossler_y>ens_depth:-0.240;lfo3>far_rotate:0.229;env1>fb_bias:-0.181;"
@@ -5305,7 +5305,7 @@ const Preset Presets[] = {
       "lfo1_shape=Steps;lfo1_phase=0.374;lfo1_depth=0.704;env1_time=4.869;env1_mode=One Shot;"
       "env1_depth=0.551;env2_time=7.878;env2_mode=One Shot;env2_depth=0.631;env3_time=12.75;"
       "env3_mode=One Shot;env3_depth=0.63;src3_delay=21.96;src3_env=Own;src3_env_mode=One Shot;"
-      "src3_env_time=1.007;brain_release_gap=3.122;far_unmask=0.161;far_unmask_spread=0.432;subsonic=18;"
+      "src3_env_time=1.007;brain_release_gap=3.122;far_unmask=0.161;far_unmask_spread=0.432;subsonic=25;"
       "brain_root_targets=Mediant;brain_utonal=0.02318;brain_series=0.005152;arc_harmony=0.4709",
       nullptr, nullptr, nullptr,
       "lfo1>shimmer:0.137;random>partials:-0.202:none:u;env1>brightness:-0.214;env2>purity_drift:-0.116;"
@@ -5360,7 +5360,7 @@ const Preset Presets[] = {
       "lfo1_sync=8 bars;lfo2_rate=0.00197;lfo2_shape=Random;lfo2_phase=0.894;lfo2_depth=0.662;"
       "lfo2_sync=Free;src2_delay=6.49;src2_env=Own;src2_env_mode=Loop;src2_env_time=1.339;src3_delay=8.75;"
       "src3_env=Own;src3_env_mode=Sustain Loop;src3_env_time=0.804;brain_release_gap=2.225;"
-      "far_unmask=0.144;far_unmask_spread=0.353;subsonic=18;sub_beat=0.25;brain_root_targets=Mediant;"
+      "far_unmask=0.144;far_unmask_spread=0.353;subsonic=25;sub_beat=0.25;brain_root_targets=Mediant;"
       "brain_utonal=0.03375;brain_series=0.1428;arc_harmony=0.4115",
       nullptr, nullptr, nullptr,
       "lfo1>brain_cascade:-0.224;lfo2>fb_bias:-0.145:none:u;slide>odd_even:0.397:u;wheel>dly_mix:0.187:u",
@@ -5402,7 +5402,7 @@ const Preset Presets[] = {
       "lfo3_rate=0.04338;lfo3_shape=Sine;lfo3_phase=0.346;lfo3_depth=0.724;lfo4_rate=0.02681;"
       "lfo4_shape=Ramp Up;lfo4_phase=0.991;lfo4_depth=0.993;lfo4_sync=Free;env1_time=3.736;env1_mode=Loop;"
       "env1_depth=0.891;env2_time=6.045;env2_mode=One Shot;env2_depth=0.534;src2_delay=3.02;src2_rise=4.93;"
-      "brain_release_gap=2.962;far_unmask=0.1647;far_unmask_spread=0.44;presence=2.23;subsonic=18;"
+      "brain_release_gap=2.962;far_unmask=0.1647;far_unmask_spread=0.44;presence=2.23;subsonic=25;"
       "brain_root_targets=Mediant;brain_utonal=0.08941;brain_series=0.152;arc_harmony=0.3396;"
       "filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr,
@@ -5449,7 +5449,7 @@ const Preset Presets[] = {
       "lfo2_depth=0.754;env1_time=12.8;env1_mode=One Shot;env1_depth=0.763;env1_sync=4 bars;env2_time=20;"
       "env2_mode=One Shot;env2_depth=0.908;env2_sync=16 bars;src4_delay=16.68;src4_env=Own;"
       "src4_env_mode=One Shot;src4_env_time=1.759;brain_release_gap=3.951;far_unmask=0.1467;"
-      "far_unmask_spread=0.402;presence=3.66;subsonic=18;brain_root_targets=Mediant;brain_utonal=0.01848;"
+      "far_unmask_spread=0.402;presence=3.66;subsonic=25;brain_root_targets=Mediant;brain_utonal=0.01848;"
       "brain_series=0.1546;arc_harmony=0.3738",
       nullptr, nullptr, nullptr,
       "lfo1>src4_fm_index:0.239;lfo2>doppler:0.067;random>far_envelop:0.110:none:u;env1>blur_smear:-0.093;"
@@ -5500,7 +5500,7 @@ const Preset Presets[] = {
       "lfo4_depth=0.863;lfo4_table=23;lfo5_rate=0.01625;lfo5_shape=Random;lfo5_phase=0.026;lfo5_depth=0.98;"
       "lenia_rate=1.425;lenia_growth=0.207;env1_time=2.778;env1_mode=Loop;env1_depth=0.512;"
       "lfo8_shape=Steps;lfo8_rate=0.007935;lfo8_depth=0.701;brain_release_gap=3.746;far_unmask=0.166;"
-      "far_unmask_spread=0.35;presence=2.45;subsonic=18;brain_root_targets=Mediant;brain_utonal=0.01205;"
+      "far_unmask_spread=0.35;presence=2.45;subsonic=25;brain_root_targets=Mediant;brain_utonal=0.01205;"
       "brain_series=0.02339;arc_harmony=0.3875",
       nullptr, nullptr, nullptr,
       "lfo1>near_ild:0.182;lfo2>depth:-0.072;lfo3>far_highcut:-0.141;lfo4>cutoff:-0.046;lfo5>dly_mix:0.141;"
@@ -5544,7 +5544,7 @@ const Preset Presets[] = {
       "lfo1_phase=0.585;lfo1_depth=0.843;lfo3_rate=0.005272;lfo3_shape=Sine;lfo3_phase=0.822;"
       "lfo3_depth=0.922;env1_time=5.834;env1_mode=One Shot;env1_depth=0.858;env2_time=9.439;"
       "env2_mode=Sustain Loop;env2_depth=0.631;brain_release_gap=3.766;far_unmask=0.1697;"
-      "far_unmask_spread=0.397;subsonic=18;brain_root_targets=Mediant;brain_utonal=0.02458;"
+      "far_unmask_spread=0.397;subsonic=25;brain_root_targets=Mediant;brain_utonal=0.02458;"
       "brain_series=0.04481",
       nullptr, nullptr, nullptr,
       "lfo1>patina:0.278;cascade>far_unmask_spread:0.120;lfo3>width:0.120;env1>far_rotate:0.172;"
@@ -5591,7 +5591,7 @@ const Preset Presets[] = {
       "src1_uni_width=0.396;src2_unison=3;src2_uni_detune=5.02;src2_uni_width=0.646;seed=5360;"
       "lenia_rate=1.032;lenia_growth=0.148;lfo2_rate=0.002902;lfo2_shape=Sine;lfo2_phase=0.488;"
       "lfo2_depth=0.647;env1_time=15.26;env1_mode=Loop;env1_depth=0.928;brain_release_gap=3.97;"
-      "far_unmask=0.1523;far_unmask_spread=0.425;presence=2.8;subsonic=18;purity_adapt=0.4497;"
+      "far_unmask=0.1523;far_unmask_spread=0.425;presence=2.8;subsonic=25;purity_adapt=0.4497;"
       "brain_root_targets=Mediant;brain_utonal=0.03779;brain_series=0.186;arc_harmony=0.3569",
       nullptr, nullptr, nullptr,
       "lenia1>purity_drift:0.197;lfo2>depth:0.063;distance>cosmos_smear:0.286;env1>detune:0.237",
@@ -5635,7 +5635,7 @@ const Preset Presets[] = {
       "lfo3_rate=0.01289;lfo3_shape=Ramp Up;lfo3_phase=0.436;lfo3_depth=0.663;lfo5_rate=0.007965;"
       "lfo5_shape=Sine;lfo5_phase=0.131;lfo5_depth=0.684;env1_time=15.78;env1_mode=Loop;env1_depth=0.997;"
       "env2_time=20;env2_mode=Loop;env2_depth=0.876;src2_delay=5.44;src2_rise=3.43;brain_release_gap=3.108;"
-      "far_unmask=0.167;far_unmask_spread=0.48;presence=3;subsonic=18;sub_beat=0.25;purity_adapt=0.4301;"
+      "far_unmask=0.167;far_unmask_spread=0.48;presence=3;subsonic=25;sub_beat=0.25;purity_adapt=0.4301;"
       "brain_root_targets=Mediant;brain_utonal=0.04875;brain_series=0.1339;arc_harmony=0.3924",
       nullptr, nullptr, nullptr,
       "lfo1>partial_spread:0.348;lfo2>brain_bias:0.227;lfo3>brain_cascade:-0.195:none:u;lorenz_y>pan_drift:0.251;"
@@ -5677,7 +5677,7 @@ const Preset Presets[] = {
       "lfo1_shape=Sine;lfo1_phase=0.266;lfo1_depth=0.791;lfo2_rate=0.002682;lfo2_shape=Ramp Up;"
       "lfo2_phase=0.931;lfo2_depth=0.806;lfo3_rate=0.001658;lfo3_shape=Sine;lfo3_phase=0.481;"
       "lfo3_depth=0.663;lfo3_mode=Retrigger;src2_delay=2.98;src2_rise=9;brain_release_gap=2.151;"
-      "far_unmask=0.155;far_unmask_spread=0.462;presence=3.12;subsonic=18;purity_adapt=0.7037;"
+      "far_unmask=0.155;far_unmask_spread=0.462;presence=3.12;subsonic=25;purity_adapt=0.7037;"
       "brain_root_targets=Mediant;brain_utonal=0.09586;brain_series=0.01924;arc_harmony=0.446;"
       "filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr, "lfo1>dly_feedback:0.060;lfo2>brain_bias:0.223;lfo3>doppler:0.084" },
@@ -5721,7 +5721,7 @@ const Preset Presets[] = {
       "lfo1_depth=0.729;lfo1_mode=Retrigger;env1_time=13.39;env1_mode=One Shot;env1_depth=0.799;"
       "env2_time=20;env2_mode=Sustain Loop;env2_depth=0.902;src2_delay=5.84;src2_rise=10.77;src3_delay=3.1;"
       "src3_rise=2.21;brain_release_gap=2.613;far_unmask=0.178;far_unmask_spread=0.302;presence=2.1;"
-      "subsonic=18;brain_root_targets=Mediant;brain_utonal=0.007566;brain_series=0.003724;"
+      "subsonic=25;brain_root_targets=Mediant;brain_utonal=0.007566;brain_series=0.003724;"
       "arc_harmony=0.4134",
       nullptr, nullptr, nullptr,
       "lfo1>far_envelop:0.225;cascade>purity_adapt:-0.086;kura2>z_y:-0.270;env1>z_y:0.416;env2>brain_dejavu:0.266;"
@@ -5766,7 +5766,7 @@ const Preset Presets[] = {
       "lfo2_phase=0.335;lfo2_depth=0.725;lfo3_rate=0.02105;lfo3_shape=Table;lfo3_phase=0.075;"
       "lfo3_depth=0.917;lfo3_table=20;env1_time=8.485;env1_mode=Loop;env1_depth=0.966;src3_delay=20.95;"
       "src3_env=Own;src3_env_mode=One Shot;src3_env_time=0.609;src3_env_depth=0.633;"
-      "brain_release_gap=2.832;far_unmask=0.1557;far_unmask_spread=0.437;presence=3.95;subsonic=18;"
+      "brain_release_gap=2.832;far_unmask=0.1557;far_unmask_spread=0.437;presence=3.95;subsonic=25;"
       "purity_adapt=0.4806;brain_root_targets=Mediant;brain_utonal=0.04336;brain_series=0.1587;"
       "arc_harmony=0.494",
       nullptr, nullptr, nullptr,
@@ -5811,7 +5811,7 @@ const Preset Presets[] = {
       "env1_mode=Sustain Loop;env1_depth=0.601;env2_time=8.606;env2_mode=Sustain Loop;env2_depth=0.846;"
       "env3_time=13.93;env3_mode=One Shot;env3_depth=0.795;env4_time=20;env4_mode=Loop;env4_depth=0.677;"
       "env4_sync=8 bars;env5_time=20;env5_mode=One Shot;env5_depth=0.959;brain_release_gap=3.435;"
-      "far_unmask=0.1483;far_unmask_spread=0.44;presence=2.49;subsonic=18;brain_root_targets=Mediant;"
+      "far_unmask=0.1483;far_unmask_spread=0.44;presence=2.49;subsonic=25;brain_root_targets=Mediant;"
       "brain_utonal=0.07309;brain_series=0.0435;arc_harmony=0.384",
       nullptr, nullptr, nullptr,
       "lfo1>brain_spread:-0.194;env1>body_tone:0.080;env2>src1_transport:0.169;env3>brain_wander:-0.195;"
@@ -5865,7 +5865,7 @@ const Preset Presets[] = {
       "env1_mode=One Shot;env1_depth=0.918;env2_time=18.99;env2_mode=Loop;env2_depth=0.702;env3_time=20;"
       "env3_mode=Loop;env3_depth=0.699;env4_time=20;env4_mode=One Shot;env4_depth=0.677;src3_delay=4.33;"
       "src3_env=Own;src3_env_mode=Sustain Loop;src3_env_time=1.247;brain_release_gap=2.058;"
-      "far_unmask=0.1527;far_unmask_spread=0.442;presence=2.73;subsonic=18;brain_root_targets=Mediant;"
+      "far_unmask=0.1527;far_unmask_spread=0.442;presence=2.73;subsonic=25;brain_root_targets=Mediant;"
       "brain_utonal=0.02377;brain_series=0.1636;arc_harmony=0.3674",
       nullptr, nullptr, nullptr,
       "lfo1>early_size:0.221;lfo2>dly_mix:0.096;lfo3>near_mix:-0.068;lfo4>air:-0.157;env1>detune:0.227;"
@@ -5916,7 +5916,7 @@ const Preset Presets[] = {
       "mem_grain=373.9;z_decay=3;z_damp=0.6;seed=8048;chaos_period=33.7;env1_time=5.364;env1_mode=Loop;"
       "env1_depth=0.727;src2_delay=3.81;src2_env=Own;src2_env_mode=One Shot;src2_env_time=0.98;"
       "src3_delay=18.6;src3_rise=4.48;brain_release_gap=3.509;far_unmask=0.153;far_unmask_spread=0.421;"
-      "presence=2.05;subsonic=18;brain_root_targets=Mediant;brain_utonal=0.06729;brain_series=0.1941;"
+      "presence=2.05;subsonic=25;brain_root_targets=Mediant;brain_utonal=0.06729;brain_series=0.1941;"
       "arc_harmony=0.444;filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr,
       "rossler_z>resonance:0.131;lorenz_y>detune:-0.249;env1>early_size:0.276;pressure>cutoff:0.333:u;"
@@ -5961,7 +5961,7 @@ const Preset Presets[] = {
       "partial_spread=0.83;patina=0.341;patina_wow=0.388;patina_hiss=0.114;patina_age=0.239;"
       "dly_sync_l=4 bars;dly_sync_r=1 bar;arc_sync=64 bars;ens_mode=Velvet;seed=6811;chaos_period=40.1;"
       "env1_time=2.45;env1_mode=One Shot;env1_depth=0.965;brain_release_gap=3.819;far_unmask=0.1613;"
-      "far_unmask_spread=0.304;presence=3.46;subsonic=18;sub_beat=0.25;purity_adapt=0.5523;"
+      "far_unmask_spread=0.304;presence=3.46;subsonic=25;sub_beat=0.25;purity_adapt=0.5523;"
       "brain_root_targets=Mediant;brain_utonal=0.02556;brain_series=0.08583;arc_harmony=0.486",
       nullptr, nullptr, nullptr,
       "amp>purity:0.046;note>src2_bow_force:-0.131;rossler_z>src3_transport:0.211;env1>far_unmask_spread:0.232;"
@@ -6009,7 +6009,7 @@ const Preset Presets[] = {
       "env1_time=2.083;env1_mode=One Shot;env1_depth=0.873;env1_sync=16 bars;env2_time=3.371;"
       "env2_mode=Loop;env2_depth=0.96;env3_time=5.455;env3_mode=Sustain Loop;env3_depth=0.645;"
       "src4_delay=12.81;src4_rise=2.01;brain_release_gap=3.156;far_unmask=0.15;far_unmask_spread=0.363;"
-      "subsonic=18;purity_adapt=0.763;brain_root_targets=Mediant;brain_utonal=0.09863;brain_series=0.05146;"
+      "subsonic=25;purity_adapt=0.763;brain_root_targets=Mediant;brain_utonal=0.09863;brain_series=0.05146;"
       "arc_harmony=0.3596",
       nullptr, nullptr, nullptr,
       "lfo1>purity:-0.111;lorenz_x>blur_smear:0.175;lfo3>z_res:-0.114;env1>far_highcut:-0.145;env2>shimmer:0.331;"
@@ -6058,7 +6058,7 @@ const Preset Presets[] = {
       "lfo2_rate=0.002952;lfo2_shape=Steps;lfo2_phase=0.768;lfo2_depth=0.886;lfo2_mode=Retrigger;"
       "lfo8_shape=Steps;lfo8_rate=0.002411;lfo8_depth=0.684;src2_delay=17.7;src2_rise=4.06;src3_delay=2.86;"
       "src3_env=Own;src3_env_mode=Sustain Loop;src3_env_time=1.847;brain_release_gap=2.694;"
-      "far_unmask=0.1347;far_unmask_spread=0.435;presence=2.04;subsonic=18;brain_root_targets=Mediant;"
+      "far_unmask=0.1347;far_unmask_spread=0.435;presence=2.04;subsonic=25;brain_root_targets=Mediant;"
       "brain_utonal=0.05718;brain_series=0.1948;arc_harmony=0.3615",
       nullptr, nullptr, nullptr,
       "kura3>far_highcut:-0.177;lfo2>z_x:0.440;lfo8>stack:0.279;slide>z_y:0.365:u;wheel>dly_mix:0.195:u",
@@ -6107,7 +6107,7 @@ const Preset Presets[] = {
       "lfo1_rate=0.04698;lfo1_shape=Random;lfo1_phase=0.18;lfo1_depth=0.679;lenia_rate=0.571;"
       "lenia_growth=0.251;env1_time=14.74;env1_mode=One Shot;env1_depth=0.854;src2_delay=17.28;"
       "src2_rise=2.25;src4_delay=4.45;src4_env=Own;src4_env_mode=One Shot;src4_env_time=1.322;"
-      "brain_release_gap=2.979;far_unmask=0.1627;far_unmask_spread=0.314;presence=2.94;subsonic=18;"
+      "brain_release_gap=2.979;far_unmask=0.1627;far_unmask_spread=0.314;presence=2.94;subsonic=25;"
       "sub_beat=0.25;purity_adapt=0.7995;brain_root_targets=Modal;brain_utonal=0.181;brain_series=0.3985;"
       "arc_harmony=0.4031",
       nullptr, nullptr, nullptr,
@@ -6156,7 +6156,7 @@ const Preset Presets[] = {
       "lfo4_mode=Retrigger;lfo4_sync=16 bars;env1_time=7.979;env1_mode=One Shot;env1_depth=0.859;"
       "env2_time=12.91;env2_mode=One Shot;env2_depth=0.995;env3_time=20;env3_mode=One Shot;"
       "env3_depth=0.857;src2_delay=4.13;src2_rise=1.97;brain_release_gap=2.977;far_unmask=0.121;"
-      "far_unmask_spread=0.498;presence=2.39;subsonic=18;purity_adapt=0.4795;brain_root_targets=Modal;"
+      "far_unmask_spread=0.498;presence=2.39;subsonic=25;purity_adapt=0.4795;brain_root_targets=Modal;"
       "brain_utonal=0.04202;brain_series=0.4131;arc_harmony=0.4705",
       nullptr, nullptr, nullptr,
       "rossler_z>near_ild:0.284;lfo2>brain_spread:0.090;distance>pan_drift:0.149;lfo4>far_decay:-0.131;"
@@ -6209,7 +6209,7 @@ const Preset Presets[] = {
       "lfo3_phase=0.829;lfo3_depth=0.924;lfo3_sync=Free;src3_delay=3.53;src3_env=Own;"
       "src3_env_mode=One Shot;src3_env_time=1.407;src4_delay=14.03;src4_env=Own;src4_env_mode=One Shot;"
       "src4_env_time=2.033;brain_release_gap=3.341;far_unmask=0.1477;far_unmask_spread=0.49;presence=2.66;"
-      "subsonic=18;purity_adapt=0.6631;brain_root_targets=Modal;brain_utonal=0.1244;brain_series=0.4954;"
+      "subsonic=25;purity_adapt=0.6631;brain_root_targets=Modal;brain_utonal=0.1244;brain_series=0.4954;"
       "arc_harmony=0.3464",
       nullptr, nullptr, nullptr,
       "lfo1>osc_level:-0.213;lfo2>purity:0.106:macro_a;lfo3>src2_transport:-0.344;slide>inharmonic:0.212:u",
@@ -6254,7 +6254,7 @@ const Preset Presets[] = {
       "lfo7_rate=0.01643;lfo7_shape=Steps;lfo7_phase=0.26;lfo7_depth=0.658;lfo7_sync=64 bars;"
       "env1_time=7.296;env1_mode=Loop;env1_depth=0.979;env2_time=11.81;env2_mode=Loop;env2_depth=0.821;"
       "src2_delay=2.92;src2_rise=4.95;brain_release_gap=3.558;far_unmask=0.1317;far_unmask_spread=0.348;"
-      "presence=2.42;subsonic=18;brain_root_targets=Modal;brain_utonal=0.001351;brain_series=0.4533;"
+      "presence=2.42;subsonic=25;brain_root_targets=Modal;brain_utonal=0.001351;brain_series=0.4533;"
       "arc_harmony=0.3028",
       nullptr, nullptr, nullptr,
       "kura4>elev_far:0.237;lfo2>src3_pos:0.345;kura3>brain_bias:0.217;lorenz_z>far_highcut:-0.131;"
@@ -6303,7 +6303,7 @@ const Preset Presets[] = {
       "lfo1_shape=Ramp Up;lfo1_phase=0.018;lfo1_depth=0.729;env1_time=13.27;env1_mode=One Shot;"
       "env1_depth=0.75;env2_time=20;env2_mode=Loop;env2_depth=0.577;env3_time=20;env3_mode=Loop;"
       "env3_depth=0.995;src2_delay=3.91;src2_rise=2.33;src4_delay=22.22;src4_rise=5.58;"
-      "brain_release_gap=2.708;far_unmask=0.1623;far_unmask_spread=0.39;subsonic=18;purity_adapt=0.6122;"
+      "brain_release_gap=2.708;far_unmask=0.1623;far_unmask_spread=0.39;subsonic=25;purity_adapt=0.6122;"
       "brain_root_targets=Modal;brain_utonal=0.1885;brain_series=0.4947;arc_harmony=0.4567",
       nullptr, nullptr, nullptr,
       "lfo1>brain_dejavu:-0.183;env1>src3_level:-0.089;env2>far_envelop:-0.168;env3>air:0.160;"
@@ -6356,7 +6356,7 @@ const Preset Presets[] = {
       "env1_depth=0.938;env2_time=8.9;env2_mode=Loop;env2_depth=0.742;env3_time=14.4;env3_mode=Loop;"
       "env3_depth=0.744;env4_time=20;env4_mode=One Shot;env4_depth=0.983;src4_delay=13.16;src4_env=Own;"
       "src4_env_mode=One Shot;src4_env_time=0.842;brain_release_gap=2.812;far_unmask=0.141;"
-      "far_unmask_spread=0.35;presence=2.2;subsonic=18;purity_adapt=0.7101;brain_root_targets=Modal;"
+      "far_unmask_spread=0.35;presence=2.2;subsonic=25;purity_adapt=0.7101;brain_root_targets=Modal;"
       "brain_utonal=0.001209;brain_series=0.4132;arc_harmony=0.3224",
       nullptr, nullptr, nullptr,
       "rossler_x>far_envelop:0.193;lfo2>elev_far:0.218;cascade>depth:0.139;lfo4>doppler:-0.183;"
@@ -6413,7 +6413,7 @@ const Preset Presets[] = {
       "env2_depth=0.943;env2_sync=8 bars;env3_time=20;env3_mode=One Shot;env3_depth=0.884;"
       "env3_sync=32 bars;env4_time=20;env4_mode=Loop;env4_depth=0.796;src2_delay=22.78;src2_env=Own;"
       "src2_env_mode=Loop;src2_env_time=1.227;brain_release_gap=2.934;far_unmask=0.1557;"
-      "far_unmask_spread=0.484;presence=1.83;subsonic=18;purity_adapt=0.7904;brain_root_targets=Modal;"
+      "far_unmask_spread=0.484;presence=1.83;subsonic=25;purity_adapt=0.7904;brain_root_targets=Modal;"
       "brain_utonal=0.104;brain_series=0.3669;arc_harmony=0.3006",
       nullptr, nullptr, nullptr,
       "beat>far_highcut:0.140;lfo2>partial_spread:0.115;lfo3>depth:0.214;lfo4>elev_far:0.283;"
@@ -6464,7 +6464,7 @@ const Preset Presets[] = {
       "lenia_rate=1.048;lenia_growth=0.155;env1_time=6.297;env1_mode=One Shot;env1_depth=0.566;"
       "env2_time=10.19;env2_mode=Sustain Loop;env2_depth=0.964;src3_delay=15.54;src3_env=Own;"
       "src3_env_mode=One Shot;src3_env_time=2.634;src3_env_depth=0.713;brain_release_gap=2.561;"
-      "far_unmask=0.1533;far_unmask_spread=0.401;presence=2.26;subsonic=18;purity_adapt=0.7427;"
+      "far_unmask=0.1533;far_unmask_spread=0.401;presence=2.26;subsonic=25;purity_adapt=0.7427;"
       "brain_root_targets=Modal;brain_utonal=0.02298;brain_series=0.2026;arc_harmony=0.3653",
       nullptr, nullptr, nullptr,
       "lfo1>body_tone:-0.087:none:u;lenia4>near_mix:-0.089;env1>brain_bias:0.264;env2>near_ild:0.283",
@@ -6510,7 +6510,7 @@ const Preset Presets[] = {
       "lfo1_phase=0.139;lfo1_depth=0.907;lfo1_mode=Retrigger;lfo2_rate=0.001882;lfo2_shape=Steps;"
       "lfo2_phase=0.708;lfo2_depth=0.641;env1_time=5.705;env1_mode=Loop;env1_depth=0.732;env1_sync=8 bars;"
       "env2_time=9.231;env2_mode=One Shot;env2_depth=0.981;env2_sync=16 bars;src3_delay=5;src3_rise=11.12;"
-      "brain_release_gap=2.161;far_unmask=0.1523;far_unmask_spread=0.357;presence=1.61;subsonic=18;"
+      "brain_release_gap=2.161;far_unmask=0.1523;far_unmask_spread=0.357;presence=1.61;subsonic=25;"
       "sub_beat=0.25;purity_adapt=0.5808;brain_root_targets=Modal;brain_utonal=0.03536;brain_series=0.2759;"
       "arc_harmony=0.4897;filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr,
@@ -6557,7 +6557,7 @@ const Preset Presets[] = {
       "lfo3_shape=Sine;lfo3_phase=0.575;lfo3_depth=0.794;lfo5_rate=0.001319;lfo5_shape=Steps;"
       "lfo5_phase=0.651;lfo5_depth=0.659;env1_time=12.38;env1_mode=Loop;env1_depth=0.707;src3_delay=2.97;"
       "src3_rise=1.62;brain_release_gap=3.42;far_unmask=0.1187;far_unmask_spread=0.314;presence=2.26;"
-      "subsonic=18;sub_beat=0.25;brain_root_targets=Modal;brain_utonal=0.1318;brain_series=0.416;"
+      "subsonic=25;sub_beat=0.25;brain_root_targets=Modal;brain_utonal=0.1318;brain_series=0.416;"
       "arc_harmony=0.3352",
       nullptr, nullptr, nullptr,
       "lfo1>far_decay:0.051;lfo2>far_comod:0.287;lfo3>near_mix:-0.127:macro_c;kura1>far_envelop:0.270;"
@@ -6606,7 +6606,7 @@ const Preset Presets[] = {
       "lfo1_rate=0.004494;lfo1_shape=Sine;lfo1_phase=0.556;lfo1_depth=0.74;env1_time=3.001;"
       "env1_mode=One Shot;env1_depth=0.964;env1_sync=8 bars;env2_time=4.855;env2_mode=Loop;"
       "env2_depth=0.979;src2_delay=7.64;src2_rise=9.21;brain_release_gap=2.426;far_unmask=0.1643;"
-      "far_unmask_spread=0.403;presence=1.66;subsonic=18;sub_beat=0.25;brain_root_targets=Modal;"
+      "far_unmask_spread=0.403;presence=1.66;subsonic=25;sub_beat=0.25;brain_root_targets=Modal;"
       "brain_utonal=0.01185;brain_series=0.3604;arc_harmony=0.3941",
       nullptr, nullptr, nullptr,
       "lfo1>pan_drift:-0.131;distance>air:-0.092;env1>brain_cascade:0.147;env2>fb_drive:0.178",
@@ -6654,7 +6654,7 @@ const Preset Presets[] = {
       "lfo3_phase=0.773;lfo3_depth=0.752;lfo3_mode=Retrigger;lfo5_rate=0.001685;lfo5_shape=Sine;"
       "lfo5_phase=0.666;lfo5_depth=0.946;lfo6_rate=0.001042;lfo6_shape=Ramp Up;lfo6_phase=0.681;"
       "lfo6_depth=0.721;brain_release_gap=3.196;far_unmask=0.148;far_unmask_spread=0.339;presence=2.46;"
-      "subsonic=18;purity_adapt=0.4361;brain_root_targets=Modal;brain_utonal=0.1454;brain_series=0.4589",
+      "subsonic=25;purity_adapt=0.4361;brain_root_targets=Modal;brain_utonal=0.1454;brain_series=0.4589",
       nullptr, nullptr, nullptr,
       "lenia1>elev_far:0.256;lfo2>cutoff:0.083:none:u;lfo3>sub_pulse:0.215:none:u;kura1>brain_consonance:0.213;"
       "lfo5>doppler:0.092;lfo6>brain_dejavu:0.086;random>width:0.067:none:u;wheel>far_level:0.396:u" },
@@ -6699,7 +6699,7 @@ const Preset Presets[] = {
       "lfo2_depth=0.857;env1_time=6.96;env1_mode=One Shot;env1_depth=0.764;env1_sync=16 bars;"
       "env2_time=11.26;env2_mode=One Shot;env2_depth=0.729;env3_time=18.22;env3_mode=Loop;env3_depth=0.719;"
       "env4_time=20;env4_mode=One Shot;env4_depth=0.7;src2_delay=24.84;src2_rise=2.33;"
-      "brain_release_gap=2.144;far_unmask=0.1543;far_unmask_spread=0.352;presence=2.4;subsonic=18;"
+      "brain_release_gap=2.144;far_unmask=0.1543;far_unmask_spread=0.352;presence=2.4;subsonic=25;"
       "purity_adapt=0.4216;brain_root_targets=Modal;brain_utonal=0.1883;brain_series=0.4187;"
       "arc_harmony=0.3902",
       nullptr, nullptr, nullptr,
@@ -6751,7 +6751,7 @@ const Preset Presets[] = {
       "lfo3_rate=0.008806;lfo3_shape=Table;lfo3_phase=0.909;lfo3_depth=0.701;lfo3_table=9;"
       "lfo3_mode=Retrigger;env1_time=14.93;env1_mode=One Shot;env1_depth=0.719;env2_time=20;"
       "env2_mode=One Shot;env2_depth=0.536;src3_delay=4.48;src3_rise=6.41;brain_release_gap=3.499;"
-      "far_unmask=0.1373;far_unmask_spread=0.494;presence=1.62;subsonic=18;purity_adapt=0.5331;"
+      "far_unmask=0.1373;far_unmask_spread=0.494;presence=1.62;subsonic=25;purity_adapt=0.5331;"
       "brain_root_targets=Modal;brain_utonal=0.05943;brain_series=0.3341;arc_harmony=0.4752",
       nullptr, nullptr, nullptr,
       "lfo1>far_envelop:-0.184;lfo2>dly_feedback:-0.109;lfo3>detune:-0.068;env1>cosmos_nebula:-0.113;"
@@ -6796,7 +6796,7 @@ const Preset Presets[] = {
       "far_diffuse=0.214;arc_harmony=0.3708;cosmos_swell=0.758;seed=6621;lfo1_rate=0.05457;"
       "lfo1_shape=Random;lfo1_phase=0.076;lfo1_depth=0.94;lfo3_rate=0.03372;lfo3_shape=Sine;"
       "lfo3_phase=0.025;lfo3_depth=0.668;src2_delay=9.86;src2_rise=4.74;brain_release_gap=2.773;"
-      "far_unmask=0.124;far_unmask_spread=0.432;presence=1.55;subsonic=18;purity_adapt=0.6462;"
+      "far_unmask=0.124;far_unmask_spread=0.432;presence=1.55;subsonic=25;purity_adapt=0.6462;"
       "brain_root_targets=Modal;brain_utonal=0.1628;brain_series=0.3883",
       nullptr, nullptr, nullptr,
       "lfo1>purity_drift:0.160;random>elev_far:-0.179;lfo3>purity_adapt:0.131;wheel>cloud_send:0.256:u" },
@@ -6843,7 +6843,7 @@ const Preset Presets[] = {
       "src1_uni_width=0.715;seed=8554;env1_time=2.573;env1_mode=Loop;env1_depth=0.803;env2_time=4.163;"
       "env2_mode=Loop;env2_depth=0.942;src2_delay=6.15;src2_env=Own;src2_env_mode=One Shot;"
       "src2_env_time=1.124;src2_env_depth=0.791;src3_delay=6.87;src3_rise=3.08;brain_release_gap=2.304;"
-      "far_unmask=0.1653;far_unmask_spread=0.446;presence=2.64;subsonic=18;sub_beat=0.25;"
+      "far_unmask=0.1653;far_unmask_spread=0.446;presence=2.64;subsonic=25;sub_beat=0.25;"
       "brain_root_targets=Modal;brain_utonal=0.1147;brain_series=0.3097;arc_harmony=0.3305",
       nullptr, nullptr, nullptr,
       "velocity>z_y:0.173:none:u;kura3>brain_bias:0.204;env1>itd:-0.147;env2>cosmos_smear:-0.208",
@@ -6894,7 +6894,7 @@ const Preset Presets[] = {
       "lfo2_mode=Retrigger;chaos_period=75.9;lfo4_rate=0.001427;lfo4_shape=Random;lfo4_phase=0.214;"
       "lfo4_depth=0.996;lfo4_mode=Retrigger;env1_time=3.147;env1_mode=One Shot;env1_depth=0.701;"
       "env2_time=5.092;env2_mode=Loop;env2_depth=0.643;src3_delay=13.12;src3_rise=9.89;"
-      "brain_release_gap=2.56;far_unmask=0.1427;far_unmask_spread=0.309;presence=1;subsonic=18;"
+      "brain_release_gap=2.56;far_unmask=0.1427;far_unmask_spread=0.309;presence=1;subsonic=25;"
       "purity_adapt=0.6085;brain_root_targets=Modal;brain_utonal=0.5818;brain_series=0.0982;"
       "arc_harmony=0.08968",
       nullptr, nullptr, nullptr,
@@ -6943,7 +6943,7 @@ const Preset Presets[] = {
       "lfo1_phase=0.054;lfo1_depth=0.862;lfo1_table=20;lfo1_mode=Retrigger;lfo2_rate=0.0213;"
       "lfo2_shape=Sine;lfo2_phase=0.734;lfo2_depth=0.682;env1_time=14.98;env1_mode=One Shot;"
       "env1_depth=0.957;lfo8_shape=Steps;lfo8_rate=0.004468;lfo8_depth=0.746;brain_release_gap=2.412;"
-      "far_unmask=0.1167;far_unmask_spread=0.326;subsonic=18;sub_beat=0.25;purity_adapt=0.7099;"
+      "far_unmask=0.1167;far_unmask_spread=0.326;subsonic=25;sub_beat=0.25;purity_adapt=0.7099;"
       "brain_root_targets=Modal;brain_utonal=0.4009;brain_series=0.07571;arc_harmony=0.1358",
       nullptr, nullptr, nullptr,
       "lfo1>src2_pos:0.167;lfo2>cloud_pitch:0.205;env1>brain_consonance:-0.152;lfo8>keys_filter:0.358;"
@@ -6991,7 +6991,7 @@ const Preset Presets[] = {
       "env1_mode=Sustain Loop;env1_depth=0.86;env1_sync=8 bars;env2_time=7.932;env2_mode=One Shot;"
       "env2_depth=0.551;env3_time=12.83;env3_mode=Loop;env3_depth=0.646;src2_delay=2.86;src2_env=Own;"
       "src2_env_mode=Loop;src2_env_time=1.781;brain_release_gap=2.519;far_unmask=0.1183;"
-      "far_unmask_spread=0.497;presence=1;subsonic=18;purity_adapt=0.7848;brain_root_targets=Modal;"
+      "far_unmask_spread=0.497;presence=1;subsonic=25;purity_adapt=0.7848;brain_root_targets=Modal;"
       "brain_utonal=0.5065;brain_series=0.02599;arc_harmony=0.04197",
       nullptr, nullptr, nullptr,
       "lenia3>far_size:0.218;env1>depth:-0.063;env2>partial_spread:0.189;env3>brain_spread:0.104",
@@ -7040,7 +7040,7 @@ const Preset Presets[] = {
       "lfo2_depth=0.62;lfo5_rate=0.001281;lfo5_shape=Triangle;lfo5_phase=0.816;lfo5_depth=0.979;"
       "lfo6_rate=0.0008;lfo6_shape=Table;lfo6_phase=0.392;lfo6_depth=0.979;lfo6_table=26;"
       "lfo6_mode=Retrigger;env1_time=4.516;env1_mode=One Shot;env1_depth=0.855;brain_release_gap=2.816;"
-      "far_unmask=0.137;far_unmask_spread=0.33;presence=1;subsonic=18;purity_adapt=0.7342;"
+      "far_unmask=0.137;far_unmask_spread=0.33;presence=1;subsonic=25;purity_adapt=0.7342;"
       "brain_root_targets=Modal;brain_utonal=0.3685;brain_series=0.03068;arc_harmony=0.0888",
       nullptr, nullptr, nullptr,
       "lfo1>depth:0.193;lfo2>far_highcut:0.069;cascade>cloud_pitch:-0.085;kura4>sub_pulse:0.099;lfo5>purity:-0.088;"
@@ -7086,7 +7086,7 @@ const Preset Presets[] = {
       "env3_mode=Loop;env3_depth=0.736;env4_time=10.04;env4_mode=One Shot;env4_depth=0.744;env5_time=16.25;"
       "env5_mode=Loop;env5_depth=0.896;env6_time=20;env6_mode=Loop;env6_depth=0.788;src2_delay=5.66;"
       "src2_rise=3.59;brain_release_gap=2.936;far_unmask=0.1347;far_unmask_spread=0.414;presence=1;"
-      "subsonic=18;purity_adapt=0.5495;brain_root_targets=Modal;brain_utonal=0.3002;brain_series=0.0733;"
+      "subsonic=25;purity_adapt=0.5495;brain_root_targets=Modal;brain_utonal=0.3002;brain_series=0.0733;"
       "arc_harmony=0.1897",
       nullptr, nullptr, nullptr,
       "lfo1>far_envelop:-0.194;env1>src1_pos:-0.344;env2>far_envelop:0.196;env3>cutoff:0.118;"
@@ -7138,7 +7138,7 @@ const Preset Presets[] = {
       "lfo1_mode=Retrigger;lfo2_rate=0.0335;lfo2_shape=Sine;lfo2_phase=0.803;lfo2_depth=0.785;"
       "lenia_rate=1.888;lenia_growth=0.197;env1_time=3.957;env1_mode=Loop;env1_depth=0.888;env2_time=6.403;"
       "env2_mode=Loop;env2_depth=0.793;src3_delay=21.27;src3_rise=4.03;brain_release_gap=2.259;"
-      "far_unmask=0.121;far_unmask_spread=0.405;presence=1;subsonic=18;sub_beat=0.25;purity_adapt=0.5087;"
+      "far_unmask=0.121;far_unmask_spread=0.405;presence=1;subsonic=25;sub_beat=0.25;purity_adapt=0.5087;"
       "brain_root_targets=Modal;brain_utonal=0.5294;brain_series=0.002391;arc_harmony=0.1846",
       nullptr, nullptr, nullptr,
       "lfo1>src3_bright:0.212;lfo2>src1_transport:-0.246;kura2>ens_depth:-0.137;lorenz_y>cutoff:-0.065;"
@@ -7183,7 +7183,7 @@ const Preset Presets[] = {
       "mem_reverse=on;cloud_swarm=0.398;cloud_transpose=-5;seed=7645;lfo1_rate=0.001735;lfo1_shape=Steps;"
       "lfo1_phase=0.586;lfo1_depth=0.933;lfo3_rate=0.001072;lfo3_shape=Ramp Up;lfo3_phase=0.286;"
       "lfo3_depth=0.69;env1_time=3.006;env1_mode=Loop;env1_depth=0.708;src2_delay=5.36;src2_rise=3.04;"
-      "brain_release_gap=2.222;far_unmask=0.148;far_unmask_spread=0.338;presence=1;subsonic=18;"
+      "brain_release_gap=2.222;far_unmask=0.148;far_unmask_spread=0.338;presence=1;subsonic=25;"
       "purity_adapt=0.6373;brain_root_targets=Modal;brain_utonal=0.3897;brain_series=0.06234;"
       "arc_harmony=0.03202",
       nullptr, nullptr, nullptr, "lfo1>purity:-0.154;kura3>detune:-0.072;lfo3>near_mix:0.065;env1>far_decay:0.183",
@@ -7232,7 +7232,7 @@ const Preset Presets[] = {
       "lfo2_sync=4 bars;env1_time=3.323;env1_mode=Loop;env1_depth=0.947;env2_time=5.377;env2_mode=Loop;"
       "env2_depth=0.587;env3_time=8.7;env3_mode=Loop;env3_depth=0.629;env3_sync=32 bars;env4_time=14.08;"
       "env4_mode=Loop;env4_depth=0.54;brain_release_gap=2.414;far_unmask=0.146;far_unmask_spread=0.425;"
-      "subsonic=18;sub_beat=0.25;brain_root_targets=Modal;brain_utonal=0.5237;brain_series=0.05754;"
+      "subsonic=25;sub_beat=0.25;brain_root_targets=Modal;brain_utonal=0.5237;brain_series=0.05754;"
       "arc_harmony=0.02717",
       nullptr, nullptr, nullptr,
       "lorenz_y>elev_far:-0.209;lfo2>doppler:0.075;lenia1>brightness:-0.145;env1>src4_fm_index:0.210;"
@@ -7287,7 +7287,7 @@ const Preset Presets[] = {
       "env1_mode=One Shot;env1_depth=0.538;env2_time=7.267;env2_mode=One Shot;env2_depth=0.593;"
       "src2_delay=19.64;src2_rise=6;src3_delay=3.92;src3_rise=4.31;src4_delay=9.22;src4_env=Own;"
       "src4_env_mode=One Shot;src4_env_time=2.666;src4_env_depth=0.623;brain_release_gap=2.939;"
-      "far_unmask=0.133;far_unmask_spread=0.494;presence=1;subsonic=18;purity_adapt=0.4576;"
+      "far_unmask=0.133;far_unmask_spread=0.494;presence=1;subsonic=25;purity_adapt=0.4576;"
       "brain_root_targets=Modal;brain_utonal=0.4964;brain_series=0.009915",
       nullptr, nullptr, nullptr,
       "lenia1>patina:0.238;lfo2>cutoff:0.098;lfo3>tide:0.118;cascade>doppler:0.125;env1>inharmonic:-0.155;"
@@ -7341,7 +7341,7 @@ const Preset Presets[] = {
       "lfo3_rate=0.003089;lfo3_shape=Steps;lfo3_phase=0.144;lfo3_depth=0.948;lfo3_sync=Free;"
       "lfo4_rate=0.001909;lfo4_shape=Random;lfo4_phase=0.402;lfo4_depth=0.852;env1_time=8.01;"
       "env1_mode=Loop;env1_depth=0.664;env1_sync=32 bars;brain_release_gap=3.395;far_unmask=0.145;"
-      "far_unmask_spread=0.496;presence=1;subsonic=18;brain_root_targets=Modal;brain_utonal=0.3965;"
+      "far_unmask_spread=0.496;presence=1;subsonic=25;brain_root_targets=Modal;brain_utonal=0.3965;"
       "brain_series=0.01502;arc_harmony=0.001336",
       nullptr, nullptr, nullptr,
       "lfo1>brain_cascade:0.147:none:u;kura2>depth:0.124;lfo3>brain_consonance:-0.198:none:u;lfo4>far_decay:0.114;"
@@ -7389,7 +7389,7 @@ const Preset Presets[] = {
       "lfo2_mode=Retrigger;lfo3_rate=0.002968;lfo3_shape=Table;lfo3_phase=0.983;lfo3_depth=0.952;"
       "lfo3_table=24;lfo3_mode=Retrigger;env1_time=3.153;env1_mode=One Shot;env1_depth=0.857;"
       "env2_time=5.101;env2_mode=One Shot;env2_depth=0.513;brain_release_gap=2.303;far_unmask=0.1157;"
-      "far_unmask_spread=0.366;presence=1;subsonic=18;brain_root_targets=Modal;brain_utonal=0.3822;"
+      "far_unmask_spread=0.366;presence=1;subsonic=25;brain_root_targets=Modal;brain_utonal=0.3822;"
       "brain_series=0.007701",
       nullptr, nullptr, nullptr,
       "lfo1>cutoff:0.104;lfo2>far_comod:0.146;lfo3>src2_level:0.118;env1>osc_level:0.101;env2>cloud_size:0.163;"
@@ -7441,7 +7441,7 @@ const Preset Presets[] = {
       "lfo5_table=25;lfo6_rate=0.02398;lfo6_shape=Sine;lfo6_phase=0.182;lfo6_depth=0.612;lfo7_rate=0.01482;"
       "lfo7_shape=Table;lfo7_phase=0.092;lfo7_depth=0.883;lfo7_table=16;env1_time=4.674;env1_mode=One Shot;"
       "env1_depth=0.755;env2_time=7.563;env2_mode=Loop;env2_depth=0.658;brain_release_gap=2.185;"
-      "far_unmask=0.121;far_unmask_spread=0.438;subsonic=18;purity_adapt=0.617;brain_root_targets=Modal;"
+      "far_unmask=0.121;far_unmask_spread=0.438;subsonic=25;purity_adapt=0.617;brain_root_targets=Modal;"
       "brain_utonal=0.5259;brain_series=0.01689;arc_harmony=0.1451;filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr,
       "lfo1>src2_noise_q:0.141;lfo2>osc_level:0.127;lfo3>cosmos_shift:0.063;lenia3>cosmos_swell:0.282;"
@@ -7489,7 +7489,7 @@ const Preset Presets[] = {
       "cloud_swarm=0.71;cloud_resonance=0.363;cloud_res_mode=Band;cloud_res_notes=Chord;"
       "cloud_res_decay=8.49;seed=9338;lfo1_rate=0.03633;lfo1_shape=Sine;lfo1_phase=0.554;lfo1_depth=0.7;"
       "src3_delay=5.32;src3_rise=3.55;brain_release_gap=2.421;far_unmask=0.116;far_unmask_spread=0.454;"
-      "subsonic=18;brain_root_targets=Modal;brain_utonal=0.3782;brain_series=0.0697;arc_harmony=0.05822",
+      "subsonic=25;brain_root_targets=Modal;brain_utonal=0.3782;brain_series=0.0697;arc_harmony=0.05822",
       nullptr, nullptr, nullptr, "lfo1>src3_level:0.162" },
     { "Flock Cloud",
       "master_gain=1.729;partials=17;tilt=1.065;brightness=0.5921;odd_even=-0.04368;inharmonic=0.1439;"
@@ -7533,7 +7533,7 @@ const Preset Presets[] = {
       "seed=1046;chaos_period=33.6;lfo5_rate=0.003812;lfo5_shape=Ramp Up;lfo5_phase=0.973;lfo5_depth=0.874;"
       "lfo5_mode=Retrigger;lfo5_sync=32 bars;src2_delay=9.6;src2_rise=3.53;src3_delay=6.3;src3_env=Own;"
       "src3_env_mode=One Shot;src3_env_time=1.19;src3_env_depth=0.669;brain_release_gap=2.969;"
-      "far_unmask=0.1307;far_unmask_spread=0.451;presence=1;subsonic=18;purity_adapt=0.4044;"
+      "far_unmask=0.1307;far_unmask_spread=0.451;presence=1;subsonic=25;purity_adapt=0.4044;"
       "brain_root_targets=Modal;brain_utonal=0.5079;brain_series=0.05456;arc_harmony=0.03979",
       nullptr, nullptr, nullptr,
       "rossler_z>body_tone:0.257;rossler_x>src4_fm_index:0.082;cascade>src3_bow_force:0.347;note>depth:0.133;"
@@ -7584,7 +7584,7 @@ const Preset Presets[] = {
       "lfo3_phase=0.927;lfo3_depth=0.801;lfo3_table=1;lfo5_rate=0.004907;lfo5_shape=Triangle;"
       "lfo5_phase=0.858;lfo5_depth=0.907;env1_time=14.05;env1_mode=One Shot;env1_depth=0.843;"
       "env1_sync=32 bars;lfo8_shape=Steps;lfo8_rate=0.006813;lfo8_depth=0.882;brain_release_gap=3.386;"
-      "far_unmask=0.1117;far_unmask_spread=0.398;presence=1;subsonic=18;purity_adapt=0.6937;"
+      "far_unmask=0.1117;far_unmask_spread=0.398;presence=1;subsonic=25;purity_adapt=0.6937;"
       "brain_root_targets=Modal;brain_utonal=0.3741;brain_series=0.08997;arc_harmony=0.009364",
       nullptr, nullptr, nullptr,
       "rossler_z>cloud_size:0.120;lfo2>far_decay:0.146;lfo3>dly_mix:-0.056;random>brain_consonance:0.158:none:u;"
@@ -7637,7 +7637,7 @@ const Preset Presets[] = {
       "lfo4_shape=Ramp Up;lfo4_phase=0.897;lfo4_depth=0.796;env1_time=8.89;env1_mode=Loop;env1_depth=0.77;"
       "env2_time=14.38;env2_mode=One Shot;env2_depth=0.935;src2_delay=2.86;src2_env=Own;src2_env_mode=Loop;"
       "src2_env_time=2.473;src2_env_depth=0.689;src4_delay=2.74;src4_rise=4.32;brain_release_gap=2.542;"
-      "far_unmask=0.1173;far_unmask_spread=0.437;presence=1;subsonic=18;sub_beat=0.25;"
+      "far_unmask=0.1173;far_unmask_spread=0.437;presence=1;subsonic=25;sub_beat=0.25;"
       "brain_root_targets=Modal;brain_utonal=0.5944;brain_series=0.06941;arc_harmony=0.1747",
       nullptr, nullptr, nullptr,
       "lfo1>brain_consonance:0.100;lfo2>near_ild:0.280:none:u;lfo3>far_unmask_spread:0.082;lfo4>src2_level:-0.158;"
@@ -7688,7 +7688,7 @@ const Preset Presets[] = {
       "lfo2_depth=0.924;lfo3_rate=0.001393;lfo3_shape=Random;lfo3_phase=0.979;lfo3_depth=0.973;"
       "env1_time=3.453;env1_mode=One Shot;env1_depth=0.779;env2_time=5.587;env2_mode=One Shot;"
       "env2_depth=0.912;src3_delay=7.68;src3_rise=1.97;brain_release_gap=3.528;far_unmask=0.1273;"
-      "far_unmask_spread=0.477;presence=1;subsonic=18;sub_beat=0.25;purity_adapt=0.455;"
+      "far_unmask_spread=0.477;presence=1;subsonic=25;sub_beat=0.25;purity_adapt=0.455;"
       "brain_root_targets=Modal;brain_utonal=0.3658;brain_series=0.03173;arc_harmony=0.04841",
       nullptr, nullptr, nullptr,
       "cascade>early_size:0.271;lfo2>far_unmask_spread:0.193;lfo3>elev_far:0.236:none:u;env1>brain_bias:-0.191;"
@@ -7733,7 +7733,7 @@ const Preset Presets[] = {
       "env1_time=5.107;env1_mode=Loop;env1_depth=0.533;env2_time=8.263;env2_mode=Loop;env2_depth=0.501;"
       "env3_time=13.37;env3_mode=One Shot;env3_depth=0.577;env3_sync=8 bars;env4_time=20;env4_mode=Loop;"
       "env4_depth=0.779;brain_release_gap=3.588;far_unmask=0.117;far_unmask_spread=0.371;presence=1;"
-      "subsonic=18;purity_adapt=0.7985;brain_root_targets=Modal;brain_utonal=0.3577;brain_series=0.02536;"
+      "subsonic=25;purity_adapt=0.7985;brain_root_targets=Modal;brain_utonal=0.3577;brain_series=0.02536;"
       "arc_harmony=0.1759",
       nullptr, nullptr, nullptr,
       "velocity>brain_consonance:0.079:none:u;lfo2>brain_bias:-0.178:none:u;env1>odd_even:0.300;"
@@ -7779,7 +7779,7 @@ const Preset Presets[] = {
       "env1_time=10.2;env1_mode=Sustain Loop;env1_depth=0.639;env2_time=16.5;env2_mode=Loop;"
       "env2_depth=0.961;env3_time=20;env3_mode=One Shot;env3_depth=0.66;src2_delay=11.32;src2_env=Own;"
       "src2_env_mode=One Shot;src2_env_time=2.225;brain_release_gap=2.472;far_unmask=0.1107;"
-      "far_unmask_spread=0.398;presence=1;subsonic=18;purity_adapt=0.66;brain_root_targets=Modal;"
+      "far_unmask_spread=0.398;presence=1;subsonic=25;purity_adapt=0.66;brain_root_targets=Modal;"
       "brain_utonal=0.3866;brain_series=0.04137;arc_harmony=0.165",
       nullptr, nullptr, nullptr,
       "lenia1>brightness:-0.162;env1>itd:0.114;env2>patina:0.259;env3>elev_far:-0.263;slide>odd_even:0.354:u",
@@ -7825,7 +7825,7 @@ const Preset Presets[] = {
       "lenia_growth=0.214;env1_time=4.058;env1_mode=One Shot;env1_depth=0.743;env2_time=6.567;"
       "env2_mode=One Shot;env2_depth=0.751;env3_time=10.62;env3_mode=One Shot;env3_depth=0.696;"
       "env4_time=17.19;env4_mode=Loop;env4_depth=0.519;src3_delay=3.45;src3_rise=2.34;"
-      "brain_release_gap=3.486;far_unmask=0.141;far_unmask_spread=0.474;subsonic=18;purity_adapt=0.5701;"
+      "brain_release_gap=3.486;far_unmask=0.141;far_unmask_spread=0.474;subsonic=25;purity_adapt=0.5701;"
       "brain_root_targets=Modal;brain_utonal=0.5379;brain_series=0.06145;arc_harmony=0.1741;filter_morph=0;"
       "filter_model=SEM",
       nullptr, nullptr, nullptr,
@@ -7876,7 +7876,7 @@ const Preset Presets[] = {
       "env1_time=9.791;env1_mode=Loop;env1_depth=0.625;env2_time=15.84;env2_mode=One Shot;env2_depth=0.754;"
       "src3_delay=4.53;src3_rise=4.03;src4_delay=21.08;src4_env=Own;src4_env_mode=One Shot;"
       "src4_env_time=1.856;brain_release_gap=2.441;far_unmask=0.1133;far_unmask_spread=0.449;presence=1;"
-      "subsonic=18;sub_beat=0.25;purity_adapt=0.704;brain_root_targets=Modal;brain_utonal=0.5904;"
+      "subsonic=25;sub_beat=0.25;purity_adapt=0.704;brain_root_targets=Modal;brain_utonal=0.5904;"
       "brain_series=0.005105",
       nullptr, nullptr, nullptr,
       "kura3>partial_spread:0.240;env1>far_comod:0.169;env2>far_decay:0.145;pressure>shimmer:0.165:u",
@@ -7922,7 +7922,7 @@ const Preset Presets[] = {
       "lfo3_shape=Steps;lfo3_phase=0.605;lfo3_depth=0.621;lfo4_rate=0.003078;lfo4_shape=Table;"
       "lfo4_phase=0.689;lfo4_depth=0.98;lfo4_table=29;lfo5_rate=0.001903;lfo5_shape=Sine;lfo5_phase=0.284;"
       "lfo5_depth=0.705;lfo8_shape=Steps;lfo8_rate=0.005924;lfo8_depth=0.751;brain_release_gap=2.934;"
-      "far_unmask=0.1437;far_unmask_spread=0.349;presence=1;subsonic=18;purity_adapt=0.586;"
+      "far_unmask=0.1437;far_unmask_spread=0.349;presence=1;subsonic=25;purity_adapt=0.586;"
       "brain_root_targets=Modal;brain_utonal=0.5941;brain_series=0.07184;arc_harmony=0.06659",
       nullptr, nullptr, nullptr,
       "lfo1>doppler:0.181;lfo2>brain_cascade:-0.193;lfo3>near_mix:0.066;lfo4>cosmos_smear:0.126;"
@@ -7972,7 +7972,7 @@ const Preset Presets[] = {
       "env2_depth=0.697;env3_time=9.318;env3_mode=Loop;env3_depth=0.717;env4_time=15.08;env4_mode=One Shot;"
       "env4_depth=0.508;src2_delay=22.9;src2_rise=1.6;src4_delay=6.96;src4_env=Own;src4_env_mode=One Shot;"
       "src4_env_time=1.461;brain_release_gap=2.873;far_unmask=0.1383;far_unmask_spread=0.341;presence=1;"
-      "subsonic=18;purity_adapt=0.6105;brain_root_targets=Modal;brain_utonal=0.5377;brain_series=0.08782;"
+      "subsonic=25;purity_adapt=0.6105;brain_root_targets=Modal;brain_utonal=0.5377;brain_series=0.08782;"
       "arc_harmony=0.1209",
       nullptr, nullptr, nullptr,
       "lorenz_x>far_envelop:0.107;amp>early_size:-0.085;lfo3>brain_dejavu:0.216;lfo4>patina:0.116;"
@@ -8017,7 +8017,7 @@ const Preset Presets[] = {
       "elev_near=0.437;elev_far=0.629;chaos_period=195.8;ens_mode=Velvet;seed=479;lfo2_rate=0.001636;"
       "lfo2_shape=Random;lfo2_phase=0.159;lfo2_depth=0.886;env1_time=3.197;env1_mode=One Shot;"
       "env1_depth=0.921;brain_release_gap=2.054;far_unmask=0.102;far_unmask_spread=0.316;presence=1;"
-      "subsonic=18;sub_beat=0.25;brain_root_targets=Modal;brain_utonal=0.4638;brain_series=0.01349;"
+      "subsonic=25;sub_beat=0.25;brain_root_targets=Modal;brain_utonal=0.4638;brain_series=0.01349;"
       "arc_harmony=0.1498",
       nullptr, nullptr, nullptr, "velocity>sub_pulse:0.082:none:u;lfo2>z_y:0.202;env1>doppler:0.129;wheel>air:0.329:u",
       "0:0:0.27/2.5:-0.402:-0.49/3.57:0:-0.06" },
@@ -8064,7 +8064,7 @@ const Preset Presets[] = {
       "env1_depth=0.548;env2_time=4.402;env2_mode=One Shot;env2_depth=0.66;env3_time=7.123;env3_mode=Loop;"
       "env3_depth=0.585;env4_time=11.53;env4_mode=One Shot;env4_depth=0.559;src2_delay=7.75;src2_rise=6.69;"
       "src3_delay=8.35;src3_rise=2.05;brain_release_gap=3.501;far_unmask=0.1423;far_unmask_spread=0.458;"
-      "presence=1;subsonic=18;brain_root_targets=Modal;brain_utonal=0.5831;brain_series=0.01093;"
+      "presence=1;subsonic=25;brain_root_targets=Modal;brain_utonal=0.5831;brain_series=0.01093;"
       "arc_harmony=0.02393",
       nullptr, nullptr, nullptr,
       "lfo1>itd:-0.129;lfo2>shimmer:-0.172;lfo3>body_tone:0.242;lfo4>far_size:-0.216:macro_c;"
@@ -8116,7 +8116,7 @@ const Preset Presets[] = {
       "env3_mode=One Shot;env3_depth=0.706;env3_sync=16 bars;env4_time=20;env4_mode=One Shot;"
       "env4_depth=0.841;env5_time=20;env5_mode=One Shot;env5_depth=0.621;env5_sync=4 bars;src2_delay=5.15;"
       "src2_env=Own;src2_env_mode=One Shot;src2_env_time=0.661;brain_release_gap=3.478;far_unmask=0.1107;"
-      "far_unmask_spread=0.364;subsonic=18;brain_root_targets=Modal;brain_utonal=0.3715;"
+      "far_unmask_spread=0.364;subsonic=25;brain_root_targets=Modal;brain_utonal=0.3715;"
       "brain_series=0.08631;arc_harmony=0.04045",
       nullptr, nullptr, nullptr,
       "lfo1>z_x:-0.335;lenia3>far_envelop:0.175;kura4>purity:0.150;env1>resonance:0.203;env2>width:0.167;"
@@ -8164,7 +8164,7 @@ const Preset Presets[] = {
       "vec_y=0.442;near_lowcut=81.3;freeze=on;src3_unison=4;src3_uni_detune=9.23;src3_uni_width=0.882;"
       "seed=2723;lfo1_rate=0.0008;lfo1_shape=Steps;lfo1_phase=0.504;lfo1_depth=0.948;lfo1_mode=Retrigger;"
       "env1_time=4.146;env1_mode=Loop;env1_depth=0.749;src3_delay=7.41;src3_rise=11.09;"
-      "brain_release_gap=3.757;far_unmask=0.147;far_unmask_spread=0.496;presence=1;subsonic=18;"
+      "brain_release_gap=3.757;far_unmask=0.147;far_unmask_spread=0.496;presence=1;subsonic=25;"
       "purity_adapt=0.57;brain_root_targets=Modal;brain_utonal=0.3319;brain_series=0.02504",
       nullptr, nullptr, nullptr, "lfo1>dly_feedback:-0.108;env1>far_unmask_spread:0.117;pressure>cutoff:0.367:u",
       "0:0:0.15/1.36:-0.989:0.5/3.35:-0.872:-0.27/5.31:-0.945:0.28/7.43:-0.149:-0.57/9.73:0.872:-0.43/12.1:0:-0.03!l0-5" },
@@ -8213,7 +8213,7 @@ const Preset Presets[] = {
       "env4_depth=0.585;env5_time=20;env5_mode=Loop;env5_depth=0.726;env6_time=20;env6_mode=Loop;"
       "env6_depth=0.938;src2_delay=12.32;src2_env=Own;src2_env_mode=One Shot;src2_env_time=0.926;"
       "src2_env_depth=0.895;brain_release_gap=3.737;far_unmask=0.1217;far_unmask_spread=0.374;presence=1;"
-      "subsonic=18;purity_adapt=0.628;brain_root_targets=Modal;brain_utonal=0.5232;brain_series=0.06598;"
+      "subsonic=25;purity_adapt=0.628;brain_root_targets=Modal;brain_utonal=0.5232;brain_series=0.06598;"
       "arc_harmony=0.1321;filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr,
       "lfo1>tide:0.212;amp>detune:-0.206;kura3>ens_depth:0.210;lfo4>sub_pulse:0.233;lfo5>purity_adapt:-0.173;"
@@ -8263,7 +8263,7 @@ const Preset Presets[] = {
       "slide_z=0.189;seed=1834;lfo1_rate=0.006297;lfo1_shape=Random;lfo1_phase=0.688;lfo1_depth=0.939;"
       "lfo1_mode=Retrigger;env1_time=9.989;env1_mode=Loop;env1_depth=0.704;src2_delay=2.57;src2_rise=7.26;"
       "src4_delay=20.3;src4_rise=3.11;brain_release_gap=3.833;far_unmask=0.112;far_unmask_spread=0.4;"
-      "subsonic=18;purity_adapt=0.6951;brain_root_targets=Modal;brain_utonal=0.301;brain_series=0.01775;"
+      "subsonic=25;purity_adapt=0.6951;brain_root_targets=Modal;brain_utonal=0.301;brain_series=0.01775;"
       "arc_harmony=0.04127",
       nullptr, nullptr, nullptr, "lfo1>detune:-0.117:none:u;env1>partials:0.240",
       "0:0:-0.55/0.746:-0.56:0.24/2.68:-0.4:0.11/3.68:-0.057:0.46/5.44:0.764:-0.32/8.41:0.899:0.21/11.2:0:-0.29!l0-5" },
@@ -8302,7 +8302,7 @@ const Preset Presets[] = {
       "seed=7818;lfo1_rate=0.004714;lfo1_shape=Ramp Up;lfo1_phase=0.093;lfo1_depth=0.615;lenia_rate=1.59;"
       "lenia_growth=0.242;lfo3_rate=0.002914;lfo3_shape=Random;lfo3_phase=0.813;lfo3_depth=0.686;"
       "lfo3_mode=Retrigger;env1_time=7.316;env1_mode=Loop;env1_depth=0.592;env1_sync=4 bars;"
-      "brain_release_gap=3.906;far_unmask=0.1317;far_unmask_spread=0.428;presence=1;subsonic=18;"
+      "brain_release_gap=3.906;far_unmask=0.1317;far_unmask_spread=0.428;presence=1;subsonic=25;"
       "purity_adapt=0.6435;brain_root_targets=Modal;brain_utonal=0.5583;brain_series=0.08754;"
       "arc_harmony=0.0378",
       nullptr, nullptr, nullptr,
@@ -8348,7 +8348,7 @@ const Preset Presets[] = {
       "lfo2_shape=Triangle;lfo2_phase=0.872;lfo2_depth=0.664;lenia_rate=1.915;lenia_growth=0.148;"
       "lfo5_rate=0.02481;lfo5_shape=Triangle;lfo5_phase=0.638;lfo5_depth=0.997;lfo5_mode=Retrigger;"
       "env1_time=5.587;env1_mode=Loop;env1_depth=0.836;env1_sync=8 bars;src2_delay=7.72;src2_rise=11.53;"
-      "brain_release_gap=2.784;far_unmask=0.127;far_unmask_spread=0.305;presence=1;subsonic=18;"
+      "brain_release_gap=2.784;far_unmask=0.127;far_unmask_spread=0.305;presence=1;subsonic=25;"
       "brain_root_targets=Modal;brain_utonal=0.3439;brain_series=0.07752;arc_harmony=0.06136",
       nullptr, nullptr, nullptr,
       "lfo1>far_rotate:0.244;lfo2>brightness:0.140:none:u;kura1>brain_cascade:0.239;lenia3>purity_drift:-0.099;"
@@ -8398,7 +8398,7 @@ const Preset Presets[] = {
       "env2_mode=Loop;env2_depth=0.934;env2_sync=32 bars;env3_time=6.684;env3_mode=Loop;env3_depth=0.585;"
       "env4_time=10.81;env4_mode=Loop;env4_depth=0.725;src3_delay=24.59;src3_rise=2.46;src4_delay=2.8;"
       "src4_env=Own;src4_env_mode=One Shot;src4_env_time=0.825;brain_release_gap=2.907;far_unmask=0.1433;"
-      "far_unmask_spread=0.311;presence=1;subsonic=18;brain_root_targets=Modal;brain_utonal=0.5932;"
+      "far_unmask_spread=0.311;presence=1;subsonic=25;brain_root_targets=Modal;brain_utonal=0.5932;"
       "brain_series=0.02333;arc_harmony=0.08163;filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr,
       "lfo1>doppler:0.197;lfo2>cosmos_swell:0.145;rossler_y>cosmos_shimmer:0.143;env1>sub_pulse:0.151;"
@@ -8450,7 +8450,7 @@ const Preset Presets[] = {
       "arc_harmony=0.2999;lenia_rate=6.37;lenia_growth=0.162;seed=1441;lfo2_rate=0.0311;lfo2_shape=Ramp Up;"
       "lfo2_phase=0.254;lfo2_depth=0.868;lfo2_mode=Retrigger;env1_time=13.38;env1_mode=One Shot;"
       "env1_depth=0.745;src2_delay=19.45;src2_env=Own;src2_env_mode=One Shot;src2_env_time=0.673;"
-      "brain_release_gap=2.333;far_unmask=0.1277;far_unmask_spread=0.433;subsonic=18;sub_beat=0.25;"
+      "brain_release_gap=2.333;far_unmask=0.1277;far_unmask_spread=0.433;subsonic=25;sub_beat=0.25;"
       "purity_adapt=0.459;brain_root_targets=Modal;brain_utonal=0.8438;brain_series=0.088",
       nullptr, nullptr, nullptr, "kura3>dly_feedback:-0.138;lfo2>sub_pulse:0.168;env1>purity:-0.147",
       "0:0:-0.44/2.59:0.637:0.17/4.66:-0.022:-0.24/7.47:0.783:0.27/9.63:-0.434:-0.43/12.1:-0.251:0.18/13.4:0:0.37~~"
@@ -8494,7 +8494,7 @@ const Preset Presets[] = {
       "env1_time=2.427;env1_mode=One Shot;env1_depth=0.978;env2_time=3.927;env2_mode=Loop;env2_depth=0.841;"
       "env3_time=6.354;env3_mode=One Shot;env3_depth=0.938;env4_time=10.28;env4_mode=Loop;env4_depth=0.893;"
       "src3_delay=3.05;src3_rise=2.3;brain_release_gap=3.187;far_unmask=0.143;far_unmask_spread=0.37;"
-      "subsonic=18;purity_adapt=0.5927;brain_root_targets=Modal;brain_utonal=0.6989;brain_series=0.08255;"
+      "subsonic=25;purity_adapt=0.5927;brain_root_targets=Modal;brain_utonal=0.6989;brain_series=0.08255;"
       "arc_harmony=0.1974",
       nullptr, nullptr, nullptr,
       "lorenz_y>detune:0.053;lfo2>itd:-0.201;cascade>blur_smear:0.197;env1>brightness:-0.195;"
@@ -8544,7 +8544,7 @@ const Preset Presets[] = {
       "src1_unison=4;src1_uni_detune=9.97;src1_uni_width=0.385;src3_unison=2;src3_uni_detune=18.68;"
       "src3_uni_width=0.495;seed=8813;chaos_period=81.9;env1_time=4.796;env1_mode=Loop;env1_depth=0.524;"
       "env2_time=7.76;env2_mode=Loop;env2_depth=0.829;src2_delay=10.22;src2_rise=10.59;src4_delay=6.23;"
-      "src4_rise=5.05;brain_release_gap=2.513;far_unmask=0.134;far_unmask_spread=0.365;subsonic=18;"
+      "src4_rise=5.05;brain_release_gap=2.513;far_unmask=0.134;far_unmask_spread=0.365;subsonic=25;"
       "purity_adapt=0.7455;brain_root_targets=Modal;brain_utonal=0.6605;brain_series=0.0112",
       nullptr, nullptr, nullptr,
       "kura1>elev_far:0.082;rossler_x>brain_wander:0.151;env1>resonance:0.203;env2>itd:0.071",
@@ -8594,7 +8594,7 @@ const Preset Presets[] = {
       "env4_mode=One Shot;env4_depth=0.733;env4_sync=16 bars;env5_time=20;env5_mode=Loop;env5_depth=0.867;"
       "lfo8_shape=Steps;lfo8_rate=0.002455;lfo8_depth=0.891;src2_delay=10.77;src2_env=Own;"
       "src2_env_mode=One Shot;src2_env_time=1.892;src3_delay=13.33;src3_rise=1.67;brain_release_gap=3.987;"
-      "far_unmask=0.14;far_unmask_spread=0.467;presence=1;subsonic=18;purity_adapt=0.69;"
+      "far_unmask=0.14;far_unmask_spread=0.467;presence=1;subsonic=25;purity_adapt=0.69;"
       "brain_root_targets=Modal;brain_utonal=0.8762;brain_series=0.09189;arc_harmony=0.2751;filter_morph=0;"
       "filter_model=SEM",
       nullptr, nullptr, nullptr,
@@ -8642,7 +8642,7 @@ const Preset Presets[] = {
       "arc_harmony=0.2931;master_tilt=0.26;tilt_pivot=378;src1_unison=2;src1_uni_detune=5.39;"
       "src1_uni_width=0.66;seed=7920;lfo1_rate=0.004437;lfo1_shape=Triangle;lfo1_phase=0.403;"
       "lfo1_depth=0.72;lfo1_mode=Retrigger;env1_time=15.5;env1_mode=One Shot;env1_depth=0.768;"
-      "brain_release_gap=2.142;far_unmask=0.145;far_unmask_spread=0.373;presence=1;subsonic=18;"
+      "brain_release_gap=2.142;far_unmask=0.145;far_unmask_spread=0.373;presence=1;subsonic=25;"
       "brain_root_targets=Modal;brain_utonal=0.7047;brain_series=0.04318",
       nullptr, nullptr, nullptr, "lfo1>width:0.172;env1>brain_dejavu:-0.160;wheel>filter_fold:0.346:u",
       "0:0:-0.52/1.31:0.312:-0.48/3.04:0:-0.28" },
@@ -8686,7 +8686,7 @@ const Preset Presets[] = {
       "lfo3_rate=0.002051;lfo3_shape=Ramp Up;lfo3_phase=0.495;lfo3_depth=0.644;lfo4_rate=0.001268;"
       "lfo4_shape=Ramp Up;lfo4_phase=0.849;lfo4_depth=0.668;env1_time=2.121;env1_mode=One Shot;"
       "env1_depth=0.811;src2_delay=6.58;src2_env=Own;src2_env_mode=One Shot;src2_env_time=1.019;"
-      "brain_release_gap=3.338;far_unmask=0.1377;far_unmask_spread=0.309;presence=1;subsonic=18;"
+      "brain_release_gap=3.338;far_unmask=0.1377;far_unmask_spread=0.309;presence=1;subsonic=25;"
       "brain_root_targets=Modal;brain_utonal=0.7777;brain_series=0.02436;arc_harmony=0.1387",
       nullptr, nullptr, nullptr,
       "lorenz_x>ens_depth:0.260;lenia1>brain_bias:0.120;lfo3>purity:0.148;lfo4>far_size:0.127;"
@@ -8733,7 +8733,7 @@ const Preset Presets[] = {
       "lfo2_mode=Retrigger;chaos_period=80.3;env1_time=9.76;env1_mode=Sustain Loop;env1_depth=0.698;"
       "env2_time=15.79;env2_mode=One Shot;env2_depth=0.912;env3_time=20;env3_mode=Loop;env3_depth=0.592;"
       "src3_delay=19.96;src3_rise=11.51;brain_release_gap=3.824;far_unmask=0.1587;far_unmask_spread=0.469;"
-      "presence=1;subsonic=18;purity_adapt=0.4135;brain_root_targets=Modal;brain_utonal=0.7446;"
+      "presence=1;subsonic=25;purity_adapt=0.4135;brain_root_targets=Modal;brain_utonal=0.7446;"
       "brain_series=0.09433;arc_harmony=0.2296",
       nullptr, nullptr, nullptr,
       "lfo1>brightness:-0.147;lfo2>depth:0.195;rossler_x>far_size:0.099;env1>doppler:-0.152;env2>blur_smear:-0.264;"
@@ -8784,7 +8784,7 @@ const Preset Presets[] = {
       "src3_uni_detune=5.83;src3_uni_width=0.8;cosmos_shift_drift=0.45;cosmos_shift=25;seed=1908;"
       "lfo1_rate=0.04484;lfo1_shape=Sine;lfo1_phase=0.109;lfo1_depth=0.734;lfo2_rate=0.02771;"
       "lfo2_shape=Sine;lfo2_phase=0.169;lfo2_depth=0.632;brain_release_gap=3.552;far_unmask=0.152;"
-      "far_unmask_spread=0.341;presence=1;subsonic=18;purity_adapt=0.799;brain_root_targets=Modal;"
+      "far_unmask_spread=0.341;presence=1;subsonic=25;purity_adapt=0.799;brain_root_targets=Modal;"
       "brain_utonal=0.6766;brain_series=0.04274",
       nullptr, nullptr, nullptr, "lfo1>far_envelop:0.272;lfo2>blur_smear:0.138" },
     { "Bellmetal Feedback",
@@ -8825,7 +8825,7 @@ const Preset Presets[] = {
       "lfo1_depth=0.826;lfo1_mode=Retrigger;lfo2_rate=0.0008;lfo2_shape=Steps;lfo2_phase=0.766;"
       "lfo2_depth=0.737;env1_time=2.471;env1_mode=Loop;env1_depth=0.715;env2_time=3.999;env2_mode=One Shot;"
       "env2_depth=0.626;env3_time=6.47;env3_mode=Loop;env3_depth=0.744;src2_delay=22.24;src2_rise=3.32;"
-      "brain_release_gap=3.984;far_unmask=0.1473;far_unmask_spread=0.479;presence=1;subsonic=18;"
+      "brain_release_gap=3.984;far_unmask=0.1473;far_unmask_spread=0.479;presence=1;subsonic=25;"
       "purity_adapt=0.7399;brain_root_targets=Modal;brain_utonal=0.7929;brain_series=0.09406;"
       "arc_harmony=0.234;filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr,
@@ -8875,7 +8875,7 @@ const Preset Presets[] = {
       "mem_recall=0.363;mem_seek=0.887;mem_grain=447.8;seed=8557;lfo1_rate=0.01891;lfo1_shape=Random;"
       "lfo1_phase=0.863;lfo1_depth=0.646;lfo4_rate=0.01169;lfo4_shape=Sine;lfo4_phase=0.638;"
       "lfo4_depth=0.729;lfo4_sync=64 bars;src4_delay=13.75;src4_rise=1.59;brain_release_gap=2.706;"
-      "far_unmask=0.1187;far_unmask_spread=0.465;presence=1;subsonic=18;purity_adapt=0.4847;"
+      "far_unmask=0.1187;far_unmask_spread=0.465;presence=1;subsonic=25;purity_adapt=0.4847;"
       "brain_root_targets=Modal;brain_utonal=0.6404;brain_series=0.01216;arc_harmony=0.2197",
       nullptr, nullptr, nullptr,
       "lfo1>brain_cascade:0.248;note>partial_spread:0.252;lorenz_x>far_rotate:0.123;lfo4>far_envelop:0.101;"
@@ -8924,7 +8924,7 @@ const Preset Presets[] = {
       "src2_env=Own;src2_env_mode=One Shot;src2_env_time=0.742;src3_delay=11.27;src3_env=Own;"
       "src3_env_mode=One Shot;src3_env_time=0.995;src3_env_depth=0.719;src4_delay=2.94;src4_env=Own;"
       "src4_env_mode=Sustain Loop;src4_env_time=2.949;brain_release_gap=3.305;far_unmask=0.1347;"
-      "far_unmask_spread=0.38;presence=1;subsonic=18;sub_beat=0.25;purity_adapt=0.4969;"
+      "far_unmask_spread=0.38;presence=1;subsonic=25;sub_beat=0.25;purity_adapt=0.4969;"
       "brain_root_targets=Modal;brain_utonal=0.8069;brain_series=0.06979;arc_harmony=0.2977",
       nullptr, nullptr, nullptr,
       "cascade>body_tone:0.195;env1>fb_drive:0.195;env2>src2_fm_index:0.231;env3>dly_feedback:-0.092;"
@@ -8977,7 +8977,7 @@ const Preset Presets[] = {
       "lfo2_shape=Steps;lfo2_phase=0.408;lfo2_depth=0.841;lfo2_mode=Retrigger;lenia_rate=1.131;"
       "lenia_growth=0.104;lfo5_rate=0.04429;lfo5_shape=Triangle;lfo5_phase=0.661;lfo5_depth=0.939;"
       "env1_time=9.375;env1_mode=Loop;env1_depth=0.621;env1_sync=8 bars;src4_delay=16.1;src4_rise=4.77;"
-      "brain_release_gap=3.519;far_unmask=0.132;far_unmask_spread=0.441;subsonic=18;purity_adapt=0.7738;"
+      "brain_release_gap=3.519;far_unmask=0.132;far_unmask_spread=0.441;subsonic=25;purity_adapt=0.7738;"
       "brain_root_targets=Modal;brain_utonal=0.887;brain_series=0.01125;arc_harmony=0.2846",
       nullptr, nullptr, nullptr,
       "lfo1>far_highcut:0.178;lfo2>fb_bias:0.100;beat>far_unmask_spread:0.193;lenia3>near_ild:0.180;"
@@ -9020,7 +9020,7 @@ const Preset Presets[] = {
       "chaos_period=60;patina=0.297;patina_wow=0.562;patina_hiss=0.115;patina_age=0.142;near_lowcut=39.5;"
       "seed=1614;lfo1_rate=0.008483;lfo1_shape=Sine;lfo1_phase=0.637;lfo1_depth=0.707;lfo2_rate=0.005243;"
       "lfo2_shape=Sine;lfo2_phase=0.473;lfo2_depth=0.881;env1_time=17.82;env1_mode=Loop;env1_depth=0.687;"
-      "brain_release_gap=3.137;far_unmask=0.125;far_unmask_spread=0.388;presence=1;subsonic=18;"
+      "brain_release_gap=3.137;far_unmask=0.125;far_unmask_spread=0.388;presence=1;subsonic=25;"
       "brain_root_targets=Modal;brain_utonal=0.8409;brain_series=0.09214;arc_harmony=0.2367",
       nullptr, nullptr, nullptr,
       "lfo1>near_ild:0.282;lfo2>brain_wander:0.200;env1>shimmer:0.278;pressure>far_level:0.216:u",
@@ -9062,7 +9062,7 @@ const Preset Presets[] = {
       "arc_sync=32 bars;seed=6680;lenia_rate=1.263;lenia_growth=0.248;lfo2_rate=0.03275;lfo2_shape=Sine;"
       "lfo2_phase=0.767;lfo2_depth=0.754;lfo3_rate=0.02024;lfo3_shape=Ramp Up;lfo3_phase=0.944;"
       "lfo3_depth=0.755;env1_time=2.44;env1_mode=One Shot;env1_depth=0.538;brain_release_gap=2.269;"
-      "far_unmask=0.1423;far_unmask_spread=0.34;subsonic=18;brain_root_targets=Modal;brain_utonal=0.7412;"
+      "far_unmask=0.1423;far_unmask_spread=0.34;subsonic=25;brain_root_targets=Modal;brain_utonal=0.7412;"
       "brain_series=0.005376;arc_harmony=0.2943",
       nullptr, nullptr, nullptr,
       "lenia3>brain_consonance:0.189;lfo2>far_decay:0.174;lfo3>cutoff:-0.107;env1>src1_transport:0.348;"
@@ -9111,7 +9111,7 @@ const Preset Presets[] = {
       "env3_mode=Loop;env3_depth=0.824;env4_time=20;env4_mode=Loop;env4_depth=0.676;env4_sync=16 bars;"
       "env5_time=20;env5_mode=Loop;env5_depth=0.68;lfo8_shape=Steps;lfo8_rate=0.00878;lfo8_depth=0.566;"
       "src2_delay=13.97;src2_env=Own;src2_env_mode=Loop;src2_env_time=2.027;src4_delay=13.41;"
-      "src4_rise=7.37;brain_release_gap=2.288;far_unmask=0.1447;far_unmask_spread=0.316;subsonic=18;"
+      "src4_rise=7.37;brain_release_gap=2.288;far_unmask=0.1447;far_unmask_spread=0.316;subsonic=25;"
       "purity_adapt=0.4154;brain_root_targets=Modal;brain_utonal=0.8359;brain_series=0.01561;"
       "filter_morph=1",
       nullptr, nullptr, nullptr,
@@ -9167,7 +9167,7 @@ const Preset Presets[] = {
       "env1_depth=0.814;env2_time=5.945;env2_mode=Loop;env2_depth=0.835;env3_time=9.62;env3_mode=One Shot;"
       "env3_depth=0.589;env4_time=15.56;env4_mode=One Shot;env4_depth=0.818;env5_time=20;env5_mode=Loop;"
       "env5_depth=0.747;src4_delay=14.7;src4_rise=7.73;brain_release_gap=2.464;far_unmask=0.1533;"
-      "far_unmask_spread=0.435;subsonic=18;purity_adapt=0.5768;brain_root_targets=Modal;"
+      "far_unmask_spread=0.435;subsonic=25;purity_adapt=0.5768;brain_root_targets=Modal;"
       "brain_utonal=0.7728;brain_series=0.07884",
       nullptr, nullptr, nullptr,
       "lfo1>brightness:0.183;lfo2>osc_level:0.238;lfo3>early_size:0.131;env1>near_mix:0.156;env2>tide:0.138;"
@@ -9219,7 +9219,7 @@ const Preset Presets[] = {
       "env1_depth=0.69;env2_time=4.705;env2_mode=One Shot;env2_depth=0.645;env3_time=7.612;"
       "env3_mode=One Shot;env3_depth=0.581;env4_time=12.32;env4_mode=Loop;env4_depth=0.971;env5_time=19.93;"
       "env5_mode=One Shot;env5_depth=0.641;src3_delay=6.52;src3_rise=6.74;brain_release_gap=2.988;"
-      "far_unmask=0.1537;far_unmask_spread=0.325;presence=2.91;subsonic=18;purity_adapt=0.4971;"
+      "far_unmask=0.1537;far_unmask_spread=0.325;presence=2.91;subsonic=25;purity_adapt=0.4971;"
       "brain_root_targets=Modal;brain_utonal=0.1795;brain_series=0.2368;arc_harmony=0.3566",
       nullptr, nullptr, nullptr,
       "lfo1>blur_smear:-0.217:none:u;lfo2>doppler:0.178;lenia2>shimmer:0.144;env1>dly_mix:-0.079;"
@@ -9268,7 +9268,7 @@ const Preset Presets[] = {
       "far_diffuse=0.52;src2_transport=0.908;vec_amount=0.446;vec_x=0.822;vec_y=0.577;freeze=on;seed=2506;"
       "lfo2_rate=0.04102;lfo2_shape=Sine;lfo2_phase=0.494;lfo2_depth=0.738;env1_time=8.652;env1_mode=Loop;"
       "env1_depth=0.905;env2_time=14;env2_mode=One Shot;env2_depth=0.797;src3_delay=3.52;src3_rise=4.79;"
-      "brain_release_gap=2.965;far_unmask=0.1527;far_unmask_spread=0.349;presence=2.64;subsonic=18;"
+      "brain_release_gap=2.965;far_unmask=0.1527;far_unmask_spread=0.349;presence=2.64;subsonic=25;"
       "brain_root_targets=Modal;brain_utonal=0.03088;brain_series=0.2688;arc_harmony=0.443;filter_morph=0;"
       "filter_model=SEM",
       nullptr, nullptr, nullptr,
@@ -9315,7 +9315,7 @@ const Preset Presets[] = {
       "vec_amount=0.478;vec_x=0.238;vec_y=0.807;src3_unison=3;src3_uni_detune=15.44;src3_uni_width=0.477;"
       "seed=20;chaos_period=202.7;env1_time=10.44;env1_mode=Loop;env1_depth=0.797;env1_sync=32 bars;"
       "src3_delay=21.88;src3_rise=3.98;src4_delay=16.09;src4_rise=1.59;brain_release_gap=2.558;"
-      "far_unmask=0.1667;far_unmask_spread=0.427;presence=2.94;subsonic=18;sub_beat=0.25;"
+      "far_unmask=0.1667;far_unmask_spread=0.427;presence=2.94;subsonic=25;sub_beat=0.25;"
       "brain_root_targets=Modal;brain_utonal=0.1262;brain_series=0.2952;filter_morph=1",
       nullptr, nullptr, nullptr, "rossler_x>width:0.164;env1>near_ild:0.240",
       "0:0:0.41/1.2:0.765:-0.59/1.97:0.572:0.57/4.02:-0.741:0.57/6.92:0:0.38!l0-3" },
@@ -9363,7 +9363,7 @@ const Preset Presets[] = {
       "lfo3_shape=Steps;lfo3_phase=0.846;lfo3_depth=0.886;lfo3_mode=Retrigger;lfo4_rate=0.002988;"
       "lfo4_shape=Triangle;lfo4_phase=0.451;lfo4_depth=0.89;src2_delay=3.63;src2_env=Own;"
       "src2_env_mode=Sustain Loop;src2_env_time=2.247;brain_release_gap=3.727;far_unmask=0.1453;"
-      "far_unmask_spread=0.442;presence=2.89;subsonic=18;purity_adapt=0.5923;brain_root_targets=Modal;"
+      "far_unmask_spread=0.442;presence=2.89;subsonic=25;purity_adapt=0.5923;brain_root_targets=Modal;"
       "brain_utonal=0.07026;brain_series=0.3883;arc_harmony=0.3097",
       nullptr, nullptr, nullptr,
       "lenia2>presence:-0.083;lfo2>shimmer:0.336;lfo3>brain_dejavu:-0.232:none:u;lfo4>z_x:-0.196;"
@@ -9408,7 +9408,7 @@ const Preset Presets[] = {
       "src2_uni_detune=13.23;src2_uni_width=0.616;seed=9407;lfo1_rate=0.001603;lfo1_shape=Random;"
       "lfo1_phase=0.016;lfo1_depth=0.911;lfo1_mode=Retrigger;src2_delay=3.7;src2_env=Own;"
       "src2_env_mode=Loop;src2_env_time=1.131;src2_env_depth=0.887;brain_release_gap=3.754;"
-      "far_unmask=0.1333;far_unmask_spread=0.423;presence=2.65;subsonic=18;sub_beat=0.25;"
+      "far_unmask=0.1333;far_unmask_spread=0.423;presence=2.65;subsonic=25;sub_beat=0.25;"
       "brain_root_targets=Modal;brain_utonal=0.124;brain_series=0.4771;arc_harmony=0.4398",
       nullptr, nullptr, nullptr, "lfo1>patina:0.233",
       "~~~~~~~0:0/2.03:0.726:0.05/5.52:0.479:0.38/9.09:0.847:-0.36/12.1:0.846:0.09/16:0.973:-0.14!l1-5" },
@@ -9453,7 +9453,7 @@ const Preset Presets[] = {
       "lfo3_phase=0.641;lfo3_depth=0.726;env1_time=3.535;env1_mode=One Shot;env1_depth=0.592;"
       "env2_time=5.719;env2_mode=One Shot;env2_depth=0.764;src2_delay=23.25;src2_rise=3.46;src3_delay=3.57;"
       "src3_rise=3.9;brain_release_gap=2.893;far_unmask=0.1467;far_unmask_spread=0.403;presence=2.94;"
-      "subsonic=18;purity_adapt=0.668;brain_root_targets=Modal;brain_utonal=0.1197;brain_series=0.4976;"
+      "subsonic=25;purity_adapt=0.668;brain_root_targets=Modal;brain_utonal=0.1197;brain_series=0.4976;"
       "arc_harmony=0.4101",
       nullptr, nullptr, nullptr,
       "lfo1>fb_bias:0.272;amp>tide:0.199:none:u;lfo3>brain_dejavu:0.190:macro_f;env1>src3_shimmer:0.293;"
@@ -9501,7 +9501,7 @@ const Preset Presets[] = {
       "lfo2_depth=0.97;lfo2_mode=Retrigger;lfo3_rate=0.02375;lfo3_shape=Triangle;lfo3_phase=0.889;"
       "lfo3_depth=0.677;lfo3_mode=Retrigger;chaos_period=58.9;lfo5_rate=0.01468;lfo5_shape=Random;"
       "lfo5_phase=0.326;lfo5_depth=0.74;src3_delay=5.64;src3_rise=9.67;brain_release_gap=3.729;"
-      "far_unmask=0.1283;far_unmask_spread=0.492;presence=2.1;subsonic=18;brain_root_targets=Modal;"
+      "far_unmask=0.1283;far_unmask_spread=0.492;presence=2.1;subsonic=25;brain_root_targets=Modal;"
       "brain_utonal=0.169;brain_series=0.4405",
       nullptr, nullptr, nullptr,
       "lfo1>fb_tone:0.145:none:u;lfo2>presence:0.161;lfo3>cutoff:0.045;rossler_z>far_highcut:-0.163;"
@@ -9546,7 +9546,7 @@ const Preset Presets[] = {
       "env2_time=20;env2_mode=One Shot;env2_depth=0.617;env3_time=20;env3_mode=Sustain Loop;"
       "env3_depth=0.832;env4_time=20;env4_mode=Loop;env4_depth=0.803;env5_time=20;env5_mode=One Shot;"
       "env5_depth=0.858;env6_time=20;env6_mode=Loop;env6_depth=0.689;brain_release_gap=2.889;"
-      "far_unmask=0.1427;far_unmask_spread=0.494;presence=2.11;subsonic=18;sub_beat=0.25;"
+      "far_unmask=0.1427;far_unmask_spread=0.494;presence=2.11;subsonic=25;sub_beat=0.25;"
       "purity_adapt=0.4849;brain_root_targets=Modal;brain_utonal=0.1922;brain_series=0.4493;"
       "arc_harmony=0.3901;filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr,
@@ -9602,7 +9602,7 @@ const Preset Presets[] = {
       "lfo4_rate=0.003957;lfo4_shape=Triangle;lfo4_phase=0.419;lfo4_depth=0.686;env1_time=3.329;"
       "env1_mode=Loop;env1_depth=0.624;env2_time=5.386;env2_mode=One Shot;env2_depth=0.775;env3_time=8.714;"
       "env3_mode=Loop;env3_depth=0.798;src3_delay=3.11;src3_rise=3.32;brain_release_gap=2.48;"
-      "far_unmask=0.1643;far_unmask_spread=0.482;presence=2.56;subsonic=18;sub_beat=0.25;"
+      "far_unmask=0.1643;far_unmask_spread=0.482;presence=2.56;subsonic=25;sub_beat=0.25;"
       "purity_adapt=0.4186;brain_root_targets=Modal;brain_utonal=0.01823;brain_series=0.3256;"
       "arc_harmony=0.3854",
       nullptr, nullptr, nullptr,
@@ -9650,7 +9650,7 @@ const Preset Presets[] = {
       "lfo2_rate=0.009818;lfo2_shape=Random;lfo2_phase=0.042;lfo2_depth=0.837;env1_time=7.795;"
       "env1_mode=One Shot;env1_depth=0.597;env2_time=12.61;env2_mode=One Shot;env2_depth=0.626;"
       "src3_delay=6.84;src3_rise=2.33;brain_release_gap=3.52;far_unmask=0.1567;far_unmask_spread=0.357;"
-      "presence=2.48;subsonic=18;brain_root_targets=Modal;brain_utonal=0.1387;brain_series=0.3362",
+      "presence=2.48;subsonic=25;brain_root_targets=Modal;brain_utonal=0.1387;brain_series=0.3362",
       nullptr, nullptr, nullptr,
       "lfo1>cutoff:0.124;lfo2>early_size:-0.187;env1>width:-0.126;env2>body_tone:-0.124;wheel>air:0.392:u;"
       "pressure>brightness:0.261:u",
@@ -9696,7 +9696,7 @@ const Preset Presets[] = {
       "ens_mode=Velvet;seed=3939;lfo1_rate=0.00593;lfo1_shape=Random;lfo1_phase=0.233;lfo1_depth=0.81;"
       "lfo1_sync=64 bars;env1_time=18.2;env1_mode=Sustain Loop;env1_depth=0.882;env1_sync=4 bars;"
       "env2_time=20;env2_mode=One Shot;env2_depth=0.785;env3_time=20;env3_mode=One Shot;env3_depth=0.583;"
-      "brain_release_gap=3.702;far_unmask=0.1253;far_unmask_spread=0.421;presence=2.32;subsonic=18;"
+      "brain_release_gap=3.702;far_unmask=0.1253;far_unmask_spread=0.421;presence=2.32;subsonic=25;"
       "purity_adapt=0.71;brain_root_targets=Modal;brain_utonal=0.06679;brain_series=0.2786;filter_morph=0;"
       "filter_model=SEM",
       nullptr, nullptr, nullptr,
@@ -9749,7 +9749,7 @@ const Preset Presets[] = {
       "lfo1_depth=0.892;chaos_period=57.3;lfo3_rate=0.07552;lfo3_shape=Sine;lfo3_phase=0.655;"
       "lfo3_depth=0.778;lfo5_rate=0.04667;lfo5_shape=Triangle;lfo5_phase=0.083;lfo5_depth=0.965;"
       "lfo5_mode=Retrigger;src2_delay=18.63;src2_rise=2.2;brain_release_gap=2.711;far_unmask=0.1347;"
-      "far_unmask_spread=0.351;presence=2.22;subsonic=18;purity_adapt=0.5289;brain_root_targets=Modal;"
+      "far_unmask_spread=0.351;presence=2.22;subsonic=25;purity_adapt=0.5289;brain_root_targets=Modal;"
       "brain_utonal=0.1606;brain_series=0.3616;arc_harmony=0.3347",
       nullptr, nullptr, nullptr,
       "lfo1>far_comod:-0.293;lorenz_y>cloud_density:-0.114;lfo3>src4_level:0.138;lenia1>ens_depth:-0.251;"
@@ -9796,7 +9796,7 @@ const Preset Presets[] = {
       "lfo2_depth=0.722;lfo3_rate=0.006602;lfo3_shape=Random;lfo3_phase=0.245;lfo3_depth=0.699;"
       "env1_time=4.028;env1_mode=One Shot;env1_depth=0.879;env2_time=6.518;env2_mode=Loop;env2_depth=0.976;"
       "src4_delay=10.2;src4_env=Own;src4_env_mode=One Shot;src4_env_time=1.552;brain_release_gap=3.621;"
-      "far_unmask=0.1447;far_unmask_spread=0.307;presence=2.73;subsonic=18;purity_adapt=0.5087;"
+      "far_unmask=0.1447;far_unmask_spread=0.307;presence=2.73;subsonic=25;purity_adapt=0.5087;"
       "brain_root_targets=Modal;brain_utonal=0.1401;brain_series=0.4129;arc_harmony=0.3056",
       nullptr, nullptr, nullptr,
       "lfo1>src3_level:-0.164;lfo2>air:-0.195;lfo3>brightness:0.201;env1>pan_drift:0.213;env2>sub_pulse:0.243",
@@ -9847,7 +9847,7 @@ const Preset Presets[] = {
       "env1_depth=0.831;env2_time=3.726;env2_mode=One Shot;env2_depth=0.97;env3_time=6.028;"
       "env3_mode=One Shot;env3_depth=0.806;env4_time=9.754;env4_mode=Loop;env4_depth=0.535;env5_time=15.78;"
       "env5_mode=Loop;env5_depth=0.751;src2_delay=6.47;src2_rise=1.6;brain_release_gap=2.15;"
-      "far_unmask=0.1523;far_unmask_spread=0.432;presence=1.81;subsonic=18;purity_adapt=0.5412;"
+      "far_unmask=0.1523;far_unmask_spread=0.432;presence=1.81;subsonic=25;purity_adapt=0.5412;"
       "brain_root_targets=Modal;brain_utonal=0.06844;brain_series=0.247;arc_harmony=0.4202;filter_morph=0;"
       "filter_model=SEM",
       nullptr, nullptr, nullptr,
@@ -9897,7 +9897,7 @@ const Preset Presets[] = {
       "seed=9313;lfo1_rate=0.00699;lfo1_shape=Random;lfo1_phase=0.061;lfo1_depth=0.872;lfo2_rate=0.00432;"
       "lfo2_shape=Random;lfo2_phase=0.755;lfo2_depth=0.754;lfo3_rate=0.00267;lfo3_shape=Triangle;"
       "lfo3_phase=0.735;lfo3_depth=0.997;lfo3_mode=Retrigger;brain_release_gap=3.389;far_unmask=0.1343;"
-      "far_unmask_spread=0.352;presence=2.59;subsonic=18;purity_adapt=0.7805;brain_root_targets=Modal;"
+      "far_unmask_spread=0.352;presence=2.59;subsonic=25;purity_adapt=0.7805;brain_root_targets=Modal;"
       "brain_utonal=0.1863;brain_series=0.2675",
       nullptr, nullptr, nullptr, "lfo1>pan_drift:-0.260;lfo2>early_size:-0.252;lfo3>brain_bias:0.256" },
     { "Spiral Motion",
@@ -9941,7 +9941,7 @@ const Preset Presets[] = {
       "lfo2_phase=0.823;lfo2_depth=0.889;lfo2_mode=Retrigger;env1_time=10.24;env1_mode=Sustain Loop;"
       "env1_depth=0.662;env2_time=16.57;env2_mode=Loop;env2_depth=0.659;src2_delay=3.52;src2_rise=1.79;"
       "src4_delay=3.27;src4_env=Own;src4_env_mode=One Shot;src4_env_time=1.879;brain_release_gap=3.221;"
-      "far_unmask=0.163;far_unmask_spread=0.333;presence=1.62;subsonic=18;purity_adapt=0.7544;"
+      "far_unmask=0.163;far_unmask_spread=0.333;presence=1.62;subsonic=25;purity_adapt=0.7544;"
       "brain_root_targets=Modal;brain_utonal=0.1261;brain_series=0.2692;arc_harmony=0.3301",
       nullptr, nullptr, nullptr,
       "rossler_x>src4_pos:0.385;lfo2>ens_depth:-0.342;env1>brain_consonance:0.209;env2>sub_pulse:0.208",
@@ -9989,7 +9989,7 @@ const Preset Presets[] = {
       "env3_mode=Sustain Loop;env3_depth=0.722;env4_time=10.75;env4_mode=One Shot;env4_depth=0.63;"
       "env5_time=17.4;env5_mode=Loop;env5_depth=0.554;src2_delay=4.11;src2_rise=1.68;src3_delay=3.82;"
       "src3_rise=9.78;brain_release_gap=3.073;far_unmask=0.134;far_unmask_spread=0.431;presence=2.29;"
-      "subsonic=18;sub_beat=0.25;purity_adapt=0.5106;brain_root_targets=Modal;brain_utonal=0.08279;"
+      "subsonic=25;sub_beat=0.25;purity_adapt=0.5106;brain_root_targets=Modal;brain_utonal=0.08279;"
       "brain_series=0.2463;arc_harmony=0.358",
       nullptr, nullptr, nullptr,
       "lfo1>sub_pulse:-0.190;kura1>far_highcut:-0.081;env1>partial_spread:0.332;env2>tide:0.140;env3>itd:0.207;"
@@ -10046,7 +10046,7 @@ const Preset Presets[] = {
       "env2_mode=One Shot;env2_depth=0.633;env3_time=20;env3_mode=One Shot;env3_depth=0.844;env4_time=20;"
       "env4_mode=One Shot;env4_depth=0.897;env5_time=20;env5_mode=Loop;env5_depth=0.897;env6_time=20;"
       "env6_mode=Loop;env6_depth=0.634;src3_delay=2.63;src3_rise=10.65;src4_delay=11.06;src4_rise=1.69;"
-      "brain_release_gap=2.942;far_unmask=0.165;far_unmask_spread=0.486;presence=3.31;subsonic=18;"
+      "brain_release_gap=2.942;far_unmask=0.165;far_unmask_spread=0.486;presence=3.31;subsonic=25;"
       "purity_adapt=0.5081;brain_root_targets=Modal;brain_utonal=0.08795;brain_series=0.4307;"
       "arc_harmony=0.209",
       nullptr, nullptr, nullptr,
@@ -10102,7 +10102,7 @@ const Preset Presets[] = {
       "lfo3_shape=Random;lfo3_phase=0.465;lfo3_depth=0.961;lfo3_sync=16 bars;env1_time=2.771;"
       "env1_mode=One Shot;env1_depth=0.586;env1_sync=4 bars;env2_time=4.484;env2_mode=Loop;"
       "env2_depth=0.667;src2_delay=7.98;src2_rise=5.34;src3_delay=6.12;src3_rise=9.95;"
-      "brain_release_gap=3.574;far_unmask=0.1783;far_unmask_spread=0.372;subsonic=18;sub_beat=0.25;"
+      "brain_release_gap=3.574;far_unmask=0.1783;far_unmask_spread=0.372;subsonic=25;sub_beat=0.25;"
       "purity_adapt=0.7172;brain_root_targets=Modal;brain_utonal=0.1787;brain_series=0.3121;"
       "arc_harmony=0.2485",
       nullptr, nullptr, nullptr,
@@ -10154,7 +10154,7 @@ const Preset Presets[] = {
       "lfo4_rate=0.001184;lfo4_shape=Steps;lfo4_phase=0.623;lfo4_depth=0.953;env1_time=5.74;"
       "env1_mode=One Shot;env1_depth=0.725;env2_time=9.288;env2_mode=Loop;env2_depth=0.607;env3_time=15.03;"
       "env3_mode=Loop;env3_depth=0.547;src3_delay=3.57;src3_rise=7.64;src4_delay=3.26;src4_rise=2.45;"
-      "brain_release_gap=2.472;far_unmask=0.1767;far_unmask_spread=0.476;presence=2.91;subsonic=18;"
+      "brain_release_gap=2.472;far_unmask=0.1767;far_unmask_spread=0.476;presence=2.91;subsonic=25;"
       "brain_root_targets=Modal;brain_utonal=0.09855;brain_series=0.2506;arc_harmony=0.3651;filter_morph=0;"
       "filter_model=SEM",
       nullptr, nullptr, nullptr,
@@ -10205,7 +10205,7 @@ const Preset Presets[] = {
       "dly_sync_r=2 bars;seed=4792;lfo1_rate=0.001047;lfo1_shape=Sine;lfo1_phase=0.982;lfo1_depth=0.775;"
       "lfo1_mode=Retrigger;env1_time=11.56;env1_mode=One Shot;env1_depth=0.835;src2_delay=3.3;"
       "src2_rise=8.81;src3_delay=3.9;src3_env=Own;src3_env_mode=One Shot;src3_env_time=2.156;"
-      "brain_release_gap=2.203;far_unmask=0.1763;far_unmask_spread=0.483;subsonic=18;purity_adapt=0.491;"
+      "brain_release_gap=2.203;far_unmask=0.1763;far_unmask_spread=0.483;subsonic=25;purity_adapt=0.491;"
       "brain_root_targets=Modal;brain_utonal=0.1603;brain_series=0.2198;arc_harmony=0.2933",
       nullptr, nullptr, nullptr, "lfo1>cosmos_swell:0.340;env1>src4_noise_q:-0.206;wheel>dly_mix:0.378:u",
       "0:0:-0.28/0.738:-0.214:0.11/2.13:0:0.29~~~~~~~~0:0/3.53:1:-0.1" },
@@ -10252,7 +10252,7 @@ const Preset Presets[] = {
       "lfo1_shape=Sine;lfo1_phase=0.506;lfo1_depth=0.744;lfo2_rate=0.01025;lfo2_shape=Triangle;"
       "lfo2_phase=0.15;lfo2_depth=0.94;lfo3_rate=0.006337;lfo3_shape=Random;lfo3_phase=0.727;"
       "lfo3_depth=0.664;lfo3_sync=8 bars;src2_delay=6.04;src2_rise=5.55;brain_release_gap=2.289;"
-      "far_unmask=0.1653;far_unmask_spread=0.409;subsonic=18;purity_adapt=0.797;brain_root_targets=Modal;"
+      "far_unmask=0.1653;far_unmask_spread=0.409;subsonic=25;purity_adapt=0.797;brain_root_targets=Modal;"
       "brain_utonal=0.1702;brain_series=0.3247;arc_harmony=0.2884",
       nullptr, nullptr, nullptr, "lfo1>src2_noise_q:0.312;lfo2>src3_bow_speed:0.243;lfo3>sub_pulse:-0.117:none:u" },
     { "Epoch Span",
@@ -10293,7 +10293,7 @@ const Preset Presets[] = {
       "lfo3_rate=0.001556;lfo3_shape=Random;lfo3_phase=0.049;lfo3_depth=0.611;lfo3_mode=Retrigger;"
       "env1_time=6.399;env1_mode=Sustain Loop;env1_depth=0.976;env2_time=10.35;env2_mode=One Shot;"
       "env2_depth=0.715;brain_release_gap=2.222;far_unmask=0.1623;far_unmask_spread=0.337;presence=2.65;"
-      "subsonic=18;purity_adapt=0.4258;brain_root_targets=Modal;brain_utonal=0.179;brain_series=0.4441;"
+      "subsonic=25;purity_adapt=0.4258;brain_root_targets=Modal;brain_utonal=0.179;brain_series=0.4441;"
       "arc_harmony=0.3901",
       nullptr, nullptr, nullptr,
       "lfo1>src1_bow_speed:0.346:none:u;lfo2>far_comod:-0.142;lfo3>brain_wander:0.073;"
@@ -10340,7 +10340,7 @@ const Preset Presets[] = {
       "lfo1_shape=Random;lfo1_phase=0.878;lfo1_depth=0.905;lfo1_mode=Retrigger;lfo2_rate=0.04297;"
       "lfo2_shape=Random;lfo2_phase=0.748;lfo2_depth=0.85;env1_time=18.12;env1_mode=One Shot;"
       "env1_depth=0.523;env2_time=20;env2_mode=Sustain Loop;env2_depth=0.694;brain_release_gap=2.377;"
-      "far_unmask=0.161;far_unmask_spread=0.485;presence=3.42;subsonic=18;purity_adapt=0.7326;"
+      "far_unmask=0.161;far_unmask_spread=0.485;presence=3.42;subsonic=25;purity_adapt=0.7326;"
       "brain_root_targets=Modal;brain_utonal=0.02669;brain_series=0.3211;arc_harmony=0.2483",
       nullptr, nullptr, nullptr,
       "lfo1>src2_fm_index:-0.089:macro_h;lfo2>brightness:-0.220:none:u;kura1>elev_far:0.137;"
@@ -10385,7 +10385,7 @@ const Preset Presets[] = {
       "seed=4721;lfo2_rate=0.00682;lfo2_shape=Ramp Up;lfo2_phase=0.83;lfo2_depth=0.698;lfo3_rate=0.004215;"
       "lfo3_shape=Triangle;lfo3_phase=0.637;lfo3_depth=0.607;env1_time=2.77;env1_mode=Loop;"
       "env1_depth=0.633;env2_time=4.483;env2_mode=Loop;env2_depth=0.601;env2_sync=4 bars;"
-      "brain_release_gap=3.566;far_unmask=0.1777;far_unmask_spread=0.454;presence=2.62;subsonic=18;"
+      "brain_release_gap=3.566;far_unmask=0.1777;far_unmask_spread=0.454;presence=2.62;subsonic=25;"
       "sub_beat=0.25;brain_root_targets=Modal;brain_utonal=0.04285;brain_series=0.2165",
       nullptr, nullptr, nullptr,
       "rossler_x>elev_far:-0.173;lfo2>src4_transport:-0.216:macro_b;lfo3>depth:-0.085;lorenz_y>purity_adapt:-0.173;"
@@ -10429,7 +10429,7 @@ const Preset Presets[] = {
       "lfo1_sync=8 bars;lfo2_rate=0.0008726;lfo2_shape=Ramp Up;lfo2_phase=0.014;lfo2_depth=0.662;"
       "env1_time=9.811;env1_mode=Loop;env1_depth=0.697;env2_time=15.88;env2_mode=One Shot;env2_depth=0.819;"
       "env3_time=20;env3_mode=One Shot;env3_depth=0.576;src3_delay=24.98;src3_rise=10.04;"
-      "brain_release_gap=3.923;far_unmask=0.1687;far_unmask_spread=0.39;presence=2.53;subsonic=18;"
+      "brain_release_gap=3.923;far_unmask=0.1687;far_unmask_spread=0.39;presence=2.53;subsonic=25;"
       "sub_beat=0.25;purity_adapt=0.6696;brain_root_targets=Modal;brain_utonal=0.06686;brain_series=0.227;"
       "arc_harmony=0.3908",
       nullptr, nullptr, nullptr,
@@ -10480,7 +10480,7 @@ const Preset Presets[] = {
       "master_tilt=-1.54;tilt_pivot=1024;near_lowcut=32.7;src1_unison=2;src1_uni_detune=17.04;"
       "src1_uni_width=0.7;src2_unison=2;src2_uni_detune=7.86;src2_uni_width=0.812;seed=7074;"
       "env1_time=11.25;env1_mode=Sustain Loop;env1_depth=0.503;src4_delay=8.94;src4_rise=2.41;"
-      "brain_release_gap=3.274;far_unmask=0.1447;far_unmask_spread=0.381;presence=3;subsonic=18;"
+      "brain_release_gap=3.274;far_unmask=0.1447;far_unmask_spread=0.381;presence=3;subsonic=25;"
       "purity_adapt=0.6406;brain_root_targets=Modal;brain_utonal=0.1053;brain_series=0.2984;"
       "arc_harmony=0.2893",
       nullptr, nullptr, nullptr, "lenia3>near_ild:-0.218;env1>resonance:0.162;wheel>far_level:0.195:u",
@@ -10531,7 +10531,7 @@ const Preset Presets[] = {
       "lfo2_table=19;lfo3_rate=0.001498;lfo3_shape=Triangle;lfo3_phase=0.506;lfo3_depth=0.612;"
       "lfo4_rate=0.0009257;lfo4_shape=Triangle;lfo4_phase=0.006;lfo4_depth=0.983;src4_delay=9.7;"
       "src4_rise=5.18;brain_release_gap=2.636;far_unmask=0.1573;far_unmask_spread=0.475;presence=3.07;"
-      "subsonic=18;purity_adapt=0.4772;brain_root_targets=Modal;brain_utonal=0.06855;brain_series=0.2722;"
+      "subsonic=25;purity_adapt=0.4772;brain_root_targets=Modal;brain_utonal=0.06855;brain_series=0.2722;"
       "arc_harmony=0.3913",
       nullptr, nullptr, nullptr,
       "lfo1>z_x:0.397:macro_a;lfo2>brain_consonance:-0.087;lfo3>src1_pos:0.107;lfo4>src4_shimmer:-0.172;"
@@ -10578,7 +10578,7 @@ const Preset Presets[] = {
       "lfo1_shape=Random;lfo1_phase=0.133;lfo1_depth=0.824;env1_time=9.267;env1_mode=One Shot;"
       "env1_depth=0.78;src2_delay=4.65;src2_rise=6.76;src3_delay=4.19;src3_env=Own;"
       "src3_env_mode=Sustain Loop;src3_env_time=0.871;brain_release_gap=2.698;far_unmask=0.156;"
-      "far_unmask_spread=0.301;presence=3.36;subsonic=18;purity_adapt=0.5279;brain_root_targets=Modal;"
+      "far_unmask_spread=0.301;presence=3.36;subsonic=25;purity_adapt=0.5279;brain_root_targets=Modal;"
       "brain_utonal=0.1377;brain_series=0.296",
       nullptr, nullptr, nullptr, "lfo1>blur_smear:0.146;env1>pan_drift:-0.180;pressure>cutoff:0.337:u",
       "0:0:0.43/1.84:-0.434:0.43/3.53:0:-0.53~~~~~~~~0:0/1.13:1:-0.01/2.38:0.551:-0.18/10.8:0:-0.38!s2" },
@@ -10622,7 +10622,7 @@ const Preset Presets[] = {
       "lfo1_table=2;lfo2_rate=0.00376;lfo2_shape=Sine;lfo2_phase=0.545;lfo2_depth=0.787;lfo3_rate=0.002324;"
       "lfo3_shape=Random;lfo3_phase=0.155;lfo3_depth=0.855;lfo3_mode=Retrigger;src2_delay=4.83;"
       "src2_env=Own;src2_env_mode=One Shot;src2_env_time=0.811;src3_delay=3.03;src3_rise=11.97;"
-      "brain_release_gap=3.637;far_unmask=0.1733;far_unmask_spread=0.358;presence=2.24;subsonic=18;"
+      "brain_release_gap=3.637;far_unmask=0.1733;far_unmask_spread=0.358;presence=2.24;subsonic=25;"
       "purity_adapt=0.7403;brain_root_targets=Modal;brain_utonal=0.09468;brain_series=0.2868",
       nullptr, nullptr, nullptr, "lfo1>depth:0.104;lfo2>purity_adapt:-0.099;lfo3>purity:-0.131",
       "~~~~~~~0:0/4.43:1:0.16" },
@@ -10671,7 +10671,7 @@ const Preset Presets[] = {
       "lfo3_shape=Sine;lfo3_phase=0.815;lfo3_depth=0.826;lfo4_rate=0.0008;lfo4_shape=Sine;lfo4_phase=0.199;"
       "lfo4_depth=0.89;env1_time=3.18;env1_mode=One Shot;env1_depth=0.915;env1_sync=8 bars;env2_time=5.145;"
       "env2_mode=One Shot;env2_depth=0.883;brain_release_gap=3.881;far_unmask=0.1733;"
-      "far_unmask_spread=0.484;subsonic=18;brain_root_targets=Modal;brain_utonal=0.1321;brain_series=0.367",
+      "far_unmask_spread=0.484;subsonic=25;brain_root_targets=Modal;brain_utonal=0.1321;brain_series=0.367",
       nullptr, nullptr, nullptr,
       "lfo1>far_unmask_spread:0.121;lfo2>pan_drift:0.127;lfo3>itd:0.063;lfo4>purity_drift:0.075;"
       "env1>fb_drive:0.186;env2>depth:0.117",
@@ -10718,7 +10718,7 @@ const Preset Presets[] = {
       "env4_time=20;env4_mode=One Shot;env4_depth=0.762;env4_sync=32 bars;env5_time=20;env5_mode=One Shot;"
       "env5_depth=0.633;lfo8_shape=Steps;lfo8_rate=0.003755;lfo8_depth=0.768;src2_delay=20.82;src2_env=Own;"
       "src2_env_mode=One Shot;src2_env_time=1.969;src3_delay=21.61;src3_rise=6.95;brain_release_gap=2.183;"
-      "far_unmask=0.1467;far_unmask_spread=0.339;presence=2.2;subsonic=18;purity_adapt=0.5572;"
+      "far_unmask=0.1467;far_unmask_spread=0.339;presence=2.2;subsonic=25;purity_adapt=0.5572;"
       "brain_root_targets=Modal;brain_utonal=0.1933;brain_series=0.3888;arc_harmony=0.3428",
       nullptr, nullptr, nullptr,
       "rossler_z>far_size:0.216;lenia2>detune:0.150;lfo3>resonance:0.191;env1>resonance:0.147;"
@@ -10776,7 +10776,7 @@ const Preset Presets[] = {
       "lfo4_depth=0.891;lfo4_table=22;lfo4_mode=Retrigger;lfo4_sync=8 bars;env1_time=7.052;"
       "env1_mode=One Shot;env1_depth=0.904;env2_time=11.41;env2_mode=Loop;env2_depth=0.964;env3_time=18.46;"
       "env3_mode=Loop;env3_depth=0.788;brain_release_gap=2.124;far_unmask=0.1647;far_unmask_spread=0.358;"
-      "presence=2.07;subsonic=18;purity_adapt=0.6138;brain_root_targets=Modal;brain_utonal=0.037;"
+      "presence=2.07;subsonic=25;purity_adapt=0.6138;brain_root_targets=Modal;brain_utonal=0.037;"
       "brain_series=0.4807;arc_harmony=0.3559",
       nullptr, nullptr, nullptr,
       "lfo1>far_highcut:0.094;lorenz_z>near_mix:0.094;kura3>purity_adapt:-0.101;lfo4>cloud_size:0.194:macro_a;"
@@ -10821,7 +10821,7 @@ const Preset Presets[] = {
       "press_bright=0.222;press_distance=0.344;press_level=0.286;slide_cutoff=0.348;seed=9263;"
       "lfo1_rate=0.006192;lfo1_shape=Ramp Up;lfo1_phase=0.912;lfo1_depth=0.985;lfo2_rate=0.003827;"
       "lfo2_shape=Triangle;lfo2_phase=0.778;lfo2_depth=0.818;lenia_rate=0.789;lenia_growth=0.164;"
-      "brain_release_gap=3.623;far_unmask=0.166;far_unmask_spread=0.319;presence=2.83;subsonic=18;"
+      "brain_release_gap=3.623;far_unmask=0.166;far_unmask_spread=0.319;presence=2.83;subsonic=25;"
       "brain_root_targets=Modal;brain_utonal=0.1826;brain_series=0.4595;arc_harmony=0.3704",
       nullptr, nullptr, nullptr,
       "lfo1>far_comod:-0.234;lfo2>far_rotate:0.137:none:u;lenia1>src1_pos:-0.395;cascade>purity_adapt:0.249" },
@@ -10865,7 +10865,7 @@ const Preset Presets[] = {
       "env1_depth=0.746;env2_time=20;env2_mode=Loop;env2_depth=0.836;env2_sync=16 bars;env3_time=20;"
       "env3_mode=Sustain Loop;env3_depth=0.52;env4_time=20;env4_mode=Sustain Loop;env4_depth=0.683;"
       "env5_time=20;env5_mode=Loop;env5_depth=0.661;src2_delay=17.18;src2_rise=2.58;"
-      "brain_release_gap=3.702;far_unmask=0.1167;far_unmask_spread=0.371;presence=1.76;subsonic=18;"
+      "brain_release_gap=3.702;far_unmask=0.1167;far_unmask_spread=0.371;presence=1.76;subsonic=25;"
       "purity_adapt=0.4302;brain_root_targets=Modal;brain_utonal=0.04709;brain_series=0.3559;"
       "arc_harmony=0.3142",
       nullptr, nullptr, nullptr,
@@ -10919,7 +10919,7 @@ const Preset Presets[] = {
       "lfo3_depth=0.904;lfo3_table=4;chaos_period=37.5;env1_time=8.93;env1_mode=Loop;env1_depth=0.564;"
       "env2_time=14.45;env2_mode=Loop;env2_depth=0.863;env3_time=20;env3_mode=Loop;env3_depth=0.559;"
       "env4_time=20;env4_mode=One Shot;env4_depth=0.776;brain_release_gap=2.19;far_unmask=0.1397;"
-      "far_unmask_spread=0.369;presence=2.26;subsonic=18;brain_root_targets=Modal;brain_utonal=0.1854;"
+      "far_unmask_spread=0.369;presence=2.26;subsonic=25;brain_root_targets=Modal;brain_utonal=0.1854;"
       "brain_series=0.2588;arc_harmony=0.4551;filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr,
       "lfo1>resonance:-0.146;lfo2>brain_cascade:0.148;lfo3>cosmos_shift:-0.082:none:u;"
@@ -10966,7 +10966,7 @@ const Preset Presets[] = {
       "mem_size=7.83;mem_blur=0.495;mem_drift=0.588;mem_hold=0.665;mem_age=0.586;src2_unison=4;"
       "src2_uni_detune=5.92;src2_uni_width=0.705;ens_mode=Velvet;cosmos_shift_drift=1;cosmos_shift=90;"
       "seed=7488;chaos_period=34.8;lfo2_rate=0.01227;lfo2_shape=Triangle;lfo2_phase=0.222;lfo2_depth=0.785;"
-      "lfo2_mode=Retrigger;brain_release_gap=3.67;far_unmask=0.1537;far_unmask_spread=0.433;subsonic=18;"
+      "lfo2_mode=Retrigger;brain_release_gap=3.67;far_unmask=0.1537;far_unmask_spread=0.433;subsonic=25;"
       "sub_beat=0.25;brain_root_targets=Modal;brain_utonal=0.1339;brain_series=0.3677;arc_harmony=0.3796",
       nullptr, nullptr, nullptr,
       "rossler_x>cosmos_shimmer:0.119;lfo2>early_size:0.191;rossler_y>src1_transport:0.293;"
@@ -11012,7 +11012,7 @@ const Preset Presets[] = {
       "dly2_to_far=0.549;seed=4798;lfo1_rate=0.02068;lfo1_shape=Random;lfo1_phase=0.256;lfo1_depth=0.965;"
       "lenia_rate=1.232;lenia_growth=0.25;lfo4_rate=0.01278;lfo4_shape=Sine;lfo4_phase=0.973;"
       "lfo4_depth=0.766;lfo4_mode=Retrigger;brain_release_gap=3.585;far_unmask=0.1243;"
-      "far_unmask_spread=0.303;presence=2.49;subsonic=18;purity_adapt=0.5887;brain_root_targets=Modal;"
+      "far_unmask_spread=0.303;presence=2.49;subsonic=25;purity_adapt=0.5887;brain_root_targets=Modal;"
       "brain_utonal=0.03129;brain_series=0.4106",
       nullptr, nullptr, nullptr,
       "lfo1>resonance:0.190;lenia4>near_mix:0.193;kura3>cutoff:0.086;lfo4>early_size:-0.208;wheel>dly_mix:0.232:u" },
@@ -11060,7 +11060,7 @@ const Preset Presets[] = {
       "lfo1_phase=0.197;lfo1_depth=0.689;lfo1_mode=Retrigger;lfo2_rate=0.05332;lfo2_shape=Random;"
       "lfo2_phase=0.226;lfo2_depth=0.83;lfo3_rate=0.03296;lfo3_shape=Sine;lfo3_phase=0.934;"
       "lfo3_depth=0.613;lfo3_mode=Retrigger;lfo8_shape=Steps;lfo8_rate=0.008522;lfo8_depth=0.667;"
-      "brain_release_gap=2.233;far_unmask=0.1667;far_unmask_spread=0.409;presence=1.85;subsonic=18;"
+      "brain_release_gap=2.233;far_unmask=0.1667;far_unmask_spread=0.409;presence=1.85;subsonic=25;"
       "brain_root_targets=Modal;brain_utonal=0.001409;brain_series=0.4998;arc_harmony=0.4053",
       nullptr, nullptr, nullptr,
       "lfo1>src4_level:-0.217;lfo2>elev_far:0.204:macro_g;lfo3>purity:-0.135;lfo8>stack:0.227;"
@@ -11106,7 +11106,7 @@ const Preset Presets[] = {
       "lfo3_depth=0.808;lfo4_rate=0.00136;lfo4_shape=Steps;lfo4_phase=0.981;lfo4_depth=0.632;"
       "lfo4_mode=Retrigger;lfo4_sync=8 bars;env1_time=12.72;env1_mode=Loop;env1_depth=0.666;env2_time=20;"
       "env2_mode=Loop;env2_depth=0.888;env3_time=20;env3_mode=Sustain Loop;env3_depth=0.894;"
-      "brain_release_gap=3.482;far_unmask=0.148;far_unmask_spread=0.474;presence=1.77;subsonic=18;"
+      "brain_release_gap=3.482;far_unmask=0.148;far_unmask_spread=0.474;presence=1.77;subsonic=25;"
       "brain_root_targets=Modal;brain_utonal=0.1483;brain_series=0.449",
       nullptr, nullptr, nullptr,
       "cascade>far_unmask_spread:-0.138;lenia1>brain_spread:-0.177;lfo3>sub_pulse:-0.102:none:u;lfo4>width:0.083;"
@@ -11160,7 +11160,7 @@ const Preset Presets[] = {
       "env2_depth=0.857;env3_time=11.84;env3_mode=One Shot;env3_depth=0.884;src3_delay=12.42;src3_env=Own;"
       "src3_env_mode=One Shot;src3_env_time=2.105;src3_env_depth=0.698;src4_delay=2.64;src4_env=Own;"
       "src4_env_mode=One Shot;src4_env_time=1.882;brain_release_gap=2.94;far_unmask=0.138;"
-      "far_unmask_spread=0.421;presence=2.29;subsonic=18;brain_root_targets=Modal;brain_utonal=0.05789;"
+      "far_unmask_spread=0.421;presence=2.29;subsonic=25;brain_root_targets=Modal;brain_utonal=0.05789;"
       "brain_series=0.4656;arc_harmony=0.4347",
       nullptr, nullptr, nullptr,
       "lfo1>src3_noise_q:0.108;lorenz_y>src3_pos:-0.249;env1>far_size:0.108;env2>far_highcut:0.092;"
@@ -11204,7 +11204,7 @@ const Preset Presets[] = {
       "lfo1_shape=Sine;lfo1_phase=0.327;lfo1_depth=0.791;lfo1_sync=16 bars;env1_time=6.16;env1_mode=Loop;"
       "env1_depth=0.634;env2_time=9.967;env2_mode=Loop;env2_depth=0.605;env3_time=16.13;env3_mode=Loop;"
       "env3_depth=0.565;src2_delay=5;src2_rise=6.12;brain_release_gap=3.077;far_unmask=0.1637;"
-      "far_unmask_spread=0.388;presence=2.55;subsonic=18;brain_root_targets=Modal;brain_utonal=0.09765;"
+      "far_unmask_spread=0.388;presence=2.55;subsonic=25;brain_root_targets=Modal;brain_utonal=0.09765;"
       "brain_series=0.4189",
       nullptr, nullptr, nullptr,
       "lfo1>elev_far:0.237:none:u;cascade>inharmonic:0.272;env1>width:-0.158;env2>brain_bias:-0.198;env3>z_x:0.429",
@@ -11255,7 +11255,7 @@ const Preset Presets[] = {
       "lfo3_shape=Sine;lfo3_phase=0.282;lfo3_depth=0.942;env1_time=4.918;env1_mode=Loop;env1_depth=0.575;"
       "env2_time=7.957;env2_mode=One Shot;env2_depth=0.548;lfo8_shape=Steps;lfo8_rate=0.001254;"
       "lfo8_depth=0.812;src3_delay=21.91;src3_env=Own;src3_env_mode=Loop;src3_env_time=1.728;"
-      "brain_release_gap=2.721;far_unmask=0.1197;far_unmask_spread=0.491;presence=2.57;subsonic=18;"
+      "brain_release_gap=2.721;far_unmask=0.1197;far_unmask_spread=0.491;presence=2.57;subsonic=25;"
       "brain_root_targets=Modal;brain_utonal=0.06493;brain_series=0.4918;arc_harmony=0.4262",
       nullptr, nullptr, nullptr,
       "lfo1>sub_pulse:0.080;lfo2>shimmer:0.163;lfo3>partial_spread:-0.155:none:u;env1>ens_depth:-0.246;"
@@ -11303,7 +11303,7 @@ const Preset Presets[] = {
       "lfo3_phase=0.518;lfo3_depth=0.858;lfo4_rate=0.0641;lfo4_shape=Random;lfo4_phase=0.98;"
       "lfo4_depth=0.997;lfo4_sync=32 bars;lenia_rate=1.554;lenia_growth=0.27;env1_time=9.094;"
       "env1_mode=One Shot;env1_depth=0.504;env2_time=14.71;env2_mode=Sustain Loop;env2_depth=0.878;"
-      "brain_release_gap=2.441;far_unmask=0.118;far_unmask_spread=0.381;presence=2.55;subsonic=18;"
+      "brain_release_gap=2.441;far_unmask=0.118;far_unmask_spread=0.381;presence=2.55;subsonic=25;"
       "purity_adapt=0.6329;brain_root_targets=Modal;brain_utonal=0.1151;brain_series=0.4959",
       nullptr, nullptr, nullptr,
       "lfo1>purity:0.155;distance>cutoff:0.093;lfo3>cosmos_nebula:0.251;lfo4>far_comod:-0.204;"
@@ -11348,7 +11348,7 @@ const Preset Presets[] = {
       "filter_model=BP 12;dly_absorb=0.3921;far_width=1;haas=0.194;haas_time=10.3;match=0.768;"
       "elev_near=0.353;elev_far=0.114;near_lowcut=67.6;seed=8499;env1_time=16.73;env1_mode=One Shot;"
       "env1_depth=0.963;src3_delay=4.02;src3_rise=1.96;src4_delay=6.47;src4_rise=2.71;"
-      "brain_release_gap=3.277;far_unmask=0.1517;far_unmask_spread=0.422;presence=2.58;subsonic=18;"
+      "brain_release_gap=3.277;far_unmask=0.1517;far_unmask_spread=0.422;presence=2.58;subsonic=25;"
       "purity_adapt=0.5527;brain_root_targets=Modal;brain_utonal=0.1895;brain_series=0.3393;"
       "arc_harmony=0.35",
       nullptr, nullptr, nullptr,
@@ -11400,7 +11400,7 @@ const Preset Presets[] = {
       "src2_delay=12.44;src2_env=Own;src2_env_mode=Sustain Loop;src2_env_time=1.015;src2_env_depth=0.614;"
       "src3_delay=16.87;src3_rise=2.67;src4_delay=5.82;src4_env=Own;src4_env_mode=One Shot;"
       "src4_env_time=2.692;brain_release_gap=3.105;far_unmask=0.1533;far_unmask_spread=0.332;presence=3;"
-      "subsonic=18;purity_adapt=0.6964;brain_root_targets=Modal;brain_utonal=0.1202;brain_series=0.4057;"
+      "subsonic=25;purity_adapt=0.6964;brain_root_targets=Modal;brain_utonal=0.1202;brain_series=0.4057;"
       "arc_harmony=0.433",
       nullptr, nullptr, nullptr,
       "lfo1>purity_drift:0.090;lfo2>purity:0.046:macro_c;lfo3>doppler:0.120;lfo4>partial_spread:-0.200;"
@@ -11448,7 +11448,7 @@ const Preset Presets[] = {
       "lfo2_phase=0.392;lfo2_depth=0.715;lfo2_sync=32 bars;lfo3_rate=0.001489;lfo3_shape=Random;"
       "lfo3_phase=0.482;lfo3_depth=0.881;lfo6_rate=0.0009202;lfo6_shape=Sine;lfo6_phase=0.239;"
       "lfo6_depth=0.605;env1_time=13.32;env1_mode=One Shot;env1_depth=0.744;src3_delay=7.55;src3_rise=4.81;"
-      "brain_release_gap=2.835;far_unmask=0.1587;far_unmask_spread=0.336;presence=1.66;subsonic=18;"
+      "brain_release_gap=2.835;far_unmask=0.1587;far_unmask_spread=0.336;presence=1.66;subsonic=25;"
       "purity_adapt=0.6475;brain_root_targets=Modal;brain_utonal=0.1773;brain_series=0.2458;"
       "arc_harmony=0.4485",
       nullptr, nullptr, nullptr,
@@ -11497,7 +11497,7 @@ const Preset Presets[] = {
       "lfo2_depth=0.962;lfo4_rate=0.006046;lfo4_shape=Sine;lfo4_phase=0.231;lfo4_depth=0.894;"
       "lfo4_mode=Retrigger;env1_time=7.3;env1_mode=Loop;env1_depth=0.69;env1_sync=32 bars;env2_time=11.81;"
       "env2_mode=Loop;env2_depth=0.746;src2_delay=24.29;src2_rise=10.69;src3_delay=5.46;src3_rise=1.71;"
-      "brain_release_gap=2.444;far_unmask=0.117;far_unmask_spread=0.347;presence=2.82;subsonic=18;"
+      "brain_release_gap=2.444;far_unmask=0.117;far_unmask_spread=0.347;presence=2.82;subsonic=25;"
       "brain_root_targets=Modal;brain_utonal=0.09693;brain_series=0.2884;arc_harmony=0.4507",
       nullptr, nullptr, nullptr,
       "lfo1>purity_drift:0.143;lfo2>brain_bias:0.261;beat>brain_consonance:0.171;lfo4>osc_level:0.246;"
@@ -11545,7 +11545,7 @@ const Preset Presets[] = {
       "seed=1302;lfo1_rate=0.0666;lfo1_shape=Random;lfo1_phase=0.153;lfo1_depth=0.613;lfo1_mode=Retrigger;"
       "lfo3_rate=0.04116;lfo3_shape=Table;lfo3_phase=0.639;lfo3_depth=0.789;lfo3_table=23;lenia_rate=1.067;"
       "lenia_growth=0.267;env1_time=5.091;env1_mode=Loop;env1_depth=0.822;brain_release_gap=3.331;"
-      "far_unmask=0.1297;far_unmask_spread=0.332;presence=2.29;subsonic=18;sub_beat=0.25;"
+      "far_unmask=0.1297;far_unmask_spread=0.332;presence=2.29;subsonic=25;sub_beat=0.25;"
       "purity_adapt=0.7728;brain_root_targets=Phrygian;brain_utonal=0.5491;brain_series=0.04098;"
       "arc_harmony=0.2342",
       nullptr, nullptr, nullptr,
@@ -11599,7 +11599,7 @@ const Preset Presets[] = {
       "env1_mode=Sustain Loop;env1_depth=0.568;env2_time=7.373;env2_mode=One Shot;env2_depth=0.878;"
       "src2_delay=10.01;src2_env=Own;src2_env_mode=Sustain Loop;src2_env_time=1.479;src3_delay=9.39;"
       "src3_env=Own;src3_env_mode=One Shot;src3_env_time=0.634;brain_release_gap=3.354;far_unmask=0.1333;"
-      "far_unmask_spread=0.397;presence=1.19;subsonic=18;sub_beat=0.25;purity_adapt=0.5731;"
+      "far_unmask_spread=0.397;presence=1.19;subsonic=25;sub_beat=0.25;purity_adapt=0.5731;"
       "brain_root_targets=Phrygian;brain_utonal=0.6482;brain_series=0.06222;arc_harmony=0.2971",
       nullptr, nullptr, nullptr,
       "lfo1>brain_spread:0.269;lfo2>brain_wander:0.184;lfo3>shimmer:0.241;lfo4>src1_transport:-0.299;"
@@ -11648,7 +11648,7 @@ const Preset Presets[] = {
       "src3_uni_width=0.533;ens_mode=Velvet;seed=5947;lfo1_rate=0.0008;lfo1_shape=Sine;lfo1_phase=0.845;"
       "lfo1_depth=0.614;env1_time=4.214;env1_mode=One Shot;env1_depth=0.524;src2_delay=18.5;src2_env=Own;"
       "src2_env_mode=Loop;src2_env_time=2.115;brain_release_gap=2.389;far_unmask=0.1607;"
-      "far_unmask_spread=0.364;subsonic=18;sub_beat=0.25;purity_adapt=0.6663;brain_root_targets=Phrygian;"
+      "far_unmask_spread=0.364;subsonic=25;sub_beat=0.25;purity_adapt=0.6663;brain_root_targets=Phrygian;"
       "brain_utonal=0.459;brain_series=0.02679;arc_harmony=0.309",
       nullptr, nullptr, nullptr, "lfo1>purity_drift:0.170;env1>far_rotate:0.207;wheel>far_level:0.256:u",
       "0:0:0.31/1.37:0.672:0.33/3.69:-0.863:-0.07/6.36:0.753:0.25/7.42:0:-0.25~~~~~~~"
@@ -11692,7 +11692,7 @@ const Preset Presets[] = {
       "lfo3_phase=0.877;lfo3_depth=0.893;lfo3_mode=Retrigger;env1_time=14.89;env1_mode=Loop;"
       "env1_depth=0.969;env2_time=20;env2_mode=One Shot;env2_depth=0.898;env3_time=20;env3_mode=One Shot;"
       "env3_depth=0.738;src2_delay=4.48;src2_rise=7.41;brain_release_gap=3.334;far_unmask=0.128;"
-      "far_unmask_spread=0.481;presence=2.18;subsonic=18;brain_root_targets=Phrygian;brain_utonal=0.5032;"
+      "far_unmask_spread=0.481;presence=2.18;subsonic=25;brain_root_targets=Phrygian;brain_utonal=0.5032;"
       "brain_series=0.09429;arc_harmony=0.2729",
       nullptr, nullptr, nullptr,
       "lfo1>brain_wander:-0.183;kura2>far_size:0.169;lfo3>near_mix:-0.176;note>detune:0.227;env1>presence:0.207;"
@@ -11740,7 +11740,7 @@ const Preset Presets[] = {
       "chaos_period=158.1;lfo2_rate=0.01255;lfo2_shape=Steps;lfo2_phase=0.251;lfo2_depth=0.858;"
       "lfo2_mode=Retrigger;lenia_rate=0.611;lenia_growth=0.204;env1_time=4.149;env1_mode=One Shot;"
       "env1_depth=0.924;env2_time=6.713;env2_mode=One Shot;env2_depth=0.893;brain_release_gap=2.471;"
-      "far_unmask=0.162;far_unmask_spread=0.324;presence=1.37;subsonic=18;purity_adapt=0.5567;"
+      "far_unmask=0.162;far_unmask_spread=0.324;presence=1.37;subsonic=25;purity_adapt=0.5567;"
       "brain_root_targets=Phrygian;brain_utonal=0.5808;brain_series=0.07623;arc_harmony=0.3703",
       nullptr, nullptr, nullptr,
       "lorenz_y>blur_smear:-0.172;lfo2>brain_dejavu:-0.142:none:u;lenia4>depth:-0.205;env1>src4_pos:0.348;"
@@ -11788,7 +11788,7 @@ const Preset Presets[] = {
       "env1_depth=0.78;env2_time=20;env2_mode=One Shot;env2_depth=0.95;env3_time=20;env3_mode=One Shot;"
       "env3_depth=0.662;src3_delay=8.76;src3_env=Own;src3_env_mode=One Shot;src3_env_time=0.633;"
       "src4_delay=4.65;src4_rise=1.97;brain_release_gap=2.803;far_unmask=0.1613;far_unmask_spread=0.3;"
-      "subsonic=18;brain_root_targets=Phrygian;brain_utonal=0.5062;brain_series=0.009125;"
+      "subsonic=25;brain_root_targets=Phrygian;brain_utonal=0.5062;brain_series=0.009125;"
       "arc_harmony=0.3519",
       nullptr, nullptr, nullptr,
       "lfo1>resonance:-0.087:none:u;lfo2>width:-0.144;lfo3>depth:-0.189;lfo4>doppler:0.126;"
@@ -11837,7 +11837,7 @@ const Preset Presets[] = {
       "strike_who=Keys + Brain;strike_chance=0.216;strike_cluster=0.996;src1_transport=0.646;"
       "vec_amount=0.726;vec_x=0.566;vec_y=0.792;dly_sync_l=2 bars;dly_sync_r=1 bar;ensemble_sync=16 bars;"
       "seed=9638;lenia_rate=4.496;lenia_growth=0.185;chaos_period=164.3;src3_delay=8.81;src3_rise=9.39;"
-      "brain_release_gap=2.674;far_unmask=0.127;far_unmask_spread=0.421;subsonic=18;sub_beat=0.25;"
+      "brain_release_gap=2.674;far_unmask=0.127;far_unmask_spread=0.421;subsonic=25;sub_beat=0.25;"
       "purity_adapt=0.6021;brain_root_targets=Phrygian;brain_utonal=0.6392;brain_series=0.07595;"
       "arc_harmony=0.2889",
       nullptr, nullptr, nullptr,
@@ -11886,7 +11886,7 @@ const Preset Presets[] = {
       "lfo1_mode=Retrigger;chaos_period=42.4;lenia_rate=5.768;lenia_growth=0.272;env1_time=8.355;"
       "env1_mode=One Shot;env1_depth=0.952;src2_delay=13.01;src2_env=Own;src2_env_mode=One Shot;"
       "src2_env_time=0.817;src3_delay=11.47;src3_env=Own;src3_env_mode=One Shot;src3_env_time=0.914;"
-      "brain_release_gap=2.059;far_unmask=0.122;far_unmask_spread=0.399;subsonic=18;purity_adapt=0.6554;"
+      "brain_release_gap=2.059;far_unmask=0.122;far_unmask_spread=0.399;subsonic=25;purity_adapt=0.6554;"
       "brain_root_targets=Phrygian;brain_utonal=0.4893;brain_series=0.08312;arc_harmony=0.3036",
       nullptr, nullptr, nullptr,
       "lfo1>pan_drift:0.173;lorenz_x>elev_far:-0.198;random>brain_bias:0.157;lenia2>tide:0.184;"
@@ -11936,7 +11936,7 @@ const Preset Presets[] = {
       "lfo1_phase=0.268;lfo1_depth=0.611;lfo1_sync=8 bars;lfo2_rate=0.04152;lfo2_shape=Sine;"
       "lfo2_phase=0.772;lfo2_depth=0.918;lfo2_sync=Free;lfo3_rate=0.02566;lfo3_shape=Ramp Up;"
       "lfo3_phase=0.67;lfo3_depth=0.966;env1_time=9.855;env1_mode=Sustain Loop;env1_depth=0.741;"
-      "brain_release_gap=2.9;far_unmask=0.1343;far_unmask_spread=0.323;presence=1.76;subsonic=18;"
+      "brain_release_gap=2.9;far_unmask=0.1343;far_unmask_spread=0.323;presence=1.76;subsonic=25;"
       "brain_root_targets=Phrygian;brain_utonal=0.5461;brain_series=0.01721;arc_harmony=0.3599",
       nullptr, nullptr, nullptr,
       "lfo1>src2_level:-0.184;lfo2>far_decay:0.164;lfo3>z_y:-0.354;env1>src1_bow_speed:0.152;"
@@ -11987,7 +11987,7 @@ const Preset Presets[] = {
       "env1_time=10.59;env1_mode=Sustain Loop;env1_depth=0.825;env2_time=17.13;env2_mode=Loop;"
       "env2_depth=0.889;env3_time=20;env3_mode=Loop;env3_depth=0.569;env3_sync=4 bars;src3_delay=19.98;"
       "src3_env=Own;src3_env_mode=One Shot;src3_env_time=1.093;brain_release_gap=2.213;far_unmask=0.1187;"
-      "far_unmask_spread=0.454;presence=1.68;subsonic=18;brain_root_targets=Phrygian;brain_utonal=0.4835;"
+      "far_unmask_spread=0.454;presence=1.68;subsonic=25;brain_root_targets=Phrygian;brain_utonal=0.4835;"
       "brain_series=0.05278;arc_harmony=0.2516",
       nullptr, nullptr, nullptr,
       "lfo1>z_y:-0.206;lfo2>patina:0.240;lfo3>brightness:-0.152:none:u;lenia3>far_size:-0.067;"
@@ -12037,7 +12037,7 @@ const Preset Presets[] = {
       "env1_mode=One Shot;env1_depth=0.538;env2_time=20;env2_mode=Loop;env2_depth=0.774;env3_time=20;"
       "env3_mode=Loop;env3_depth=0.809;src2_delay=2.5;src2_env=Own;src2_env_mode=One Shot;"
       "src2_env_time=1.498;brain_release_gap=3.957;far_unmask=0.138;far_unmask_spread=0.344;presence=1.32;"
-      "subsonic=18;purity_adapt=0.6673;brain_root_targets=Phrygian;brain_utonal=0.5005;"
+      "subsonic=25;purity_adapt=0.6673;brain_root_targets=Phrygian;brain_utonal=0.5005;"
       "brain_series=0.02106;arc_harmony=0.3111",
       nullptr, nullptr, nullptr,
       "lfo1>shimmer:0.175;env1>presence:-0.173;env2>cosmos_nebula:0.101;env3>cosmos_swell:0.248",
@@ -12086,7 +12086,7 @@ const Preset Presets[] = {
       "lfo2_mode=Retrigger;lfo4_rate=0.001959;lfo4_shape=Triangle;lfo4_phase=0.618;lfo4_depth=0.83;"
       "lfo4_sync=4 bars;lenia_rate=0.655;lenia_growth=0.108;env1_time=8.215;env1_mode=One Shot;"
       "env1_depth=0.614;brain_release_gap=3.848;far_unmask=0.1363;far_unmask_spread=0.324;presence=2.21;"
-      "subsonic=18;brain_root_targets=Phrygian;brain_utonal=0.5812;brain_series=0.03974;arc_harmony=0.3097;"
+      "subsonic=25;brain_root_targets=Phrygian;brain_utonal=0.5812;brain_series=0.03974;arc_harmony=0.3097;"
       "filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr,
       "lfo1>presence:0.069:none:u;lfo2>air:0.243;lorenz_y>brain_cascade:-0.256;lfo4>elev_far:0.210;"
@@ -12135,7 +12135,7 @@ const Preset Presets[] = {
       "lfo1_shape=Random;lfo1_phase=0.129;lfo1_depth=0.912;lfo1_mode=Retrigger;env1_time=3.086;"
       "env1_mode=One Shot;env1_depth=0.975;env1_sync=8 bars;env2_time=4.993;env2_mode=One Shot;"
       "env2_depth=0.589;src3_delay=4.79;src3_rise=3.42;brain_release_gap=2.547;far_unmask=0.15;"
-      "far_unmask_spread=0.339;presence=1.54;subsonic=18;purity_adapt=0.6602;brain_root_targets=Phrygian;"
+      "far_unmask_spread=0.339;presence=1.54;subsonic=25;purity_adapt=0.6602;brain_root_targets=Phrygian;"
       "brain_utonal=0.5742;brain_series=0.06051;arc_harmony=0.395",
       nullptr, nullptr, nullptr,
       "lfo1>brain_cascade:0.105:none:u;env1>detune:0.125;env2>far_unmask_spread:0.083;wheel>far_level:0.368:u",
@@ -12181,7 +12181,7 @@ const Preset Presets[] = {
       "lfo3_rate=0.004452;lfo3_shape=Sine;lfo3_phase=0.027;lfo3_depth=0.79;lfo4_rate=0.002751;"
       "lfo4_shape=Sine;lfo4_phase=0.438;lfo4_depth=0.843;lfo4_sync=4 bars;lfo5_rate=0.0017;lfo5_shape=Sine;"
       "lfo5_phase=0.418;lfo5_depth=0.754;brain_release_gap=3.918;far_unmask=0.125;far_unmask_spread=0.468;"
-      "subsonic=18;brain_root_targets=Phrygian;brain_utonal=0.5219;brain_series=0.01308;arc_harmony=0.2931",
+      "subsonic=25;brain_root_targets=Phrygian;brain_utonal=0.5219;brain_series=0.01308;arc_harmony=0.2931",
       nullptr, nullptr, nullptr,
       "note>doppler:0.129;velocity>sub_pulse:0.174:none:u;lfo3>depth:0.143;lfo4>purity_adapt:0.267;"
       "lfo5>body_tone:0.189" },
@@ -12226,7 +12226,7 @@ const Preset Presets[] = {
       "lfo3_rate=0.001293;lfo3_shape=Sine;lfo3_phase=0.806;lfo3_depth=0.895;lfo4_rate=0.0008;"
       "lfo4_shape=Sine;lfo4_phase=0.582;lfo4_depth=0.983;env1_time=6.278;env1_mode=Loop;env1_depth=0.659;"
       "env2_time=10.16;env2_mode=Loop;env2_depth=0.812;brain_release_gap=2.289;far_unmask=0.149;"
-      "far_unmask_spread=0.374;presence=1.8;subsonic=18;sub_beat=0.25;brain_root_targets=Phrygian;"
+      "far_unmask_spread=0.374;presence=1.8;subsonic=25;sub_beat=0.25;brain_root_targets=Phrygian;"
       "brain_utonal=0.4938;brain_series=0.06193;arc_harmony=0.2889",
       nullptr, nullptr, nullptr,
       "lfo1>doppler:0.112;lfo2>inharmonic:-0.274;lfo3>brightness:0.140;lfo4>src2_transport:-0.162;"
@@ -12273,7 +12273,7 @@ const Preset Presets[] = {
       "presence=1.64;far_mode=Colourless;src1_transport=0.491;ens_mode=Velvet;seed=215;lfo1_rate=0.0661;"
       "lfo1_shape=Sine;lfo1_phase=0.221;lfo1_depth=0.696;lfo2_rate=0.04085;lfo2_shape=Sine;"
       "lfo2_phase=0.471;lfo2_depth=0.67;env1_time=3.367;env1_mode=Loop;env1_depth=0.687;"
-      "brain_release_gap=2.686;far_unmask=0.1653;far_unmask_spread=0.329;subsonic=18;sub_beat=0.25;"
+      "brain_release_gap=2.686;far_unmask=0.1653;far_unmask_spread=0.329;subsonic=25;sub_beat=0.25;"
       "purity_adapt=0.6775;brain_root_targets=Phrygian;brain_utonal=0.4613;brain_series=0.02513;"
       "arc_harmony=0.2734",
       nullptr, nullptr, nullptr,

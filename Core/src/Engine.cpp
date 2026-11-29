@@ -212,6 +212,9 @@ void Engine::prepare( double sampleRate, int maxBlockSize )
     for ( std::vector<float> *b : { &m_floorAL, &m_floorAR, &m_floorBL, &m_floorBR, &m_floorOL, &m_floorOR } )
         b->assign( static_cast<size_t>( m_maxBlock ), 0.0f );
     m_balance.setRanges( BalanceLo, BalanceHi );
+    // The sub as the references measure it, from 22.1 Hz (29.11.2026): their third octaves begin there, and under it
+    // the Foundation two octaves below a low root had counted as sub that no one hears (the generators since 11.11.).
+    m_balance.setLowEdge( 22.1f );
     m_shifter.prepare( m_sr );
     m_resonator.prepare( m_sr );
     m_vowel.prepare( m_sr, m_rng.fork() );
@@ -261,6 +264,12 @@ void Engine::prepare( double sampleRate, int maxBlockSize )
     m_vecDriftX.init( m_auxRng );
     m_vecDriftY.init( m_auxRng );
     m_dcXL = m_dcXR = m_dcYL = m_dcYR = 0.0f;
+    for ( int s = 0; s < 2; ++s )
+    {
+        m_subHpL[s].reset();
+        m_subHpR[s].reset();
+    }
+    m_subHpHz = -1.0f;   // the Subsonic's stages set again for this rate (readParams)
     m_pdcXL = m_pdcXR = m_pdcYL = m_pdcYR = 0.0f;
     m_lastRootPc = -1;
     readParams();

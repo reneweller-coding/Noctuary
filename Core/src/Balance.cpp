@@ -308,6 +308,7 @@ void BalanceMatch::process( float *L, float *R, int n )
 namespace
 {
 constexpr float FloorSubHz = 56.0f;     ///< the sub's upper edge, the bass band's lower
+constexpr float FloorSubLowHz = 22.1f;  ///< the sub's lower edge, as the references measure it (29.11.2026)
 constexpr float FloorBassHz = 141.0f;   ///< the bass band's upper edge
 constexpr float FloorStartDb = -12.0f;  ///< where both levels begin, before anything is heard
 constexpr float FloorMinDb = -60.0f;    ///< the lowest level (silent there)
@@ -320,11 +321,11 @@ void FloorMatch::prepare( double sampleRate )
     m_rate = sampleRate;
     for ( int c = 0; c < 2; ++c )
     {
-        m_restMeter[0][c].prepare( 0.0f, FloorSubHz, sampleRate );
+        m_restMeter[0][c].prepare( FloorSubLowHz, FloorSubHz, sampleRate );   // from 22.1 Hz (29.11.2026): no tone
         m_restMeter[1][c].prepare( FloorSubHz, FloorBassHz, sampleRate );
         for ( int v = 0; v < Voices; ++v )
         {
-            m_voiceMeter[v][0][c].prepare( 0.0f, FloorSubHz, sampleRate );
+            m_voiceMeter[v][0][c].prepare( FloorSubLowHz, FloorSubHz, sampleRate );   // under it counts as sub
             m_voiceMeter[v][1][c].prepare( FloorSubHz, FloorBassHz, sampleRate );
         }
     }

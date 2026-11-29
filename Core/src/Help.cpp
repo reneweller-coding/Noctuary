@@ -384,7 +384,7 @@ const HelpEntry Help[] = {
     { "room_lowcut",
       "The same for the convolution room. Real impulse responses of large spaces carry a lot of low-mid energy, which is what makes them sound real and what makes them muddy in a mix." },
     { "subsonic",
-      "A steep high-pass (24 dB/oct) on the finished output, off at 0. Below about 20 Hz there is nothing to hear, but there is plenty to move: it takes headroom, it drives amplifiers and speaker cones for nothing, and it makes mastering processors distort early. Off by default and adjustable rather than fixed, because the Foundation two octaves under a low root reaches about 16 Hz -- a mastering engineer's 20 Hz cut would take this instrument's deepest tone with it. Set it under the lowest note you actually want." },
+      "A steep high-pass on the finished output: a fourth-order Butterworth, 3 dB down at the frequency set, 24 dB/oct under it; off at 0. Below about 20 Hz there is nothing to hear, but there is plenty to move: it takes headroom, it drives amplifiers and speaker cones for nothing, and it makes mastering processors distort early. At 25 Hz by default, where a mastering engineer cuts; the Foundation never goes under the deepest A (27.5 Hz) anyway." },
     { "vec_amount",
       "How much of the Vector: at 0 each source slot plays at the level it is set to and nothing here does anything. Turned up, the levels are taken over by a point in a square (X, Y) whose corners are the four source slots -- the Prophet VS and Wavestation idea, where the timbre is a place rather than a setting." },
     { "vec_x", "Left to right in the square: Source 1 at the left edge, Source 2 at the right." },

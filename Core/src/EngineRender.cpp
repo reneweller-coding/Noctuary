@@ -1433,6 +1433,12 @@ void Engine::renderChunk( float *L, float *R, int n )
                 subHz = ghost;
             }
         }
+        // Never under the deepest A, 27.5 Hz (29.11.2026): two octaves under a low root had put the Foundation at 14 ..
+        // 21 Hz -- in Far Relay at 14.3 Hz, as strong as all of its real sub at 44 .. 56 Hz. No listener's speaker
+        // plays it, the Subsonic takes it out, and FloorMatch had counted it as the sub, so the sub that is heard
+        // stood 10 dB under the rest of the library. Folded up by octaves; the pitch class stays.
+        if ( subHz > 0.0 && std::isfinite( subHz ) && m_vp.m_pitchMul > 0.0f )
+            while ( subHz * static_cast<double>( m_vp.m_pitchMul ) < 27.5 ) subHz *= 2.0;
         const double target = std::log( std::max( subHz * static_cast<double>( m_vp.m_pitchMul ),
                                                   10.0 ) );   // the tide moves the sub with the voices
         if ( m_subFreqCur <= 0.0 || m_subJump ) m_subFreqCur = target;   // or it took its new tone while it was down
@@ -1756,13 +1762,12 @@ void Engine::renderChunk( float *L, float *R, int n )
     }
     // The master's age, before the gain and the clipper: tape wow, lost highs, a noise floor.
     m_patina.process( L, R, n );
-    // Subsonic: four cascaded one-pole high-passes, 24 dB/oct, on top of the 4 Hz DC blocker.
-    // Off at zero, and zero is the default -- this instrument's Foundation reaches lower than the
-    // frequency a mastering engineer cuts at, so the cut has to be the player's decision.
-    // Four one-poles reach -3 dB at 2.299 times their own corner, so the pole goes there and the
-    // knob keeps meaning the frequency the output is 3 dB down at.
-    const float sub = m_subsonicHz;
-    const float subC = sub <= 0.5f ? 0.0f : 1.0f - std::exp( -TwoPi * ( sub / 2.299f ) / static_cast<float>( m_sr ) );
+    // Subsonic (29.11.2026): a fourth-order Butterworth high-pass, -3 dB at the knob, 24 dB/oct below it, on top of the
+    // 4 Hz DC blocker -- what a mastering engineer puts on a master at 20 .. 30 Hz. It had been four one-poles with
+    // their corner shifted so the knob still meant -3 dB: a knee that soft took 5 dB at 14 Hz from a corner at
+    // 18 Hz, and the Foundation two octaves under a low root (14 .. 21 Hz) stood in the output 10 dB over what real
+    // masters keep there. Unheard on nearly every system, it took headroom and moved speaker cones for nothing.
+    const bool subsonicOn = m_subsonicHz > 0.5f;
     for ( int i = 0; i < n; ++i )
     {
         const float g = m_masterSmooth.next( master );
@@ -1772,24 +1777,13 @@ void Engine::renderChunk( float *L, float *R, int n )
         float yr = R[i] - m_dcXR + dcR * m_dcYR;
         m_dcXR = R[i];
         m_dcYR = yr;
-        if ( subC > 0.0f )
+        if ( subsonicOn )
         {
-            m_subL1 += subC * ( yl - m_subL1 );
-            yl -= m_subL1;
-            m_subR1 += subC * ( yr - m_subR1 );
-            yr -= m_subR1;
-            m_subL2 += subC * ( yl - m_subL2 );
-            yl -= m_subL2;
-            m_subR2 += subC * ( yr - m_subR2 );
-            yr -= m_subR2;
-            m_subL3 += subC * ( yl - m_subL3 );
-            yl -= m_subL3;
-            m_subR3 += subC * ( yr - m_subR3 );
-            yr -= m_subR3;
-            m_subL4 += subC * ( yl - m_subL4 );
-            yl -= m_subL4;
-            m_subR4 += subC * ( yr - m_subR4 );
-            yr -= m_subR4;
+            float lp, bp, hp;
+            m_subHpL[0].tick( yl, lp, bp, hp );
+            m_subHpL[1].tick( hp, lp, bp, yl );
+            m_subHpR[0].tick( yr, lp, bp, hp );
+            m_subHpR[1].tick( hp, lp, bp, yr );
         }
         L[i] = softClip( yl * g );
         R[i] = softClip( yr * g );

@@ -2,6 +2,13 @@
 
 ## 2.6.0 (16.10.2026, not released)
 
+**No infrasound, and the sub as it is heard** (29.11.2026). Subsonic is a real 24 dB/oct high-pass now (a
+fourth-order Butterworth), at 25 Hz by default and in every factory preset: the old one took 5 dB at 14 Hz, and the
+Foundation two octaves under a low root put 14 .. 21 Hz tones into the output, about 10 dB over what real masters keep
+there -- nothing to hear, headroom and speaker cones spent. The Foundation stays at or above 27.5 Hz, and the floor and
+the tonal balance measure the sub from 22.1 Hz, as their references do: the inaudible tone had fulfilled the sub's aim,
+and the sub that is heard stood low. Far Relay: under 16 Hz 16 dB less, 44 .. 56 Hz 10 dB more.
+
 **Four voices, and no 8-bar metronome** (28.11.2026). The conductor tops up: under min(Density, 4) sounding voices the
 next note comes within four seconds, one at a time -- after a journey's step that kept no common tone the chord had
 come back one note per event, and two notes stood alone for long stretches. Quantize holds the conductor at most to the

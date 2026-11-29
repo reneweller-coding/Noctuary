@@ -2014,21 +2014,11 @@ private:
      * master DC blocker in front of them. Zero hertz means the whole thing is skipped.
      * @{ */
     LoudnessMeter m_loudness;            ///< the meter on the finished output (loudness())
-    float         m_subsonicHz = 0.0f;   ///< the -3 dB corner, Hz; 0 = off
-    /** @var float m_subL1
-     *  @brief first one-pole, left */
-    /** @var float m_subR1
-     *  @brief first one-pole, right */
-    /** @var float m_subL2
-     *  @brief second one-pole, left */
-    float m_subL1 = 0.0f, m_subR1 = 0.0f, m_subL2 = 0.0f, m_subR2 = 0.0f;   ///< m_subR2: second one-pole, right
-    /** @var float m_subL3
-     *  @brief third one-pole, left */
-    /** @var float m_subR3
-     *  @brief third one-pole, right */
-    /** @var float m_subL4
-     *  @brief fourth one-pole, left */
-    float m_subL3 = 0.0f, m_subR3 = 0.0f, m_subL4 = 0.0f, m_subR4 = 0.0f;   ///< m_subR4: fourth one-pole, right
+    float         m_subsonicHz = 25.0f;   ///< the -3 dB corner, Hz; 0 = off
+    // The Subsonic, a fourth-order Butterworth high-pass: two second-order stages (29.11.2026; four one-poles before)
+    Svf   m_subHpL[2];             ///< its two stages, left
+    Svf   m_subHpR[2];             ///< its two stages, right
+    float m_subHpHz = -1.0f;       ///< the corner the stages are set for (-1: to be set at the next readParams)
     /** @} */
     /** @var int m_roomSource
      *  @brief what the room hears: 0 the far sends, 1 the finished near bus */

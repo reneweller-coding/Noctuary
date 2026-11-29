@@ -398,6 +398,30 @@ half; tritone quartiles 0 .. 1 -> 0 .. 4 %; music_audit's own/cross rubs 0.2 / 0
 pairs a major seventh or ninth apart; the close rubs stayed where they were. The soundcheck's three built-ins play
 1.8 .. 4 LU louder with the voices that now sound (re-recorded) -- the banks' levels move with it (re-measure: below).
 
+### M20 -- Heard, not only measured; and the infrasound (29.11.2026; the user: "Berücksichtigst du dabei auch die
+Wahrnehmung ...?", "extrem viel echten Tiefbass 0-30 Hz ... wird der nicht abgeschnitten?")
+
+Every balance check so far compared band POWER with the references; LUFS is only K-weighted. Ear-weighted (ISO 226 at
+55 and 70 dB SPL, equal K-loudness, sones per third summed per band; no masking), four journeys, minute 1 .. 6, against
+159 arhythmic Rich, 308 Ultimae, 75 Polymorph recordings: the mids 449 .. 1425 Hz carry 50 .. 59 % of what is heard
+(Rich 44, Ultimae / Polymorph 36 .. 37), 600 .. 1000 Hz 3 .. 4 dB over Rich (Deep Earth +7 at 1 kHz); over 2 kHz 5 ..
+20 dB UNDER Rich; the bass 56 .. 141 Hz by power at or over Rich's. Mid-heavy, not bass-poor. A/B/C of Deep Earth
+(mids 0 / -3 / -6 dB at 775 Hz, all -23 LUFS) in work/renders/hoerprobe2911 -- the user's verdict decides what follows.
+
+Under 22 Hz the renders held -28 .. -35 dB of the whole, real masters (8 Rich, 6 Ultimae albums from the NAS) mostly
+-38 .. -55; Far Relay's band under 16 Hz was as strong as its sub at 44 .. 56 Hz (a tone at 14.3 Hz). The source: the
+Foundation two octaves under a low root. Every factory preset had Subsonic at 18 Hz, but four one-poles with a shifted
+corner took only 5 dB at 14 Hz. And FloorMatch measured its sub from 0 Hz, so that tone fulfilled the sub's aim
+unheard; the Balance's sub band likewise (the references' curves begin at 22.1 Hz).
+
+- Subsonic: a fourth-order Butterworth (two SVF stages, Q 0.541 / 1.307), -3 dB at the knob, 25 Hz by default and in
+  all 14591 factory presets (18 before); the guide's floor 25.
+- The Foundation never under 27.5 Hz (folded up by octaves, the pitch class stays).
+- BalanceMatch::setLowEdge(22.1) and FloorMatch's sub from 22.1 Hz: the sub as the references measure it.
+
+Far Relay, minute 1 .. 6: under 16 Hz -27.6 -> -43.6 dB, 44 .. 56 Hz -26.7 -> -16.3 dB, the sub 22 .. 56 Hz -22.3 ->
+-15.5 dB; Deep Earth under 16 Hz -33.0 -> -47.9. Loudness 0 / -0.6 LU; the soundcheck inside its bands.
+
 ### Not today
 
 - A bed of field recordings under the synths (Nacreous' field engine) -- the largest piece, and a matter of taste.

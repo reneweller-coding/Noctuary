@@ -1417,6 +1417,17 @@ void Engine::readParams()
     m_roomHighcut = g( ParamIdE::ROOM_HIGHCUT );
     m_roomLowcut = g( ParamIdE::ROOM_LOWCUT );
     m_subsonicHz = g( ParamIdE::SUBSONIC );
+    if ( m_subsonicHz != m_subHpHz )
+    {   // a fourth-order Butterworth: two stages at Q 0.541 and 1.307, -3 dB at the knob's frequency (29.11.2026)
+        static constexpr float SubsonicQ[2] = { 0.5411961f, 1.3065630f };
+        m_subHpHz = m_subsonicHz;
+        if ( m_subsonicHz > 0.5f )
+            for ( int s = 0; s < 2; ++s )
+            {
+                m_subHpL[s].setQ( m_subsonicHz, SubsonicQ[s], static_cast<float>( m_sr ) );
+                m_subHpR[s].copyCoefficients( m_subHpL[s] );
+            }
+    }
     m_roomMorph = m_hasImpulseB ? g( ParamIdE::ROOM_MORPH ) : 0.0f;
     m_fbBus = g( ParamIdE::FEEDBACK_BUS );
     m_fbFm = g( ParamIdE::FEEDBACK_FM );

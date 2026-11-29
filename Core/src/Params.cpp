@@ -613,7 +613,7 @@ const std::array<ParamDesc, NumParams> Table = { {
     F( ParamIdE::FAR_LOWCUT, "far_lowcut", "Low Cut", "Far Reverb", 20.f, 800.f, 20.f, 0.35f, "Hz" ),
     F( ParamIdE::NEAR_LOWCUT, "near_lowcut", "Low Cut", "Near Reverb", 20.f, 800.f, 20.f, 0.35f, "Hz" ),
     F( ParamIdE::ROOM_LOWCUT, "room_lowcut", "Low Cut", "Room", 20.f, 800.f, 20.f, 0.35f, "Hz" ),
-    F( ParamIdE::SUBSONIC, "subsonic", "Subsonic", "Master", 0.f, 40.f, 0.f, 1.f, "Hz" ),
+    F( ParamIdE::SUBSONIC, "subsonic", "Subsonic", "Master", 0.f, 40.f, 25.f, 1.f, "Hz" ),   // 25 since 29.11.2026
     F( ParamIdE::VEC_AMOUNT, "vec_amount", "Amount", "Vector", 0.f, 1.f, 0.f, 1.f, "" ),
     F( ParamIdE::VEC_X, "vec_x", "X", "Vector", 0.f, 1.f, 0.5f, 1.f, "" ),
     F( ParamIdE::VEC_Y, "vec_y", "Y", "Vector", 0.f, 1.f, 0.5f, 1.f, "" ),
