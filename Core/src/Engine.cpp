@@ -1142,6 +1142,12 @@ void Engine::startNote( int note, float velocity, int owner, float distance, flo
             shape.m_swellHz = 1.0f / ( 20.0f + 40.0f * m_castRng.uniform() );
             shaped = true;
         }
+        // a conductor's note swells for ConductorAttackMax at the most (29.11.2026)
+        if ( vp.m_attack > ConductorAttackMax )
+        {
+            shape.m_attack = std::min( shape.m_attack, ConductorAttackMax / vp.m_attack );
+            shaped = true;
+        }
     }
     bool               allowStrike = true;
     if ( owner != OWNER_MIDI && vp.m_strikeLevel > 0.0f && vp.m_strikeBrain && m_strikeChance < 0.999f )

@@ -1206,8 +1206,8 @@ void Engine::readParams()
     // them while the mask is 0.
     m_bp.m_arrive = m_arriveMask;
     m_bp2.m_arrive = m_arriveMask;
-    m_bp.m_attack = m_vp.m_attack;
-    m_bp2.m_attack = m_vp.m_attack;
+    m_bp.m_attack = std::min( m_vp.m_attack, ConductorAttackMax );   // the conductors' notes swell no longer
+    m_bp2.m_attack = m_bp.m_attack;
     m_bp.m_velAttack = m_vp.m_velAttack;
     m_bp2.m_velAttack = m_vp.m_velAttack;
     m_bp.m_spread = g( ParamIdE::BRAIN_SPREAD );

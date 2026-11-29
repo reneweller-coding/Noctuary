@@ -117,7 +117,8 @@ def cross_rubs(a, b):
 
 def measure(name, pack, kv, lines, hours):
     """One preset's row from its E lines."""
-    attack = float(kv.get("attack", "6") or 6)
+    # the conductors' notes swell for twelve seconds at the most (Engine::ConductorAttackMax, 29.11.2026)
+    attack = min(float(kv.get("attack", "6") or 6), 12.0)
     end = hours * 3600.0
     held = {1: {}, 2: {}}      # conductor -> MIDI note -> (on time, cents)
     offat = {1: [], 2: []}     # conductor -> [(off time, cents)] of the last REST_S seconds

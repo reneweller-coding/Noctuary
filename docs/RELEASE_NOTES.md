@@ -2,6 +2,11 @@
 
 ## 2.6.0 (16.10.2026, not released)
 
+**More notes, and they move** (29.11.2026, night). Over 200 Hz the conductors may sound the mode's tones beside the
+chord in force -- the chord's own still first, the bass rule and no close second under C6 as before -- and a
+conductor's note swells for twelve seconds at the most (a note you play keeps the preset's Attack): presets of 40 .. 60 s
+attack had held every note a minute.
+
 **Hold Brain at most twenty seconds** (29.11.2026, evening). A near event held the conductor as long as it lasted: Wind
 on Mars is four minutes long, and Deep Earth's first piece stood three and a half minutes on one chord under it. Now
 twenty seconds at the most, and a recording at its own pitch (a voice on the radio, wind) holds nothing.

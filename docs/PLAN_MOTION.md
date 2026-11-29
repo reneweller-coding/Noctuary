@@ -581,6 +581,39 @@ Free) holds nothing (Noctuary EngineControl, Empyrean NearLayer; Zodiacal's Near
 a conductor onset: Deep Earth 211 -> 96 s, Far Relay 50 -> 19 s, Deep Earth Night 109 -> 60 s; what is left are presets
 of 40 .. 60 s attack (every note holds attack + 4 s).
 
+### M31 -- The mode's tones over 200 Hz; the conductors' attack at most 12 s; the rest of 30 s again (29.11.2026, night)
+
+The user, on M30's two proposals: "Ja, bitte beides umsetzen."
+
+1. The frame (ClusterBrain::frameAllows): over 200 Hz the mode's tones come and go beside the chord in force, not its
+   minor second or major seventh over the centre (as in a field piece); the chord's tones not yet sounding stay six
+   times as welcome, the mode's others three times (the colour's weight). The bass rule and the veto on a close second
+   under C6 stand.
+2. Noctuary: a conductor's note swells for Engine::ConductorAttackMax (12 s) at the most -- a factor on the note's
+   shape, so a note played on the keyboard keeps the preset's Attack -- and the conductor is told so (its holds:
+   attack + 4 s). The music audit reads the attack the same way.
+3. Found on the way: Empyrean's and Zodiacal's pitch rest had shrunk with the pace (4 x the rate: 8 s at a decision
+   every two seconds), and Empyrean struck 16 .. 86 % of its conductor notes on a pitch let go less than 30 s before
+   -- H-Beta Bell's fault of 20.11.2026. Thirty seconds again at any pace: the mode's tones give a register the pitches
+   to rest. Restrikes 0 % in every check render, the onsets a minute unchanged.
+
+Measured as in M30 (rich_measure, 420 s from 30 s on; Rich arhythmic 7.5 / 11.4 / 15.1 moves a minute, rubs 0.15 /
+0.21 / 0.25):
+
+| | moves/min before -> after | rubs after |
+|---|---|---|
+| Zodiacal (4 presets) | 3.1 .. 8.8 -> 7.9 .. 11.4 | 0.17 .. 0.27 |
+| Empyrean Looping Carousel, Lunar Hall, Bells | 1.4 / 0.6 / 2.6 -> 6.3 / 3.4 .. 4.3 / 3.1 | 0.07 .. 0.23 |
+| Empyrean Whistler Nights, Gong Blooms, Abyssal Plains | 0.2 / 0.6 / 0.2 -> 0.9 / 0.6 / 1.5 | 0.01 .. 0.13 |
+| Noctuary Deep Earth Night, Deep Earth, Far Relay | 2.6 / 0.6 / 0.2 -> 4.9 / 0.6 / 0.3 | 0.12 .. 0.28 |
+
+Where the measure stays low the notes do move: Empyrean's Whistler Nights and Gong Blooms change their conductors'
+pitch-class set 6 .. 7 times a minute, with more classes than before (Gong Blooms A, B, D, E besides its old five), but
+glides and a gong's partials hide it from a chroma; Bells is pentatonic, five classes are all its mode has. Noctuary's
+Far Relay sounds eleven pitch classes in every half minute -- its Corona Threshold releases for 43 s, so the last
+minute's notes stand on each other: a release of 12 s took it from 0 to 1.8 moves a minute, 6 s to 2.9 (not built; the
+user's word). Music audit, Noctuary: onsets +24 %, notes ending before their attack 4766 -> 215, own rubs 1.2 -> 1.5 %.
+
 ### Not today
 
 - A bed of field recordings under the synths (Nacreous' field engine) -- the largest piece, and a matter of taste.

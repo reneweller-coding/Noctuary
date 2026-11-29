@@ -13925,7 +13925,8 @@ static ArriveTallyS arriveRun( int k, int mask, float attack )
         float v = kv.second;
         if ( kv.first == "attack" ) v *= attack;
         e.setParam( d->m_id, v );
-        if ( kv.first == "attack" ) a = v;
+        // a conductor's note swells for Engine::ConductorAttackMax at the most (29.11.2026): that is its arrival
+        if ( kv.first == "attack" ) a = std::min( v, Engine::ConductorAttackMax );
         if ( kv.first == "env_vel_attack" ) va = v;
     }
     e.setArriveMask( mask );

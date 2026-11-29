@@ -145,6 +145,10 @@ public:
     /// @name The cast (27.11.2026, docs/PLAN_MOTION.md M1-M3)
     /// @{
     static constexpr int CastGuests = 3;   ///< how many guests an engine holds beside home
+    /// The longest a conductor's note swells, seconds (29.11.2026, Rene's word). A preset's Attack of 40 .. 60 s made
+    /// every note hold attack + 4 s, so its conductor stood still for a minute at a time where Robert Rich's notes
+    /// stand five; its own Attack still swells a note played on the keyboard.
+    static constexpr float ConductorAttackMax = 12.0f;
     /**
      * @brief Gives a guest's place another preset's sound, or empties it.
      *

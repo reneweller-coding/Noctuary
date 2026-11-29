@@ -5396,7 +5396,14 @@ private:
      * @brief Whether the frame lets a pitch class sound at a height (Rene's rule of thumb for the bass, 25.11.2026):
      *        under 100 Hz the bass tone alone (frameBass(): the centre, or the chord's root); to 200 Hz it and its
      *        fifth, where the chord holds the fifth or has no tone a semitone beside it; from 200 Hz the chord in
-     *        force -- its thirds, sevenths and ninths.
+     *        force -- its thirds, sevenths and ninths -- and the mode's other tones beside it (29.11.2026).
+     *
+     * The mode's tones: measured against Robert Rich's arhythmic recordings, Empyrean's conductors sounded three to
+     * five pitch classes in seven minutes, root and fifth always among them, and the harmony moved 0.2 .. 2.6 times a
+     * minute where his moves 7.5 .. 15 (Lunar Hall 5.6 before the frame, 0 .. 1.4 since). Over 200 Hz the mode's
+     * tones now come and go as in a field piece -- not its minor second or major seventh over the centre, which rub
+     * with the pedal in every octave -- while the chord's own tones are still asked for first (the candidates' weights);
+     * Rene's word, 29.11.2026. The bass rule and the veto on a close second under C6 stand.
      * @param[in] rel  semitones above the centre's pitch class, 0 .. 11
      * @param[in] hz   the note's frequency as the tuning plays it
      * @return true when it may sound
@@ -5412,7 +5419,8 @@ private:
                                                ( ( chord >> ( ( base + 6 ) % 12 ) ) & 1u ) +
                                                        ( ( chord >> ( ( base + 8 ) % 12 ) ) & 1u ) ==
                                                    0u ) );
-        return ( ( ( chord | m_frame.m_colour ) >> clampv( rel, 0, 11 ) ) & 1u ) != 0u;
+        const uint32_t mode = m_frame.m_scale & ~( ( 1u << 1 ) | ( 1u << 11 ) );
+        return ( ( ( chord | m_frame.m_colour | mode ) >> clampv( rel, 0, 11 ) ) & 1u ) != 0u;
     }
     /**
      * @brief How strongly consonance and harmonicity still pull toward the root's octaves: 1 without a frame, a
