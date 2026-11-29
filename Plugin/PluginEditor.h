@@ -2386,7 +2386,8 @@ private:
         NoctuaryProcessor     &m_proc;                   ///< the processor
         static constexpr int   N = ambient::OutTapLen;   ///< FFT length: the whole tap
         static constexpr int   Bands = 480;              ///< one band per two or three pixels
-        static constexpr float LoHz = 20.0f,             ///< the left end of the frequency axis
+        static constexpr float LoHz = 10.0f,             ///< the left end of the frequency axis (10 Hz since 29.11.2026:
+                                                         ///< the Subsonic's work lies under 20)
             HiHz = 16000.0f;                             ///< its right end
         /**
          * @brief The axis runs a little above zero so the filter, drawn on the same decibels, has
