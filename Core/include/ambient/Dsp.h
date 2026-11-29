@@ -38,11 +38,6 @@ inline T clampv( T v, T lo, T hi )
     return v < lo ? lo : ( v > hi ? hi : v );
 }
 /**
- * @brief Decibels to a linear amplitude gain.
- * @param[in] db  the level in dB (0 is unity, -6 about a half)
- * @return 10^(db / 20)
- */
-/**
  * @brief How much of Inharmonic a note gets at its pitch (29.11.2026): all of it from C4 (262 Hz) up, half at C3, a
  *        tenth from C2 (65 Hz) down -- as a piano's wound bass strings, whose partials stay nearly harmonic. Low notes'
  *        partials stand dense in 200 .. 1000 Hz, and stretched they met each other a second apart (Deep Earth Night).
@@ -56,6 +51,11 @@ inline double inharmonicAt( double hz )
     return x <= 0.1 ? 0.1 : ( x >= 1.0 ? 1.0 : x );
 }
 
+/**
+ * @brief Decibels to a linear amplitude gain.
+ * @param[in] db  the level in dB (0 is unity, -6 about a half)
+ * @return 10^(db / 20)
+ */
 inline float dbToGain( float db )
 {
     return std::pow( 10.0f, db * 0.05f );
