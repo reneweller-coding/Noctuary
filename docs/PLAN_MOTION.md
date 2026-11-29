@@ -539,6 +539,21 @@ seconds and the ten after it let every voice of a Free-mode conductor go, and th
 Zodiacal's audit 24,315 s of silence where the golden had 2,176. Now its holds wait too (Chords mode exchanges only on
 its clock, which the hold stops already): 634 s. Zodiacal's harmony then moves 14.7 times a minute, in Rich's 7 .. 15.
 
+### M29 -- The top-up at the clock's pace, and its notes guarded (29.11.2026, afternoon)
+
+The selftest, run whole after M22 .. M28, failed in eight checks; two were the conductor's. (1) The top-up (28.11.2026)
+filled at TopUpSeconds, four seconds a note, also where the conductor's own clock is faster: at Rich's pace -- a
+decision every two seconds -- the cold start and every fill came at half the conductor's speed (three seconds brought
+one note where the rule book asks for the second decision). Now min(TopUpSeconds, the mean gap). (2) The Onset Guard
+skipped every fill, the top-up's too, so a top-up note could land half a second after the last onset -- the chord
+played inaccurately that the guard exists to prevent; only requestFill's entrance is exempt now. The other six asked
+for this morning's fixed numbers: the guard's far side (3 s, now 0.75 of the mean gap), Rate Breath (the top-up made
+the gaps, not the clock), the stems' sum (the Subsonic is the master's), the chord's pitch classes and Blend (both the
+top-up), the changeover (a window that ended after the run), Cluster's lead (1.146 over ten minutes, the top-up's
+notes come where the cascade has no say) and the floor's spread (the conductor now sounds the bass's fifth itself in
+the minute: its register over the band measured). Empyrean switches the arrival repairs on, as Noctuary has them
+(its audit: notes ending before their attack 45 % -> 0.03 %).
+
 ### Not today
 
 - A bed of field recordings under the synths (Nacreous' field engine) -- the largest piece, and a matter of taste.

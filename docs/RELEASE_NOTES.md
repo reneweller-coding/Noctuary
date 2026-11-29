@@ -2,6 +2,9 @@
 
 ## 2.6.0 (16.10.2026, not released)
 
+**The conductor fills at its own pace** (29.11.2026, afternoon). Under four voices it had filled at four seconds a note
+even where its own clock decides every two; now never slower than its clock, and its fill keeps the Onset Guard.
+
 **The background stands still under the foreground, and a let-go pitch rests** (29.11.2026, afternoon). While a near
 Note or Phrase speaks (Hold Brain) the conductor now neither begins nor lets go a note: at the quicker pace every voice
 of a Free-mode conductor had gone before a phrase was over. And where an exchange finds nothing and relaxes, the pitch

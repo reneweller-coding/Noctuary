@@ -2497,7 +2497,9 @@ public:
         // that is shorter, never under 1.2 s -- at Rich's pace (notes of 6 .. 10 s, a gap of two) a fixed three
         // seconds had held four voices to under three.
         const double apart = clampv( 0.75 * mean, 1.2, 3.0 );
-        if ( p.m_onsetGuard && !m_filling && m_sinceOn > 0.03 && m_sinceOn < apart )
+        // (A top-up keeps the guard, 29.11.2026: only the entrance -- requestFill's walk-in -- is exempt; a top-up's note
+        // had come half a second after the last one.)
+        if ( p.m_onsetGuard && !( m_filling && !m_topUp ) && m_sinceOn > 0.03 && m_sinceOn < apart )
         {
             m_timer = apart - m_sinceOn;
             return;
@@ -5034,14 +5036,17 @@ private:
         // 0.685 -> 0.694): with the chord always full, notes are only ever chosen at an
         // exchange, and that is where Even has least to decide. Left as it is until the two
         // can be had together.
-        if ( m_filling ) return m_topUp ? TopUpSeconds : 0.35;
+        if ( m_filling && !m_topUp ) return 0.35;
         // The mean gap breathes. A constant mean is the one thing a Poisson clock cannot hide: the
         // density is then the same at minute three and at minute fifty, and the piece has no
         // shape. At 1 the mean swings between half and double over its period, which for the
         // library's rates is a slow tide rather than a change of tempo.
         double mean = std::max( 0.5, static_cast<double>( p.m_rateSeconds ) );
         if ( p.m_rateBreath > 0.0f ) mean *= std::pow( 2.0, static_cast<double>( p.m_rateBreath * m_breathValue ) );
-        return mean * formPace( p ) / paceOf( p );
+        mean *= formPace( p ) / paceOf( p );
+        // A top-up is never slower than the clock itself (29.11.2026, afternoon): at Rich's pace -- a decision every
+        // two seconds -- TopUpSeconds had made the cold start and every fill twice as slow as the conductor plays.
+        return m_filling ? std::min( TopUpSeconds, mean ) : mean;
     }
 
     /**
@@ -6049,7 +6054,7 @@ private:
     int                  m_relax = 0;
     bool                 m_topUp = false;     ///< the fill is a top-up (topUp): at TopUpSeconds a note, not 0.35
     static constexpr int    MinVoices = 4;        ///< the conductor tops up to min(Density, this) (28.11.2026)
-    static constexpr double TopUpSeconds = 4.0;   ///< a top-up's note to note
+    static constexpr double TopUpSeconds = 4.0;   ///< a top-up's note to note, at the most (tickSeconds)
     int                  m_root = 48;         ///< the root the cluster is built around, MIDI
     bool m_wasOn = false;           ///< the conductor was on at the last tick, so a switch-off releases the voices once
     bool m_stepRequested = false;   ///< requestStep() has asked for an exchange that has not happened yet
