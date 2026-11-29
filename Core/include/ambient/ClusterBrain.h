@@ -2489,9 +2489,13 @@ public:
         // inaccurately, which is the sound of a machine and not of an instrument. An event that
         // falls there waits for the far side rather than being dropped. The entrance is exempt: a
         // cluster walking in at a third of a second would otherwise never assemble at all.
-        if ( p.m_onsetGuard && !m_filling && m_sinceOn > 0.03 && m_sinceOn < 3.0 )
+        // The far side moves in with the pace (29.11.2026): three seconds, or three quarters of the mean gap where
+        // that is shorter, never under 1.2 s -- at Rich's pace (notes of 6 .. 10 s, a gap of two) a fixed three
+        // seconds had held four voices to under three.
+        const double apart = clampv( 0.75 * mean, 1.2, 3.0 );
+        if ( p.m_onsetGuard && !m_filling && m_sinceOn > 0.03 && m_sinceOn < apart )
         {
-            m_timer = 3.0 - m_sinceOn;
+            m_timer = apart - m_sinceOn;
             return;
         }
         // And no decision inside twenty seconds of the last one (Anti 2) -- the floor the timer's

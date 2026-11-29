@@ -448,6 +448,25 @@ Sethares roughness of the sound itself, the same seeds: Far Relay median 0.144 -
 inharmonic partials a median 0.30 against the Journey's 0.21, the filter at 854 Hz against 538). Onsets unchanged
 (Far Relay 27 against 26). The arrival test's golden hash moved with M17 and M19, not with this (it sets no sources).
 
+### M22 -- Rich's pace (29.11.2026; the user: "eher bei 6-10 Sekunden (schon um näher an Rich ranzukommen)", the
+details left to me)
+
+The library held a note a median 223 .. 529 s (Hold Min .. Max, 95 % of the presets over a minute) and decided every
+20 .. 100 s; in Chords mode (45 % of the presets) the conductor exchanged one voice every Autoplay "Every", a median
+126 s -- a note lived eight minutes. Rich's 159 arhythmic recordings (rich_measure.py): a note stands a median 6 .. 7.5 s
+(upper quartile 10 .. 12, the tenth decile 18 .. 21), 5 .. 8 sound, the harmony moves 7 .. 15 times a minute.
+
+Every preset (Tools/library/rich_pace.py, also run by make_library): Hold 6 .. 10 s, Layers off, Bass Hold 3.75 (the
+lowest voice 22 .. 38 s), Event Rate and Every 8 / Density s (Autoplay off the clock), Overlap at most 2.5 s; the second
+conductor 20 .. 40 s at 30 / its Density. The parameters' defaults the same. The conductor's onset guard (no two onsets
+0.03 .. 3 s apart) moves in with the mean gap: three quarters of it, 1.2 .. 3 s.
+
+Far Relay, eight minutes, before -> after: onsets 3.4 -> 11 a minute, notes sounding 7 -> 11, the first conductor's
+hold a median 54 -> 27 s (Chords mode: at most one exchange a bar, and the breath stretches the gaps up to double), the
+second's 32 -> 17 s; windows in which one tone carries over 30 % of the power 30 % -> 7 %. Deep Earth Night: the first
+conductor's hold a median 9.8 s; its dominant tone is the floor's 88 Hz (34 of 90 windows) -- power, which the ear
+weighs little at 88 Hz; the prominence guard has to be weighed by ear (next).
+
 ### Not today
 
 - A bed of field recordings under the synths (Nacreous' field engine) -- the largest piece, and a matter of taste.

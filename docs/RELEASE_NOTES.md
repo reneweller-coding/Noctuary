@@ -2,6 +2,12 @@
 
 ## 2.6.0 (16.10.2026, not released)
 
+**The conductors at Robert Rich's pace** (29.11.2026). Notes stand 6 .. 10 s (the lowest voice 22 .. 38 s, the second
+conductor 20 .. 40 s) instead of minutes, and a new one comes every 8 / Density seconds -- in Chords mode as well,
+whose exchange had come every two minutes. Rich's arhythmic recordings, measured: a note stands a median 6 .. 7.5 s,
+the harmony moves 7 .. 15 times a minute. Far Relay: 11 onsets a minute instead of 3.4, and a single tone carries over
+30 % of the power in 7 % of the time instead of 30 %.
+
 **What sounds is in tune with what the conductor plays** (29.11.2026). A clip whose name carries its pitch, played at
 Pitch = Free, now stands on the root or the fifth of the conductor's root and moves with it (it had played at its
 recorded pitch in any key: in a quarter of the presets). The conductor weighs every note by all the pitches its sources

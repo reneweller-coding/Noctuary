@@ -35,6 +35,7 @@ What is new against make_presets:
 Deterministic: the same seed gives the same library.
 """
 import consonant_ratios   # 29.11.2026: the ratios a consonant conductor can live with
+import rich_pace   # 29.11.2026: holds and rates at Robert Rich's pace
 import argparse
 import bisect
 import collections
@@ -822,6 +823,7 @@ def write_pack(path, style, rows, builtin):
             d = r["desc"]
             # source ratios that fit a consonant conductor (29.11.2026, consonant_ratios.py)
             r = dict(r, settings=consonant_ratios.consonant(r["settings"])[0])
+            r["settings"] = rich_pace.paced(r["settings"])   # the conductors at Rich's pace (29.11.2026)
             meta = " ".join(f"{v:.3f}" for v in (r["xy"][0], r["xy"][1], d[0], d[1], d[2], d[3], d[4], d[5]))
             f.write(f"{r['name']}|{r['settings']}|{meta} {r['tags']}|{r['texture']}|{r['wavetable']}|"
                     f"{r['impulse']}|{r['mod']}|{r['envs']}|{r['impulse_b']}\n")

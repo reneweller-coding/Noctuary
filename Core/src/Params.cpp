@@ -451,10 +451,10 @@ const std::array<ParamDesc, NumParams> Table = { {
 
     B( ParamIdE::BRAIN_ON, "brain_on", "Active", "Cluster Brain", true ),
     I( ParamIdE::BRAIN_DENSITY, "brain_density", "Density", "Cluster Brain", 1.f, 10.f, 5.f ),
-    F( ParamIdE::BRAIN_RATE, "brain_rate", "Event Rate", "Cluster Brain", 2.f, 300.f, 25.f, 0.4f, "s" ),
+    F( ParamIdE::BRAIN_RATE, "brain_rate", "Event Rate", "Cluster Brain", 2.f, 300.f, 2.f, 0.4f, "s" ),   // 2 (Rich's pace, 29.11.2026)
     C( ParamIdE::BRAIN_SYNC, "brain_sync", "Sync", "Cluster Brain", SyncDivNames, NumSyncDivs, 0 ),
-    F( ParamIdE::BRAIN_HOLD_MIN, "brain_hold_min", "Hold Min", "Cluster Brain", 5.f, 600.f, 30.f, 0.4f, "s" ),
-    F( ParamIdE::BRAIN_HOLD_MAX, "brain_hold_max", "Hold Max", "Cluster Brain", 5.f, 600.f, 120.f, 0.4f, "s" ),
+    F( ParamIdE::BRAIN_HOLD_MIN, "brain_hold_min", "Hold Min", "Cluster Brain", 5.f, 600.f, 6.f, 0.4f, "s" ),   // 6 (29.11.2026)
+    F( ParamIdE::BRAIN_HOLD_MAX, "brain_hold_max", "Hold Max", "Cluster Brain", 5.f, 600.f, 10.f, 0.4f, "s" ),   // 10 (29.11.2026)
     I( ParamIdE::BRAIN_LOW, "brain_low", "Lowest", "Cluster Brain", 24.f, 96.f, 36.f ),
     I( ParamIdE::BRAIN_HIGH, "brain_high", "Highest", "Cluster Brain", 24.f, 108.f, 79.f ),
     F( ParamIdE::BRAIN_CONSONANCE, "brain_consonance", "Consonance", "Cluster Brain", 0.f, 1.f, 0.7f, 1.f, "" ),
@@ -462,7 +462,7 @@ const std::array<ParamDesc, NumParams> Table = { {
     C( ParamIdE::BRAIN_QUANTIZE, "brain_quantize", "Quantize", "Cluster Brain", SyncDivNames, NumSyncDivs, 0 ),
 
     C( ParamIdE::AUTO_MODE, "auto_mode", "Autoplay", "Autoplay", BrainModeNames, NumBrainModes, 0 ),
-    F( ParamIdE::AUTO_RATE, "auto_rate", "Every", "Autoplay", 2.f, 900.f, 45.f, 0.4f, "s" ),
+    F( ParamIdE::AUTO_RATE, "auto_rate", "Every", "Autoplay", 2.f, 900.f, 2.f, 0.4f, "s" ),   // 2 (Rich's pace, 29.11.2026)
     C( ParamIdE::AUTO_SYNC, "auto_sync", "Sync", "Autoplay", SyncDivNames, NumSyncDivs, 0 ),
     F( ParamIdE::AUTO_LEAD, "auto_lead", "Voice Lead", "Autoplay", 1.f, 24.f, 7.f, 0.6f, "st" ),
     F( ParamIdE::AUTO_TENSION, "auto_tension", "Tension", "Autoplay", 0.f, 1.f, 0.f, 1.f, "" ),
@@ -471,9 +471,9 @@ const std::array<ParamDesc, NumParams> Table = { {
 
     B( ParamIdE::BRAIN2_ON, "brain2_on", "Active", "Brain 2", false ),
     I( ParamIdE::BRAIN2_DENSITY, "brain2_density", "Density", "Brain 2", 1.f, 12.f, 3.f ),
-    F( ParamIdE::BRAIN2_RATE, "brain2_rate", "Event Rate", "Brain 2", 2.f, 600.f, 60.f, 0.4f, "s" ),
-    F( ParamIdE::BRAIN2_HOLD_MIN, "brain2_hold_min", "Hold Min", "Brain 2", 2.f, 600.f, 60.f, 0.4f, "s" ),
-    F( ParamIdE::BRAIN2_HOLD_MAX, "brain2_hold_max", "Hold Max", "Brain 2", 5.f, 1200.f, 240.f, 0.4f, "s" ),
+    F( ParamIdE::BRAIN2_RATE, "brain2_rate", "Event Rate", "Brain 2", 2.f, 600.f, 10.f, 0.4f, "s" ),   // 10 (29.11.2026)
+    F( ParamIdE::BRAIN2_HOLD_MIN, "brain2_hold_min", "Hold Min", "Brain 2", 2.f, 600.f, 20.f, 0.4f, "s" ),   // 20 (29.11.2026)
+    F( ParamIdE::BRAIN2_HOLD_MAX, "brain2_hold_max", "Hold Max", "Brain 2", 5.f, 1200.f, 40.f, 0.4f, "s" ),   // 40 (29.11.2026)
     I( ParamIdE::BRAIN2_LOW, "brain2_low", "Lowest", "Brain 2", 12.f, 84.f, 28.f ),
     I( ParamIdE::BRAIN2_HIGH, "brain2_high", "Highest", "Brain 2", 24.f, 108.f, 58.f ),
     F( ParamIdE::BRAIN2_DEPTH, "brain2_depth", "Plane", "Brain 2", 0.f, 1.f, 0.9f, 1.f, "" ),
@@ -818,7 +818,7 @@ const std::array<ParamDesc, NumParams> Table = { {
     // ---- what a self-playing generator needs (12.09.2026). Every default is the behaviour the
     // conductor already had, so no preset written before these changes by a single sample.
     F( ParamIdE::BRAIN_LAYERS, "brain_layers", "Layers", "Cluster Brain", 0.f, 1.f, 0.f, 1.f, "" ),
-    F( ParamIdE::BRAIN_BASS_HOLD, "brain_bass_hold", "Bass Hold", "Cluster Brain", 1.f, 8.f, 1.f, 0.5f, "x" ),
+    F( ParamIdE::BRAIN_BASS_HOLD, "brain_bass_hold", "Bass Hold", "Cluster Brain", 1.f, 8.f, 3.75f, 0.5f, "x" ),   // 3.75 (29.11.2026)
     F( ParamIdE::BRAIN_TOP_SOFT, "brain_top_soft", "Top Soft", "Cluster Brain", 0.f, 1.f, 0.f, 1.f, "" ),
     F( ParamIdE::BRAIN_LOW_SPACING, "brain_low_spacing", "Low Spacing", "Cluster Brain", 0.f, 1.f, 0.f, 1.f, "" ),
     I( ParamIdE::BRAIN_THIRD_FLOOR, "brain_third_floor", "Third Floor", "Cluster Brain", 0.f, 72.f, 0.f ),
