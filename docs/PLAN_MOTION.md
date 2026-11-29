@@ -467,6 +467,16 @@ second's 32 -> 17 s; windows in which one tone carries over 30 % of the power 30
 conductor's hold a median 9.8 s; its dominant tone is the floor's 88 Hz (34 of 90 windows) -- power, which the ear
 weighs little at 88 Hz; the prominence guard has to be weighed by ear (next).
 
+### M23 -- The prominence guard (29.11.2026)
+
+Every conductor voice is rendered apart, its power weighed by ear (A-weighting at the pitch its loudest following slot
+sounds at) and compared with the other conductor voices' (Engine::guardStep, Voice::Guard): one over 40 % for 15 s,
+while at least three sound, recedes at 0.5 dB a second, by 6 dB at most, and comes back under 30 %. At Rich's pace it
+seldom acts (a note stands 6 .. 10 s): the share of 5 s windows in which one tone carries over 30 % of the A-weighted
+power, Far Relay 46 -> 43 %, Deep Earth Night 51 -> 50 % -- against Rich's Star Maker 29 %, Cave Paintings 53 %,
+Pathways 81 % (the same measure, Scratch dom_ear.py). Before the pace Far Relay stood at 61 %. A safety net for the
+pedal and for presets set back to long holds.
+
 ### Not today
 
 - A bed of field recordings under the synths (Nacreous' field engine) -- the largest piece, and a matter of taste.

@@ -623,6 +623,28 @@ void Engine::renderChunk( float *L, float *R, int n )
         const float  dry = clampv( m_np.m_dry, 0.0f, 1.0f );
         double       castRaw[CastGuests + 1] = {}, castHeard[CastGuests + 1] = {};   // the cast's level measure
         int          castCount[CastGuests + 1] = {};
+        // Where each sound's notes are heard (the guard, 29.11.2026): the multiple its loudest slot that follows the
+        // note sounds at -- Starfield Bloom's B flat is heard as the F a fifth over it.
+        float mainMul[CastGuests + 1];
+        for ( int s = 0; s <= CastGuests; ++s )
+        {
+            const VoiceParams &vp = s == 0 ? m_vp : m_vpCast[s - 1];
+            float              loudest = -1.0f;
+            mainMul[s] = 1.0f;
+            if ( s > 0 && !m_castReady[s - 1] ) continue;
+            for ( int k = 0; k < Slots; ++k )
+            {
+                const SlotParams &sl = vp.m_slot[k];
+                const bool        clip = sl.m_type == SourceTypeE::TEXTURE || sl.m_type == SourceTypeE::CLIP ||
+                                  sl.m_type == SourceTypeE::STRETCH || sl.m_type == SourceTypeE::SPECTRAL;
+                if ( sl.m_type == SourceTypeE::OFF || sl.m_type == SourceTypeE::NOISE || ( clip && !sl.m_follow ) ||
+                     sl.m_level <= loudest )
+                    continue;
+                loudest = sl.m_level;
+                mainMul[s] = static_cast<float>(
+                    std::ldexp( SlotRatios[clampv( sl.m_ratio, 0, NumSlotRatios - 1 )], clampv( sl.m_octave, -2, 2 ) ) );
+            }
+        }
         for ( auto &v : m_voices )
         {
             if ( !( v.isActive() || v.isStriking() ) ) continue;
@@ -661,10 +683,11 @@ void Engine::renderChunk( float *L, float *R, int n )
                         scr[p + i] += sR * foreCo;
                     }
             }
-            else if ( m_castLive && ( v.owner() == OWNER_BRAIN || v.owner() == OWNER_BRAIN2 ) )
+            else if ( v.owner() == OWNER_BRAIN || v.owner() == OWNER_BRAIN2 )
             {
-                // The cast levels itself (27.11.2026): while a guest is set, a conductor's voice is rendered apart, its
-                // power taken before any effect (castLevelStep), and then added where it always went.
+                // A conductor's voice is rendered apart: the cast levels itself (27.11.2026) from its power before any
+                // effect (castLevelStep), and the prominence guard (29.11.2026, guardStep) weighs it by ear and trims a
+                // voice that has stood over the others too long. Then it is added where it always went.
                 float tnl[ControlBlock], tnr[ControlBlock], tfl[ControlBlock], tfr[ControlBlock];
                 std::memset( tnl, 0, sizeof( float ) * static_cast<size_t>( len ) );
                 std::memset( tnr, 0, sizeof( float ) * static_cast<size_t>( len ) );
@@ -672,16 +695,28 @@ void Engine::renderChunk( float *L, float *R, int n )
                 std::memset( tfr, 0, sizeof( float ) * static_cast<size_t>( len ) );
                 const int s = clampv( v.sound(), 0, CastGuests );
                 v.render( tnl, tnr, tfl, tfr, len, s > 0 ? m_vpCast[s - 1] : m_vp, fm, couple );
-                double e = 0.0;
+                const float g0 = v.m_guard.m_gain, g1 = dbToGain( v.m_guard.m_db );
+                const float dg = ( g1 - g0 ) / static_cast<float>( std::max( len, 1 ) );
+                double      e = 0.0;
                 for ( int i = 0; i < len; ++i )
                 {
-                    nl[p + i] += tnl[i];
-                    nr[p + i] += tnr[i];
-                    fl[p + i] += tfl[i];
-                    fr[p + i] += tfr[i];
+                    const float g = g0 + dg * static_cast<float>( i + 1 );
+                    nl[p + i] += tnl[i] * g;
+                    nr[p + i] += tnr[i] * g;
+                    fl[p + i] += tfl[i] * g;
+                    fr[p + i] += tfr[i] * g;
                     e += static_cast<double>( tnl[i] * tnl[i] + tnr[i] * tnr[i] + tfl[i] * tfl[i] + tfr[i] * tfr[i] );
                 }
-                if ( v.holding() )
+                v.m_guard.m_gain = g1;
+                {   // by ear: A-weighting at the pitch the note is heard at (IEC 61672), power
+                    const double f = std::max( 20.0, v.frequency() * static_cast<double>( mainMul[s] ) ), f2 = f * f;
+                    const double ra = 148693636.0 * f2 * f2 /
+                                      ( ( f2 + 424.36 ) * std::sqrt( ( f2 + 11599.29 ) * ( f2 + 544496.41 ) ) *
+                                        ( f2 + 148693636.0 ) ) /
+                                      0.7943282;   // RA(1 kHz): 0 dB there
+                    v.m_guard.m_heard = e / static_cast<double>( std::max( len, 1 ) ) * ra * ra;
+                }
+                if ( m_castLive && v.holding() )
                 {
                     // the shape, the plane and the velocity taken out: the measure compares timbres, not conductors
                     const double heard = e / std::max( len, 1 ),
@@ -699,6 +734,7 @@ void Engine::renderChunk( float *L, float *R, int n )
             }
         }
         if ( m_castLive ) castLevelStep( castRaw, castHeard, castCount, static_cast<float>( len / m_sr ) );
+        guardStep( static_cast<float>( len / m_sr ) );   // the prominence guard (29.11.2026)
     }
     if ( m_asleep && !anyVoice )
     {   // sleeping: the whole effect chain is skipped, output stays silent
@@ -1862,6 +1898,35 @@ void Engine::auditConductor( double seconds, double dt,
             if ( rootSink ) rootSink( t, lastRoot );
         }
         t += dt;
+    }
+}
+
+}   // namespace ambient
+
+namespace ambient
+{
+
+void Engine::guardStep( float dt )
+{
+    double total = 0.0;
+    int    count = 0;
+    for ( const auto &v : m_voices )
+        if ( v.isActive() && ( v.owner() == OWNER_BRAIN || v.owner() == OWNER_BRAIN2 ) )
+        {
+            total += v.m_guard.m_heard;
+            ++count;
+        }
+    for ( auto &v : m_voices )
+    {
+        if ( !( v.owner() == OWNER_BRAIN || v.owner() == OWNER_BRAIN2 ) ) continue;
+        Voice::Guard &g = v.m_guard;
+        const double  share = count >= 3 && total > 1.0e-18 ? g.m_heard / total : 0.0;
+        g.m_over = share > GuardShare ? g.m_over + dt : std::max( 0.0f, g.m_over - dt );
+        if ( g.m_over > GuardSeconds )
+            g.m_db = std::max( g.m_db - 0.5f * dt, -GuardMaxDb );
+        else if ( share < GuardRelease )
+            g.m_db = std::min( 0.0f, g.m_db + 0.5f * dt );
+        g.m_heard = 0.0;
     }
 }
 

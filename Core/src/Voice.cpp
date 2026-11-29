@@ -223,6 +223,7 @@ static inline float perceivedDistance( float d, float law )
 void Voice::noteOn( int note, double freqHz, float velocity, int owner, float distance, const VoiceParams &p,
                     bool allowStrike, float ageSeconds )
 {
+    m_guard = Guard{};   // a new note begins untrimmed (29.11.2026)
     const bool wasSounding = m_env.isActive();   // asked before anything below can change it
     // What it sounded with, for the crossing below (27.11.2026): a sounding voice a new note takes over -- the same
     // pitch struck again while it rang out, or a voice stolen -- had its level, its pan and its plane set to the new

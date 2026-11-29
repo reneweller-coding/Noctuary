@@ -2376,6 +2376,18 @@ private:
      * @param[in] dt     the block's length in seconds
      */
     void castLevelStep( const double *pw, const double *heard, const int *count, float dt );
+    /**
+     * @brief One block of the prominence guard (29.11.2026): each conductor voice's share of what the conductor voices
+     *        give the ear (Voice::Guard::m_heard, A-weighted); one over GuardShare for GuardSeconds, while at least
+     *        three sound, recedes at 0.5 dB a second to GuardMaxDb, and comes back under GuardRelease. Far Relay's F
+     *        had carried 38 .. 49 % of all the power for a minute and a half -- one pure tone over everything.
+     * @param[in] dt  the block's length in seconds
+     */
+    void guardStep( float dt );
+    static constexpr float GuardShare = 0.4f;     ///< the share of the heard power over which a voice counts
+    static constexpr float GuardRelease = 0.3f;   ///< the share under which its trim comes back
+    static constexpr float GuardSeconds = 15.0f;  ///< how long it may stand over GuardShare before it recedes
+    static constexpr float GuardMaxDb = 6.0f;     ///< how far it recedes at most
     int         m_castForce = -1;           ///< setCastForce: every conductor's note on this sound, -1 off
     BrainParams m_bp;                       ///< the first conductor's parameters this block
     /**

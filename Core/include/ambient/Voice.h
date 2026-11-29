@@ -520,6 +520,16 @@ public:
     void render( float *nearL, float *nearR, float *farL, float *farR, int n, const VoiceParams &p,
                  const float *fm = nullptr, const float *couple = nullptr );
 
+    /** @brief The prominence guard's state for this voice (Engine::guardStep, 29.11.2026); reset at every noteOn. */
+    struct Guard
+    {
+        float  m_over = 0.0f;   ///< seconds its heard share has stood over the threshold
+        float  m_db = 0.0f;     ///< its trim, dB, 0 .. -6
+        float  m_gain = 1.0f;   ///< the gain the last block ended at (the next ramps from it)
+        double m_heard = 0.0;   ///< this block's power weighed by ear (the render loop fills it)
+    };
+    Guard m_guard;   ///< the prominence guard's, read and written by the engine
+
 private:
     /**
      * @brief One detuned copy of the spectrum: a bank of MaxPartials rotating phasors and its place in the field.
