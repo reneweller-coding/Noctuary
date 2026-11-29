@@ -169,12 +169,20 @@ public:
 
     /** @return whether an event is sounding right now */
     bool active() const { return m_active; }
+    /// The longest a near event holds the conductor (29.11.2026). Hold Brain held it for the whole event: Wind on
+    /// Mars lasts 240 s, and Deep Earth's first piece stood three and a half minutes on one chord under it -- at Rich's
+    /// pace, where the harmony moves 7 .. 15 times a minute.
+    static constexpr double HoldMaxSeconds = 20.0;
     /**
-     * @brief The conductor is asked to begin no new note: while a Note or a Phrase sounds, and for ten
-     *        seconds after it, so the horizon's return is heard before the background moves again.
+     * @brief The conductor is asked to begin no new note: while a Note or a Phrase sounds, for at most
+     *        HoldMaxSeconds, and for ten seconds after one that ended within them, so the horizon's return is heard
+     *        before the background moves again.
      * @return true while the conductor should hold its decisions (only with Hold Brain on)
      */
-    bool holding() const { return m_hold && ( ( m_active && m_kind != 2 ) || m_holdTail > 0.0 ); }
+    bool holding() const
+    {
+        return m_hold && ( ( m_active && m_kind != 2 && m_elapsed < HoldMaxSeconds ) || m_holdTail > 0.0 );
+    }
     /**
      * @brief A sequence is running: the conductor keeps its root and halves its pace under it.
      * @return true while a Sequence event is active
@@ -1013,7 +1021,8 @@ private:
         m_active = false;
         m_note = -1;
         m_timer = gap( m_rate );
-        if ( m_kind != 2 ) m_holdTail = 10.0;   // the horizon comes back before the conductor moves
+        // the horizon comes back before the conductor moves -- after an event short enough to have held it to its end
+        if ( m_kind != 2 && m_elapsed <= HoldMaxSeconds ) m_holdTail = 10.0;
     }
 
 private:

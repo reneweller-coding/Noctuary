@@ -554,6 +554,33 @@ notes come where the cascade has no say) and the floor's spread (the conductor n
 the minute: its register over the band measured). Empyrean switches the arrival repairs on, as Noctuary has them
 (its audit: notes ending before their attack 45 % -> 0.03 %).
 
+### M30 -- Hold Brain at most twenty seconds; the check against Rich (29.11.2026, evening)
+
+The user asked whether the pieces had been checked for too few notes, for mids and for tuning again. Renders of the
+three synths (Noctuary: Far Relay, Deep Earth, Deep Earth Night journeys; Empyrean: Lunar Hall, Bells, Gong Blooms,
+Abyssal Plains, Whistler Nights, Looping Carousel; Zodiacal: Cloud Bowl, Scan Chant, Reverse Bell, Pulse Harp; 420 s,
+Auto near layer, cast auto) through GranularSynth's rich_measure.py against Robert Rich's 162 arhythmic recordings, and
+tone_vs_refs.py (ISO 226 at 70 dB SPL) against his tone:
+
+- Tuning: the share of sounding-note pairs a semitone class or a tritone apart is at or under Rich's (Noctuary 0.14 ..
+  0.24, Empyrean 0.01 .. 0.21, Zodiacal 0.10 .. 0.21; Rich 0.15 / 0.21 / 0.25).
+- Mids, heard: 449 .. 1425 Hz carry 35 .. 47 % of the loudness (Rich 40 %); Empyrean's Abyssal Plains is the exception
+  the other way, 77 % in 141 .. 449 Hz.
+- Notes sounding at once: Noctuary 6 .. 7, Zodiacal 5 .. 7 (Rich 5 / 7 / 8); Empyrean 4 .. 6.
+- Motion: Zodiacal's harmony moves 3.1 .. 8.8 times a minute; Noctuary's 0.2 .. 2.6 and Empyrean's 0.2 .. 2.6 (Rich 7.5 /
+  11.4 / 15.1). Lunar Hall through all its listening files: 3.4 (11.11.), 5.6 before the frame (25.11.), 0 .. 1.4 since.
+  Empyrean's conductors sound three to five pitch classes in seven minutes, root and fifth always among them -- the
+  frame lets only the chord in force sound over 200 Hz. A shorter chord dwell (a unit of 2.5 s instead of 4) changed
+  nothing measurable (pitch-class sets a minute 2.6 .. 6.6 either way) and was not kept. Open, the user's word first:
+  mode tones over 200 Hz.
+
+Found and fixed: Hold Brain held the conductor for a whole near event. Noctuary's Wind on Mars is 240 s long; Deep
+Earth's first piece stood 211 s on one chord under it. Now NearEvents::HoldMaxSeconds (20 s), the ten seconds' tail only
+after an event that ended within them, and a recording at its own pitch (Clip, Texture, Stretch, Spectral with Follow
+Free) holds nothing (Noctuary EngineControl, Empyrean NearLayer; Zodiacal's Near.h copy the cap). Longest gap without
+a conductor onset: Deep Earth 211 -> 96 s, Far Relay 50 -> 19 s, Deep Earth Night 109 -> 60 s; what is left are presets
+of 40 .. 60 s attack (every note holds attack + 4 s).
+
 ### Not today
 
 - A bed of field recordings under the synths (Nacreous' field engine) -- the largest piece, and a matter of taste.

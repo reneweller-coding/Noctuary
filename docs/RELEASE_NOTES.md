@@ -2,6 +2,10 @@
 
 ## 2.6.0 (16.10.2026, not released)
 
+**Hold Brain at most twenty seconds** (29.11.2026, evening). A near event held the conductor as long as it lasted: Wind
+on Mars is four minutes long, and Deep Earth's first piece stood three and a half minutes on one chord under it. Now
+twenty seconds at the most, and a recording at its own pitch (a voice on the radio, wind) holds nothing.
+
 **The conductor fills at its own pace** (29.11.2026, afternoon). Under four voices it had filled at four seconds a note
 even where its own clock decides every two; now never slower than its clock, and its fill keeps the Onset Guard.
 

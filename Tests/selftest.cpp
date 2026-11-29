@@ -11347,6 +11347,66 @@ static void testNearLayer()
         // releases had gone on, 34 inside 39 near notes of six seconds, and the chord thinned under every one
         CHECK( offsInside == 0, "and lets none of its notes go while a near note speaks" );
     }
+    // ---- and not for minutes (29.11.2026 evening): a near event of four minutes -- Wind on Mars -- held the
+    // conductor all along, and Deep Earth's first piece stood three and a half minutes on one chord. At most
+    // NearEvents::HoldMaxSeconds now; a recording at its own pitch (Clip, Follow Free) holds it not at all.
+    for ( int recording = 0; recording < 2; ++recording )
+    {
+        Engine e;
+        neutralMaster( e );
+        e.prepare( sr, 256 );
+        for ( int i = 0; i < NumParams; ++i )
+            e.setParam( static_cast<ParamIdE>( i ), paramTable()[static_cast<size_t>( i )].m_def );
+        neutralMaster( e );
+        e.setParam( ParamIdE::BRAIN_ON, 1.0f );
+        e.setParam( ParamIdE::BRAIN_RATE, 4.0f );
+        e.setParam( ParamIdE::BRAIN_HOLD_MIN, 6.0f );
+        e.setParam( ParamIdE::BRAIN_HOLD_MAX, 14.0f );
+        e.setParam( ParamIdE::FORE_LEVEL, 0.8f );
+        e.setParam( ParamIdE::FORE_TYPE, recording ? static_cast<float>( SourceTypeE::CLIP ) : 10.0f );
+        e.setParam( ParamIdE::FORE_FOLLOW, 0.0f );
+        e.setParam( ParamIdE::FORE_RATE, 20.0f );
+        e.setParam( ParamIdE::FORE_LENGTH, 120.0f );
+        e.reset();
+        std::vector<std::pair<double, double>> spans;
+        std::vector<double>                    ons;
+        double                                 openAt = -1.0;
+        e.auditConductor(
+            900.0, 0.005,
+            [&]( double t, int which, const BrainEvent &ev )
+            {
+                if ( which == 3 )
+                {
+                    if ( ev.m_type == BrainEvent::TypeE::NOTE_ON )
+                        openAt = t;
+                    else if ( openAt >= 0.0 )
+                    {
+                        spans.emplace_back( openAt, t );
+                        openAt = -1.0;
+                    }
+                }
+                else if ( which == 1 && ev.m_type == BrainEvent::TypeE::NOTE_ON )
+                    ons.push_back( t );
+            },
+            nullptr );
+        int early = 0, late = 0;   // conductor onsets in an event's held first seconds, and after them
+        for ( const auto &sp : spans )
+            for ( double t : ons )
+            {
+                if ( t > sp.first + 0.5 && t < sp.first + NearEvents::HoldMaxSeconds - 0.5 ) ++early;
+                if ( t > sp.first + NearEvents::HoldMaxSeconds + 0.5 && t < sp.second ) ++late;
+            }
+        std::printf( "  [probe] near hold of %s: %d events of two minutes, conductor onsets in their first %.0f s %d, "
+                     "after them %d\n",
+                     recording ? "a recording at its own pitch" : "a tonal note", static_cast<int>( spans.size() ),
+                     NearEvents::HoldMaxSeconds, early, late );
+        CHECK( spans.size() >= 3, "the long near events come" );
+        CHECK( late > 3 * static_cast<int>( spans.size() ), "the conductor moves on under a long near event" );
+        if ( recording )
+            CHECK( early > 0, "a recording at its own pitch does not hold the conductor" );
+        else
+            CHECK( early == 0, "a tonal near note holds it for its first seconds" );
+    }
     // ---- inside the engine: the events sound on the near source, near
     {
         Engine e;

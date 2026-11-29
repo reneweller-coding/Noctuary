@@ -1642,7 +1642,13 @@ void Engine::readParams()
     m_np.m_toDelay2 = g( ParamIdE::FORE_DELAY2 );
     m_np.m_toCosmos = g( ParamIdE::FORE_COSMOS );
     m_np.m_proximity = g( ParamIdE::FORE_PROXIMITY );
-    m_np.m_hold = g( ParamIdE::FORE_HOLD ) >= 0.5f;
+    {   // a recording at its own pitch -- a voice on the radio, wind -- has no melody to hold the harmony for (29.11.2026)
+        const auto type = static_cast<SourceTypeE>(
+            clampv( static_cast<int>( std::lround( g( ParamIdE::FORE_TYPE ) ) ), 0, NumSourceTypes - 1 ) );
+        const bool recording = type == SourceTypeE::CLIP || type == SourceTypeE::TEXTURE ||
+                               type == SourceTypeE::STRETCH || type == SourceTypeE::SPECTRAL;
+        m_np.m_hold = g( ParamIdE::FORE_HOLD ) >= 0.5f && !( recording && g( ParamIdE::FORE_FOLLOW ) < 0.5f );
+    }
     m_np.m_glide = g( ParamIdE::FORE_GLIDE );
     m_np.m_steps = static_cast<int>( std::lround( g( ParamIdE::FORE_STEPS ) ) );
     m_np.m_stepSeconds = g( ParamIdE::FORE_STEP );
