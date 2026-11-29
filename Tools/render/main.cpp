@@ -897,7 +897,6 @@ static int runOnce( int argc, char **argv )
         {
             const std::string path = next();
             double            baseHz = baseHzFromName( path.c_str() );   // "_A3" suffix (TextureGen), else C4
-            if ( baseHz <= 0.0 ) baseHz = 261.6256;
             if ( i + 1 < argc && std::atof( argv[i + 1] ) > 0.0 ) baseHz = std::atof( argv[++i] );
             std::vector<float> l, r;
             int                rate = 0;
@@ -1355,8 +1354,7 @@ static int runOnce( int argc, char **argv )
                     std::vector<float> right;
                     if ( readWavStereo( one.c_str(), mono, right, rate ) )
                     {
-                        double base = baseHzFromName( one.c_str() );
-                        if ( base <= 0.0 ) base = 261.6256;
+                        const double base = baseHzFromName( one.c_str() );   // 0: no pitch in the name
                         const bool   seamless = loopFromName( one.c_str() );
                         const float *rp = right.empty() ? nullptr : right.data();
                         if ( perSlot )

@@ -2,6 +2,13 @@
 
 ## 2.6.0 (16.10.2026, not released)
 
+**What sounds is in tune with what the conductor plays** (29.11.2026). A clip whose name carries its pitch, played at
+Pitch = Free, now stands on the root or the fifth of the conductor's root and moves with it (it had played at its
+recorded pitch in any key: in a quarter of the presets). The conductor weighs every note by all the pitches its sources
+make -- a source a fifth or an octave off its note -- and leaves out a note whose sources would make a minor second,
+minor ninth or tritone with what sounds. And presets set for consonance no longer put a source a whole tone, a third,
+a sixth or a natural seventh over every note (6371 presets and 232 built-ins moved to the nearest perfect consonance).
+
 **Modulators that no longer click** (29.11.2026). Ramp Up and Ramp Down jumped by their whole range at every turn of
 the cycle -- Catacomb Vault's Ramp on Air every 50.4 s, at a control block's edge; their way back now takes 7 % of the
 cycle around the turn, as the square's edges always did. Random and Steps stepped twice a cycle at any Phase but 0

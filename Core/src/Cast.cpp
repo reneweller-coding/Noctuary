@@ -83,8 +83,7 @@ bool castLoadMedia( int presetIndex, CastMedia &media )
                 ok = false;
                 continue;
             }
-            double base = baseHzFromName( one.c_str() );
-            if ( base <= 0.0 ) base = 261.6256;
+            const double base = baseHzFromName( one.c_str() );   // 0 without a pitch in the name: makeTexture says C4
             media.m_tex[slot] = Engine::makeTexture( l.data(), r.empty() ? nullptr : r.data(), static_cast<int>( l.size() ),
                                                      rate, base, loopFromName( one.c_str() ),
                                                      1.0 + static_cast<double>( l.size() ) / std::max( rate, 1 ) );

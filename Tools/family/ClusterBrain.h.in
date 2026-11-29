@@ -885,6 +885,12 @@ struct BrainParams
     /** @brief Lowest and Highest: the register the conductor may choose from, either order. */
     int   m_low = 36, m_high = 79;   ///< MIDI range for chosen notes
     float m_consonance = 0.7f;       ///< 0 = anything goes (clusters), 1 = strictly consonant
+    static constexpr int MaxSrcMul = 6;   ///< entries of m_srcMul
+    /// The pitches a note's sources add, as multiples of the note (29.11.2026): a slot an octave up, a fifth over
+    /// it. Filled by an engine whose sources may sound off their note (Noctuary); the vetoes weigh each candidate
+    /// by all of them (sourcesRub()). Empty: the note alone, as before.
+    float m_srcMul[MaxSrcMul] = {};
+    int   m_srcMulCount = 0;   ///< how many of m_srcMul are set
     float m_wander = 0.3f;           ///< probability weight for root movement
     /**
      * @brief Timbre: how much of the consonance is judged from the actual spectrum (Sethares) rather
@@ -1815,7 +1821,47 @@ public:
             return ( d > 25.0 && d < 150.0 ) || ( d > 1225.0 && d < 1350.0 );
         };
         for ( const auto &s : m_slots )
-            if ( s.m_note >= 0 && s.m_remaining >= 0.0 && close( freqOf( s.m_note ) ) ) return true;
+            if ( s.m_note >= 0 && s.m_remaining >= 0.0 &&
+                 ( close( freqOf( s.m_note ) ) || sourcesRub( fc, freqOf( s.m_note ), p ) ) )
+                return true;
+        return false;
+    }
+
+    /**
+     * @brief Whether two pitches that sound together rub (29.11.2026): a minor second or ninth, or a tritone or one
+     *        an octave wider -- what the vetoes forbid between notes, here between the pitches the sources make.
+     *        The major seventh stays, as it does between notes.
+     * @param[in] a  Hz
+     * @param[in] b  Hz
+     * @return true when they rub
+     */
+    static bool rubPair( double a, double b )
+    {
+        const double d = std::fabs( 1200.0 * std::log2( a / b ) );
+        return ( d > 25.0 && d < 150.0 ) || ( d > 1225.0 && d < 1350.0 ) || ( d > 550.0 && d < 650.0 ) ||
+               ( d > 1750.0 && d < 1850.0 );
+    }
+
+    /**
+     * @brief Whether a candidate and a sounding note rub through their sources (29.11.2026): the note at a slot's
+     *        multiple (BrainParams::m_srcMul) against the other one or against its own multiples. The notes alone
+     *        are the vetoes' business as before. Measured in Noctuary's library: 55 % of the presets had a source
+     *        off the octaves (a fifth, a third, a whole tone over every note), and Far Relay's dominant F was the
+     *        fifth over a B flat the conductor held -- pitches no rule had weighed.
+     * @param[in] fc  the candidate, Hz
+     * @param[in] g   a sounding note, Hz
+     * @param[in] p   the knobs (their m_srcMul)
+     * @return true when some pair of their pitches rubs
+     */
+    static bool sourcesRub( double fc, double g, const BrainParams &p )
+    {
+        for ( int i = 0; i < p.m_srcMulCount; ++i )
+        {
+            const double mi = p.m_srcMul[i];
+            if ( rubPair( fc * mi, g ) || rubPair( fc, g * mi ) ) return true;
+            for ( int j = 0; j < p.m_srcMulCount; ++j )
+                if ( j != i && rubPair( fc * mi, g * p.m_srcMul[j] ) ) return true;
+        }
         return false;
     }
 
@@ -1905,6 +1951,7 @@ public:
         if ( m_otherCount == 0 || p.m_consonance < 0.5f ) return false;
         for ( int k = 0; k < m_otherCount; ++k )
         {
+            if ( sourcesRub( fc, m_otherHz[k], p ) ) return true;   // through the sources' pitches (29.11.2026)
             const double d = std::fabs( 1200.0 * std::log2( fc / m_otherHz[k] ) );
             if ( d >= 2400.0 ) continue;
             double c = std::fmod( d, 1200.0 );

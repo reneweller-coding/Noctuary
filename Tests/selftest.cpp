@@ -13963,7 +13963,9 @@ void testConductorArrives()
     CHECK( repairedBefore > 50, "arrival: without the repairs, the four paths let notes go before their attack" );
     CHECK( repairedAfter == 0, "arrival: with the repairs, no note goes before its attack by the four paths" );
     CHECK( sameWithAttack == draws, "arrival: with the mask at 0 the attack the conductor is told changes nothing" );
-    CHECK( hash == 0xba11cb5c2f0b94f3ull, "arrival: with the mask at 0 the conductor plays exactly as before the repairs" );
+    // The golden run moved with the conductor on purpose: the body pull into 100 .. 400 Hz (27.11.2026) and the top-up
+    // to four voices (28.11.2026); the sources' pitches (29.11.2026) change nothing here, the test sets none.
+    CHECK( hash == 0xd6165bf769912776ull, "arrival: with the mask at 0 the conductor plays exactly as before the repairs" );
 }
 
 /**

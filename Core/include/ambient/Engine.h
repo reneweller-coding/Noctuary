@@ -785,6 +785,21 @@ public:
     /** @brief How many frames the user wavetable has. @return the count, 0 when none is loaded */
     int userWavetableFrames() const { return m_userTableFrames.load( std::memory_order_relaxed ); }
     /**
+     * @brief Pitch = Free in the key (29.11.2026): for each slot that plays a pitched clip at its own speed
+     *        (Texture, Clip, Stretch, Spectral), the factor that moves the clip -- at its octave and ratio -- onto the
+     *        nearest root or fifth of the first conductor's root, at most about three and a half semitones. Without
+     *        it the clip stood wherever its recording did: against the preset's root a minor second, a tritone or a
+     *        major seventh as often as a fifth.
+     * @param[in,out] vp  the sound whose slots are set (home's, or a guest's)
+     */
+    void keyFreeClips( VoiceParams &vp ) const;
+    /**
+     * @brief The pitches a note's sources add (29.11.2026): every loud slot that follows the note at a multiple
+     *        other than one -- its octave times its ratio -- for both conductors' BrainParams::m_srcMul, from home's
+     *        sound and the guests'.
+     */
+    void fillSourceMultiples();
+    /**
      * @name For the displays
      * For the displays (message thread, no synchronisation -- a torn read costs a pixel).
      * @{ */

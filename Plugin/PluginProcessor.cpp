@@ -1326,7 +1326,7 @@ bool NoctuaryProcessor::loadNearClipFile( const juce::File &file )
     if ( !readStereo( file, l, r, rate ) ) return false;
     const double base = baseHzFromName( file.getFileName().toRawUTF8() );
     target().setNearTexture( l.data(), r.empty() ? nullptr : r.data(), static_cast<int>( l.size() ), rate,
-                             base > 0.0 ? base : 261.6256, ambient::loopFromName( file.getFileName().toRawUTF8() ) );
+                             base, ambient::loopFromName( file.getFileName().toRawUTF8() ) );
     m_nearClipFile = file;
     m_nearClipCount = 1;
     return true;
@@ -1465,7 +1465,7 @@ bool NoctuaryProcessor::loadTextureFile( int slot, const juce::File &file )
     if ( !readStereo( file, l, r, rate ) ) return false;
     const double base = baseHzFromName( file.getFileName().toRawUTF8() );   // "_A3" suffix from TextureGen
     target().setTexture( slot, l.data(), r.empty() ? nullptr : r.data(), static_cast<int>( l.size() ), rate,
-                         base > 0.0 ? base : 261.6256, ambient::loopFromName( file.getFileName().toRawUTF8() ) );
+                         base, ambient::loopFromName( file.getFileName().toRawUTF8() ) );
     m_textureFile[slot] = file;
     return true;
 }
@@ -1477,7 +1477,7 @@ bool NoctuaryProcessor::loadTextureFile( const juce::File &file )
     if ( !readStereo( file, l, r, rate ) ) return false;
     const double base = baseHzFromName( file.getFileName().toRawUTF8() );
     target().setTexture( l.data(), r.empty() ? nullptr : r.data(), static_cast<int>( l.size() ), rate,
-                         base > 0.0 ? base : 261.6256, ambient::loopFromName( file.getFileName().toRawUTF8() ) );
+                         base, ambient::loopFromName( file.getFileName().toRawUTF8() ) );
     for ( auto &f : m_textureFile ) f = file;
     return true;
 }

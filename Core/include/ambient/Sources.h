@@ -295,6 +295,9 @@ struct Texture
     bool stereo() const { return m_lr.size() == 2 * m_mono.size() && !m_mono.empty(); }
     double m_sampleRate = DefaultSampleRate;   ///< the clip's own rate in Hz; the readers resample to the engine's
     double m_baseHz = 261.6256;      ///< assumed pitch of the sample for Follow = Note
+    /// The clip's name carried its pitch ("_A#1"): at Pitch = Free it is moved into the key (29.11.2026). A clip
+    /// without one -- a field recording, rain -- keeps its own pitch, it has none to clash with.
+    bool m_pitched = false;
     /// Reading gain, from the clip's own RMS: the wavetable and FM slots normalise themselves to
     /// unity, so without this a quiet recording enters the mix 20 dB below them at the same Level.
     float m_gain = 1.0f;        ///< 0.3 / RMS, clamped to 0.5 .. 16
@@ -329,6 +332,9 @@ struct SlotParams
     float       m_level = 0.5f;               ///< 0 .. 1, the slot's level before the voice's envelope
     int         m_octave = 0;                 ///< -2 .. 2
     int         m_ratio = 0;                  ///< index into SlotRatios
+    /// Pitch = Free: the factor that moves a pitched clip onto the conductor's root or fifth (Engine::keyFreeClips,
+    /// 29.11.2026); 1 for every other slot.
+    double      m_keyShift = 1.0;
     float       m_pan = 0.0f;                 ///< -1 .. 1
     int         m_table = 0;                  ///< index into TableNames (last = user)
     float       m_position = 0.0f;            ///< wavetable frame position / texture position

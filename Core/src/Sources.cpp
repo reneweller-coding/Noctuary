@@ -628,10 +628,10 @@ void SourceSlot::render( float *outL, float *outR, int n, double noteHz, const S
         float bufL[ControlBlock];
         std::memset( bufL, 0, sizeof( float ) * static_cast<size_t>( n ) );
         if ( p.m_type == SourceTypeE::TEXTURE )
-            renderTexture( bufL, n, hz, hz / std::max( noteHz, 1.0 ), p, texture,
+            renderTexture( bufL, n, hz, hz / std::max( noteHz, 1.0 ) * p.m_keyShift, p, texture,
                            dt );   // left into bufL, right into m_scratch
         else
-            renderClip( bufL, n, hz, hz / std::max( noteHz, 1.0 ), p, texture, dt );
+            renderClip( bufL, n, hz, hz / std::max( noteHz, 1.0 ) * p.m_keyShift, p, texture, dt );
         for ( int i = 0; i < n; ++i )
         {
             outL[i] += bufL[i];
@@ -651,7 +651,7 @@ void SourceSlot::render( float *outL, float *outR, int n, double noteHz, const S
     else if ( p.m_type == SourceTypeE::ADDITIVE )
         renderAdditive( m_scratch, n, hz, p, dt );
     else if ( p.m_type == SourceTypeE::STRETCH )
-        renderStretch( m_scratch, n, hz, hz / std::max( noteHz, 1.0 ), p, texture, dt );
+        renderStretch( m_scratch, n, hz, hz / std::max( noteHz, 1.0 ) * p.m_keyShift, p, texture, dt );
     else if ( p.m_type == SourceTypeE::BOW )
         renderBow( m_scratch, n, hz, p, dt );
     else if ( p.m_type == SourceTypeE::FLUTE )
@@ -685,7 +685,7 @@ void SourceSlot::render( float *outL, float *outR, int n, double noteHz, const S
     else if ( p.m_type == SourceTypeE::SPECTRAL )
         renderSpectral( m_scratch, n,
                         p.m_follow ? hz / std::max( 1.0, texture != nullptr ? texture->m_baseHz : 1.0 )
-                                   : hz / std::max( noteHz, 1.0 ),
+                                   : hz / std::max( noteHz, 1.0 ) * p.m_keyShift,
                         p, texture, dt );
     else
         renderFm( m_scratch, n, hz, p, dt );

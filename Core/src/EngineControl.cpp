@@ -992,6 +992,7 @@ void Engine::readParams()
             const int a = m_textureActive[k].load( std::memory_order_acquire );
             m_vp.m_texture[k] = ( a >= 0 && !m_textures[k][a].empty() ) ? &m_textures[k][a] : nullptr;
         }
+        keyFreeClips( m_vp );   // a pitched clip at Pitch = Free in the key (29.11.2026)
     }
     m_masterGain = g( ParamIdE::MASTER_GAIN );   // through g(), so the matrix can reach it
     m_subLevel = g( ParamIdE::SUB_LEVEL );
@@ -1828,11 +1829,13 @@ void Engine::readCast()
             vp.m_srcEnvSpec[k] = &m_castSrcSpec[gi][k];
             vp.m_texture[k] = cg.m_tex[k].empty() ? nullptr : &cg.m_tex[k];   // the guest's own clips
         }
+        keyFreeClips( vp );   // its pitched clips at Pitch = Free in the key (29.11.2026)
         vp.m_userTable = cg.m_hasTable ? &cg.m_table : nullptr;   // and its own wavetable
         vp.m_userCycles = cg.m_hasTable && !cg.m_cycles.empty() ? &cg.m_cycles : nullptr;
         m_castReady[gi] = true;
     }
     m_castLive = any;
+    fillSourceMultiples();   // what the notes' sources add, for the conductors' ears (29.11.2026)
 }
 
 bool Engine::castPlaying( int sound ) const
@@ -2156,6 +2159,79 @@ int Engine::noteSound( int note, int owner ) const
     for ( const auto &v : m_voices )
         if ( v.isActive() && v.note() == note && v.owner() == owner ) return v.sound();
     return -1;
+}
+
+}   // namespace ambient
+
+namespace ambient
+{
+
+void Engine::keyFreeClips( VoiceParams &vp ) const
+{
+    const int root = m_brain.root();
+    for ( int k = 0; k < Slots; ++k )
+    {
+        SlotParams &s = vp.m_slot[k];
+        s.m_keyShift = 1.0;
+        const Texture *t = vp.m_texture[k];
+        const bool     clip = s.m_type == SourceTypeE::TEXTURE || s.m_type == SourceTypeE::CLIP ||
+                          s.m_type == SourceTypeE::STRETCH || s.m_type == SourceTypeE::SPECTRAL;
+        if ( !clip || s.m_follow || t == nullptr || !t->m_pitched || root < 0 ) continue;
+        // where the clip sounds: its named pitch at the slot's ratio (the octave keeps the pitch class)
+        const double at = t->m_baseHz * SlotRatios[clampv( s.m_ratio, 0, NumSlotRatios - 1 )];
+        double       best = 1.0, dist = 1.0e9;
+        for ( int oct = -8; oct <= 8; ++oct )
+            for ( const int deg : { 0, 7 } )
+            {
+                const int n = root + deg + 12 * oct;
+                if ( n < 0 || n > 127 ) continue;
+                const double f = frequencyOf( n );
+                if ( f <= 0.0 ) continue;
+                const double d = std::fabs( std::log2( f / at ) );
+                if ( d < dist )
+                {
+                    dist = d;
+                    best = f / at;
+                }
+            }
+        s.m_keyShift = best;
+    }
+}
+
+void Engine::fillSourceMultiples()
+{
+    float mul[BrainParams::MaxSrcMul];
+    int   count = 0;
+    auto  gather = [&]( const VoiceParams &vp )
+    {
+        float loudest = 0.0f;
+        for ( int k = 0; k < Slots; ++k )
+            if ( vp.m_slot[k].m_type != SourceTypeE::OFF ) loudest = std::max( loudest, vp.m_slot[k].m_level );
+        for ( int k = 0; k < Slots; ++k )
+        {
+            const SlotParams &s = vp.m_slot[k];
+            // what follows the note and is heard: not off, not noise, not a clip at its own pitch; at least
+            // 0.15 and a third of the loudest slot
+            if ( s.m_type == SourceTypeE::OFF || s.m_type == SourceTypeE::NOISE ) continue;
+            const bool clip = s.m_type == SourceTypeE::TEXTURE || s.m_type == SourceTypeE::CLIP ||
+                              s.m_type == SourceTypeE::STRETCH || s.m_type == SourceTypeE::SPECTRAL;
+            if ( ( clip && !s.m_follow ) || s.m_level < 0.15f || s.m_level < 0.33f * loudest ) continue;
+            const float m = static_cast<float>( std::ldexp( SlotRatios[clampv( s.m_ratio, 0, NumSlotRatios - 1 )],
+                                                            clampv( s.m_octave, -2, 2 ) ) );
+            if ( std::fabs( m - 1.0f ) < 1.0e-3f ) continue;
+            bool known = false;
+            for ( int i = 0; i < count; ++i ) known = known || std::fabs( mul[i] - m ) < 1.0e-3f;
+            if ( !known && count < BrainParams::MaxSrcMul ) mul[count++] = m;
+        }
+    };
+    gather( m_vp );
+    for ( int gi = 0; gi < CastGuests; ++gi )
+        if ( m_castReady[gi] ) gather( m_vpCast[gi] );
+    for ( BrainParams *bp : { &m_bp, &m_bp2 } )
+    {
+        bp->m_srcMulCount = count;
+        for ( int i = 0; i < count; ++i ) bp->m_srcMul[i] = mul[i];
+    }
 }
 
 }   // namespace ambient

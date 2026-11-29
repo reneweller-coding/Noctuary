@@ -422,6 +422,32 @@ unheard; the Balance's sub band likewise (the references' curves begin at 22.1 H
 Far Relay, minute 1 .. 6: under 16 Hz -27.6 -> -43.6 dB, 44 .. 56 Hz -26.7 -> -16.3 dB, the sub 22 .. 56 Hz -22.3 ->
 -15.5 dB; Deep Earth under 16 Hz -33.0 -> -47.9. Loudness 0 / -0.6 LU; the soundcheck inside its bands.
 
+### M21 -- What sounds is not only what the conductor chose (29.11.2026; the user: "Passiert das auch mit anderen
+Noten, dass sie nicht als das gespielt werden, als was sie vom Dirigenten angespielt werden?")
+
+Far Relay's dominant F (M19's listening) was Starfield Bloom's Source 1 (Harmonic, level 0.82, Ratio 3/2) over a B flat
+the conductor held. Library census (sources at level >= 0.15): 55 % of the presets had a source on a ratio off the
+octaves (9/8, 6/5, 5/4, 4/3, 3/2, 8/5, 5/3, 7/4, about 3 % each, drawn uniformly); 24 % a pitched clip (Texture or
+Stretch, its pitch in its name) at Pitch = Free, which played at its recorded pitch in any key -- against the root a
+minor second, a tritone or a major seventh as often as a fifth.
+
+- A: a pitched clip at Pitch = Free moves to the nearest root or fifth of the conductor's root (Engine::keyFreeClips,
+  SlotParams::m_keyShift, at most about 3.5 semitones; Texture::m_pitched from the name, the loaders pass 0 without).
+- B: the family conductor weighs a candidate by all its sources' pitches (BrainParams::m_srcMul, filled by
+  Engine::fillSourceMultiples from home's and the guests' loud slots that follow the note, octaves included):
+  a minor second, minor ninth or tritone between any of them and a sounding note is out (sourcesRub(), in rubsOwn()
+  and againstOther()); the major seventh stays.
+- The presets (the user: "sollten wir die Presets nicht besser so einstellen, dass es solche Dissonanzen gar nicht erst
+  gibt?"): where the conductor is set for consonance (0.5 and up) 9/8 -> 1/1, 6/5 and 5/4 -> 4/3, 8/5 and 5/3 -> 3/2,
+  7/4 -> 2/1 (Tools/library/consonant_ratios.py; 6371 packs' presets, 232 built-ins; make_library runs it). A fifth or
+  fourth still lands off the scale on one degree in seven -- that is what B catches; a preset set for clusters keeps
+  its ratios.
+
+Sethares roughness of the sound itself, the same seeds: Far Relay median 0.144 -> 0.115, Deep Earth 0.246 -> 0.213
+(upper quartile 0.338 -> 0.260); Deep Earth Night unchanged at 0.314 -- its roughness is its design (notes 29 .. 220 Hz,
+inharmonic partials a median 0.30 against the Journey's 0.21, the filter at 854 Hz against 538). Onsets unchanged
+(Far Relay 27 against 26). The arrival test's golden hash moved with M17 and M19, not with this (it sets no sources).
+
 ### Not today
 
 - A bed of field recordings under the synths (Nacreous' field engine) -- the largest piece, and a matter of taste.
