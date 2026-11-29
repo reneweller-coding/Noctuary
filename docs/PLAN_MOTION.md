@@ -502,6 +502,18 @@ up, half at C3, a tenth from C2 down, as a piano's wound bass strings. Deep Eart
 is a true bypass again), an unnamed clip counts as unpitched (setTexture's default pitch is 0), and without a conductor a
 free clip goes to the preset's root.
 
+### M26 -- Every note blooms (29.11.2026; the user, on Deep Earth after M22: "da wird praktisch kaum noch eine Note
+gespielt ... ist das so gewollt?")
+
+No. Holds of 6 .. 10 s met Noctuary's attacks -- a median 18.5 s, 89 % of the presets over 6 s (Catacomb Vault 30.6 s):
+a note was let go long before it had swelled; the notes were there (7.7 sounding) and next to inaudible, and the level
+fell 2 .. 6 LU (M22's and M24's loudness drop was mostly this). Now a Free-mode note holds at least its attack and
+ArriveSustain (4 s) more (keepArrival, for every note, not only those Layers shortened), and Chords mode exchanges no
+voice before that (arrived()); notes under about 200 Hz hold as the bass (Bass Hold), where the frame allows only root
+and fifth and a low register had run out of notes while its last ones rested (Deep Earth: 70 s without an onset).
+Deep Earth, seven minutes: holds a median 29 s (the attacks'), 7 onsets a minute, 10 notes sounding, -32.8 LUFS (-34.4
+without); Far Relay 9.4 onsets a minute. Rich's 6 .. 10 s need attacks shorter than that -- the user's choice.
+
 ### Not today
 
 - A bed of field recordings under the synths (Nacreous' field engine) -- the largest piece, and a matter of taste.

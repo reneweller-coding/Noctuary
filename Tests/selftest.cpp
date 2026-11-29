@@ -13965,8 +13965,9 @@ void testConductorArrives()
     CHECK( sameWithAttack == draws, "arrival: with the mask at 0 the attack the conductor is told changes nothing" );
     // The golden run moved with the conductor on purpose: the body pull into 100 .. 400 Hz (27.11.2026) and the top-up
     // to four voices (28.11.2026); the sources' pitches (29.11.2026) change nothing here, the test sets none; the
-    // onset guard moving in with the pace (29.11.2026, Rich's pace) does.
-    CHECK( hash == 0x4a9ad159ed7b80c7ull, "arrival: with the mask at 0 the conductor plays exactly as before the repairs" );
+    // onset guard moving in with the pace (29.11.2026, Rich's pace) does, and so do the notes under 200 Hz holding as
+    // the bass (29.11.2026).
+    CHECK( hash == 0x3c380d0ca9e1b79aull, "arrival: with the mask at 0 the conductor plays exactly as before the repairs" );
 }
 
 /**

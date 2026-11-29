@@ -3864,7 +3864,10 @@ private:
         // Bass Hold times everyone else's, which at 6 is table 2's three to twenty minutes. The
         // other roles have their own times under Layers -- a second foundation voice four times
         // the draw, the body once, the colour half, the air a quarter.
-        if ( lowest && p.m_bassHold > 1.0f )
+        // ... and so does every note under about 200 Hz (29.11.2026): there the frame allows the root and its fifth
+        // only, and at notes of six to ten seconds a register that low (Deep Earth: 37 .. 208 Hz) ran out of what it
+        // may play while its last notes rested -- seventy seconds without a new note. A bass stands, what is above moves.
+        if ( ( lowest || note < 55 ) && p.m_bassHold > 1.0f )
             hold *= static_cast<double>( p.m_bassHold );
         else if ( p.m_layers > 0.0f && high > low )
         {
@@ -3877,12 +3880,14 @@ private:
     }
 
     /**
-     * @brief Arrival, Layers (BrainParams::ArriveLayers): a hold Layers shortened for an upper role is kept at least as
-     *        long as the voice's attack -- but never longer than the hold drawn before Layers scaled it.
+     * @brief Arrival (BrainParams::ArriveLayers): a note holds at least its attack and ArriveSustain more -- it blooms
+     *        and stands at its height before it goes (29.11.2026). Until then only a hold Layers had shortened was kept
+     *        up to the attack; at Rich's pace (holds 6 .. 10 s) against Noctuary's attacks (a median 18.5 s) every note
+     *        was let go while it still swelled, and Deep Earth all but vanished.
      *
      * Called where a Free-mode note is placed, once its velocity (and so its attack) is known, right after holdFor().
-     * Draws nothing: with the bit off, or where Layers lengthened or left the hold, it returns the hold unchanged. A hold
-     * it lengthens is labelled "hold" for M_OffWhy (the caller copies m_holdWhy after it).
+     * Draws nothing: with the bit off, or where the hold is long enough, it returns the hold unchanged. A hold it
+     * lengthens is labelled "hold" for M_OffWhy (the caller copies m_holdWhy after it).
      * @param[in] hold  the hold holdFor() returned
      * @param[in] vel   the velocity the note starts with
      * @param[in] p     the knobs: Arrive, Attack, Vel to Attack
@@ -3890,21 +3895,29 @@ private:
      */
     double keepArrival( double hold, float vel, const BrainParams &p )
     {
-        if ( !p.arriving( BrainParams::ArriveLayers ) || hold >= m_holdDrawn ) return hold;
-        const double kept = std::max( hold, std::min( m_holdDrawn, p.attackFor( vel ) ) );
-        if ( kept > hold ) m_holdWhy = "hold";   // for M_OffWhy only: what is left short is the draw's own doing
-        return kept;
+        if ( !p.arriving( BrainParams::ArriveLayers ) ) return hold;
+        const double bloom = static_cast<double>( p.attackFor( vel ) ) + ArriveSustain;
+        if ( hold >= bloom ) return hold;
+        m_holdWhy = "hold";   // for M_OffWhy only
+        return bloom;
     }
+    /// What a note stands at its height after its attack, at least (keepArrival(), arrived(); 29.11.2026), seconds.
+    static constexpr double ArriveSustain = 4.0;
 
     /**
-     * @brief Whether a voice has arrived: it has sounded at least as long as its attack takes (Slot::m_arrival).
+     * @brief Whether a voice has arrived: it has sounded at least as long as its attack takes (Slot::m_arrival) and
+     *        ArriveSustain more (29.11.2026: Chords mode at Rich's pace exchanged voices that had not yet swelled).
      * @param[in] s  the slot, sounding
      * @param[in] p  the knobs: the mode says where the slot keeps its age
-     * @return true once its attack is over, or when its attack is unknown
+     * @return true once its attack is over and it has stood a moment, or when its attack is unknown
      */
     static bool arrived( const Slot &s, const BrainParams &p )
     {
-        return ( p.m_mode == BrainModeE::CHORDS ? s.m_remaining : s.m_age ) >= s.m_arrival;
+        return ( p.m_mode == BrainModeE::CHORDS ? s.m_remaining : s.m_age ) >=
+               s.m_arrival + ( s.m_arrival > 0.0 && ( p.arriving( BrainParams::ArriveChords ) ||
+                                                      p.arriving( BrainParams::ArriveFree ) )
+                                   ? ArriveSustain
+                                   : 0.0 );   // the repairs off (mask 0): as it was
     }
 
     /**
