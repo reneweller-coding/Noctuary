@@ -2,6 +2,9 @@
 
 ## 2.6.0 (16.10.2026, not released)
 
+**Fewer mids** (29.11.2026). After the tonal balance a bell takes 6 dB at 775 Hz -- the version the user chose by ear
+in a listening test. By ear the mids had carried 52 .. 61 % of the loudness against Robert Rich's 44 %; now 47 .. 53 %.
+
 **The conductors at Robert Rich's pace** (29.11.2026). Notes stand 6 .. 10 s (the lowest voice 22 .. 38 s, the second
 conductor 20 .. 40 s) instead of minutes, and a new one comes every 8 / Density seconds -- in Chords mode as well,
 whose exchange had come every two minutes. Rich's arhythmic recordings, measured: a note stands a median 6 .. 7.5 s,

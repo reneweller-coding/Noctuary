@@ -1769,6 +1769,8 @@ void Engine::renderChunk( float *L, float *R, int n )
     // The tonal balance (Balance.h, 21.10.2026), on everything with the Foundation in it: its floor is part of what
     // the bands are measured by.
     m_balance.process( L, R, n );
+    // The mids as the user chose them by ear (29.11.2026, hoerprobe2911 C): -6 dB at 775 Hz.
+    m_midDip.process( m_midDipState, L, R, n );
     // The highs tamed (25.11.2026, Tame.h): what the Balance's four slow decibels leave over Rich's calm presence and air.
     m_tame.process( L, R, n, m_tameAmount );
     // Output DC blocker at 4 Hz, below the lowest sub the Foundation can reach. Several paths

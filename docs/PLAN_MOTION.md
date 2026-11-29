@@ -477,6 +477,14 @@ power, Far Relay 46 -> 43 %, Deep Earth Night 51 -> 50 % -- against Rich's Star 
 Pathways 81 % (the same measure, Scratch dom_ear.py). Before the pace Far Relay stood at 61 %. A safety net for the
 pedal and for presets set back to long holds.
 
+### M24 -- The mids as the user chose them (29.11.2026; hoerprobe2911: "Prinzipiell tendiere ich zu C (oder B)")
+
+C was a bell at 775 Hz, Q 1.1, -6 dB. Letting the tonal balance cut 8 dB instead of 4 moved little (Deep Earth's mids
+61 -> 58 % of the loudness, Far Relay 53 -> 52 %): it weighs power, and by power the mids stood only 1 .. 4 dB over
+its range; by ear they were too loud because the body and the presence were weak. So C itself, after the balance
+(Engine::m_midDip): the mids' share of the loudness (ISO 226 at 55 dB, sones) Deep Earth 61 -> 53 %, Far Relay 53 ->
+47 %, Deep Earth Night 44 -> 37 % (its body 46 -> 49 %); Rich 44 %. The bass band's share 3 -> 4 %.
+
 ### Not today
 
 - A bed of field recordings under the synths (Nacreous' field engine) -- the largest piece, and a matter of taste.

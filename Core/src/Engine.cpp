@@ -204,6 +204,13 @@ void Engine::prepare( double sampleRate, int maxBlockSize )
     static const float BalanceHi[BalanceMatch::Bands] = { -7.6f, -5.4f, -5.6f, -9.3f, -14.9f, -19.5f };
     m_balance.prepare( m_sr );
     m_tame.prepare( m_sr );
+    {   // the mids as the user chose them (29.11.2026): C of hoerprobe2911
+        static const ToneBand Dip[1] = { { ToneBandE::BELL, 775.0f, 1.1f } };
+        static const float    DipDb[1] = { -6.0f };
+        m_midDip.prepare( m_sr, Dip, 1 );
+        m_midDip.setGains( DipDb );
+        m_midDipState.reset();
+    }
     // The floor's aims (21.10.2026, corrected with the table 11.11.2026): the bass band and the sub both at the
     // first quartile of 308 Ultimae and 75 Polymorph masters (-5.2 and -11.2 dB of the whole) -- the quiet edge of
     // what those masters keep. (They were -4.5 and -27.1: the shifted reading's bass quartile and sub median.)

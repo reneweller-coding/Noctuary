@@ -1844,6 +1844,11 @@ private:
     ImageMatch m_image;   ///< the width per band toward Ultimae's and Polymorph's masters (image, Image.h)
     BalanceMatch m_balance;   ///< the tonal balance toward them (balance, Balance.h)
     TameHighs          m_tame;   ///< the highs over Robert Rich's calm recordings taken down (tame, Tame.h, 25.11.2026)
+    /// The mids as the user chose them by ear (29.11.2026, hoerprobe2911 C): a bell at 775 Hz, Q 1.1, -6 dB after the
+    /// tonal balance, which weighs power and by power found them only 1 .. 4 dB too loud -- by ear they carried
+    /// 52 .. 61 % of the loudness against Robert Rich's 44 %.
+    ToneEq             m_midDip;
+    ToneEq::State      m_midDipState;   ///< its filters' memory
     float              m_tameAmount = 1.0f;   ///< tame, read with the rest of the master
     FloorMatch   m_floorMatch;          ///< the Foundation's two voices set by the music (floor, Balance.h)
     float        m_floor = 0.0f;        ///< the Floor knob (0: the Foundation as its knobs set it)

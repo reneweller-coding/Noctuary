@@ -5,29 +5,29 @@
  "quiet": -40.0,
  "cases": {
   "consonant_expanse": {
-   "mix": -27.44,
+   "mix": -29.57,
    "stems": {
     "cosmos": null,
-    "far": -3.99,
-    "near": -5.3,
+    "far": -1.86,
+    "near": -3.17,
     "room": null
    }
   },
   "harmonic_hours": {
-   "mix": -25.32,
+   "mix": -26.01,
    "stems": {
-    "cosmos": -0.78,
-    "far": -10.08,
-    "near": 5.36,
+    "cosmos": -0.09,
+    "far": -9.39,
+    "near": 6.05,
     "room": null
    }
   },
   "somnus_field": {
-   "mix": -28.16,
+   "mix": -29.51,
    "stems": {
-    "cosmos": -19.62,
-    "far": -2.37,
-    "near": 5.42,
+    "cosmos": -18.27,
+    "far": -1.02,
+    "near": 6.77,
     "room": null
    }
   }
