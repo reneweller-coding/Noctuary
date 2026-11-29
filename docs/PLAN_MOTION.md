@@ -514,6 +514,20 @@ and fifth and a low register had run out of notes while its last ones rested (De
 Deep Earth, seven minutes: holds a median 29 s (the attacks'), 7 onsets a minute, 10 notes sounding, -32.8 LUFS (-34.4
 without); Far Relay 9.4 onsets a minute. Rich's 6 .. 10 s need attacks shorter than that -- the user's choice.
 
+### M27 -- A chord that could not move (29.11.2026; the user, on Empyrean: "hart dominierende, kaum bewegliche Mitten")
+
+All of Empyrean's bank plays Chords mode. Under the harmonic frame (Frame 1, the default) an exchange found no note at
+all in 3 of 10 sampled presets and the chord stood for minutes: Crimson Giant's first conductor began 4 notes in three
+minutes (85 with the frame off). Four causes, one after the other (additiv_brain_audit, an instrumented build): the
+Smooth branch returned where it found nothing, so the widening never ran; the rests and the constellation memory barred
+the few chord tones left; only the oldest voice was ever tried; and in a narrow register (Crimson Giant's top G4, both
+conductors on the frame's chord) every pitch the frame allows was taken. Now an exchange (or a fill) that finds nothing
+tries again relaxed (ClusterBrain::m_relax): the rests and the memory waived, then the frame's chord a leaning above
+200 Hz (its other degrees at 0.3 of their weight), then the register open an octave upward -- every voice that may go,
+the chosen one first. The bass under 200 Hz stays the frame's. Empyrean, conductor 1's onsets in three minutes:
+Crimson Giant 4 -> 115, Coiling Fern 4 -> 115, Ghost Lawn 6 -> 118; of 41 sampled presets 2 still barely move (low,
+narrow registers with the second conductor one or two octaves under -- the frame leaves them almost nothing).
+
 ### Not today
 
 - A bed of field recordings under the synths (Nacreous' field engine) -- the largest piece, and a matter of taste.

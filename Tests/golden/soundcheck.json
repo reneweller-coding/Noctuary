@@ -14,10 +14,10 @@
    }
   },
   "harmonic_hours": {
-   "mix": -26.11,
+   "mix": -27.63,
    "stems": {
-    "cosmos": 0.0,
-    "far": -8.92,
+    "cosmos": 0.21,
+    "far": -4.12,
     "near": 6.16,
     "room": null
    }

@@ -2903,7 +2903,13 @@ private:
             if ( m_timer > 0.0 && !asked && sounding > 0 ) return;
             m_stepRequested = false;
             m_timer = tickSeconds( p );
-            const int add = chooseNote( -1, low, high, p, freqOf );
+            int add = chooseNote( -1, low, high, p, freqOf );
+            for ( int relax = 1; add < 0 && relax <= 2; ++relax )
+            {   // nothing to add: relaxed, as an exchange that finds nothing (m_relax, 29.11.2026)
+                m_relax = relax;
+                add = chooseNote( -1, low, high, p, freqOf );
+                m_relax = 0;
+            }
             if ( add >= 0 )
             {
                 kick( p );
@@ -3098,7 +3104,9 @@ private:
                     arriving = cand;
                 }
             }
-            if ( arriving < 0 ) return;
+            // None found: on to the widening and the relaxation below with the oldest voice, as without Smooth
+            // (29.11.2026) -- returning here kept some presets' first chord for minutes.
+            if ( arriving < 0 ) moving = oldest;
         }
         else
         {
@@ -3109,7 +3117,7 @@ private:
             m_extraHeard = -1;
             m_slots[oldest].m_note = was;
         }
-        const int leaving = m_slots[moving].m_note;
+        int leaving = m_slots[moving].m_note;   // (moves with `moving` below, 29.11.2026)
         // No candidate inside the voice-leading allowance -- the rules at full leave few notes a
         // fifth from the one that goes -- used to mean no exchange at all, and another draw of the
         // clock before the next try: fifteen minutes without a decision, measured, then a run of
@@ -3125,6 +3133,31 @@ private:
             m_extraHeard = -1;
             m_slots[moving].m_note = leaving;
         }
+        // And when the whole range found nothing (29.11.2026): the rests and the constellation memory waived, then the
+        // frame's chord a leaning above 200 Hz -- the chord had stood for minutes under the frame (see m_relax).
+        // Every voice that may go is tried, the chosen one first: the top voice of a narrow register can have no
+        // successor where another has (Crimson Giant's G4, 73 times in two minutes).
+        // At the last step the register opens an octave upward: a chord full in a narrow register (Crimson Giant:
+        // brain_high G4, both conductors and the frame) had nothing left to move to (29.11.2026).
+        for ( int relax = 1; arriving < 0 && relax <= 3; ++relax )
+            for ( int k = -1; arriving < 0 && k < Slots; ++k )
+            {
+                const int i = k < 0 ? moving : k;
+                if ( ( k >= 0 && i == moving ) || m_slots[i].m_note < 0 || ( onlyArrived && !arrived( m_slots[i], p ) ) )
+                    continue;
+                const int   was = m_slots[i].m_note;
+                BrainParams wider = p;
+                wider.m_voiceLead = 128.0f;
+                m_relax = std::min( relax, 2 );
+                m_slots[i].m_note = -1;
+                m_extraHeard = was;
+                arriving = chooseNote( was, low, relax >= 3 ? std::min( high + 12, 108 ) : high, wider, freqOf );
+                m_extraHeard = -1;
+                m_slots[i].m_note = was;
+                m_relax = 0;
+                if ( arriving >= 0 ) moving = i;
+            }
+        leaving = m_slots[moving].m_note;
         arriving = viaDejaVu( arriving, p, leaving, low, high, freqOf );
         const int oldestKeep = oldest;
         (void)oldestKeep;
@@ -3506,7 +3539,8 @@ private:
             const float  k = clampv( p.m_frame, 0.0f, 1.0f );
             const int    rel = framePc( c, freqOf );
             const double hz = freqOf( c );
-            if ( !frameAllows( rel, hz ) && ( hz < FrameBassHz || !pivotal ) ) w *= 1.0f - k;
+            if ( !frameAllows( rel, hz ) && ( hz < FrameBassHz || !pivotal ) )
+                w *= 1.0f - ( m_relax >= 2 && hz >= FrameBassHz ? 0.7f * k : k );   // relaxed: a leaning above the bass
             // Under 100 Hz one voice, from 100 to 200 Hz two (Rene's rule of thumb), both conductors counted; the rest
             // goes up to where the chord's colours may sound. With the register's middle in the bass (Obelisk Descent,
             // 24 .. 70) the cluster had been all roots and fifths.
@@ -4194,8 +4228,8 @@ private:
             // What Free mode asks of every candidate, asked here too: a pitch is resting after its
             // release (R7.4), a constellation was heard lately (R6.6), and the register and interval
             // rules as one weight -- a veto ends the candidate.
-            if ( resting( c, p, freqOf ) ) continue;
-            if ( constellationHeard( c, p, freqOf ) ) continue;
+            if ( m_relax < 1 && resting( c, p, freqOf ) ) continue;              // (m_relax: an exchange that
+            if ( m_relax < 1 && constellationHeard( c, p, freqOf ) ) continue;   //  found nothing, 29.11.2026)
             const float rule = ruleWeight( c, low, high, rootSounding, p, freqOf );
             if ( rule <= 0.0f ) continue;
             const double fc = freqOf( c );
@@ -6010,6 +6044,10 @@ private:
     double               m_timer = 1.0;           ///< seconds until the next decision, run down by advanceTimer()
     double               m_timerMean = 0.0;   ///< the rate the standing wait was drawn against, so it can be rescaled
     bool                 m_filling = false;   ///< fill the cluster at speed, then go back to the event rate
+    /// A Chords exchange that found nothing tries again relaxed (29.11.2026): 1 waives the rests and the constellation
+    /// memory, 2 also makes the frame's chord a leaning above 200 Hz (and its last step opens the register an octave
+    /// upward). 0 everywhere else.
+    int                  m_relax = 0;
     bool                 m_topUp = false;     ///< the fill is a top-up (topUp): at TopUpSeconds a note, not 0.35
     static constexpr int    MinVoices = 4;        ///< the conductor tops up to min(Density, this) (28.11.2026)
     static constexpr double TopUpSeconds = 4.0;   ///< a top-up's note to note
