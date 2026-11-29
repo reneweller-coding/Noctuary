@@ -760,7 +760,8 @@ void Voice::control( int blockLen, const VoiceParams &p )
         }
         base[h] = a;
     }
-    const float B = p.m_inharmonic * p.m_inharmonic * 0.02f;
+    // Inharmonic follows the register (29.11.2026, inharmonicAt): nearly harmonic in the bass
+    const float B = p.m_inharmonic * p.m_inharmonic * 0.02f * static_cast<float>( inharmonicAt( m_freq ) );
     if ( B != m_cachedB )
     {
         for ( int h = 1; h <= MaxPartials; ++h )

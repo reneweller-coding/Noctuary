@@ -209,6 +209,7 @@ void Engine::prepare( double sampleRate, int maxBlockSize )
         static const float    DipDb[1] = { -6.0f };
         m_midDip.prepare( m_sr, Dip, 1 );
         m_midDip.setGains( DipDb );
+        m_midDipDb = DipDb[0];   // what readParams compares Balance's dip with
         m_midDipState.reset();
     }
     // The floor's aims (21.10.2026, corrected with the table 11.11.2026): the bass band and the sub both at the

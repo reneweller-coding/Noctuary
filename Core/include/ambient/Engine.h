@@ -580,7 +580,7 @@ public:
      * @param[in] seamless    whether the clip loops without a seam
      * @pre called on the message thread
      */
-    void setTexture( int slot, const float *mono, int n, double sampleRate, double baseHz = 261.6256,
+    void setTexture( int slot, const float *mono, int n, double sampleRate, double baseHz = 0.0,
                      bool seamless = false );
     /**
      * @brief The same mono clip into every slot (see the slot form).
@@ -590,7 +590,7 @@ public:
      * @param[in] baseHz      the pitch the clip is heard as unshifted, Hz
      * @param[in] seamless    whether the clip loops without a seam
      */
-    void setTexture( const float *mono, int n, double sampleRate, double baseHz = 261.6256, bool seamless = false )
+    void setTexture( const float *mono, int n, double sampleRate, double baseHz = 0.0, bool seamless = false )
     {
         for ( int k = 0; k < Slots; ++k ) setTexture( k, mono, n, sampleRate, baseHz, seamless );
     }
@@ -609,7 +609,7 @@ public:
      * @param[in] baseHz      the pitch the clip is heard as unshifted, Hz
      * @param[in] seamless    whether the clip loops without a seam
      */
-    void setTexture( int slot, const float *L, const float *R, int n, double sampleRate, double baseHz = 261.6256,
+    void setTexture( int slot, const float *L, const float *R, int n, double sampleRate, double baseHz = 0.0,
                      bool seamless = false );
     /**
      * @brief The same stereo clip into every slot (see the slot form).
@@ -620,7 +620,7 @@ public:
      * @param[in] baseHz      the pitch the clip is heard as unshifted, Hz
      * @param[in] seamless    whether the clip loops without a seam
      */
-    void setTexture( const float *L, const float *R, int n, double sampleRate, double baseHz = 261.6256,
+    void setTexture( const float *L, const float *R, int n, double sampleRate, double baseHz = 0.0,
                      bool seamless = false )
     {
         for ( int k = 0; k < Slots; ++k ) setTexture( k, L, R, n, sampleRate, baseHz, seamless );
@@ -665,7 +665,7 @@ public:
      * @param[in] maxSeconds  the most that is kept, from the start (at least one second)
      * @return the clip; empty for a null pointer or n <= 0
      */
-    static Texture makeTexture( const float *L, const float *R, int n, double sampleRate, double baseHz = 261.6256,
+    static Texture makeTexture( const float *L, const float *R, int n, double sampleRate, double baseHz = 0.0,
                                 bool seamless = false, double maxSeconds = 120.0 );
     /**
      * @brief One recording as the whole pool: at most two minutes of it (a rover driving for sixteen
@@ -677,7 +677,7 @@ public:
      * @param[in] baseHz      the pitch the clip is heard as unshifted, Hz
      * @param[in] seamless    whether the clip loops without a seam
      */
-    void setNearTexture( const float *L, const float *R, int n, double sampleRate, double baseHz = 261.6256,
+    void setNearTexture( const float *L, const float *R, int n, double sampleRate, double baseHz = 0.0,
                          bool seamless = false );
     /**
      * @brief One already-measured clip as the whole pool (a hand-over from another engine).
@@ -1849,6 +1849,7 @@ private:
     /// 52 .. 61 % of the loudness against Robert Rich's 44 %.
     ToneEq             m_midDip;
     ToneEq::State      m_midDipState;   ///< its filters' memory
+    float              m_midDipDb = -6.0f;   ///< its gain now: -6 dB times Balance (readParams)
     float              m_tameAmount = 1.0f;   ///< tame, read with the rest of the master
     FloorMatch   m_floorMatch;          ///< the Foundation's two voices set by the music (floor, Balance.h)
     float        m_floor = 0.0f;        ///< the Floor knob (0: the Foundation as its knobs set it)

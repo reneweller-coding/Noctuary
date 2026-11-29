@@ -485,6 +485,23 @@ its range; by ear they were too loud because the body and the presence were weak
 (Engine::m_midDip): the mids' share of the loudness (ISO 226 at 55 dB, sones) Deep Earth 61 -> 53 %, Far Relay 53 ->
 47 %, Deep Earth Night 44 -> 37 % (its body 46 -> 49 %); Rich 44 %. The bass band's share 3 -> 4 %.
 
+### M25 -- Night against Journey, and inharmonicity in the bass (29.11.2026; the user: "Was ist bei Night anders als bei
+Journey?", "Verwendet Night etwa nicht die Dirigenten?", "Deep Earth Night bitte auch anpassen")
+
+A pack's Journey takes its twelve most different presets (farthest-point sampling on the descriptors), a Night its
+twelve stillest (least flux and evolution, the darkest centroid, Tools/make_journeys.py), dwelling 3 .. 15 minutes. Both
+play only through the conductors: Nadir Pressure with both off renders -70 LUFS against -38. A and B found more to do in
+Deep Earth's Night (10 rubbing ratios, 4 pitched clips) than in its Journey (6, 4); its roughness lay inside the voices:
+low notes whose partials stand dense in 200 .. 1000 Hz, stretched by Inharmonic (a median 0.30 against the Journey's
+0.21) and let through by a brighter filter (854 Hz against 538). Nadir Pressure with harmonic partials: the rough
+quarter 0.368 -> 0.259; switching any single source off smoothed nothing.
+
+Inharmonic now follows the register (inharmonicAt, Dsp.h; the voice's bank and the Additive slot): all of it from C4
+up, half at C3, a tenth from C2 down, as a piano's wound bass strings. Deep Earth Night, seven minutes: roughness median
+0.276 -> 0.238, upper quartile 0.431 -> 0.340; the Journey unchanged. The mid dip (M24) goes with Balance (at 0 the master
+is a true bypass again), an unnamed clip counts as unpitched (setTexture's default pitch is 0), and without a conductor a
+free clip goes to the preset's root.
+
 ### Not today
 
 - A bed of field recordings under the synths (Nacreous' field engine) -- the largest piece, and a matter of taste.

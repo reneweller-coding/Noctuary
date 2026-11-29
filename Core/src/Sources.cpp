@@ -955,7 +955,7 @@ void SourceSlot::renderAdditive( float *out, int n, double hz, const SlotParams 
         m_cPartials = partials;
     }
     const float  hc = 1.0f + p.m_bright * p.m_bright * 31.0f;
-    const float  B = p.m_inharm * p.m_inharm * 0.02f;
+    const float  B = p.m_inharm * p.m_inharm * 0.02f * static_cast<float>( inharmonicAt( hz ) );   // (29.11.2026)
     const double nyq = 0.45 * m_sr;
     float        spec[TablePartials];
     int          H = 0;

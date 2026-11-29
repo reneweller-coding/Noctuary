@@ -1406,6 +1406,14 @@ void Engine::readParams()
     m_midSide.setMonoGuard( g( ParamIdE::MONO_GUARD ) >= 0.5f );
     m_image.set( g( ParamIdE::BINAURAL ) >= 0.5f ? 0.0f : g( ParamIdE::IMAGE ) );   // the head's cues left alone
     m_balance.set( g( ParamIdE::BALANCE ) );   // the same on both ears: binaural too
+    {   // the mids as the user chose them (hoerprobe2911 C) go with Balance: -6 dB at 1, none at 0 (29.11.2026)
+        const float dip = -6.0f * clampv( g( ParamIdE::BALANCE ), 0.0f, 1.0f );
+        if ( dip != m_midDipDb )
+        {
+            m_midDipDb = dip;
+            m_midDip.setGains( &m_midDipDb );
+        }
+    }
     m_tameAmount = g( ParamIdE::TAME );        // the highs tamed after it (25.11.2026)
     m_midSide.setTilt( g( ParamIdE::TILT2 ), g( ParamIdE::TILT_PIVOT ) );
     m_diffuser.set( g( ParamIdE::FAR_DIFFUSE ) );
@@ -2168,7 +2176,10 @@ namespace ambient
 
 void Engine::keyFreeClips( VoiceParams &vp ) const
 {
-    const int root = m_brain.root();
+    // the conductor's root; without a conductor the preset's own (29.11.2026)
+    const int root = getParam( ParamIdE::BRAIN_ON ) >= 0.5f
+                         ? m_brain.root()
+                         : 60 + clampv( static_cast<int>( std::lround( getParam( ParamIdE::ROOT_NOTE ) ) ), 0, 11 );
     for ( int k = 0; k < Slots; ++k )
     {
         SlotParams &s = vp.m_slot[k];

@@ -42,6 +42,20 @@ inline T clampv( T v, T lo, T hi )
  * @param[in] db  the level in dB (0 is unity, -6 about a half)
  * @return 10^(db / 20)
  */
+/**
+ * @brief How much of Inharmonic a note gets at its pitch (29.11.2026): all of it from C4 (262 Hz) up, half at C3, a
+ *        tenth from C2 (65 Hz) down -- as a piano's wound bass strings, whose partials stay nearly harmonic. Low notes'
+ *        partials stand dense in 200 .. 1000 Hz, and stretched they met each other a second apart (Deep Earth Night).
+ * @param[in] hz  the note's fundamental, Hz
+ * @return the factor on B, 0.1 .. 1
+ */
+inline double inharmonicAt( double hz )
+{
+    const double f = hz > 1.0 ? hz : 1.0;
+    const double x = std::log2( f / 65.4064 ) * 0.5;   // 0 at C2, 1 at C4
+    return x <= 0.1 ? 0.1 : ( x >= 1.0 ? 1.0 : x );
+}
+
 inline float dbToGain( float db )
 {
     return std::pow( 10.0f, db * 0.05f );
