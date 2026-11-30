@@ -5,20 +5,20 @@
  "quiet": -40.0,
  "cases": {
   "consonant_expanse": {
-   "mix": -25.75,
+   "mix": -26.09,
    "stems": {
     "cosmos": null,
-    "far": -3.21,
-    "near": -3.68,
+    "far": -3.66,
+    "near": -3.46,
     "room": null
    }
   },
   "harmonic_hours": {
-   "mix": -29.88,
+   "mix": -28.07,
    "stems": {
-    "cosmos": 1.14,
-    "far": -0.21,
-    "near": 6.17,
+    "cosmos": 0.7,
+    "far": 0.62,
+    "near": 6.79,
     "room": null
    }
   },

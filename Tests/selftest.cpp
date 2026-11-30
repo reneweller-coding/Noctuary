@@ -13835,7 +13835,10 @@ void testChangeoverByPitch()
         else
             CHECK( onOld > 5 && stayed <= windows && stayed * 4 < onOld,
                    "changeover, repairs on: of the old root's voices only the pivot tone stays, at most one a window" );
-        CHECK( wrong <= windows / 10, "changeover: voices on other pitches are not asked to go" );
+        // A tenth of the windows until M32 (30.11.2026): the frame now leaves out a degree more than 40 cents off its
+        // semitone over the centre, and in Bohlen-Pierce a voice on such a degree of the new centre goes with the
+        // changeover (4 -> 8 of 71 windows at mask 0, 6 of 70 with the repairs) -- an eighth.
+        CHECK( wrong * 8 <= windows, "changeover: voices on other pitches are not asked to go" );
     }
 }
 
@@ -14047,8 +14050,8 @@ void testConductorArrives()
     // The golden run moved with the conductor on purpose: the body pull into 100 .. 400 Hz (27.11.2026) and the top-up
     // to four voices (28.11.2026); the sources' pitches (29.11.2026) change nothing here, the test sets none; the
     // onset guard moving in with the pace (29.11.2026, Rich's pace) does, and so do the notes under 200 Hz holding as
-    // the bass (29.11.2026).
-    CHECK( hash == 0x3c380d0ca9e1b79aull, "arrival: with the mask at 0 the conductor plays exactly as before the repairs" );
+    // the bass (29.11.2026), and M32 (30.11.2026: the frame a veto at every step, no interval more than 40 cents off).
+    CHECK( hash == 0x6bc1bdb4cb7d22cdull, "arrival: with the mask at 0 the conductor plays exactly as before the repairs" );
 }
 
 /**

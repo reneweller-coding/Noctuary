@@ -1,7 +1,7 @@
 {
  "_about": [
   "Golden totals of Tools/library/music_audit.py, checked by the ctest music_audit.",
-  "Written by: python Tools/library/music_audit.py --update (2026-11-29). The sample is 200 presets with a conductor drawn with random.Random(2011) from the sorted library; their names are stored, so the check runs the same presets until this file is written again.",
+  "Written by: python Tools/library/music_audit.py --update (2026-11-30). The sample is 200 presets with a conductor drawn with random.Random(2011) from the sorted library; their names are stored, so the check runs the same presets until this file is written again.",
   "Bands: the conductors are deterministic per preset, so the totals come back exactly on the same code. Activity (ons, notes, changes_per_hour) may move 15 % either way: a change to the conductor's pace is not a fault. Faults have no lower bound (fewer is better: write the file again to tighten) and an upper one at twice the count or share plus a small floor (restrike and doubling +15, short x1.3 or +40, self_unison x1.3 or +50, own_rub +0.3 points, cross_rub x1.5 or +1 point, silence x1.5 or +30 min, one_note +2, mute +1). A rule switched off moves its measure far beyond that: againstOther switched off (20.11.2026) took doubling from 7 to 501 and cross_rub from 1.05 % to 8.97 % of the time."
  ],
  "hours": 1.0,
@@ -210,35 +210,35 @@
  ],
  "totals": {
   "presets": 200,
-  "ons": 141345,
-  "notes": 140483,
-  "restrike": 468,
+  "ons": 138329,
+  "notes": 137463,
+  "restrike": 495,
   "doubling": 0,
-  "short": 215,
+  "short": 241,
   "self_unison": 0,
-  "own_rub": 0.014765614988117987,
-  "cross_rub": 0.01365967721352446,
-  "changes_per_hour": 706.725,
+  "own_rub": 0.01039202928404265,
+  "cross_rub": 0.010395854437777595,
+  "changes_per_hour": 691.645,
   "silence_s": 0.0,
-  "one_note": 1,
+  "one_note": 0,
   "mute": 0
  },
  "bands": {
   "ons": [
-   120143.25,
-   162546.75
+   117579.65,
+   159078.35
   ],
   "notes": [
-   119410.55,
-   161555.45
+   116843.55,
+   158082.45
   ],
   "changes_per_hour": [
-   600.7163,
-   812.7337
+   587.8982,
+   795.3917
   ],
   "restrike": [
    0,
-   936.0
+   990.0
   ],
   "doubling": [
    0,
@@ -246,7 +246,7 @@
   ],
   "short": [
    0,
-   279.5
+   313.3
   ],
   "self_unison": [
    0,
@@ -254,11 +254,11 @@
   ],
   "own_rub": [
    0,
-   0.0295
+   0.0208
   ],
   "cross_rub": [
    0,
-   0.0237
+   0.0204
   ],
   "silence_s": [
    0,
@@ -266,7 +266,7 @@
   ],
   "one_note": [
    0,
-   3
+   2
   ],
   "mute": [
    0,

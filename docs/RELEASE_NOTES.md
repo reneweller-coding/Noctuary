@@ -2,6 +2,10 @@
 
 ## 2.6.0 (16.10.2026, not released)
 
+**In tune, and harmonic, in every preset** (30.11.2026, night). The conductors keep to the piece's mode at every step,
+sound no interval more than 40 cents off an equal-tempered one (a just scale's wolf fifth, its eleventh harmonic), and a
+chord that cannot be filled still moves; presets that had hardly played (under two notes a minute) play.
+
 **More notes, and they move** (29.11.2026, night). Over 200 Hz the conductors may sound the mode's tones beside the
 chord in force -- the chord's own still first, the bass rule and no close second under C6 as before -- and a
 conductor's note swells for twelve seconds at the most (a note you play keeps the preset's Attack): presets of 40 .. 60 s

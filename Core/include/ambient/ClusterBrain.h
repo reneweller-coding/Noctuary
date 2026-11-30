@@ -2909,6 +2909,12 @@ private:
                 add = chooseNote( -1, low, high, p, freqOf );
                 m_relax = 0;
             }
+            // Nothing to add, even relaxed (30.11.2026): the chord moves as a full one does, an exchange now. Kept
+            // filling, a conductor whose Density the frame cannot hold tried for a note at every tick and never
+            // exchanged one: with the frame a veto at every step, 49 of 497 presets of Empyrean's bank stood on their
+            // first four notes for five minutes (Apsidal Chancel: 44 onsets a minute, then none). Not inside a
+            // changeover: there the pivot decides which voices go, and an exchange would take one more with them.
+            const bool stuck = add < 0 && sounding > 0 && !( m_pivotLeft > 0.0 );
             if ( add >= 0 )
             {
                 kick( p );
@@ -2950,7 +2956,8 @@ private:
                     if ( !placed ) break;
                 }
             }
-            return;
+            if ( !stuck ) return;
+            m_timer = 0.0;
         }
         if ( m_timer > 0.0 && !asked ) return;
         m_stepRequested = false;
@@ -3132,8 +3139,8 @@ private:
             m_extraHeard = -1;
             m_slots[moving].m_note = leaving;
         }
-        // And when the whole range found nothing (29.11.2026): the constellation memory waived (never the rests), then
-        // the frame's chord a leaning above 200 Hz -- the chord had stood for minutes under the frame (see m_relax).
+        // And when the whole range found nothing (29.11.2026): the constellation memory waived (never the rests, never
+        // the frame: see m_relax).
         // Every voice that may go is tried, the chosen one first: the top voice of a narrow register can have no
         // successor where another has (Crimson Giant's G4, 73 times in two minutes).
         // At the last step the register opens an octave upward: a chord full in a narrow register (Crimson Giant:
@@ -3376,6 +3383,20 @@ private:
             if ( l.m_note >= 0 ) heard[n++] = l.m_note;
         if ( m_extraHeard >= 0 )
             heard[n++] = m_extraHeard;   // Chords: the voice being exchanged, out of its slot but still sounding
+        // In tune (30.11.2026): no interval more than DetunedCents off an equal-tempered one between the candidate and
+        // the voices that stay -- its own and the other conductor's. The rules below read where a note stands in
+        // semitones and never saw a just scale's wolf: in Empyrean's 7-limit on A a C chord's G is 7/4 over A and
+        // stands 653 cents over the C, 47 flat of its fifth; over its bank 13 % of the time two notes sounded such an
+        // interval in the harmonic and otonal scales (11/8, 13/8 over each other), 1 % in the 7-limit ("verstimmt").
+        // Not against the voice leaving nor those sounding out their release: a voice out of tune with every
+        // candidate could then never be replaced, and the chord stood (eight of 497 presets for five minutes).
+        {
+            const double fc = freqOf( c );
+            for ( const auto &s : m_slots )
+                if ( s.m_note >= 0 && detuned( fc, freqOf( s.m_note ) ) ) return 0.0f;
+            for ( int k = 0; k < m_otherCount; ++k )
+                if ( detuned( fc, m_otherHz[k] ) ) return 0.0f;
+        }
         // Where each note stands, in semitones on the MIDI scale: the note itself when the keys snap
         // to the scale, its frequency's place when they walk it degree by degree (F6).
         const double pc = posOf( c, p, freqOf );
@@ -3539,7 +3560,7 @@ private:
             const int    rel = framePc( c, freqOf );
             const double hz = freqOf( c );
             if ( !frameAllows( rel, hz ) && ( hz < FrameBassHz || !pivotal ) )
-                w *= 1.0f - ( m_relax >= 2 && hz >= FrameBassHz ? 0.7f * k : k );   // relaxed: a leaning above the bass
+                w *= 1.0f - k;   // relaxed or not (30.11.2026, see m_relax)
             // Under 100 Hz one voice, from 100 to 200 Hz two (Rene's rule of thumb), both conductors counted; the rest
             // goes up to where the chord's colours may sound. With the register's middle in the bass (Obelisk Descent,
             // 24 .. 70) the cluster had been all roots and fifths.
@@ -5264,6 +5285,21 @@ private:
     };
     static constexpr int    FrameKinds = 19;       ///< the kinds frameKind() knows
     static constexpr double FrameSubHz = 100.0;    ///< under it the frame lets the centre alone sound, one voice
+    /// How far an interval may stand from an equal-tempered one (30.11.2026): a harmonic seventh (31 cents flat) and a
+    /// septimal minor third (33) stay, a wolf fifth (47), the eleventh harmonic (49) and the thirteenth (41) do not.
+    static constexpr double DetunedCents = 40.0;
+    /**
+     * @brief Whether two pitches sound an interval more than DetunedCents off an equal-tempered one (30.11.2026).
+     * @param[in] a  Hz
+     * @param[in] b  Hz
+     * @return true when they are out of tune with each other
+     */
+    static bool detuned( double a, double b )
+    {
+        if ( !( a > 0.0 ) || !( b > 0.0 ) ) return false;
+        const double d = std::fabs( 1200.0 * std::log2( a / b ) );
+        return std::fabs( d - 100.0 * std::round( d / 100.0 ) ) > DetunedCents;
+    }
     static constexpr double FrameBassHz = 200.0;   ///< under it the centre and its fifth or octave, two voices at most
     static constexpr double FrameTenorHz = 400.0;  ///< 200 .. 400 Hz: the tenor, one voice wanted there (27.11.2026)
     static constexpr double FrameSecondHz = 1046.5;   ///< C6: under it no second stands close (27.11.2026)
@@ -5451,7 +5487,8 @@ private:
      */
     template <class FreqFnT>
     static uint16_t frameScaleOf( int centre, FreqFnT &&freqOf, float *dev )
-    {
+    {   // (a degree more than DetunedCents off its semitone over the centre is left out, 30.11.2026: a wolf, not a tone
+        // of the scale over this centre)
         const int    base = centre + 11 > 127 ? centre - 12 : centre;
         const double f0 = freqOf( base );
         uint32_t     s = 0;
@@ -5463,9 +5500,11 @@ private:
             if ( !( f > 0.0 ) ) continue;
             double cents = 1200.0 * std::log2( f / f0 );
             cents -= 1200.0 * std::floor( cents / 1200.0 );
-            const int step = static_cast<int>( std::lround( cents / 100.0 ) ) % 12;
+            const int    step = static_cast<int>( std::lround( cents / 100.0 ) ) % 12;
+            const double off = cents - 100.0 * std::lround( cents / 100.0 );
+            if ( k != 0 && std::fabs( off ) > DetunedCents ) continue;
             s |= 1u << step;
-            dev[step] = static_cast<float>( cents - 100.0 * std::lround( cents / 100.0 ) );
+            dev[step] = static_cast<float>( off );
         }
         return static_cast<uint16_t>( s );
     }
@@ -6057,8 +6096,11 @@ private:
     double               m_timerMean = 0.0;   ///< the rate the standing wait was drawn against, so it can be rescaled
     bool                 m_filling = false;   ///< fill the cluster at speed, then go back to the event rate
     /// A Chords exchange that found nothing tries again relaxed (29.11.2026): 1 waives the constellation memory (the
-    /// rests stay), 2 also makes the frame's chord a leaning above 200 Hz (and its last step opens the register an
-    /// octave upward). 0 everywhere else.
+    /// rests stay), 2 tries every voice (and its last step opens the register an octave upward). 0 everywhere else.
+    /// The frame stays a veto at every step (30.11.2026): 2 had made it a leaning above 200 Hz, and with the rest of
+    /// thirty seconds again (M31) a quick conductor that had let the mode's tones go found nothing in the frame and
+    /// took what was left -- 211 of 387 presets of Empyrean's bank struck nine to eleven pitch classes in a minute
+    /// (Labyrinths: "klingt nicht harmonisch"), none with the veto, the onsets a minute 22.6 -> 22.0 (median).
     int                  m_relax = 0;
     bool                 m_topUp = false;     ///< the fill is a top-up (topUp): at TopUpSeconds a note, not 0.35
     static constexpr int    MinVoices = 4;        ///< the conductor tops up to min(Density, this) (28.11.2026)

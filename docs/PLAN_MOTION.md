@@ -614,6 +614,71 @@ Far Relay sounds eleven pitch classes in every half minute -- its Corona Thresho
 minute's notes stand on each other: a release of 12 s took it from 0 to 1.8 moves a minute, 6 s to 2.9 (not built; the
 user's word). Music audit, Noctuary: onsets +24 %, notes ending before their attack 4766 -> 215, own rubs 1.2 -> 1.5 %.
 
+### M32 -- Harmonic and in tune in every preset, checked over the banks (30.11.2026, night)
+
+The user, on a journey he picked at random in Empyrean (Labyrinths; then Microtonal - Night's Tilted Mode): "praktisch
+keinen Bass und kaum Praesenz und klingt auch nicht harmonisch", and "direkt die erste, zufaellig ausgewaehlte Journey
+verstoesst gegen alle Regeln, die du eigentlich eben reparieren wolltest" -- M31 had been checked on six chosen presets.
+Checked now over 512 presets of each bank (the conductors' audits) and eight random journeys of each synth (rendered,
+measured as heard -- and as the tones really sound, the user: "nicht nur die reinen generierten Noten testen, sondern
+auch die wirklich generierten Toene"): Family/tools/family_check.py, kept for every change from now on.
+
+Found and fixed (the family conductor, all three):
+1. The frame stays a veto at every step of an exchange's relaxation (m_relax). With the rest of 30 s again (M31) a
+   quick conductor had let the mode's tones go, found nothing in the frame and took what was left as a leaning:
+   Empyrean's audit struck nine to eleven pitch classes a minute in 234 of 497 presets (Labyrinths, Coiled Maze:
+   eleven every minute); none now.
+2. No interval more than 40 cents off an equal-tempered one between a candidate and the voices that stay
+   (ClusterBrain::detuned, DetunedCents), and the frame's scale leaves out a degree that far off its semitone over
+   the centre: the rules counted semitones and never saw a just scale's wolf (the 7-limit on A: a C chord's G is 7/4
+   over A, 47 cents flat of its fifth over C; the harmonic and otonal scales' 11/8 and 13/8). Empyrean's presets with
+   such pairs more than 5 % of the time: 22 -> 1. Not against the voice leaving nor those sounding out their
+   release: a voice out of tune with every candidate could then never be replaced.
+3. A chord the frame cannot fill to Density still moves: when nothing can be added, even relaxed, the decision is an
+   exchange. Kept filling, 49 presets of Empyrean's sample stood on their first four notes for five minutes once the
+   frame was a veto (Apsidal Chancel: 44 onsets a minute, then none); conductors under two onsets a minute: Empyrean
+   24 -> 0, Noctuary 15 -> 5. Not inside a changeover: there the pivot decides which voices go. (Noctuary's
+   changeover selftest runs in Bohlen-Pierce, where a voice on a degree left out of the new centre's frame goes with
+   the changeover: its tolerance an eighth of the windows, was a tenth.)
+
+Empyrean alone:
+4. Nothing under 32 Hz (Engine::FoundationMinHz): the foundation a period of the scale up while lower (keys that walk
+   Bohlen-Pierce degree by degree had put it at 20 .. 22 Hz: Tilted Mode's and Tangled Corridors' "no bass"), the
+   floor's sub only where it can be heard, and neither conductor's register under it (a second conductor two octaves
+   down had played at 18 Hz): presets with their lowest note under 30 Hz a fifth of the time, 70 -> 0.
+5. Bohlen-Pierce (no octave, no fifth) only in the Microtonal group's journeys: thirteen steps of twelve other
+   journeys took the nearest preset of their group in another tuning (Tools/presets/make_journeys.py says so for
+   the next run; it ran again once the figures' parameter it still read was gone).
+
+The sounding tones of eight Empyrean journeys before -> after (pitch classes over 200 Hz a minute, the references' 90th
+percentile 7): Cathedral Depths 9 -> 5, Overblown Flutes 9 -> 7, Labyrinths 8 -> 5, Swarm Rings 8 -> 5, Islands 8 -> 7;
+pairs more than 40 cents off: Labyrinths 0.14 -> 0.04, Microtonal - Night 0.16 -> 0.09 (references' 90th percentile
+0.20). The four presets the user heard: Tilted Mode, Tangled Corridors, Meandering Maze (10 classes a minute -> 6.5,
+off-tune pairs 0.23 -> 0.07), Coiled Maze (8 -> 4) keep every rule now. Bass and presence of the journeys were within
+the references before and stay so (bass 3 .. 7 %, presence 16 .. 23 % of what is heard; Rich 4.4 and 19.4).
+
+Open: Noctuary's Forest Rite journey is dark (presence 7.8 %, bass 11.5 % -- its pack is made so: filters at 205 ..
+440 Hz); six of Zodiacal's 512 presets in Free mode strike nine pitch classes a minute (seven of the mode, two beside
+it; its sounding tones stay at 4 .. 6); two of Zodiacal's eight journey presets rub a little over the references (0.11
+and 0.12 of the tone pairs, the 90th percentile 0.10) -- from the grains, not the notes.
+
+### M33 -- The sound over minutes: tried, measured, taken out (30.11.2026, night)
+
+The user's question: "sind sie zu starr oder wirken auch lange Sounds durch Modulation abwechslungsreich?" Measured
+(motion.py, eight journeys of ten minutes per synth): within ten and thirty seconds the timbre moves as Eno's, Roach's,
+Rich's and Stars of the Lid's does; over two and five minutes Empyrean's stayed under the references' first quartile in
+seven of eight journeys (four without a single change point), Noctuary's in three of eight, Zodiacal's in none. What
+moves is LFOs of twenty to a hundred seconds, which come back where they were.
+
+Tried: a slow random walk (Ornstein-Uhlenbeck, 150 s) under Form -- first on each new note's brightness, width and
+place, then on the whole sound as Night Arc pushes it (brightness and tilt together, the cloud's width, the far level,
+and the conductors' register by up to four semitones). Neither moved the five-minute drift measurably in Empyrean
+(Labyrinths 4.15 -> 4.27, then 4.00; noise of the run), in Noctuary a little (Far Relay 3.77 -> 4.08, River Loops
+3.78 -> 4.11) at a cost to the sounding harmony (off-tune pairs up in four of eight journeys: the detune walk).
+Taken out. The references change over minutes by form -- sections, who plays, how dense -- not by a knob drifting;
+that is a design for the user to choose (a piece's cast changing within it, sections of different register and
+density), not a fix for a night.
+
 ### Not today
 
 - A bed of field recordings under the synths (Nacreous' field engine) -- the largest piece, and a matter of taste.
