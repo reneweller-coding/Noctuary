@@ -51,6 +51,9 @@ jobs:
       - name: Test (the quick ones, in a virtual X server)
         env:
           AMBIENT_MUTE: "1"
+          # the checkout's own library (30.11.2026): the render app's journey test opens with a library preset, and a
+          # runner has no packs installed
+          AMBIENT_PACKS: ${{ github.workspace }}/Library/Packs
         run: xvfb-run -a ctest --test-dir build -LE "slow|docs|sound" --output-on-failure
 
       - name: Check the LV2 bundle (lilv reads its description)
