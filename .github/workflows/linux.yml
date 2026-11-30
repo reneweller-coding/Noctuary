@@ -51,10 +51,12 @@ jobs:
       - name: Test (the quick ones, in a virtual X server)
         env:
           AMBIENT_MUTE: "1"
-          # the checkout's own library (30.11.2026): the render app's journey test opens with a library preset, and a
-          # runner has no packs installed
-          AMBIENT_PACKS: ${{ github.workspace }}/Library/Packs
-        run: xvfb-run -a ctest --test-dir build -LE "slow|docs|sound" --output-on-failure
+        # the render app's journey test opens with a library preset (Arctic Loop: Fjord Signal), and a runner has no
+        # packs installed: it reads the checkout's own (30.11.2026); the others go without, as before -- with the packs
+        # the host test's program change asks for a clip of the separate sample download
+        run: |
+          xvfb-run -a ctest --test-dir build -LE "slow|docs|sound" -E "^renderapp$" --output-on-failure
+          AMBIENT_PACKS="$GITHUB_WORKSPACE/Library/Packs" xvfb-run -a ctest --test-dir build -R "^renderapp$" --output-on-failure
 
       - name: Check the LV2 bundle (lilv reads its description)
         run: |

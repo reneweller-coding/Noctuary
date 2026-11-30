@@ -45,10 +45,10 @@ jobs:
       - name: Test (the quick ones)
         env:
           AMBIENT_MUTE: "1"
-          # the checkout's own library (30.11.2026): the render app's journey test opens with a library preset, and a
-          # runner has no packs installed
-          AMBIENT_PACKS: ${{ github.workspace }}/Library/Packs
-        run: ctest --test-dir build -LE "slow|docs|sound" --output-on-failure
+        # the render app's journey test with the checkout's packs, the others without (as linux.yml, 30.11.2026)
+        run: |
+          ctest --test-dir build -LE "slow|docs|sound" -E "^renderapp$" --output-on-failure
+          AMBIENT_PACKS="$GITHUB_WORKSPACE/Library/Packs" ctest --test-dir build -R "^renderapp$" --output-on-failure
 
       - name: Validate the Audio Unit (auval)
         run: |
