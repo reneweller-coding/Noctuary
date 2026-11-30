@@ -1,6 +1,6 @@
 # Noctuary release notes
 
-## 2.6.0 (16.10.2026, not released)
+## 2.6.0 (30.11.2026): in tune, harmonic, and lower
 
 **No chord for twenty minutes** (30.11.2026, afternoon): a piece that stays on one chord lasts three to six minutes
 at the most, then the next piece begins.
