@@ -5339,6 +5339,7 @@ private:
         return std::fabs( d - 100.0 * std::round( d / 100.0 ) ) > DetunedCents;
     }
     static constexpr double FrameBassHz = 200.0;   ///< under it the centre and its fifth or octave, two voices at most
+    static constexpr double StandingMinSeconds = 180.0;   ///< a still or field piece: 1 .. 2 times this long (M36)
     static constexpr double OpenAfterSeconds = 20.0;   ///< a wide register opens upward only after this long silent (M35)
     static constexpr double FrameHighHz = 523.25;  ///< C5: above it a chord tone is half as welcome an octave (M35)
     static constexpr double FrameTenorHz = 400.0;  ///< 200 .. 400 Hz: the tenor, one voice wanted there (27.11.2026)
@@ -5995,6 +5996,15 @@ private:
         // 27.11.2026, later: a tenth still, a fifth a field (they were a fifth and a quarter, as the albums' flux
         // read) -- an album's standing piece still moves in its sound, ours stood in both: "sehr, sehr statisch".
         m_frame.m_grade = g < 0.1f ? PieceStill : g < 0.3f ? PieceField : g < 0.65f ? PiecePendulum : PieceLoop;
+        // A piece on one chord lasts three to six minutes at the most (M36, 30.11.2026): drawn like the others it stood
+        // up to twenty-two -- the user, on a field piece: "Das klingt jetzt schon seit Minuten so." Its length from
+        // the sections' dice, so the frame's own stream draws as before.
+        if ( m_frame.m_grade <= PieceField )
+        {
+            const double most = StandingMinSeconds * ( 1.0 + static_cast<double>( m_sectionRng.uniform() ) );
+            m_frame.m_pieceLeft = std::min( m_frame.m_pieceLeft, most );
+            m_frame.m_pieceLen = m_frame.m_pieceLeft;
+        }
         m_frame.m_loopLen =
             m_frame.m_grade == PiecePendulum ? 2 : m_frame.m_grade == PieceLoop ? 3 + static_cast<int>( m_frameRng.below( 2 ) ) : 0;
         m_frame.m_loopFill = 0;

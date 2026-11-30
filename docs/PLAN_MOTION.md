@@ -729,6 +729,18 @@ Measured (conductors' notes, 512 presets each, five minutes; before -> after):
 Empyrean's fewer onsets are the price the user chose (B, the rest kept, cost a third). Tried and not kept: a cap of a
 wide register's top at E5, and a steeper weight above G4 -- neither moved anything while the opening upward stood.
 
+### M36 -- A piece on one chord at most three to six minutes (30.11.2026, afternoon)
+
+The user, on a field piece of Tilted Mode: "Das klingt jetzt schon seit Minuten so. Wuerdest du sagen, dass ist das,
+was wir wollen?" A still piece (one in ten) and a field piece (one in five) never change their chord, and they were
+drawn as long as the others -- up to twenty-two minutes. The user's choice "Kuerzer": such a piece lasts
+StandingMinSeconds (180 s) to twice that at the most; their share stays. The length comes from the sections' dice, so
+the frame's own stream draws as before. Empyrean's audit, 128 presets of twenty minutes: the longest stretch on one
+root, 90th percentile 946 -> 601 s (the rest is pendulums and loops, whose chords change on the root); onsets and
+harmony moves as they were (15.6 -> 15.1 and 12.1 -> 12.2 a minute).
+
+(Bohlen-Pierce's 38 presets stay as they are -- the user had no preference; they play in the Microtonal journeys only.)
+
 ### Not today
 
 - A bed of field recordings under the synths (Nacreous' field engine) -- the largest piece, and a matter of taste.

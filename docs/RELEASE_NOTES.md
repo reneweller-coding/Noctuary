@@ -2,6 +2,9 @@
 
 ## 2.6.0 (16.10.2026, not released)
 
+**No chord for twenty minutes** (30.11.2026, afternoon): a piece that stays on one chord lasts three to six minutes
+at the most, then the next piece begins.
+
 **The conductors' notes lower** (30.11.2026, midday): they had stood round F4 over the floor's bass; now round D4,
 none over C6 -- a pitch let go under C5 rests fifteen seconds, and a wide register no longer escapes an octave upward
 when nothing in it is free.
