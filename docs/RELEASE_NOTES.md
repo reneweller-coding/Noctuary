@@ -2,6 +2,9 @@
 
 ## 2.6.0 (16.10.2026, not released)
 
+**Sections** (30.11.2026, morning): a piece goes through sections of one to three and a half minutes, and at each
+the cast's second sound becomes another guest -- the piece's colour turns within it.
+
 **In tune, and harmonic, in every preset** (30.11.2026, night). The conductors keep to the piece's mode at every step,
 sound no interval more than 40 cents off an equal-tempered one (a just scale's wolf fifth, its eleventh harmonic), and a
 chord that cannot be filled still moves; presets that had hardly played (under two notes a minute) play.

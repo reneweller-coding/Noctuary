@@ -679,6 +679,24 @@ Taken out. The references change over minutes by form -- sections, who plays, ho
 that is a design for the user to choose (a piece's cast changing within it, sections of different register and
 density), not a fix for a night.
 
+### M34 -- Sections: a piece's second sound changes within it (30.11.2026, morning)
+
+The user, on M33's proposal: "Bitte setze den Vorschlag um, wenn die Tests funktionieren." Built in the family
+conductor: a piece goes through sections of 75 .. 210 s (not in its last 75 s; ClusterBrain::sectionCount(), the
+sections' own dice), and at each the engines give sound B another guest from the pool, A as it is (Noctuary
+castFollowPiece, Empyrean castFor, Zodiacal CastDirector::step): Zodiacal's renders cast 3 .. 4 times in ten minutes
+where they had cast once or twice.
+
+Measured and left out: sections of their own register (the top a fourth, fifth or minor third up or down, the bottom
+two semitones at most) and density (0.7 .. 1.3) -- the five-minute drift did not move (Empyrean's eight journeys up in
+three, down in two), and Empyrean's audit of ten minutes lost a sixth of its notes (onsets 20.5 -> 17.2 a minute,
+harmony moves 15.7 -> 12.7). The cast alone leaves the conductors as they were (no golden of the music audit moves).
+
+The drift it buys is small: over five minutes Labyrinths 4.15 -> 4.48, Far Relay 3.77 -> 3.98, River Loops 3.78 ->
+4.08; Rain on Water and Shortwave Dark within their runs' noise. Neither a drifting knob (M33) nor sections moved the
+measure to the references' first quartile; the listening files (hoerprobe3011, E/F in Empyrean, D in Noctuary and
+Zodiacal) say whether the ear hears more than the measure.
+
 ### Not today
 
 - A bed of field recordings under the synths (Nacreous' field engine) -- the largest piece, and a matter of taste.

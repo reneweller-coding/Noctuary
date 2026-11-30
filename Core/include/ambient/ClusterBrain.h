@@ -1383,6 +1383,7 @@ public:
         m_frame = Frame{};
         m_frameRng.seed( seed ^ 0x6A09E667F3BCC909ull );   // its own stream: the frame's dice move none of the others
         m_answerRng.seed( seed ^ 0xBB67AE8584CAA73Bull );
+        m_sectionRng.seed( seed ^ 0x3C6EF372FE94F82Bull );   // M34: no other stream moves
         m_answerSeen = 1.0e9;
         m_settled = false;
     }
@@ -1493,6 +1494,12 @@ public:
      * @return the count; 0 without a frame
      */
     int pieceCount() const { return m_frame.m_on ? m_frame.m_pieces : 0; }
+    /**
+     * @brief How many sections the piece in force has begun (M34, 30.11.2026): an engine that gives one of the piece's
+     *        sounds another guest at every section watches this number. A follower reports its leader's.
+     * @return the count, 0 at a piece's start; 0 without a frame
+     */
+    int sectionCount() const { return m_frame.m_on ? m_frame.m_sections : 0; }
     /**
      * @brief How far the piece in force has come.
      * @return 0 at its beginning .. 1 at its end (and while the end waits for the root); 0 without a frame
@@ -5263,6 +5270,8 @@ private:
         double      m_pieceLeft = 0.0;     ///< seconds the piece still has
         double      m_pieceLen = 0.0;      ///< seconds it was drawn to last (piecePhase())
         int         m_pieces = 0;          ///< pieces begun since reset() (pieceCount())
+        int         m_sections = 0;        ///< sections begun in the piece in force (M34, sectionCount())
+        double      m_secLeft = 0.0;       ///< seconds the section in force still has
         bool        m_pieceDue = false;    ///< the piece is over: the root is asked to move
         double      m_dueFor = 0.0;        ///< seconds it has been over
         uint16_t    m_loop[4] = {};        ///< a pendulum's or a loop's chords as they were first drawn
@@ -5788,6 +5797,20 @@ private:
         // The piece's clock (27.11.2026): when it runs out the root is asked to move (see the dice in update()); once
         // it has answered -- or could not, held or under its floor -- and the centre stayed, a new piece begins on it.
         m_frame.m_pieceLeft -= dt;
+        // Sections (M34, 30.11.2026): a piece goes through sections of 75 .. 210 s -- not in its last 75 s, where it
+        // recedes towards the next -- and the engines give one of its two sounds another guest at each (the cast).
+        // What the conductors play does not change with them. Why: over two and five minutes the timbre of
+        // Empyrean's journeys moved less than the references' first quartile (Eno, Roach, Rich, Stars of the Lid) in
+        // seven of eight, Noctuary's in three; a slow walk of brightness, width, far level and register (M33) and
+        // sections of their own register top and density changed nothing measurable, the latter at a sixth of the
+        // notes (Empyrean's audit, ten minutes: onsets 20.5 -> 17.2 a minute). The references change over minutes by
+        // who plays.
+        m_frame.m_secLeft -= dt;
+        if ( m_frame.m_secLeft <= 0.0 && m_frame.m_pieceLeft > 75.0 )
+        {
+            ++m_frame.m_sections;
+            m_frame.m_secLeft = 75.0 + 135.0 * static_cast<double>( m_sectionRng.uniform() );
+        }
         if ( m_frame.m_pieceLeft <= 0.0 && !m_frame.m_pieceDue )
         {
             // the measured albums kept the centre from one piece to the next 15 times in a hundred
@@ -5932,6 +5955,8 @@ private:
         m_frame.m_pieceLeft = len[i - 1] + ( len[i] - len[i - 1] ) * ( u - at[i - 1] ) / ( at[i] - at[i - 1] );
         m_frame.m_pieceLen = m_frame.m_pieceLeft;
         ++m_frame.m_pieces;
+        m_frame.m_sections = 0;   // M34
+        m_frame.m_secLeft = 75.0 + 135.0 * static_cast<double>( m_sectionRng.uniform() );
         m_frame.m_pieceDue = false;
         m_frame.m_dueFor = 0.0;
         m_rootAsked = false;
@@ -5988,6 +6013,7 @@ private:
     const ClusterBrain *m_frameLeader = nullptr;   ///< the conductor whose frame this one keeps to (followFrame())
     Rng                 m_frameRng;                ///< the frame's own stream, seeded by reset()
     Rng                 m_answerRng;               ///< Answer's own stream (answerClock())
+    Rng                 m_sectionRng;              ///< the sections' own stream (M34), seeded by reset()
     double              m_answerSeen = 1.0e9;      ///< the leader's seconds since its last onset, a tick ago
 
     Slot   m_slots[Slots];          ///< the cluster: one voice per slot, note -1 when empty

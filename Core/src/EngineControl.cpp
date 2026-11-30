@@ -1917,10 +1917,23 @@ void Engine::castFollowPiece()
                     m_castA = other[std::min( o - 1, static_cast<int>( m_castRng.uniform() * static_cast<float>( o ) ) )];
             }
         }
+        // A new section of the piece (M34, 30.11.2026): B another guest, A as it is -- the piece's sound turns within
+        // it, as an album's pieces bring in another instrument.
+        const int sec = m_brain.sectionCount();
+        if ( sec != m_castSection && m_castPieces && n > 0 )
+        {
+            m_castSection = sec;
+            int cand[CastGuests], c = 0;
+            for ( int i = 0; i < n; ++i )
+                if ( guests[i] != m_castB && guests[i] != m_castA ) cand[c++] = guests[i];
+            if ( c > 0 )
+                m_castB = cand[std::min( c - 1, static_cast<int>( m_castRng.uniform() * static_cast<float>( c ) ) )];
+        }
         return;
     }
     const bool opening = m_castPiece < 0 || !m_castPieces;
     m_castPiece = pc;
+    m_castSection = m_brain.sectionCount();
     m_castAWaits = false;
     if ( n == 0 )
     {

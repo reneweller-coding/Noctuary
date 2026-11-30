@@ -2332,6 +2332,7 @@ private:
     float m_castMatchRatio[CastGuests][MaxPartials] = {};
     float m_castMatchKey[CastGuests][4] = {};   ///< what the cache was built for: match, stiffness, scale, root
     Rng   m_castRng;                            ///< the cast's own stream: no other draw moves (seeded in reset)
+    int   m_castSection = 0;                    ///< the section of the piece the cast's B was drawn for (M34)
     /** @var int m_castA
      *  @brief the piece's first sound (plan M2): 0 home, 1 .. 3 a guest */
     int         m_castA = 0, m_castB = 1;   ///< m_castB: the piece's second sound
