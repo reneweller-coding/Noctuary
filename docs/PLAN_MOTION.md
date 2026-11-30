@@ -697,6 +697,38 @@ The drift it buys is small: over five minutes Labyrinths 4.15 -> 4.48, Far Relay
 measure to the references' first quartile; the listening files (hoerprobe3011, E/F in Empyrean, D in Noctuary and
 Zodiacal) say whether the ear hears more than the measure.
 
+### M35 -- The conductors' notes lower, the bass rule as it was (30.11.2026, midday)
+
+The user, on Empyrean's Starfield journey "und eben ... ein Preset aus Noctuary": "Mir kommt die Auswahl der Noten
+immer noch eher hoehenlastig vor." Measured as they sound (rich_measure's harmonic sieve), all notes together were not
+higher than the references' (Starfield's middle note F sharp 3, Rich's C4, Eno's 57.5) -- but the conductors' alone
+stood round A4 in Empyrean, G4 in Zodiacal, F4 in Noctuary (time-weighted, 512 presets each), 0 % under C3 in
+Empyrean, the bass a drone of the floor under them. The cause: the bass rule leaves under 200 Hz the centre and its
+fifth, which the floor holds, so the conductors have the upper half of their register; and when nothing in it was
+free -- some ten pitches of the mode up to C5, resting thirty seconds at twenty onsets a minute -- the last
+relaxation opened the register an octave upward: 26 % of the first conductor's notes in Empyrean's sample stood over
+the register's top.
+
+The user's choice ("C: tief, halbe Ruhe unten"), in the family conductor:
+- a wide register (two octaves and more) opens upward at the last relaxation only after OpenAfterSeconds (20 s)
+  without an onset -- a narrow one as before (Crimson Giant), and one whose part over 200 Hz is narrow (Arriving
+  Glissando, F2 .. C5) does not freeze;
+- under C5 a pitch let go rests half the rest (15 s where 30);
+- three voices to an octave from middle C up (two under it, one under C2), the tenor (200 .. 400 Hz) wanted until two
+  voices sound there, and over C5 a chord tone half as welcome every octave higher (FrameHighHz).
+The bass rule stands.
+
+Measured (conductors' notes, 512 presets each, five minutes; before -> after):
+
+| | middle note | C3 .. C5 | over C6 | onsets a minute | under two a minute |
+|---|---|---|---|---|---|
+| Empyrean | A4 -> F4 (65) | 56 -> 71 % | 8 -> 0 % | 21.3 -> 16.4 | 1 -> 1 |
+| Noctuary | F4 -> D4 (62) | 51 -> 60 % | 5 -> 0 % | 11.8 -> 12.7 | 5 -> 3 |
+| Zodiacal | G4 -> E4 | 54 -> 65 % | 9 -> 2 % | 16.4 -> 16.4 | 0 -> 0 |
+
+Empyrean's fewer onsets are the price the user chose (B, the rest kept, cost a third). Tried and not kept: a cap of a
+wide register's top at E5, and a steeper weight above G4 -- neither moved anything while the opening upward stood.
+
 ### Not today
 
 - A bed of field recordings under the synths (Nacreous' field engine) -- the largest piece, and a matter of taste.

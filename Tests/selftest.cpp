@@ -4723,7 +4723,8 @@ void testVoicingRules()
             if ( e.m_note < 0 || e.m_note > 127 ) continue;
             if ( e.m_on )
             {
-                if ( e.m_t - lastOff[e.m_note] < 30.0 - 1e-6 ) ++violations;
+                // under C5 half the rest since M35 (30.11.2026); the test's tuning is equal temperament
+                if ( e.m_t - lastOff[e.m_note] < ( e.m_note < 72 ? 15.0 : 30.0 ) - 1e-6 ) ++violations;
             }
             else
                 lastOff[e.m_note] = e.m_t;
@@ -13634,7 +13635,9 @@ static PitchTallyS pitchTally( int scale, int root, bool chords, float overlap, 
             {
                 if ( !same( hz, o.second ) ) continue;
                 if ( t - o.first < 1.0e-6 ) replaced = true;
-                if ( retrigger > 0.0f && t - o.first < static_cast<double>( retrigger ) - 2.0 * dt ) rest = true;
+                // under C5 half the rest since M35 (30.11.2026)
+                const double r = static_cast<double>( retrigger ) * ( hz < 523.25 ? 0.5 : 1.0 );
+                if ( retrigger > 0.0f && t - o.first < r - 2.0 * dt ) rest = true;
             }
             for ( const auto &h : held[3 - which] ) doubled = doubled || same( hz, h.second );
             out.m_selfUnison += unison ? 1 : 0;
@@ -14050,8 +14053,9 @@ void testConductorArrives()
     // The golden run moved with the conductor on purpose: the body pull into 100 .. 400 Hz (27.11.2026) and the top-up
     // to four voices (28.11.2026); the sources' pitches (29.11.2026) change nothing here, the test sets none; the
     // onset guard moving in with the pace (29.11.2026, Rich's pace) does, and so do the notes under 200 Hz holding as
-    // the bass (29.11.2026), and M32 (30.11.2026: the frame a veto at every step, no interval more than 40 cents off).
-    CHECK( hash == 0x6bc1bdb4cb7d22cdull, "arrival: with the mask at 0 the conductor plays exactly as before the repairs" );
+    // the bass (29.11.2026), and M32 (30.11.2026: the frame a veto at every step, no interval more than 40 cents off),
+    // and M35 (30.11.2026: half the rest under C5, the register opening upward only after 20 silent seconds).
+    CHECK( hash == 0xd186bb29c1d51c0eull, "arrival: with the mask at 0 the conductor plays exactly as before the repairs" );
 }
 
 /**

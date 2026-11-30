@@ -1922,7 +1922,11 @@ public:
     bool resting( int c, const BrainParams &p, FreqFnT &&freqOf ) const
     {
         if ( p.m_retrigger <= 0.0f || c < 0 || c > 127 ) return false;
-        const double rest = static_cast<double>( p.m_retrigger ), fc = freqOf( c );
+        // Under C5 half the rest (M35, 30.11.2026, the user's choice): over the bass rule's 200 Hz the mode has some ten
+        // pitches up to C5, and at twenty onsets a minute with thirty seconds of rest they were soon all resting -- the
+        // conductor then went up an octave or stood. With half the rest there the notes stay low and keep coming
+        // (Empyrean's sample: middle note G sharp 4 -> E4, onsets 19.7 -> 15.6 a minute, none over C6).
+        const double fc = freqOf( c ), rest = static_cast<double>( p.m_retrigger ) * ( fc < FrameHighHz ? 0.5 : 1.0 );
         for ( int k = std::max( 0, c - 6 ); k <= std::min( 127, c + 6 ); ++k )
             if ( m_now - m_pitchOffAt[static_cast<size_t>( k )] < rest &&
                  ( k == c || std::fabs( 1200.0 * std::log2( freqOf( k ) / fc ) ) < 25.0 ) )
@@ -3157,8 +3161,13 @@ private:
         // the frame: see m_relax).
         // Every voice that may go is tried, the chosen one first: the top voice of a narrow register can have no
         // successor where another has (Crimson Giant's G4, 73 times in two minutes).
-        // At the last step the register opens an octave upward: a chord full in a narrow register (Crimson Giant:
-        // brain_high G4, both conductors and the frame) had nothing left to move to (29.11.2026).
+        // At the last step a narrow register (under two octaves) opens an octave upward: a chord full in it (Crimson
+        // Giant: brain_high G4, both conductors and the frame) had nothing left to move to (29.11.2026). A wide one
+        // does not (M35, 30.11.2026): with the frame a veto and the rest of thirty seconds the exchanges came to that
+        // step so often that 26 % of the first conductor's notes in Empyrean's sample stood over the register's top
+        // -- the conductors' notes round A4 over the floor's bass, "die Auswahl der Noten eher hoehenlastig" -- unless
+        // nothing has begun for OpenAfterSeconds: a register whose part over the bass rule's 200 Hz is narrow (Arriving
+        // Glissando, F2 .. C5) found nothing there after its first chord and stood for minutes.
         for ( int relax = 1; arriving < 0 && relax <= 3; ++relax )
             for ( int k = -1; arriving < 0 && k < Slots; ++k )
             {
@@ -3171,7 +3180,11 @@ private:
                 m_relax = std::min( relax, 2 );
                 m_slots[i].m_note = -1;
                 m_extraHeard = was;
-                arriving = chooseNote( was, low, relax >= 3 ? std::min( high + 12, 108 ) : high, wider, freqOf );
+                arriving = chooseNote( was, low,
+                                       relax >= 3 && ( high - low < 24 || m_sinceOn > OpenAfterSeconds )
+                                           ? std::min( high + 12, 108 )
+                                           : high,
+                                       wider, freqOf );
                 m_extraHeard = -1;
                 m_slots[i].m_note = was;
                 m_relax = 0;
@@ -3434,7 +3447,10 @@ private:
             // tenth -- which was a third note in some octave for 195 seconds of an hour. The octave
             // is any span of twelve semitones that holds the candidate (F4): counted in MIDI bins,
             // B2 and C3 stood in two octaves and three notes could crowd a ninth.
-            const int limit = pc < 36.0 ? 1 : 2;
+            // Three from middle C up (30.11.2026, M35): a close triad there is clear, and at two to an octave five
+            // or six voices over the bass had to spread over three octaves -- the conductors' notes stood at C4 .. C6
+            // over a bass that only the floor held ("die Auswahl der Noten eher hoehenlastig").
+            const int limit = pc < 36.0 ? 1 : ( pc >= 60.0 ? 3 : 2 );
             for ( int s = 0; s < 12; ++s )
             {
                 const double from = pc - 11.0 + s;   // the window [from, from + 11] holds the candidate
@@ -3627,19 +3643,25 @@ private:
                 // either -- the colours were as welcome an octave higher, and the low register's spacing kept them up;
                 // with the body under it the band lay 10 to 15 dB under Robert Rich's. Where nothing sounds there yet,
                 // a tone of the chord there is six times as welcome again.
+                // Two voices wanted there since M35 (30.11.2026): with one the chord's other tones still went up.
                 if ( hz < FrameTenorHz )
                 {
-                    bool tenor = false;
+                    int tenor = 0;
                     for ( const auto &sl : m_slots )
                         if ( sl.m_note >= 0 )
                         {
                             const double f = freqOf( sl.m_note );
-                            tenor = tenor || ( f >= FrameBassHz && f < FrameTenorHz );
+                            tenor += f >= FrameBassHz && f < FrameTenorHz;
                         }
                     for ( int i = 0; i < m_otherCount; ++i )
-                        tenor = tenor || ( m_otherHz[i] >= FrameBassHz && m_otherHz[i] < FrameTenorHz );
-                    if ( !tenor ) w *= 1.0f + 5.0f * k;
+                        tenor += m_otherHz[i] >= FrameBassHz && m_otherHz[i] < FrameTenorHz;
+                    if ( tenor < 2 ) w *= 1.0f + 5.0f * k;
                 }
+                // And above C5 a tone is half as welcome every octave higher (M35, 30.11.2026): in Empyrean's Starfield
+                // journey the conductors' notes stood 41 % of the time in C4 .. C5 and 24 % in C5 .. C6, 4 % under
+                // C3, while the floor alone held the bass -- the user: "die Auswahl der Noten immer noch eher
+                // hoehenlastig", in Noctuary too. Under 200 Hz the bass rule stands as it was.
+                if ( hz > FrameHighHz ) w *= static_cast<float>( std::pow( FrameHighHz / hz, static_cast<double>( k ) ) );
             }
             // By the pitches the tuning plays (keys that snap to a scale can stand five apart and sound a third), against
             // both conductors. A second or a third whose lower note is under 200 Hz is mud, whichever of the two is the
@@ -5317,6 +5339,8 @@ private:
         return std::fabs( d - 100.0 * std::round( d / 100.0 ) ) > DetunedCents;
     }
     static constexpr double FrameBassHz = 200.0;   ///< under it the centre and its fifth or octave, two voices at most
+    static constexpr double OpenAfterSeconds = 20.0;   ///< a wide register opens upward only after this long silent (M35)
+    static constexpr double FrameHighHz = 523.25;  ///< C5: above it a chord tone is half as welcome an octave (M35)
     static constexpr double FrameTenorHz = 400.0;  ///< 200 .. 400 Hz: the tenor, one voice wanted there (27.11.2026)
     static constexpr double FrameSecondHz = 1046.5;   ///< C6: under it no second stands close (27.11.2026)
     static constexpr int    PieceStill = 0;       ///< a piece on one chord: only the voicing breathes

@@ -2,6 +2,10 @@
 
 ## 2.6.0 (16.10.2026, not released)
 
+**The conductors' notes lower** (30.11.2026, midday): they had stood round F4 over the floor's bass; now round D4,
+none over C6 -- a pitch let go under C5 rests fifteen seconds, and a wide register no longer escapes an octave upward
+when nothing in it is free.
+
 **Sections** (30.11.2026, morning): a piece goes through sections of one to three and a half minutes, and at each
 the cast's second sound becomes another guest -- the piece's colour turns within it.
 
