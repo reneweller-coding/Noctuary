@@ -173,6 +173,14 @@ public:
     /// Mars lasts 240 s, and Deep Earth's first piece stood three and a half minutes on one chord under it -- at Rich's
     /// pace, where the harmony moves 7 .. 15 times a minute.
     static constexpr double HoldMaxSeconds = 20.0;
+    /// The longest a figure -- a Sequence's run, a Phrase -- plays (02.12.2026; Rene, of Empyrean's Cosmic Floors
+    /// journey: "dass offenbar im Near eine Melodie permanent durchspielte. Das ist viel zu viel. Im Prinzip war die
+    /// Melodie ja cool als Abwechslung, aber nicht durchgaengig"). The near presets' sequences ran 240 s (median, up to
+    /// 360) with 60 .. 90 s between them: a melody three quarters of the time.
+    static constexpr double FigureMaxSeconds = 32.0;   // the user: "32 Sekunden maximal sollten auch genuegen"
+    /// ... and after one the near layer rests at least this many times as long as it played (a quarter of the time
+    /// at most, whatever the Rate)
+    static constexpr double FigureRestTimes = 3.0;
     /**
      * @brief The conductor is asked to begin no new note: while a Note or a Phrase sounds, for at most
      *        HoldMaxSeconds, and for ten seconds after one that ended within them, so the horizon's return is heard
@@ -666,6 +674,7 @@ private:
         m_kind = clampv( p.m_kind, 0, 2 );
         m_elapsed = 0.0;
         m_length = std::max( 0.5, static_cast<double>( p.m_length ) );
+        if ( m_kind != 0 ) m_length = std::min( m_length, FigureMaxSeconds );   // a figure is a change, not a layer
         m_approach = clampv( p.m_approach, -0.45f, 0.45f );
         m_home = clampv( p.m_distance, 0.0f, 1.0f );
         m_glided = false;
@@ -1021,6 +1030,7 @@ private:
         m_active = false;
         m_note = -1;
         m_timer = gap( m_rate );
+        if ( m_kind != 0 ) m_timer = std::max( m_timer, FigureRestTimes * m_elapsed );   // after a figure, a rest
         // the horizon comes back before the conductor moves -- after an event short enough to have held it to its end
         if ( m_kind != 2 && m_elapsed <= HoldMaxSeconds ) m_holdTail = 10.0;
     }

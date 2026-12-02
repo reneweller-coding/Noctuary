@@ -741,6 +741,17 @@ harmony moves as they were (15.6 -> 15.1 and 12.1 -> 12.2 a minute).
 
 (Bohlen-Pierce's 38 presets stay as they are -- the user had no preference; they play in the Microtonal journeys only.)
 
+### M37 -- A near melody is a change, not a layer (02.12.2026)
+
+The user, on Empyrean's Cosmic Floors journey: "dass offenbar im Near eine Melodie permanent durchspielte. Das ist viel
+zu viel. Im Prinzip war die Melodie ja cool als Abwechslung, aber nicht durchgaengig ueber das gesamte Preset. Das
+sollte auch in anderen Presets so nicht passieren." The near presets' Sequences ran 240 s (median; up to 360) with
+60 .. 90 s between them -- a melody three quarters of the time; Cosmic Procession, the journey's near pack, draws a
+Sequence a third of the time. Near.h: a figure (a Sequence's run, a Phrase) lasts NearEvents::FigureMaxSeconds (32 s; first 45, the user: "32 Sekunden maximal sollten auch genuegen")
+at the most, and after one the near layer rests at least FigureRestTimes (3) times as long as it played: a quarter of
+the time at most, whatever the Rate. A Note keeps its Length. In all three: Noctuary, Empyrean's mirror
+(sync_near.py), Zodiacal's copy (its sequences ran 18 .. 32 s already; only the rest after them can grow).
+
 ### Not today
 
 - A bed of field recordings under the synths (Nacreous' field engine) -- the largest piece, and a matter of taste.
