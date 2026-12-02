@@ -1462,8 +1462,11 @@ namespace
 /// (7.8, 14.3, 20.8, 27.3, 33.8 Hz measured), against the first
 constexpr double SchumannRatio[5] = { 1.0, 1.7321, 2.4495, 3.1623, 3.8730 };
 constexpr double SchumannHeight[5] = { 1.0, 0.75, 0.55, 0.4, 0.3 };   ///< their heights, the higher weaker
-/// The Moon's modes for an impact: inharmonic, as a plate's (Chladni's ratios of a free plate, about)
-constexpr double MoonRatio[6] = { 1.0, 1.59, 2.14, 2.65, 3.16, 3.65 };
+/// The Moon's modes for an impact: inharmonic, as a plate's (Chladni's ratios of a free plate, 1 : 1.59 : 2.14 : 2.65 :
+/// 3.16 : 3.65), each on the nearest semitone that keeps them clean -- 0, 8, 14, 17, 20, 22 (2.14, a minor ninth over
+/// the note, to the major ninth; 3.65, 41 cents off, to the minor seventh): the family's rules (Family/tools/
+/// family_check.py, "sounding") found Lunar Ringing's journey rubbing on them, 02.12.2026
+constexpr double MoonRatio[6] = { 1.0, 1.5874011, 2.2449241, 2.6696797, 3.1748021, 3.5635959 };
 constexpr double MoonHeight[6] = { 1.0, 0.7, 0.5, 0.4, 0.3, 0.22 };   ///< (see MoonRatio)
 constexpr float  MoonLevel = 0.22f;       ///< the Moon against the flute (testSkySources)
 constexpr float  SchumannLevel = 0.25f;   ///< the cavity against the flute (testSkySources)
@@ -1505,8 +1508,27 @@ ResoGain resoGain( const Reso2 &c, double hz, double sr )
  *        degrees l 0, 1 and 2 -- the harmonics of the note, those of its octave below between them, and just under
  *        each harmonic the l = 2 mode a few cents flat, beating against it (the small separation, d = 1 .. 3 % of the
  *        note by Noise Q). Each mode excited and damped by the turbulence at random: its level a slow random walk
- *        (Force its lifetime, 1 .. 8 s), the modes round nu_max (Bright: 3 .. 11 times the note) the loudest.
+ *        (Force its lifetime, 1 .. 8 s), the modes round nu_max (Bright: 3 .. 11 times the note) the loudest. Only the
+ *        modes on a clean harmonic of the octave below sound (HelioClean: at most 14 cents off the equal-tempered grid
+ *        and no two a minor second apart) -- the 7th, 11th, 13th and the dense comb round a high nu_max put Solar
+ *        Chorus's journey out of tune by the family's rules (family_check.py, "sounding", 02.12.2026).
  */
+namespace
+{
+/**
+ * @brief Whether a harmonic h of the note's octave below (a mode stands at h / 2 times the note) sounds in renderHelio:
+ *        within 14 cents of the grid, none a minor second (or ninth) from another.
+ * @param[in] h  the harmonic, 1 ..
+ * @return true for a clean one
+ */
+constexpr bool helioClean( int h )
+{
+    for ( int c : { 1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 16, 18, 20, 24, 27, 32, 36, 40, 48, 54, 64 } )
+        if ( c == h ) return true;
+    return false;
+}
+}   // namespace
+
 void SourceSlot::renderHelio( float *out, int n, double hz, const SlotParams &p, float dt )
 {
     if ( !m_sigReady )
@@ -1525,6 +1547,7 @@ void SourceSlot::renderHelio( float *out, int n, double hz, const SlotParams &p,
     double       inc[27];
     float        w[27];
     const int    n0 = std::max( 1, static_cast<int>( std::lround( numax ) ) - 4 );
+    double       all = 0.0, kept = 0.0;   // the comb's power, and of the clean modes: what they keep of it
     for ( int k = 0; k < 27; ++k )
     {
         const int    order = n0 + k / 3, l = k % 3;
@@ -1532,8 +1555,14 @@ void SourceSlot::renderHelio( float *out, int n, double hz, const SlotParams &p,
         inc[k] = f < 0.45 * m_sr ? f / m_sr : 0.0;
         m_skyAmp[k] = a * m_skyAmp[k] + b * m_rng.bipolar() * 1.7320508f;   // the turbulence's kicks and the damping
         const double g = std::exp( -0.5 * ( ( order + 0.5 * l - numax ) / 2.5 ) * ( ( order + 0.5 * l - numax ) / 2.5 ) );
-        w[k] = static_cast<float>( g ) * m_skyAmp[k] * ( l == 1 ? 0.8f : 1.0f );
+        const bool   clean = helioClean( 2 * order + l );   // the mode stands at ( 2 order + l ) / 2 times the note
+        w[k] = clean ? static_cast<float>( g ) * m_skyAmp[k] * ( l == 1 ? 0.8f : 1.0f ) : 0.0f;
+        const double gg = g * g * ( l == 1 ? 0.64 : 1.0 );
+        all += gg;
+        kept += clean ? gg : 0.0;
     }
+    // the clean modes as loud together as the whole comb was (the packs were measured with it): -3 dB at Bright 0.5
+    const float keep = static_cast<float>( std::sqrt( all / std::max( kept, 1e-9 ) ) );
     for ( int i = 0; i < n; ++i )
     {
         float v = 0.0f;
@@ -1544,7 +1573,7 @@ void SourceSlot::renderHelio( float *out, int n, double hz, const SlotParams &p,
             if ( m_skyPh[k] >= 1.0 ) m_skyPh[k] -= 1.0;
             v += w[k] * sin01( m_skyPh[k] );
         }
-        out[i] += 0.075f * v;
+        out[i] += 0.075f * keep * v;
     }
 }
 

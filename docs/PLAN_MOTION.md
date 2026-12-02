@@ -766,6 +766,13 @@ Quellentypen, Abwechslung ist Trumpf." So each synth got sources of its own, eac
   now every mode is normalised by its own gain (an impulse rings at drive / sin(theta), noise by the AR(2) variance),
   and the selftest checks both on C2 (within 6 dB of A3) and the slow coda. The 1024 presets measured: 5 under -22
   LUFS (the library: 34 of 14336). Then the whole map again (CLAP, 14 clusters), the journeys and the night table.
+  **The family's rules** (family_check.py measure, the four packs' journeys 600 s): Solar Chorus and Lunar Ringing
+  broke "sounding" (wolf 0.23 / rub 0.13 over the references' 90th percentile). The Sun's 7th, 11th and 13th harmonics
+  and its dense comb, and the Moon's 2.14 (a minor ninth) and 3.65 (41 cents off) were cleaned -- Helio keeps the
+  modes on clean harmonics (helioClean, as loud together as the whole comb), the Moon its plate spacing on semitones
+  (0, 8, 14, 17, 20, 22) -- but that moved little (rub 0.13 -> 0.10): the rest is the library's own material (detune,
+  inharmonic partials, textures). Four old cosmic journeys measured alike: Cosmic Procession wolf 0.24, Planetary
+  0.25 -- the new packs sit where the library is. Open, library-wide, not this step.
 - **Empyrean:** Phase 38 (its PLAN.md) -- Pulsar, Meteors, Primordial, Ring Particles on their own Sky page, 48 groups,
   3072 presets, six Voyages.
 - **Zodiacal:** PLAN_SOUND.md 5.21 -- Saturn Radio, Perseus, Starlight, Plasma (Sky.h), eight groups, 2048 presets;
