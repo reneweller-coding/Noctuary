@@ -1,7 +1,7 @@
 # The Noctuary preset library
 
-Fourteen thousand three hundred and thirty-six presets in fifty-six packs, the two hundred and
-fifty-six compiled into the instrument, and the material they play.
+Fifteen thousand three hundred and sixty presets in sixty packs, the two hundred and fifty-six
+compiled into the instrument, and the material they play.
 
 The packs are text and live in the repository. The audio does not -- 93 GB of clips, tables and
 impulse responses -- so it is generated locally and ignored by git, and a released build downloads
@@ -10,7 +10,7 @@ with the same names, which is why a pack can name a sample that has not been ren
 
 ```
 Library/
-  Packs/*.ambientpack      56 files, 256 presets each                    (in git)
+  Packs/*.ambientpack      60 files, 256 presets each                    (in git)
   Textures/*.flac          5748 tonal clips from Stable Audio 3 medium: <category>-<id>_<Note>.flac,
                            49 categories, 24-bit 44.1 kHz stereo, 13-135 s, peak -1 dBFS
   FieldRecordings/*.flac   2938 seamless loops: fr-<category>-<id>_loop.flac, 36 categories, 40-115 s
@@ -79,7 +79,7 @@ python Tools/library/rebuild_all.py --work work/library --jobs 12
 ```
 
 ```
-1  presets    make_library.py       the 56 packs and the built-ins' staging packs
+1  presets    make_library.py       the 60 packs and the built-ins' staging packs
 2  verify     verify_packs.py       every key and value actually exists
 3  balance    rebalance_voice.py    the voice above its own noise bed, two renders per preset
 4  measure    measure_packs.py      60 s per preset: descriptors, excerpts, the loudness window (LUFS) and the guide's gates
@@ -189,6 +189,12 @@ paragraph on every pack.
 | Fog City | Jeff Greinke | River Loops | Vidna Obmana |
 | Low Brass Swell | Tom Heasley | Guitar Twilight | Jeff Pearce |
 | Silk Road Space | Amir Baghiri | Water Tower Voices | Jim Cole |
+| Solar Chorus | SOHO (the Sun's modes) | Lunar Ringing | the Apollo seismometers |
+| Schumann Field | the Earth-ionosphere cavity | Comet Song | Rosetta (comet 67P) |
+
+The last four (02.12.2026) are after no artist but after what heard a sound of space -- each built round
+one of Noctuary's own sources of space (Helio, Moonquake, Schumann, Comet), their material borrowed from
+the cosmic packs.
 
 The sixteen built-in families are the instrument's own sections rather than an artist each: Just
 Drones, Glass and Bells, Choirs and Vowels, Deep and Sub, Bowed Strings, Organs and Reeds, Played

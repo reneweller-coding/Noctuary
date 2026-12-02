@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Sleep: Crossing
 cyclic on
-Rainstick Reach | 6:00-10:00 | 0:45-1:30
+Rainstick Reach | 3:00-6:00 | 0:30-1:15
 Bazaar Hollow | 1:30-3:00 | 0:20-0:45
 Dewfall Descent | 3:00-6:00 | 0:30-1:15
-Chime Passage | 6:00-10:00 | 0:45-1:30
+Chime Passage | 3:00-6:00 | 0:30-1:15
 Seventh Field | 3:00-6:00 | 0:30-1:15
-Echoing Reach | 1:30-3:00 | 0:20-0:45
-Canyon Ceremony | 6:00-10:00 | 0:45-1:30
-Bellow Span | 3:00-6:00 | 0:30-1:15
+Groundswell Interval | 1:30-3:00 | 0:20-0:45
+Songline Night | 3:00-6:00 | 0:30-1:15
 Bodhi Chord | 1:30-3:00 | 0:20-0:45
-Basin Reach | 3:00-6:00 | 0:30-1:15
-Turquoise Span | 3:00-6:00 | 0:30-1:15
-Rainfall Hours | 1:30-3:00 | 0:20-0:45
+Echoing Reach | 3:00-6:00 | 0:30-1:15
+Canyon Ceremony | 6:00-10:00 | 0:45-1:30
+Mandala Basin | 3:00-6:00 | 0:30-1:15
+Starling Bed | 6:00-10:00 | 0:45-1:30

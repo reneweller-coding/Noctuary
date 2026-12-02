@@ -87,6 +87,8 @@ constexpr int SlotGrains = 128;
  * The signals (13.09.2026, the second foreground round) after them: a whistler falling through the
  * magnetosphere, a seed pod shaken, bronze struck, a Geiger tube, a fluorescent tube, the Krell's
  * circuits, a beacon's packet, a number station's Morse, a shortwave dial turned.
+ * The sounds of space (02.12.2026, SourcesNear.cpp): the Sun's ringing modes, the Moon ringing after an impact, the
+ * Earth-ionosphere cavity lit by lightning, a comet's song.
  */
 enum class SourceTypeE : int
 {
@@ -114,10 +116,14 @@ enum class SourceTypeE : int
     KRELL,       ///< @brief the Krell's circuits
     BEACON,      ///< @brief a beacon's packet
     MORSE,       ///< @brief a number station
-    DIAL         ///< @brief a shortwave dial turned
+    DIAL,        ///< @brief a shortwave dial turned
+    HELIO,       ///< @brief the Sun's p modes ringing (02.12.2026)
+    MOONQUAKE,   ///< @brief the Moon ringing after an impact
+    SCHUMANN,    ///< @brief the Earth-ionosphere cavity lit by lightning
+    COMET        ///< @brief a comet's song (67P)
 };
 
-constexpr int NumSourceTypes = 25;   ///< entries of SourceType and SourceTypeNames
+constexpr int NumSourceTypes = 29;   ///< entries of SourceType and SourceTypeNames
 /**
  * @brief Which of a voice's notes a slot sounds in (SlotParams::role).
  *
@@ -636,6 +642,42 @@ private:
      */
     void renderWhistler( float *out, int n, double hz, const SlotParams &p, float dt );
     /**
+     * @brief The Sun's ringing on the note: its p modes of degree 0, 1, 2, stochastically excited (SourcesNear.cpp).
+     * @param[in,out] out  the block, added to
+     * @param[in]     n    samples
+     * @param[in]     hz   the slot's pitch
+     * @param[in]     p    its settings
+     * @param[in]     dt   the block's length in seconds
+     */
+    void renderHelio( float *out, int n, double hz, const SlotParams &p, float dt );
+    /**
+     * @brief The Moon ringing on the note after an impact, its scattered coda swelling and dying (SourcesNear.cpp).
+     * @param[in,out] out  the block, added to
+     * @param[in]     n    samples
+     * @param[in]     hz   the slot's pitch
+     * @param[in]     p    its settings
+     * @param[in]     dt   the block's length in seconds
+     */
+    void renderMoonquake( float *out, int n, double hz, const SlotParams &p, float dt );
+    /**
+     * @brief The Schumann resonances on the note, lit by lightning (SourcesNear.cpp).
+     * @param[in,out] out  the block, added to
+     * @param[in]     n    samples
+     * @param[in]     hz   the slot's pitch
+     * @param[in]     p    its settings
+     * @param[in]     dt   the block's length in seconds
+     */
+    void renderSchumann( float *out, int n, double hz, const SlotParams &p, float dt );
+    /**
+     * @brief A comet's song round the note: a tone and its band wandering fast, chattering (SourcesNear.cpp).
+     * @param[in,out] out  the block, added to
+     * @param[in]     n    samples
+     * @param[in]     hz   the slot's pitch
+     * @param[in]     p    its settings
+     * @param[in]     dt   the block's length in seconds
+     */
+    void renderCometSong( float *out, int n, double hz, const SlotParams &p, float dt );
+    /**
      * @brief A seed pod shaken: bursts of filtered grains on a slow hand.
      * @param[in,out] out  mono output
      * @param[in]     n    samples
@@ -957,6 +999,13 @@ private:
         m_dlTo[3] = {},         ///< @brief where each is drifting to
         m_dlPh[3] = {};         ///< the dial's three whistles
     bool m_sigReady = false;    ///< the signal's clocks have been started for this note
+    /// The sounds of space (02.12.2026): the Sun's modes' phases and levels, six resonators' memories, the comet's
+    /// two random walks.
+    double m_skyPh[27] = {};    ///< the Sun's modes' phases, 0 .. 1
+    float  m_skyAmp[27] = {};   ///< their levels, each a random walk
+    float  m_skyY[6][2] = {};   ///< six resonators' last two outputs (the Moon's modes, the cavity's)
+    float  m_skyWalk = 0.0f,    ///< @brief the comet's pitch walk
+        m_skyGate = 0.0f;       ///< its level's walk
 
     /// Spectral: the two amplitude ramps per band (the partial and its noise), the state of the
     /// band's noise filter, and how far the read head has travelled from Position, in frames.

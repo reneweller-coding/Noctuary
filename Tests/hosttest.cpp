@@ -1093,6 +1093,9 @@ int main()
                                                  // three voices in a minute instead of thirteen.
             set( "brain_hold_min", 600.0f );
             set( "brain_hold_max", 1200.0f );
+            set( "cast_on", 0.0f );   // home alone: the guests come from the map's neighbours and share the cluster's
+                                      // notes, so with them the count here hung on the map (02.12.2026: the map
+                                      // redrawn with four new packs, and preset 1 held two voices for a minute)
             juce::AudioBuffer<float> buf( 2, block );
             int                      held = 0;
             for ( int k = 0; k < static_cast<int>( 60.0 * sr / block ) && held <= 4; ++k )

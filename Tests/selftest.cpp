@@ -10627,6 +10627,106 @@ void testCycleTable()
 // ---------------------------------------------------------------- the near layer (13.09.2026)
 
 /**
+ * @brief The sounds of space (02.12.2026): each of the four sources alone on A3, its level against the flute's; the
+ *        Sun's modes stand at the note's harmonics and half-harmonics, the cavity's first resonance on the note over
+ *        the gap below its second, the Moon goes on ringing after its impact, the comet wanders round the note;
+ *        Moonquake and Schumann as loud on C2 as on A3, and a slow Moon's coda swelling after the strike.
+ */
+static void testSkySources()
+{
+    const double sr = 48000.0, hz = 220.0;
+    auto play = [&]( SourceTypeE type, float force, float speed, float bright, float noiseQ, float density, double seconds,
+                     std::vector<float> &v, double at = 220.0 )
+    {
+        auto        box = std::make_unique<SourceSlot>();
+        SourceSlot &slot = *box;
+        slot.prepare( sr, 7 );
+        slot.noteOn( true );
+        SlotParams sp;
+        sp.m_type = type;
+        sp.m_level = 1.0f;
+        sp.m_bowForce = force;
+        sp.m_bowSpeed = speed;
+        sp.m_bright = bright;
+        sp.m_noiseQ = noiseQ;
+        sp.m_density = density;
+        sp.m_position = 0.3f;
+        sp.m_positionDrift = 0.0f;
+        std::vector<float> l( 64 ), r( 64 );
+        v.clear();
+        for ( int b = 0; b < static_cast<int>( seconds * sr / 64 ); ++b )
+        {
+            std::fill( l.begin(), l.end(), 0.0f );
+            std::fill( r.begin(), r.end(), 0.0f );
+            slot.render( l.data(), r.data(), 64, at, sp, nullptr, nullptr, 0.05f );
+            v.insert( v.end(), l.begin(), l.end() );
+        }
+    };
+    auto rms = []( const std::vector<float> &v, size_t from, size_t to )
+    {
+        double s2 = 0.0;
+        for ( size_t i = from; i < to && i < v.size(); ++i ) s2 += static_cast<double>( v[i] ) * v[i];
+        return 10.0 * std::log10( std::max( s2 / std::max<double>( 1.0, static_cast<double>( to - from ) ), 1e-30 ) );
+    };
+    auto tone = [&]( const std::vector<float> &v, size_t from, size_t to, double f )
+    {   // the power at f, Goertzel over a Hann window
+        const double w = 2.0 * 3.14159265358979 * f / sr, c = 2.0 * std::cos( w );
+        double       s1 = 0.0, s2 = 0.0;
+        for ( size_t i = from; i < to; ++i )
+        {
+            const double win = 0.5 - 0.5 * std::cos( 2.0 * 3.14159265358979 * double( i - from ) / double( to - from ) );
+            const double x = win * v[i] + c * s1 - s2;
+            s2 = s1;
+            s1 = x;
+        }
+        return 10.0 * std::log10( std::max( s1 * s1 + s2 * s2 - c * s1 * s2, 1e-30 ) );
+    };
+    std::vector<float> flute, helio, moon, cavity, comet, moonLow, moonSlow, cavityLow;
+    play( SourceTypeE::FLUTE, 0.55f, 0.35f, 0.6f, 0.4f, 12.0f, 4.0, flute );
+    play( SourceTypeE::HELIO, 0.5f, 0.5f, 0.5f, 0.5f, 12.0f, 8.0, helio );
+    play( SourceTypeE::MOONQUAKE, 0.5f, 0.8f, 0.5f, 0.5f, 1.0f, 20.0, moon );
+    play( SourceTypeE::SCHUMANN, 0.5f, 0.5f, 0.3f, 0.6f, 40.0f, 8.0, cavity );
+    play( SourceTypeE::COMET, 0.7f, 0.5f, 0.3f, 0.4f, 12.0f, 8.0, comet );
+    // and low, as the packs play them (C2), sharp, and the Moon slow: the first version's coda vanished there
+    play( SourceTypeE::MOONQUAKE, 0.5f, 0.8f, 0.5f, 0.5f, 1.0f, 20.0, moonLow, 65.4 );
+    play( SourceTypeE::MOONQUAKE, 0.5f, 0.2f, 0.5f, 0.9f, 0.05f, 30.0, moonSlow, 65.4 );
+    play( SourceTypeE::SCHUMANN, 0.5f, 0.5f, 0.3f, 0.6f, 40.0f, 8.0, cavityLow, 65.4 );
+    const size_t s1 = static_cast<size_t>( sr ), end8 = static_cast<size_t>( 8.0 * sr );
+    const double ref = rms( flute, s1, flute.size() );
+    const double lh = rms( helio, s1, end8 ) - ref, lm = rms( moon, s1, moon.size() ) - ref,
+                 lc = rms( cavity, s1, end8 ) - ref, lk = rms( comet, s1, end8 ) - ref;
+    bool finite = true;
+    for ( const auto *v : { &helio, &moon, &cavity, &comet } )
+        for ( float x : *v ) finite = finite && std::isfinite( x );
+    // the Sun: its modes at 3.5 x the note (l = 1) and 4 x (l = 0) over 3.75 x
+    const double sun = 0.5 * ( tone( helio, s1, end8, 3.5 * hz ) + tone( helio, s1, end8, 4.0 * hz ) ) -
+                       tone( helio, s1, end8, 3.75 * hz );
+    // the cavity: its first resonance over the gap between it and the second
+    const double cav = tone( cavity, s1, end8, hz ) - tone( cavity, s1, end8, 1.37 * hz );
+    // the Moon: ten seconds after its impact it rings on (its coda), within 20 dB of the first second
+    const double ringOn = rms( moon, static_cast<size_t>( 10.0 * sr ), static_cast<size_t>( 12.0 * sr ) ) -
+                          rms( moon, 0, static_cast<size_t>( sr ) );
+    const double lmLow = rms( moonLow, s1, moonLow.size() ) - ref, lcLow = rms( cavityLow, s1, end8 ) - ref;
+    // the slow Moon (rise 32 s): twenty-five seconds on, its coda within 10 dB of the strike's first second
+    const double slowOn = rms( moonSlow, static_cast<size_t>( 25.0 * sr ), static_cast<size_t>( 30.0 * sr ) ) -
+                          rms( moonSlow, 0, static_cast<size_t>( sr ) );
+    std::printf( "  [probe] sky sources against the flute: helio %+.1f dB, moonquake %+.1f (C2 %+.1f, slow coda %+.1f), "
+                 "schumann %+.1f (C2 %+.1f), comet %+.1f\n",
+                 lh, lm, lmLow, slowOn, lc, lcLow, lk );
+    CHECK( finite, "the sounds of space stay finite" );
+    CHECK( sun > 10.0, "Helio: the Sun's modes at the note's harmonics and half-harmonics" );
+    CHECK( cav > 6.0, "Schumann: the cavity's first resonance on the note" );
+    CHECK( ringOn > -20.0, "Moonquake: the Moon goes on ringing after its impact" );
+    CHECK( std::fabs( lmLow - lm ) < 6.0 && std::fabs( lcLow - lc ) < 6.0,
+           "Moonquake and Schumann: as loud on C2 as on A3, within 6 dB" );
+    CHECK( slowOn > -10.0, "Moonquake: a slow coda swells after the strike on a low note" );
+    CHECK( lh > -18.0 && lh < 6.0 && lm > -18.0 && lm < 6.0 && lc > -18.0 && lc < 6.0 && lk > -18.0 && lk < 6.0,
+           "the sounds of space within reach of the flute's level" );
+    std::printf( "  [probe] helio %.1f dB over its gaps, schumann %.1f dB, moonquake ten seconds on %+.1f dB\n", sun,
+                 cav, ringOn );
+}
+
+/**
  * @brief The near layer: its sources, the slot roles, the event scheduler alone and in the engine, and its scope.
  *
  * The near sources, the slot roles, the near events' scheduler on its own and inside the engine,
@@ -15081,6 +15181,7 @@ int main( int argc, char **argv )
     };
     static const TestS tests[] = {
         { "testNearLayer", testNearLayer },
+        { "testSkySources", testSkySources },
         { "testCast", testCast },
         { "testFloorSpread", testFloorSpread },
         { "testBassMove", testBassMove },

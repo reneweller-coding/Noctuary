@@ -42,7 +42,8 @@ const char *const SourceTypeNames[NumSourceTypes] = { "Off",      "Harmonic", "F
                                                       "Additive", "Stretch",  "Bow",    "Spectral", "Wavetable",
                                                       "Flute",    "Murmur",   "Bowl",   "Ice",      "Drops",
                                                       "Clip",     "Whistler", "Shaker", "Chime",    "Geiger",
-                                                      "Tube",     "Krell",    "Beacon", "Morse",    "Dial" };
+                                                      "Tube",     "Krell",    "Beacon", "Morse",    "Dial",
+                                                      "Helio",    "Moonquake", "Schumann", "Comet" };
 const char *const NoiseKindNames[NumNoiseKinds] = {
     "White", "Pink", "Brown", "Blue", "Violet", "Grey", "Band", "Wind", "Crackle", "Digital", "Cicada",
 };
@@ -682,6 +683,14 @@ void SourceSlot::render( float *outL, float *outR, int n, double noteHz, const S
         renderMorse( m_scratch, n, hz, p, dt );
     else if ( p.m_type == SourceTypeE::DIAL )
         renderDial( m_scratch, n, hz, p, dt );
+    else if ( p.m_type == SourceTypeE::HELIO )   // the sounds of space (02.12.2026)
+        renderHelio( m_scratch, n, hz, p, dt );
+    else if ( p.m_type == SourceTypeE::MOONQUAKE )
+        renderMoonquake( m_scratch, n, hz, p, dt );
+    else if ( p.m_type == SourceTypeE::SCHUMANN )
+        renderSchumann( m_scratch, n, hz, p, dt );
+    else if ( p.m_type == SourceTypeE::COMET )
+        renderCometSong( m_scratch, n, hz, p, dt );
     else if ( p.m_type == SourceTypeE::SPECTRAL )
         renderSpectral( m_scratch, n,
                         p.m_follow ? hz / std::max( 1.0, texture != nullptr ? texture->m_baseHz : 1.0 )

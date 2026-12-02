@@ -752,6 +752,26 @@ at the most, and after one the near layer rests at least FigureRestTimes (3) tim
 the time at most, whatever the Rate. A Note keeps its Length. In all three: Noctuary, Empyrean's mirror
 (sync_near.py), Zodiacal's copy (its sequences ran 18 .. 32 s already; only the rest after them can grow).
 
+### M38 -- Sounds of space, each synth its own (02.12.2026)
+
+The user: "Haettest du vielleicht auch noch Ideen fuer mehr (Weltraum-orientierte) neue coole Presets ... und auch gerne
+mehr (Weltraum-orientierte) Journeys", then on the other two: "Wir brauchen nicht unbedingt ueberall dieselben
+Quellentypen, Abwechslung ist Trumpf." So each synth got sources of its own, each after what an instrument heard:
+
+- **Noctuary:** four near source types (SourcesNear.cpp) -- Helio (the Sun's pressure modes, SOHO), Moonquake (the Moon
+  ringing on after an impact, Apollo), Schumann (the Earth-ionosphere cavity, lit by lightning), Comet (67P's song,
+  Rosetta) -- and four packs round them, Solar Chorus, Lunar Ringing, Schumann Field, Comet Song: 15360 presets in 60
+  packs. **Found on the way:** the resonators were driven by a fixed amount, so their level followed the note -- on C2
+  (where the packs play) Moonquake and Schumann were 20 .. 40 dB quieter than on A3 and a slow Moon's coda vanished;
+  now every mode is normalised by its own gain (an impulse rings at drive / sin(theta), noise by the AR(2) variance),
+  and the selftest checks both on C2 (within 6 dB of A3) and the slow coda. The 1024 presets measured: 5 under -22
+  LUFS (the library: 34 of 14336). Then the whole map again (CLAP, 14 clusters), the journeys and the night table.
+- **Empyrean:** Phase 38 (its PLAN.md) -- Pulsar, Meteors, Primordial, Ring Particles on their own Sky page, 48 groups,
+  3072 presets, six Voyages.
+- **Zodiacal:** PLAN_SOUND.md 5.21 -- Saturn Radio, Perseus, Starlight, Plasma (Sky.h), eight groups, 2048 presets;
+  at their first levels they went 17 .. 33 dB under the grains in their own presets, now 6 .. 18 dB under (twelve
+  measured, the sky alone against the full render).
+
 ### Not today
 
 - A bed of field recordings under the synths (Nacreous' field engine) -- the largest piece, and a matter of taste.

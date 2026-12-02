@@ -1,0 +1,16 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+journey Schumann Field: Night
+cyclic on
+Ozone Signal | 6:00-10:00 | 1:00-2:00
+Waveguide Resonance | 3:00-6:00 | 0:45-1:30
+Isokeraunic Basin | 6:00-10:00 | 1:00-2:00
+Earthglow Field | 3:00-6:00 | 0:45-1:30
+Stormcell Passage | 10:00-15:00 | 1:30-2:30
+Ionosphere Basin | 6:00-10:00 | 1:00-2:00
+Ozone Storm | 6:00-10:00 | 1:00-2:00
+Discharge Vigil | 10:00-15:00 | 1:30-2:30
+Resonance Signal | 6:00-10:00 | 1:00-2:00
+Ionosphere Night | 6:00-10:00 | 1:00-2:00
+Skywave Bed | 10:00-15:00 | 1:30-2:30
+Anvil Hum | 3:00-6:00 | 0:45-1:30

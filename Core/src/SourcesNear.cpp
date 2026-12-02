@@ -1449,4 +1449,240 @@ void SourceSlot::renderDial( float *out, int n, double hz, const SlotParams &p, 
     }
 }
 
+// ---------------------------------------------------------------- the sounds of space (02.12.2026)
+//
+// Four sources on the note, each a sound of space no other source of the family makes (Rene: "Abwechslung ist
+// Trumpf" -- Empyrean has its pulsar, meteors, primordial sound and ring particles; these are Noctuary's own): the
+// Sun's ringing modes, the Moon ringing after an impact, the Earth-ionosphere cavity lit by lightning, a comet's song.
+
+namespace
+{
+
+/// The Schumann resonances' ratios: f_n ~ sqrt(n (n + 1)) of the cavity between the ground and the ionosphere
+/// (7.8, 14.3, 20.8, 27.3, 33.8 Hz measured), against the first
+constexpr double SchumannRatio[5] = { 1.0, 1.7321, 2.4495, 3.1623, 3.8730 };
+constexpr double SchumannHeight[5] = { 1.0, 0.75, 0.55, 0.4, 0.3 };   ///< their heights, the higher weaker
+/// The Moon's modes for an impact: inharmonic, as a plate's (Chladni's ratios of a free plate, about)
+constexpr double MoonRatio[6] = { 1.0, 1.59, 2.14, 2.65, 3.16, 3.65 };
+constexpr double MoonHeight[6] = { 1.0, 0.7, 0.5, 0.4, 0.3, 0.22 };   ///< (see MoonRatio)
+constexpr float  MoonLevel = 0.22f;       ///< the Moon against the flute (testSkySources)
+constexpr float  SchumannLevel = 0.25f;   ///< the cavity against the flute (testSkySources)
+
+/** @brief What a Reso2 makes of its input (resoGain). */
+struct ResoGain
+{
+    float m_impulse;   ///< the input scale under which an impulse of one rings at one
+    float m_noise;     ///< the input scale under which white noise of unit power comes out at unit power
+};
+
+/**
+ * @brief What a Reso2 of gain one makes of its input, so a source can give its modes their levels whatever their
+ *        pitch and sharpness: an impulse rings at drive / sin(theta) at its start, white noise comes out at drive
+ *        times the root of an AR(2) process's variance, (1 - a2) / ((1 + a2) ((1 - a2)^2 - a1^2)). Without it (the
+ *        first version, 02.12.2026) a mode an octave lower or twice as sharp came out 3 dB softer, and the Moon's
+ *        coda on the pack's low notes some 40 dB under its strike: 116 of Lunar Ringing's 256 presets measured
+ *        under -22 LUFS, two of them silent.
+ * @param[in] c   the resonator (gain one)
+ * @param[in] hz  its frequency (as reso2 was given it)
+ * @param[in] sr  the rate
+ * @return the two input scales
+ */
+ResoGain resoGain( const Reso2 &c, double hz, double sr )
+{
+    const double f = std::min( std::max( hz, 20.0 ), 0.45 * sr );
+    const double a1 = c.m_a1, a2 = c.m_a2, d = std::max( static_cast<double>( c.m_drive ), 1e-12 );
+    const double var = ( 1.0 - a2 ) / std::max( ( 1.0 + a2 ) * ( ( 1.0 - a2 ) * ( 1.0 - a2 ) - a1 * a1 ), 1e-30 );
+    ResoGain     g;
+    g.m_impulse = static_cast<float>( std::sin( TwoPi * f / sr ) / d );
+    g.m_noise = static_cast<float>( 1.0 / ( d * std::sqrt( var ) ) );
+    return g;
+}
+
+}   // namespace
+
+/**
+ * @brief The Sun's ringing on the note (helioseismology): its p modes, nu = (n + l / 2) note - l (l + 1) d, for the
+ *        degrees l 0, 1 and 2 -- the harmonics of the note, those of its octave below between them, and just under
+ *        each harmonic the l = 2 mode a few cents flat, beating against it (the small separation, d = 1 .. 3 % of the
+ *        note by Noise Q). Each mode excited and damped by the turbulence at random: its level a slow random walk
+ *        (Force its lifetime, 1 .. 8 s), the modes round nu_max (Bright: 3 .. 11 times the note) the loudest.
+ */
+void SourceSlot::renderHelio( float *out, int n, double hz, const SlotParams &p, float dt )
+{
+    if ( !m_sigReady )
+    {
+        for ( int k = 0; k < 27; ++k )
+        {
+            m_skyPh[k] = static_cast<double>( m_rng.uniform() );
+            m_skyAmp[k] = 0.5f * m_rng.bipolar();
+        }
+        m_sigReady = true;
+    }
+    const double sep = 0.01 + 0.02 * static_cast<double>( clampv( p.m_noiseQ, 0.0f, 1.0f ) );
+    const double numax = 3.0 + 8.0 * static_cast<double>( clampv( p.m_bright, 0.0f, 1.0f ) );
+    const float  life = 1.0f + 7.0f * clampv( p.m_bowForce, 0.0f, 1.0f );
+    const float  a = std::exp( -dt / life ), b = std::sqrt( std::max( 0.0f, 1.0f - a * a ) );
+    double       inc[27];
+    float        w[27];
+    const int    n0 = std::max( 1, static_cast<int>( std::lround( numax ) ) - 4 );
+    for ( int k = 0; k < 27; ++k )
+    {
+        const int    order = n0 + k / 3, l = k % 3;
+        const double f = hz * ( order + 0.5 * l ) - l * ( l + 1 ) * sep * hz / 6.0;
+        inc[k] = f < 0.45 * m_sr ? f / m_sr : 0.0;
+        m_skyAmp[k] = a * m_skyAmp[k] + b * m_rng.bipolar() * 1.7320508f;   // the turbulence's kicks and the damping
+        const double g = std::exp( -0.5 * ( ( order + 0.5 * l - numax ) / 2.5 ) * ( ( order + 0.5 * l - numax ) / 2.5 ) );
+        w[k] = static_cast<float>( g ) * m_skyAmp[k] * ( l == 1 ? 0.8f : 1.0f );
+    }
+    for ( int i = 0; i < n; ++i )
+    {
+        float v = 0.0f;
+        for ( int k = 0; k < 27; ++k )
+        {
+            if ( inc[k] <= 0.0 ) continue;
+            m_skyPh[k] += inc[k];
+            if ( m_skyPh[k] >= 1.0 ) m_skyPh[k] -= 1.0;
+            v += w[k] * sin01( m_skyPh[k] );
+        }
+        out[i] += 0.075f * v;
+    }
+}
+
+/**
+ * @brief The Moon ringing on the note: an impact (with the note, then Density a minute) strikes six modes of a plate
+ *        on and round the note, and then the Moon goes on ringing as it did for the Apollo seismometers -- dry and
+ *        scattering, it keeps the energy and lets it out slowly: noise into the same modes, swelling to its height
+ *        after Speed's rise (2 .. 40 s) and dying over five times that (an impact's coda does not cut the one
+ *        before it short, it dies on under it); Noise Q the modes' sharpness. Each mode's strike and coda at its own
+ *        height whatever the note and the sharpness (resoGain).
+ */
+void SourceSlot::renderMoonquake( float *out, int n, double hz, const SlotParams &p, float dt )
+{
+    if ( !m_sigReady )
+    {
+        for ( auto &y : m_skyY ) y[0] = y[1] = 0.0f;
+        m_sigT = 1e9;            // since the last impact (none yet)
+        m_sigNext = 0.0;         // the first at once
+        m_sigEnergy = 0.0f;      // the coda the impacts before left, at the last one
+        m_sigReady = true;
+    }
+    const double rise = 2.0 + 38.0 * ( 1.0 - static_cast<double>( clampv( p.m_bowSpeed, 0.0f, 1.0f ) ) );
+    const double fade = 5.0 * rise;
+    const double perMinute = clampv( static_cast<double>( p.m_density ), 0.05, 20.0 );
+    auto         codaAt = [&]( double t )
+    {
+        const double x = t / rise;
+        const double own = x * std::exp( 1.0 - x ) * std::exp( -t / fade );
+        return static_cast<float>( std::max( own, static_cast<double>( m_sigEnergy ) * std::exp( -t / fade ) ) );
+    };
+    m_sigNext -= static_cast<double>( dt );
+    float kick = 0.0f;
+    if ( m_sigNext <= 0.0 )
+    {   // an impact: the modes struck, the coda begun again over what is left of the last
+        m_sigNext = -std::log( 1.0 - static_cast<double>( m_rng.uniform() ) + 1e-9 ) * 60.0 / perMinute;
+        m_sigEnergy = codaAt( m_sigT );
+        m_sigT = 0.0;
+        kick = 0.5f + 0.5f * m_rng.uniform();
+    }
+    m_sigT += static_cast<double>( dt );
+    const float  coda = 0.6f * codaAt( m_sigT );
+    const double q = 20.0 + 180.0 * static_cast<double>( clampv( p.m_noiseQ, 0.0f, 1.0f ) );
+    Reso2        c[6];
+    float        strike[6], bed[6];
+    for ( int m = 0; m < 6; ++m )
+    {
+        const double f = std::min( hz * MoonRatio[m], 0.45 * m_sr );
+        c[m] = reso2( f, q, m_sr, 1.0f );
+        const ResoGain g = resoGain( c[m], f, m_sr );
+        strike[m] = static_cast<float>( MoonHeight[m] ) * g.m_impulse;
+        bed[m] = static_cast<float>( MoonHeight[m] ) * g.m_noise;
+    }
+    for ( int i = 0; i < n; ++i )
+    {
+        const float k = i == 0 ? kick : 0.0f;
+        const float nz = coda * 1.7320508f * m_rng.bipolar();   // unit power times the coda
+        float       v = 0.0f;
+        for ( int m = 0; m < 6; ++m ) v += resoStep( c[m], k * strike[m] + nz * bed[m], m_skyY[m][0], m_skyY[m][1] );
+        out[i] += MoonLevel * v;
+    }
+    for ( auto &y : m_skyY )
+        if ( !sane( y[0] ) ) y[0] = y[1] = 0.0f;
+}
+
+/**
+ * @brief The Earth-ionosphere cavity on the note (the Schumann resonances): its five modes, the first on the note,
+ *        the others at sqrt(n (n + 1) / 2) times it, broad (Noise Q: Q 3 .. 20), lit by lightning -- sferics, Density
+ *        a second, each a click into all of them --, a share of the crackle itself heard (Bright).
+ */
+void SourceSlot::renderSchumann( float *out, int n, double hz, const SlotParams &p, float dt )
+{
+    (void)dt;
+    if ( !m_sigReady )
+    {
+        for ( auto &y : m_skyY ) y[0] = y[1] = 0.0f;
+        m_sigNext = 0.0;
+        m_sigReady = true;
+    }
+    const double strikes = clampv( static_cast<double>( p.m_density ), 0.2, 200.0 );
+    const double q = 3.0 + 17.0 * static_cast<double>( clampv( p.m_noiseQ, 0.0f, 1.0f ) );
+    const float  crackle = 0.3f * clampv( p.m_bright, 0.0f, 1.0f );
+    Reso2        c[5];
+    float        hit[5];   // each mode rings at its height after a strike of one, whatever the note (resoGain)
+    for ( int m = 0; m < 5; ++m )
+    {
+        const double f = std::min( hz * SchumannRatio[m], 0.45 * m_sr );
+        c[m] = reso2( f, q, m_sr, 1.0f );
+        hit[m] = static_cast<float>( SchumannHeight[m] ) * resoGain( c[m], f, m_sr ).m_impulse;
+    }
+    for ( int i = 0; i < n; ++i )
+    {
+        float in = 0.0f;
+        if ( ( m_sigNext -= 1.0 ) <= 0.0 )
+        {
+            m_sigNext = -std::log( 1.0 - static_cast<double>( m_rng.uniform() ) + 1e-9 ) * m_sr / strikes;
+            in = ( m_rng.uniform() < 0.5f ? -1.0f : 1.0f ) * ( 0.3f + 0.7f * m_rng.uniform() );
+        }
+        float v = 0.0f;
+        for ( int m = 0; m < 5; ++m ) v += resoStep( c[m], in * hit[m], m_skyY[m][0], m_skyY[m][1] );
+        out[i] += SchumannLevel * v + crackle * 1.8f * in;   // levelled against the flute (testSkySources)
+    }
+    for ( auto &y : m_skyY )
+        if ( !sane( y[0] ) ) y[0] = y[1] = 0.0f;
+}
+
+/**
+ * @brief A comet's song on the note (67P, as Rosetta's magnetometer heard it, forty millihertz made audible): a tone
+ *        and its narrow band of noise wandering fast round the note -- a random walk of Speed's pace (1 .. 12 Hz), Force
+ *        wide (up to a fifth either way) -- and chattering, its level gated by a second walk (Bright the share of
+ *        the band against the tone).
+ */
+void SourceSlot::renderCometSong( float *out, int n, double hz, const SlotParams &p, float dt )
+{
+    if ( !m_sigReady )
+    {
+        m_skyWalk = 0.0f;
+        m_skyGate = 0.0f;
+        m_sigPhase = 0.0;
+        m_sigY1 = m_sigY2 = 0.0f;
+        m_sigReady = true;
+    }
+    const float pace = 1.0f + 11.0f * clampv( p.m_bowSpeed, 0.0f, 1.0f );
+    const float width = 7.0f * clampv( p.m_bowForce, 0.0f, 1.0f );   // semitones either way
+    const float a = std::exp( -dt * pace ), b = std::sqrt( std::max( 0.0f, 1.0f - a * a ) );
+    m_skyWalk = a * m_skyWalk + b * 1.7320508f * m_rng.bipolar();
+    m_skyGate = a * m_skyGate + b * 1.7320508f * m_rng.bipolar();
+    const double f = std::min( hz * std::pow( 2.0, clampv( m_skyWalk, -1.5f, 1.5f ) * width / 12.0 ), 0.4 * m_sr );
+    const float  gate = clampv( 0.5f + 0.8f * m_skyGate, 0.0f, 1.0f );
+    const float  band = clampv( p.m_bright, 0.0f, 1.0f );
+    const Reso2  c = reso2( f, 30.0, m_sr, 1.0f );
+    for ( int i = 0; i < n; ++i )
+    {
+        m_sigPhase += f / m_sr;
+        if ( m_sigPhase >= 1.0 ) m_sigPhase -= 1.0;
+        const float noise = resoStep( c, m_rng.bipolar(), m_sigY1, m_sigY2 );
+        out[i] += 0.4f * gate * ( ( 1.0f - band ) * sin01( m_sigPhase ) + band * 0.15f * noise );
+    }
+    if ( !sane( m_sigY1 ) ) m_sigY1 = m_sigY2 = 0.0f;
+}
+
 }   // namespace ambient

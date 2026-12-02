@@ -434,3 +434,37 @@ profile quoted per artist (categories, worlds, gestures) is counted from those l
   tower, its reverb the only effect; Theravada chant, Tibetan monks and the Harmonic Choir as influences.
 - Synth: overtone-voice and vowel tables, formant sweeps, the Harmonic series tuning, one enormous room.
 - [Spectral Voices](https://spectralvoices.com/about/), [Expose](http://www.expose.org/index.php/articles/display/jim-cole-and-spectral-voices-innertones-3.html)
+
+## The four packs of space (02.12.2026)
+
+Not after an artist: after the instrument that heard the sound, each pack round one of the sources of space
+(Core/src/SourcesNear.cpp).
+
+### SOHO (Solar Chorus)
+- Sound: the Sun rings in millions of pressure modes (five-minute oscillations), measured by SOHO's
+  MDI/GOLF and GONG; made audible by speeding them up. Modes nu = (n + l/2) d_nu - l(l+1) delta, the l = 2
+  mode just under each l = 0 (the small separation), the loudest round nu_max.
+- Synth: the Helio source on the note, string ensembles, pads and choirs, vast rooms, bright and slow.
+- [Helioseismology](https://en.wikipedia.org/wiki/Helioseismology)
+
+### Apollo Seismic (Lunar Ringing)
+- Sound: the Apollo seismometers (1969-1977) heard the Moon ring for an hour after an impact -- dry,
+  scattering rock keeps the energy and lets it out slowly: a long coda that swells and dies.
+- Synth: the Moonquake source (an impact into six plate modes, then the scattering coda), metal tables,
+  seismic recordings and caves, a deep sub.
+- [Moonquake](https://en.wikipedia.org/wiki/Moonquake), [ALSEP](https://en.wikipedia.org/wiki/Apollo_Lunar_Surface_Experiments_Package)
+
+### Earth Cavity (Schumann Field)
+- Sound: the cavity between the ground and the ionosphere resonates at 7.8, 14.3, 20.8, 27.3, 33.8 Hz
+  (about sqrt(n(n+1))), excited by some fifty lightning strikes a second; ELF receivers hear the modes and
+  the sferics' crackle.
+- Synth: the Schumann source (five broad modes on the note, struck by sferics), storm, wind and radio
+  recordings, a band of noise.
+- [Schumann resonances](https://en.wikipedia.org/wiki/Schumann_resonances)
+
+### Rosetta (Comet Song)
+- Sound: Rosetta's magnetometer heard comet 67P "sing" in 2014 -- oscillations of about 40 mHz in the
+  magnetic field round the nucleus, a chattering, wandering tone once sped up ten thousand times.
+- Synth: the Comet source (a tone and its narrow band wandering fast round the note, gated), ice and
+  glass clips, rotation.
+- [67P/Churyumov-Gerasimenko](https://en.wikipedia.org/wiki/67P/Churyumov%E2%80%93Gerasimenko)

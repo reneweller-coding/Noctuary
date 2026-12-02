@@ -1104,6 +1104,71 @@ ARTISTS = [
               "Texture .9 Harmonic .8 Spectral .7 Stretch .4"),
       wavetables=W("ambient:overtone 3 ambient:vowel_tenor 2 ambient:vowel_bass 2 ambient:vowel_alto 1 harmonic:choir 2"),
       rooms=W("vast 2 cathedral 2.5 bloom 1"), filters=["Formant", "Formant", "LP 24", "Peak"]),
+
+    # ---- the sounds of space (02.12.2026; Rene: "Mach das bitte auch noch fuer die anderen beiden Ambient-Synths" and
+    # "Abwechslung ist Trumpf"): four packs round Noctuary's own four new sources -- the Sun's ringing modes, the Moon
+    # ringing after an impact, the Earth-ionosphere cavity lit by lightning, a comet's song (Sources.h). Their
+    # inspirations are the instruments that heard them; their material borrowed from the cosmic artists.
+    A("Solar Chorus", "SOHO",
+      P(reg(32, 42, 54, 70), pace((20, 90), (40, 160), (160, 420)), env((10, 40), (20, 60)),
+        brightness=(0.35, 0.65), far_decay=("log", 25, 70), far_size=(2.0, 3.0), sub_level=(0.2, 0.5),
+        brain_density=("int", 3, 6), scale=["JI Major (Ptolemy)", "JI 7-limit", "Harmonic 8-16", "12-TET"]),
+      M(cosmos=0.5, stack=0.3, memory=0.25, cloud=0.3, blur=0.2, sub=0.7, rotate=0.3),
+      words=(F("Helio Corona Photosphere Granule Sunspot Chromosphere Solstice Zenith Aureole Halo Radiance "
+               "Spicule Faculae Limb Prominence Daystar Lumen Sunrise"),
+             COMMON_SECOND + F("Chorus Modes Ringing Song Breath Light Hymn Field")),
+      material=dict(kin=K("Phelios .3 | Steve Roach .2 | Robert Rich .2"),
+                    cats=W("analog-pad 1 string-ensemble .8 choir .6 radio-space .8 bowed-low-string .6 organ .6"),
+                    worlds=W("luminous 1 cosmic 1"), gestures=W("sustain 1 swell .6"), fr=0.35),
+      types=T("Helio 2 Harmonic 1 Additive .6", "Helio .6 Stretch 1 Texture .8 Schumann .4"),
+      wavetables=W("harmonic:pad 1.5 harmonic:pure 1 ambient:consonant 1"),
+      rooms=W("vast 2 cathedral 1.5 bloom 1 far 1")),
+
+    A("Lunar Ringing", "Apollo Seismic",
+      P(reg(26, 36, 48, 64), pace((40, 160), (80, 260), (260, 600)), env((15, 50), (30, 90)),
+        brightness=(0.2, 0.5), far_decay=("log", 30, 80), far_size=(2.2, 3.0), sub_level=(0.3, 0.6),
+        brain_density=("int", 2, 5), scale=["JI Minor", "Pythagorean", "12-TET", "JI 7-limit"]),
+      M(cosmos=0.4, sub=0.85, memory=0.3, farfreeze=0.15, cloud=0.3, zplane=0.25),
+      words=(F("Regolith Mare Basalt Tranquility Apennine Copernicus Tycho Highland Crater Ejecta Selene Rille "
+               "Anorthosite Seismometer Lunation Perigee Apogee Libration"),
+             COMMON_SECOND + F("Ringing Quake Echo Bell Dust Silence Coda Night")),
+      material=dict(kin=K("Lustmord .3 | Martin Stürtzer .3 | Inade .2"),
+                    cats=W("seismic 1.5 dark-drone-noise 1 bowed-metal .8 cave 1 sub-drone .8 desert .6"),
+                    worlds=W("dark .8 cosmic .8 cold .5"), gestures=W("sustain 1 struck .5"),
+                    avoid=KEYS + ["flute", "choir", "guitar"], fr=0.6),
+      types=T("Harmonic 1 Moonquake 1.2 Bow .5 Additive .5", "Moonquake 1.5 Stretch .8 Texture .6"),
+      wavetables=W("harmonic:metal 1.5 harmonic:hollow 1 ambient:sampled 1"),
+      rooms=W("vast 3 cavern 2 far 1")),
+
+    A("Schumann Field", "Earth Cavity",
+      P(reg(28, 38, 50, 66), pace((30, 120), (60, 200), (200, 500)), env((10, 40), (20, 60)),
+        brightness=(0.25, 0.55), far_decay=("log", 25, 70), sub_level=(0.25, 0.55), brain_density=("int", 2, 5),
+        scale=["JI Minor", "12-TET", "Subharmonic 16-8", "JI 7-limit"]),
+      M(cosmos=0.4, sub=0.8, noiseprimary=0.2, memory=0.2, cloud=0.25, zplane=0.3, lfomodes=0.3),
+      words=(F("Sferic Ionosphere Cavity Lightning Tweek Thunderhead Resonance Earthglow Waveguide Fulgur Isokeraunic "
+               "Anvil Squall Stormcell Discharge Ozone Skywave Groundwave"),
+             COMMON_SECOND + F("Field Hum Cavity Resonance Storm Night Band Signal")),
+      material=dict(kin=K("S.E.T.I. .3 | Lustmord .2 | Bad Sector .2"),
+                    cats=W("radio-space 1.2 storm 1 wind .8 radio 1 electrical-hum .6 rain .6 sub-drone .6"),
+                    worlds=W("dark .6 cosmic .6 wild .5"), gestures=W("sustain 1"), fr=0.6),
+      types=T("Harmonic 1 Additive 1 Schumann .8", "Schumann 1.5 Noise .4 Stretch .6 Comet .4"),
+      wavetables=W("harmonic:sub 1.5 harmonic:pure 1 harmonic:organ 1"),
+      rooms=W("vast 2 far 2 cavern 1"), noise=["Band", "Brown", "Crackle"]),
+
+    A("Comet Song", "Rosetta",
+      P(reg(32, 42, 54, 70), pace((20, 90), (40, 160), (160, 420)), env((8, 30), (15, 50)),
+        brightness=(0.3, 0.6), far_decay=("log", 25, 70), sub_level=(0.15, 0.45), brain_density=("int", 3, 6),
+        scale=["12-TET", "JI Minor", "Pythagorean", "JI Major (Ptolemy)"]),
+      M(cosmos=0.5, memory=0.3, cloud=0.35, blur=0.25, rotate=0.4, quantize=0.2),
+      words=(F("Coma Nucleus Perihelion Aphelion Outgassing Jetstream Iontail Dusttail Sungrazer Philae Comet "
+               "Kuiper Oort Volatile Sublimation Wanderer Visitor Apparition"),
+             COMMON_SECOND + F("Song Tail Chatter Voice Return Passage Glow Orbit")),
+      material=dict(kin=K("Phelios .3 | Robert Rich .3 | S.E.T.I. .2"),
+                    cats=W("radio-space 1 ice-snow 1 analog-pad 1 glass .8 wind .6 modular-drone .6"),
+                    worlds=W("cosmic 1 cold .6 luminous .5"), gestures=W("sustain .8 melodic .4"), fr=0.4),
+      types=T("Harmonic 1 Spectral .8 Additive .6", "Comet 1.5 Texture .8 Stretch .6 Helio .3"),
+      wavetables=W("harmonic:glass 1.5 ambient:consonant 1 harmonic:pure 1"),
+      rooms=W("vast 2 far 1.5 bloom 1 plate .5")),
 ]
 
 

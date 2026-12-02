@@ -1,0 +1,16 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+journey Comet Song: Night
+cyclic on
+Aphelion Song | 3:00-6:00 | 0:45-1:30
+Jetstream Bed | 6:00-10:00 | 1:00-2:00
+Philae Bloom | 3:00-6:00 | 0:45-1:30
+Outgassing Glow | 6:00-10:00 | 1:00-2:00
+Iontail Chatter | 6:00-10:00 | 1:00-2:00
+Sublimation Basin | 10:00-15:00 | 1:30-2:30
+Dusttail Veil | 6:00-10:00 | 1:00-2:00
+Kuiper Song | 10:00-15:00 | 1:30-2:30
+Jetstream Chatter | 6:00-10:00 | 1:00-2:00
+Oort Voice | 10:00-15:00 | 1:30-2:30
+Comet Glow | 3:00-6:00 | 0:45-1:30
+Visitor Signal | 6:00-10:00 | 1:00-2:00

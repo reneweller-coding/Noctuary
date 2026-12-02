@@ -1,0 +1,16 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+journey Schumann Field: Journey
+cyclic on
+Cavity Veil | 1:30-3:00 | 0:20-0:45
+Fulgur Threshold | 3:00-6:00 | 0:30-1:15
+Sferic Basin | 3:00-6:00 | 0:30-1:15
+Tweek Span | 6:00-10:00 | 0:45-1:30
+Waveguide Signal | 3:00-6:00 | 0:30-1:15
+Ionosphere Bed | 6:00-10:00 | 0:45-1:30
+Tweek Resonance | 3:00-6:00 | 0:30-1:15
+Discharge Vigil | 3:00-6:00 | 0:30-1:15
+Ionosphere Basin | 1:30-3:00 | 0:20-0:45
+Cavity Threshold | 3:00-6:00 | 0:30-1:15
+Ionosphere Descent | 3:00-6:00 | 0:30-1:15
+Sferic Threshold | 6:00-10:00 | 0:45-1:30

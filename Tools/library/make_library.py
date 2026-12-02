@@ -60,7 +60,7 @@ from artists import ARTISTS, BUILTINS  # noqa: E402
 u, logu = mp.u, mp.logu
 ROOT_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 CLIP_TYPES = ("Texture", "Stretch", "Spectral")
-ALWAYS_ON_NOTE = ("Additive", "Harmonic", "Wavetable", "FM", "Bow")
+ALWAYS_ON_NOTE = ("Additive", "Harmonic", "Wavetable", "FM", "Bow", "Helio", "Moonquake", "Schumann")   # 02.12.2026: the Sun's, the Moon's and the cavity's modes stand on the note
 LEGACY = {"level": "osc_level", "partials": "partials", "tilt": "tilt", "bright": "brightness",
           "odd_even": "odd_even", "inharmonic": "inharmonic", "shimmer": "shimmer", "shimmer_rate": "shimmer_rate"}
 # A clip's harmony, as its prompt gave it -> the scale that holds it and the steps from the clip's note to
@@ -514,6 +514,14 @@ def make_preset(style, rng, extra, material, tables, rooms, shade, astir=False):
             put("level", u(extra, 0.55, 1.0) if lead else u(extra, 0.2, 0.5))
             if extra.random() < 0.6:
                 put("drift", logu(extra, 1.0, 7.0))
+        elif kind in ("Helio", "Moonquake", "Schumann", "Comet"):   # the sounds of space (02.12.2026)
+            put("bow_force", u(extra, 0.2, 0.8))      # Helio: the modes' life; Moonquake: (unused); Comet: its width
+            put("bow_speed", u(extra, 0.2, 0.8))      # Helio: -; Moonquake: the coda's rise; Comet: its pace
+            put("bright", u(extra, 0.3, 0.8))         # Helio: nu_max; Schumann: the crackle; Comet: band or tone
+            put("noise_q", u(extra, 0.2, 0.8))        # Helio: the small separation; Moonquake, Schumann: their Q
+            put("density", logu(extra, 0.3, 3.0) if kind == "Moonquake" else logu(extra, 5.0, 80.0))
+            put("pos", u(extra, 0.0, 0.6))            # Moonquake: impacts a minute (density); Helio: -
+            put("level", u(extra, 0.55, 1.0) if lead else u(extra, 0.2, 0.55))
         elif kind == "Spectral":
             clip = material.spectral_pick(extra, lead)
             r = extra.random()
@@ -856,7 +864,12 @@ def main():
     # What the packs this run does not rewrite already hold: their names, so no two presets in the
     # synth share one, and their map cells, so no preset hides underneath another.
     cells = set()
-    for folder in (a.out_dir, a.builtins_out):
+    # ... and the library's own packs when this run writes elsewhere (02.12.2026: four packs written to a staging
+    # folder took 122 names the library already had -- the packs.json cache and the excerpts are keyed by name)
+    folders = [a.out_dir, a.builtins_out]
+    if os.path.abspath(a.out_dir) != os.path.abspath(os.path.join(ROOT, "Library", "Packs")):
+        folders.append(os.path.join(ROOT, "Library", "Packs"))
+    for folder in folders:
         for fname in (sorted(os.listdir(folder)) if os.path.isdir(folder) else []):
             if not fname.endswith(".ambientpack"):
                 continue

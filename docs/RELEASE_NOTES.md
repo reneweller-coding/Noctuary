@@ -1,5 +1,16 @@
 # Noctuary release notes
 
+## Next (not released yet)
+
+**The sounds of space** (02.12.2026). Four new source types, made from what instruments in space heard: Helio (the
+Sun ringing in its pressure modes, as SOHO measured them), Moonquake (the Moon ringing on for minutes after an impact,
+as the Apollo seismometers recorded it), Schumann (the cavity between the ground and the ionosphere, lit by lightning)
+and Comet (comet 67P's song, as Rosetta's magnetometer heard it). Four packs are built round them -- Solar Chorus,
+Lunar Ringing, Schumann Field and Comet Song, 1024 presets -- so the library now holds 15360 presets in 60 packs.
+
+**Near melodies as a change, not a constant** (02.12.2026). A near Sequence or Phrase plays for 32 seconds at the most;
+then the near layer rests at least three times as long.
+
 ## 2.6.0 (30.11.2026): in tune, harmonic, and lower
 
 **No chord for twenty minutes** (30.11.2026, afternoon): a piece that stays on one chord lasts three to six minutes
