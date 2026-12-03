@@ -10,6 +10,11 @@ Lunar Ringing, Schumann Field and Comet Song, 1024 presets -- so the library now
 Helio and Moonquake keep to the family's rules for sounding tones: Helio plays only the modes that fall on clean
 harmonics (at the same loudness), the Moon rings on steps of the equal-tempered scale.
 
+**A sweep of program changes reads its files once** (03.12.2026). A host that changes the program many times in a row
+(automation, a test host) had the files of every step read off the disk -- the preset's samples, its cast's three
+guests and its near clip, half a second or more each -- because the question "is a sweep still moving?" was asked after
+the near clip had been read and timed from when the last change began. Now only the program left standing reads them.
+
 **Near melodies as a change, not a constant** (02.12.2026). A near Sequence or Phrase plays for 32 seconds at the most;
 then the near layer rests at least three times as long.
 

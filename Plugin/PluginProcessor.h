@@ -1182,7 +1182,7 @@ private:
     int m_currentProgram = 0;   ///< the host's program number: the preset playing
     /** @brief A program change reads files off the disk; these two hold a sweep back until it stops. */
     std::atomic<int> m_pendingFiles{ -1 };       ///< the preset whose files still wait to be read, -1 none
-    double           m_lastProgramAt = -1.0e9;   ///< hi-res milliseconds of the last program change
+    double           m_lastProgramAt = -1.0e9;   ///< hi-res milliseconds of the last program change (or its files read)
     /** @brief The sound preset loaded, -1 when a state named one the library no longer has. */
     int m_soundIndex = 0, m_cosmosIndex = 0, m_zIndex = 0, m_strikeIndex = 0,
         m_nearIndex = 0;   ///< the near preset loaded, -1 for none
@@ -1223,6 +1223,12 @@ private:
      * @param[in] index  the preset whose files are read
      */
     void loadPresetFiles( int index );
+    /**
+     * @brief what a program change reads off the disk: the preset's files (with the cast's) and its near clip
+     *        (applyNearAuto); put off to the pump while a sweep of changes still moves (setCurrentProgram)
+     * @param[in] index  the program
+     */
+    void serveProgramFiles( int index );
     std::array<std::atomic<int>, 128> m_ccMap{};             ///< controller -> parameter index, -1 = none
     std::atomic<int>                  m_learnTarget{ -1 };   ///< the parameter armed for MIDI learn, -1 none
     /** @brief Samples rendered so far: the time base the MIDI clock ticks are measured against. */

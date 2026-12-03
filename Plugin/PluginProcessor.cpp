@@ -399,7 +399,11 @@ void NoctuaryProcessor::servePresetRequests()
          want >= 0 && juce::Time::getMillisecondCounterHiRes() - m_lastProgramAt > 250.0 )
     {
         m_pendingFiles.store( -1, std::memory_order_release );
-        if ( want == m_currentProgram ) loadPresetFiles( want );
+        if ( want == m_currentProgram )
+        {
+            serveProgramFiles( want );
+            m_lastProgramAt = juce::Time::getMillisecondCounterHiRes();
+        }
     }
     ControlEvent ev;
     while ( m_presetEvents.pop( ev ) )
@@ -1135,6 +1139,8 @@ void NoctuaryProcessor::applyScoped( const Preset &pr, PresetScopeE scope )
 void NoctuaryProcessor::setCurrentProgram( int index )
 {
     if ( index < 0 || index >= numPresets() ) return;
+    // When it came, before anything is read (see the files below).
+    const double now = juce::Time::getMillisecondCounterHiRes();
     m_currentProgram = index;
     m_soundIndex = index;
     m_soundName = preset( index ).m_name;
@@ -1148,8 +1154,8 @@ void NoctuaryProcessor::setCurrentProgram( int index )
     // journey step comes, because a step crossfades and a crossfade is served through here. So
     // Auto could be on all night and never bring anything, and a journey played twelve minutes
     // with nothing in the near field. Nothing of the sort happens for a built-in or for a pack
-    // with no table: nearAutoPick says so and applyNearAuto returns.
-    applyNearAuto( index );
+    // with no table: nearAutoPick says so and applyNearAuto returns. It reads the near clip off
+    // the disk, so it is served with the files below (serveProgramFiles).
     // A journey's step comes in the key of the step before it or a fifth or a fourth from it (27.11.2026): the two
     // presets sound together for the length of the crossfade, and Dream Depth's journey moved by a semitone at four of
     // its twelve steps. Set here, where the step's preset is applied, on either way in (a crossfade or a cut).
@@ -1169,8 +1175,12 @@ void NoctuaryProcessor::setCurrentProgram( int index )
     // arrives while another one is still warm is only remembered, and the pump reads the files
     // once the sweep has stopped. Nothing is lost by it: a preset that lived a millisecond was
     // never heard, and only the one still standing at the end has files worth reading.
-    const double now = juce::Time::getMillisecondCounterHiRes();
-    const bool   burst = now - m_lastProgramAt < 300.0;
+    //
+    // The gap is taken from when the last one was SERVED to when this one CAME (03.12.2026): the files with the cast's
+    // three guests and the near clip take longer than the window, so measured from when the last one came, and with the
+    // near clip read before the question was asked, every change of a sweep stood on its own and read everything --
+    // pluginval's parameter thread safety test, 500 program changes, ran out of its 15 minutes.
+    const bool burst = now - m_lastProgramAt < 300.0;
     m_lastProgramAt = now;
     if ( burst )
     {
@@ -1178,7 +1188,14 @@ void NoctuaryProcessor::setCurrentProgram( int index )
         return;
     }
     m_pendingFiles.store( -1, std::memory_order_release );
+    serveProgramFiles( index );
+    m_lastProgramAt = juce::Time::getMillisecondCounterHiRes();
+}
+
+void NoctuaryProcessor::serveProgramFiles( int index )
+{
     loadPresetFiles( index );
+    applyNearAuto( index );
 }
 
 void NoctuaryProcessor::applySoundPreset( int index )
@@ -2077,6 +2094,9 @@ void NoctuaryProcessor::beginTransition( int index )
     in.allNotesOff();
     in.reset();
     setCurrentProgram( index );
+    // Put off as a burst (below): the near preset's knobs belong in the copy that follows, as when it was served.
+    const bool putOff = m_pendingFiles.exchange( -1, std::memory_order_acq_rel ) == index;
+    if ( putOff ) applyNearAuto( index );
     // The parameter tree reaches the engine once a block; this one has to be complete before it
     // is heard, so it is filled in here as well.
     for ( int i = 0; i < NumParams; ++i )
@@ -2088,7 +2108,7 @@ void NoctuaryProcessor::beginTransition( int index )
     // one when the audio thread had already swapped, the one on its way out when it had not (a
     // host with the transport stopped, the host test's two changes 0.2 s of wall time apart) --
     // and a preset made of textures arrived with nothing to play.
-    if ( m_pendingFiles.exchange( -1, std::memory_order_acq_rel ) == index ) loadPresetFiles( index );
+    if ( putOff ) loadPresetFiles( index );
     // The conductor takes the chord over from the one it is replacing. A crossfade is meant to
     // change the instrument and not the music: picking its own notes made it two pieces of music
     // at once for the length of the fade, and picking them at its own event rate -- ninety-nine
