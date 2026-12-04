@@ -146,7 +146,7 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
         // Morph, the macros and the vector in one row: the three controls that act on the whole
         // sound at once, with the vector's square as the row's display. (The vector used to be a
         // tab of the sources, and the macros a page with nothing beside them.)
-        { "MORPH", MorphHue, { { "Morph", "Macros", "Vector" } }, {}, 0 },
+        { "MORPH", MorphHue, { { "Morph", "Journeys", "Macros", "Vector" } }, {}, 0 },
         { "FOREGROUND", ForeHue, { { "Ensemble", "Delay", "Delay 2", "Loop", "Near Reverb", "Blur" } }, {}, 1 },
         { "BACKGROUND",
           BackHue,
@@ -573,7 +573,7 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
           {},
           1 },
         { "ANALYSIS", VoiceHue, { {} }, {}, 1, { m_spectrumView.get() }, 80, true },
-        { "MORPH", MorphHue, { { "Morph", "Macros", "Brain 2", "Cast", "Clock" } }, {}, 2 },
+        { "MORPH", MorphHue, { { "Morph", "Journeys", "Macros", "Brain 2", "Cast", "Clock" } }, {}, 2 },
         { "CONDUCTOR",
           ConductorHue,
           { { "Cluster Brain" }, { "Autoplay" }, { "Tuning" }, { "Coherence" } },
@@ -1217,6 +1217,18 @@ void NoctuaryEditor::buildCells()
         m_morphBBox->setSelectedId( 0, juce::dontSendNotification );
     };
     addExtraCell( "Morph", std::move( setB ), "capture", 1 );
+    {   // The journeys' own section (04.12.2026, Rene: "Was hat Morph mit den Journeys zu tun?"): until then their
+        // cells stood in Morph's -- and closed with it when Morph was off. No parameter of its own; beside Morph in
+        // every layout, on the Journeys page in Pages.
+        Section s;
+        s.m_name = "Journeys";
+        s.m_maxUnits = s.m_flowUnits = 9;
+        for ( int gi = 0; gi < static_cast<int>( m_groups.size() ); ++gi )
+            for ( auto &row : m_groups[static_cast<size_t>( gi )].m_rows )
+                for ( auto &n : row )
+                    if ( n == s.m_name ) s.m_group = gi;
+        m_sections.push_back( std::move( s ) );
+    }
     {
         // Journeys (13.09.2026): presets in a row with dwell and fade ranges, cyclic for an evening.
         // The templates lie beside the library, the player's own in Documents/Noctuary/Journeys.
@@ -1232,7 +1244,7 @@ void NoctuaryEditor::buildCells()
         {
             if ( m_journeyPanel != nullptr ) m_journeyPanel->repaint();
         };
-        addExtraCell( "Morph", std::move( jb ), "Journey", 2 );
+        addExtraCell( "Journeys", std::move( jb ), "Journey", 2 );
         auto play = std::make_unique<frame::IconButton>( frame::IconButton::IconE::PLAY,
                                                          "Plays the journey chosen in the box from its first step" );
         play->onClick = [this]
@@ -1248,26 +1260,26 @@ void NoctuaryEditor::buildCells()
                     juce::MessageBoxIconType::WarningIcon, "Journey",
                     "This journey could not be read (a malformed line, or no steps)." );
         };
-        addExtraCell( "Morph", std::move( play ), "journey", 1 );
+        addExtraCell( "Journeys", std::move( play ), "journey", 1 );
         auto stop = std::make_unique<frame::IconButton>( frame::IconButton::IconE::STOP,
                                                          "Stops the journey; the preset playing stays." );
         stop->onClick = [this] { m_proc.stopJourney(); };   // the box keeps its choice, so Play plays it again
-        addExtraCell( "Morph", std::move( stop ), "journey", 1 );
+        addExtraCell( "Journeys", std::move( stop ), "journey", 1 );
         auto add = std::make_unique<juce::TextButton>( "+ now" );
         add->setTooltip(
             "Appends the sound preset that is playing to the journey being written (5-10 minutes, a fade of 30-90 seconds; edit the file for other ranges). The disk beside it writes it." );
         add->onClick = [this] { m_proc.journeyAddCurrent( 300.0, 600.0, 30.0, 90.0 ); };
-        addExtraCell( "Morph", std::move( add ), "write", 1 );
+        addExtraCell( "Journeys", std::move( add ), "write", 1 );
         auto save = std::make_unique<frame::IconButton>(
             frame::IconButton::IconE::SAVE,
             "Writes the journey being written (the presets added with + now) into Documents/Noctuary/Journeys under a name, and offers it in the box." );
         save->onClick = [this] { saveJourneyAs(); };
-        addExtraCell( "Morph", std::move( save ), "write", 1 );
+        addExtraCell( "Journeys", std::move( save ), "write", 1 );
         auto status = std::make_unique<juce::Label>();
         status->setJustificationType( juce::Justification::centredLeft );
         status->setMinimumHorizontalScale( 0.7f );
         m_journeyStatus = status.get();
-        addExtraCell( "Morph", std::move( status ), "step", 2 );
+        addExtraCell( "Journeys", std::move( status ), "step", 2 );
     }
 }
 
@@ -1893,10 +1905,10 @@ void NoctuaryEditor::buildPages()
           one( "BACKGROUND", BackHue,
                { { "Cloud", "Far Reverb" }, { "Feedback", "Room" }, { "Early Room", "Body", "Patina" } },
                { m_stageView.get() } ) },
-        // Modulation with the spectrum as its second picture (until 04.12.2026 a page of its own); Morph went to the
-        // Journeys page, beside the journey box, as Empyrean has it
+        // Modulation: Morph, the macros and the vector, the spectrum as its second picture (until 04.12.2026 a page
+        // of its own); the journeys' controls have their own section on the Journeys page
         { "Modulation", "MODULATION",
-          one( "MORPH", MorphHue, { { "Macros", "Vector" } }, { m_vectorView.get(), m_spectrumView.get() } ) },
+          one( "MORPH", MorphHue, { { "Morph" }, { "Macros", "Vector" } }, { m_vectorView.get(), m_spectrumView.get() } ) },
         // Harmony by the Journeys: it plays the sound, Space and Modulation shape it (04.12.2026, Rene)
         { "Conductor", "HARMONY", one( "CONDUCTOR", ConductorHue, { { "Cluster Brain" } }, { m_brainView.get() } ) },
         { "Autoplay", "HARMONY",
@@ -1908,13 +1920,13 @@ void NoctuaryEditor::buildPages()
           one( "CONDUCTOR", ConductorHue, { { "Coherence", "Clock" }, { "Tuning" } },
                { m_coherenceView.get(), m_tuningView.get() } ) },
         { "Journeys", "JOURNEYS",
-          one( "MORPH", MorphHue, { { "Morph" } }, { m_journeyInline.get() } ) },
+          one( "JOURNEYS", MorphHue, { { "Journeys" } }, { m_journeyInline.get() } ) },
     };
     // 04.12.2026 (Rene: "Kraut und Rueben" across the three ambient synths): the family's headings in the family's
     // order -- Sound, Worlds, Harmony, Space, Modulation, Journeys -- and the same names for the same tasks (Brain ->
     // Conductor, Stage/Foreground/Background -> Space/Effects/Rooms, Morph -> Modulation, Near Layer -> Near), as in
-    // Empyrean's strip and Zodiacal's tabs. Journeys and Map close the strip, as there: Journeys a page (the Morph
-    // section with the journey box, the timeline beside it), Map opens the browser's map, which every layout has.
+    // Empyrean's strip and Zodiacal's tabs. Journeys and Map close the strip, as there: Journeys a page (the Journeys
+    // section with the journey box, the timeline beside it; the Morph section on Modulation since 04.12.2026), Map opens the browser's map, which every layout has.
     Page map;
     map.m_name = "Map";
     map.m_section = "JOURNEYS";
@@ -3703,7 +3715,7 @@ void NoctuaryEditor::HelpView::showTopic( int row )
         { { "Cosmos", "Memory" }, 4 },             // cosmos (and the memory beside it)
         { { "Cluster Brain", "Tuning" }, 5 },      // conductor
         { {}, 0 },                                 // modulation: the strip
-        { { "Morph", "Macros" }, 6 },              // morph
+        { { "Morph", "Journeys", "Macros" }, 6 },  // morph
         { {}, 0 },                                 // presets: the browser
         { { "Clock" }, 0 },                        // clock
         { { "Master", "Expression" }, 0 },         // midi / osc / files (Expression: the MPE dimensions)

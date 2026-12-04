@@ -56,7 +56,7 @@ JourneyTimeline::JourneyTimeline( NoctuaryProcessor &proc, std::function<bool( a
     : m_proc( proc ), m_chosen( std::move( chosen ) ), m_startAt( std::move( startAt ) )
 {
     m_copy.setTooltip(
-        "Takes the journey above into the one being written, to change here and save from the Morph section's journey row" );
+        "Takes the journey above into the one being written, to change here and save from the Journeys section's journey row" );
     m_copy.onClick = [this]
     {
         ambient::Journey j;
@@ -177,7 +177,7 @@ void JourneyTimeline::paint( juce::Graphics &g )
     if ( !any )
     {
         g.drawText(
-            "Choose a journey in the Morph section's journey row: its steps are drawn here over time, the one under way lit while it runs.",
+            "Choose a journey in the Journeys section's journey row: its steps are drawn here over time, the one under way lit while it runs.",
             b.reduced( 18.0f, 4.0f ).withHeight( 20.0f ), juce::Justification::centredLeft );
     }
     else
