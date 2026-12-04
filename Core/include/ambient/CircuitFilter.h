@@ -172,7 +172,7 @@ inline F4 mad( F4 a, F4 b, F4 c )
   #else
 inline F4 mad( F4 a, F4 b, F4 c )
 {
-    return { _mm_add_ps( _mm_mul_ps( a.v, b.v ), c.v ) };
+    return { _mm_add_ps( _mm_mul_ps( a.m_v, b.m_v ), c.m_v ) };
 }   ///< a b + c
   #endif
 inline F4 splat( F4 *, float x )
