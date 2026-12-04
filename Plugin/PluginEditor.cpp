@@ -2141,6 +2141,20 @@ void NoctuaryEditor::layoutBody()
         layoutPaged();
         return;
     }
+    {   // The displays only a page of Pages shows -- the Map page's map and route, the Journeys page's timeline
+        // (04.12.2026) -- go out of sight in the other layouts: once shown there they had stayed up over the desk.
+        std::set<juce::Component *> other;
+        for ( auto &g : m_groups )
+            for ( auto *d : g.m_displays ) other.insert( d );
+        for ( auto &t : m_tabRows )
+            for ( auto *d : t.m_displays ) other.insert( d );
+        for ( auto &g : m_expandedGroups )
+            for ( auto *d : g.m_displays ) other.insert( d );
+        for ( auto &pg : m_pages )
+            for ( auto &g : pg.m_groups )
+                for ( auto *d : g.m_displays )
+                    if ( d != nullptr && other.count( d ) == 0 ) d->setVisible( false );
+    }
     if ( !m_expanded )
     {
         layoutTabbed();
