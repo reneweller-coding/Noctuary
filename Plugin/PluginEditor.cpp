@@ -1276,36 +1276,32 @@ void NoctuaryEditor::fillJourneyBox()
     if ( m_journeyBox == nullptr ) return;
     m_journeyFiles = NoctuaryProcessor::journeyFiles();
     m_journeyBox->clear( juce::dontSendNotification );
-    // In order (04.12.2026, Rene: "eine gewisse Ordnung unter den Journeys"; as Empyrean's and Zodiacal's boxes):
-    // Space (the templates tagged "# group: Space" in their head, and the space packs' crossing), the nights, the
-    // journeys and crossings, then the player's own; the ids stay the files' indices.
-    const juce::File  mine = NoctuaryProcessor::userJourneyFolder();
-    const char *const Heads[] = { "Space", "Nights", "Journeys", "Yours" };
-    std::vector<int>  kindOf( static_cast<size_t>( m_journeyFiles.size() ), 2 );
+    // The headings (04.12.2026, Rene: "eine noch kleinteiligere Unterteilung"): every journey's "# group:" line,
+    // made by make_journeys.py -- Space's regions first, then the whole nights, the families by name, More, Yours.
+    auto groupOf = []( const juce::String &text )
+    {
+        const int at = text.indexOf( "# group: " );
+        return at < 0 ? juce::String( "More" )
+                      : text.substring( at + 9, text.indexOfChar( at, '\n' ) < 0 ? text.length()
+                                                                                  : text.indexOfChar( at, '\n' ) )
+                            .trim();
+    };
+    auto rank = []( const juce::String &h ) { return h.startsWith( "Space" ) ? 0 : h == "Whole Nights" ? 1
+                                                     : h == "More"           ? 3 : h == "Yours" ? 4 : 2; };
+    const juce::File mine = NoctuaryProcessor::userJourneyFolder();
+    std::map<juce::String, std::vector<int>> groups;
     for ( int i = 0; i < m_journeyFiles.size(); ++i )
+        groups[m_journeyFiles[i].isAChildOf( mine ) ? juce::String( "Yours" )
+                                                    : groupOf( m_journeyFiles[i].loadFileAsString().substring( 0, 600 ) )]
+            .push_back( i );
+    std::vector<juce::String> heads;
+    for ( const auto &g : groups ) heads.push_back( g.first );
+    std::stable_sort( heads.begin(), heads.end(),
+                      [&]( const juce::String &a, const juce::String &b ) { return rank( a ) < rank( b ); } );
+    for ( const auto &h : heads )
     {
-        const juce::File  &f = m_journeyFiles[i];
-        const juce::String name = f.getFileNameWithoutExtension();
-        juce::StringArray  head;
-        head.addLines( f.loadFileAsString().substring( 0, 400 ) );
-        kindOf[static_cast<size_t>( i )] = f.isAChildOf( mine )                                         ? 3
-                                           : head.contains( "# group: Space" ) || name == "Space - Crossing" ? 0
-                                           : name.endsWith( " - Night" )                                  ? 1
-                                                                                                          : 2;
-    }
-    for ( int kind = 0; kind < 4; ++kind )
-    {
-        bool headed = false;
-        for ( int i = 0; i < m_journeyFiles.size(); ++i )
-        {
-            if ( kindOf[static_cast<size_t>( i )] != kind ) continue;
-            if ( !headed )
-            {
-                m_journeyBox->addSectionHeading( Heads[kind] );
-                headed = true;
-            }
-            m_journeyBox->addItem( m_journeyFiles[i].getFileNameWithoutExtension(), i + 1 );
-        }
+        m_journeyBox->addSectionHeading( h );
+        for ( int i : groups[h] ) m_journeyBox->addItem( m_journeyFiles[i].getFileNameWithoutExtension(), i + 1 );
     }
 }
 
@@ -1889,15 +1885,6 @@ void NoctuaryEditor::buildPages()
           one( "COSMOS", CosmosHue, { { "Strike" }, { "Cosmos" } }, { nullptr, m_cosmosView.get() } ) },
         { "Memory", "WORLDS", one( "COSMOS", CosmosHue, { { "Memory" } }, { m_spectrumView.get() } ) },
         { "Near", "WORLDS", one( "COSMOS", CosmosHue, { { "Near Source" }, { "Near Events" } }, { m_stageView.get() } ) },
-        { "Conductor", "HARMONY", one( "CONDUCTOR", ConductorHue, { { "Cluster Brain" } }, { m_brainView.get() } ) },
-        { "Autoplay", "HARMONY",
-          one( "CONDUCTOR", ConductorHue, { { "Autoplay" }, { "Brain 2" } },
-               { m_brainView3.get(), m_brainView2.get() } ) },
-        // the cast (27.11.2026): who plays what, beside its knobs
-        { "Cast", "HARMONY", one( "CONDUCTOR", ConductorHue, { { "Cast" } }, { m_castView.get() } ) },
-        { "Tuning", "HARMONY",
-          one( "CONDUCTOR", ConductorHue, { { "Coherence", "Clock" }, { "Tuning" } },
-               { m_coherenceView.get(), m_tuningView.get() } ) },
         { "Space", "SPACE", one( "VOICE", VoiceHue, { { "Space", "Foundation" } }, { m_stageView.get() } ) },
         { "Effects", "SPACE",
           one( "FOREGROUND", ForeHue, { { "Ensemble", "Delay" }, { "Delay 2", "Loop" }, { "Near Reverb", "Blur" } },
@@ -1910,6 +1897,16 @@ void NoctuaryEditor::buildPages()
         // Journeys page, beside the journey box, as Empyrean has it
         { "Modulation", "MODULATION",
           one( "MORPH", MorphHue, { { "Macros", "Vector" } }, { m_vectorView.get(), m_spectrumView.get() } ) },
+        // Harmony by the Journeys: it plays the sound, Space and Modulation shape it (04.12.2026, Rene)
+        { "Conductor", "HARMONY", one( "CONDUCTOR", ConductorHue, { { "Cluster Brain" } }, { m_brainView.get() } ) },
+        { "Autoplay", "HARMONY",
+          one( "CONDUCTOR", ConductorHue, { { "Autoplay" }, { "Brain 2" } },
+               { m_brainView3.get(), m_brainView2.get() } ) },
+        // the cast (27.11.2026): who plays what, beside its knobs
+        { "Cast", "HARMONY", one( "CONDUCTOR", ConductorHue, { { "Cast" } }, { m_castView.get() } ) },
+        { "Tuning", "HARMONY",
+          one( "CONDUCTOR", ConductorHue, { { "Coherence", "Clock" }, { "Tuning" } },
+               { m_coherenceView.get(), m_tuningView.get() } ) },
         { "Journeys", "JOURNEYS",
           one( "MORPH", MorphHue, { { "Morph" } }, { m_journeyInline.get() } ) },
     };

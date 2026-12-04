@@ -1,6 +1,6 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
-# group: Space
+# group: Space: Signals from the Deep
 journey Deep Space Network: Night
 cyclic on
 Hyades Field | 6:00-10:00 | 1:00-2:00

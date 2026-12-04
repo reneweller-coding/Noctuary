@@ -45,6 +45,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
 PACKS = os.path.join(ROOT, "Library", "Packs")
 OUT = os.path.join(ROOT, "Library", "Journeys")
+#: The journey box's headings per family (04.12.2026, Rene: "eine noch kleinteiligere Unterteilung ... mit coolem Namen")
+FAMILY_HEADINGS = {"sleep": "Slumber", "deep": "Abyss", "ritual": "Rites", "cold": "Frost", "brit": "Albion",
+                   "luminous": "Radiance", "space": "Space: The Packs"}
 FAMILY_TITLES = {"sleep": "Sleep", "deep": "Deep", "ritual": "Ritual", "cold": "Cold", "brit": "British",
                  "luminous": "Luminous", "space": "Space"}
 
@@ -258,8 +261,10 @@ def main():
         med = medoid(idx, local)
         chosen = farthest_points(idx, local, a.per_journey, med)
         order = chain(chosen, local, med)
+        heading = "# group: " + FAMILY_HEADINGS.get(fams.get(title), "More")
         write(os.path.join(OUT, "%s - Journey.journey" % safe(title)), "%s: Journey" % title,
-              [(names[i],) + t for i, t in zip(order, timings([names[i] for i in order], cache, "journey"))])
+              [(names[i],) + t for i, t in zip(order, timings([names[i] for i in order], cache, "journey"))],
+              group=heading)
         # The stillest: low flux, little evolution, a low centroid, a low roughness.
         def stillness(i):
             r = cache[names[i]]
@@ -268,7 +273,8 @@ def main():
         smed = medoid(still, local)
         write(os.path.join(OUT, "%s - Night.journey" % safe(title)), "%s: Night" % title,
               [(names[i],) + t for i, t in zip(chain(still, local, smed),
-                                               timings([names[i] for i in chain(still, local, smed)], cache, "night"))])
+                                               timings([names[i] for i in chain(still, local, smed)], cache, "night"))],
+              group=heading)
         written += 2
     # The crossings: per family, a walk from pack to pack through the library's space.
     for fam, ftitle in FAMILY_TITLES.items():
@@ -290,7 +296,8 @@ def main():
             nxt = min(cands, key=lambda i: dist(z[i], z[order[-1]]))
             order.append(nxt); visited.append(owner[nxt])
         write(os.path.join(OUT, "%s - Crossing.journey" % ftitle), "%s: Crossing" % ftitle,
-              [(names[i],) + t for i, t in zip(order, timings([names[i] for i in order], cache, "journey"))])
+              [(names[i],) + t for i, t in zip(order, timings([names[i] for i in order], cache, "journey"))],
+              group="# group: " + ("Space: Crossing" if fam == "space" else "Crossings"))
         print("  %s crossing: %s" % (ftitle, " > ".join(owner[i] for i in order)))
         written += 1
     # 04.12.2026 (Rene: "ca 128 Weltraum-Journeys pro Synth"): sixty-four themes of space, each a Journey and a Night
@@ -327,12 +334,12 @@ def main():
         order = chain(farthest_points(cidx, local, a.per_journey, med), local, med)
         write(os.path.join(OUT, "%s - Journey.journey" % safe(name)), "%s: Journey" % name,
               [(names[i],) + t for i, t in zip(order, timings([names[i] for i in order], cache, "journey"))],
-              group=st.GROUP_LINE)
+              group=st.group_line(st.region_of("noct", name)))
         still = sorted(cidx, key=stillness_of)[:a.per_journey]
         sorder = chain(still, local, medoid(still, local))
         write(os.path.join(OUT, "%s - Night.journey" % safe(name)), "%s: Night" % name,
               [(names[i],) + t for i, t in zip(sorder, timings([names[i] for i in sorder], cache, "night"))],
-              group=st.GROUP_LINE)
+              group=st.group_line(st.region_of("noct", name)))
         written += 2
     print("wrote %d journeys into %s" % (written, OUT))
 

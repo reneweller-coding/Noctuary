@@ -1,6 +1,6 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
-# group: Space
+# group: Space: Stations & Ships
 journey Nocturne in Orbit: Journey
 cyclic on
 Offset Veil | 3:00-6:00 | 0:30-1:15

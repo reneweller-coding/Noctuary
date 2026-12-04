@@ -1,5 +1,6 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space: The Packs
 journey Planetary: Journey
 cyclic on
 Axis Arc | 1:30-3:00 | 0:20-0:45

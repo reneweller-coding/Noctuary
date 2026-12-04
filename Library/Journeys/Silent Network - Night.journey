@@ -1,6 +1,6 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
-# group: Space
+# group: Space: Signals from the Deep
 journey Silent Network: Night
 cyclic on
 Altair Reach | 10:00-15:00 | 1:30-2:30
