@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Starburst: Journey
+cyclic on
+Oceanid Interval | 3:00-6:00 | 0:30-1:15
+Titan Bloom | 1:30-3:00 | 0:20-0:45
+Meteor Field | 3:00-6:00 | 0:30-1:15
+Tempest Drums | 3:00-6:00 | 0:30-1:15
+Primeval Crossing | 3:00-6:00 | 0:30-1:15
+Meteor Crossing | 6:00-10:00 | 0:45-1:30
+Ephemeris Vigil | 1:30-3:00 | 0:20-0:45
+Oceanid Descent | 3:00-6:00 | 0:30-1:15
+Titan Span | 6:00-10:00 | 0:45-1:30
+Primeval Tide | 3:00-6:00 | 0:30-1:15
+Leviathan Gate | 6:00-10:00 | 0:45-1:30
+Primeval Storm | 3:00-6:00 | 0:30-1:15

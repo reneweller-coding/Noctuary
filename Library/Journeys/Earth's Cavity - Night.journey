@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Earth's Cavity: Night
+cyclic on
+Earthglow Descent | 6:00-10:00 | 1:00-2:00
+Isokeraunic Field | 6:00-10:00 | 1:00-2:00
+Cavity Hum | 3:00-6:00 | 0:45-1:30
+Resonance Band | 6:00-10:00 | 1:00-2:00
+Skywave Vigil | 10:00-15:00 | 1:30-2:30
+Ionosphere Cavity | 6:00-10:00 | 1:00-2:00
+Waveguide Field | 10:00-15:00 | 1:30-2:30
+Cavity Drift | 3:00-6:00 | 0:45-1:30
+Thunderhead Interval | 6:00-10:00 | 1:00-2:00
+Lightning Hollow | 3:00-6:00 | 0:45-1:30
+Waveguide Basin | 6:00-10:00 | 1:00-2:00
+Thunderhead Signal | 10:00-15:00 | 1:30-2:30

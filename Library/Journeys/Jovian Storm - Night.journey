@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Jovian Storm: Night
+cyclic on
+Stratos Rise | 6:00-10:00 | 1:00-2:00
+Equinox Circle | 3:00-6:00 | 0:45-1:30
+Orbital Expanse | 6:00-10:00 | 1:00-2:00
+Prism Gate | 3:00-6:00 | 0:45-1:30
+Solstice Descent | 10:00-15:00 | 1:30-2:30
+Stratos Sphere | 3:00-6:00 | 0:45-1:30
+Aeon Drift | 10:00-15:00 | 1:30-2:30
+Celestial Hollow | 6:00-10:00 | 1:00-2:00
+Harmonic Bed | 6:00-10:00 | 1:00-2:00
+Heliacal Sphere | 10:00-15:00 | 1:30-2:30
+Prism Rise | 6:00-10:00 | 1:00-2:00
+Zodiac Sphere | 3:00-6:00 | 0:45-1:30

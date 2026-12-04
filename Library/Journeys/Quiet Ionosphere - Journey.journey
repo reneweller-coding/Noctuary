@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Quiet Ionosphere: Journey
+cyclic on
+Cavity Veil | 3:00-6:00 | 0:30-1:15
+Resonance Passage | 6:00-10:00 | 0:45-1:30
+Fulgur Threshold | 1:30-3:00 | 0:20-0:45
+Waveguide Basin | 3:00-6:00 | 0:30-1:15
+Stormcell Hollow | 6:00-10:00 | 0:45-1:30
+Ozone Vigil | 3:00-6:00 | 0:30-1:15
+Discharge Vigil | 3:00-6:00 | 0:30-1:15
+Isokeraunic Veil | 1:30-3:00 | 0:20-0:45
+Tweek Resonance | 6:00-10:00 | 0:45-1:30
+Ionosphere Basin | 1:30-3:00 | 0:20-0:45
+Anvil Hum | 3:00-6:00 | 0:30-1:15
+Cavity Threshold | 3:00-6:00 | 0:30-1:15

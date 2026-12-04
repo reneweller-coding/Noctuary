@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Hull Stress: Night
+cyclic on
+Skyline Passage | 10:00-15:00 | 1:30-2:30
+Neon Passage | 6:00-10:00 | 1:00-2:00
+Fibreoptic Threshold | 6:00-10:00 | 1:00-2:00
+Monorail District | 10:00-15:00 | 1:30-2:30
+Tower Drift | 3:00-6:00 | 0:45-1:30
+Monorail Interval | 6:00-10:00 | 1:00-2:00
+Overpass Span | 6:00-10:00 | 1:00-2:00
+Fibreoptic Field | 10:00-15:00 | 1:30-2:30
+Skyline Bloom | 6:00-10:00 | 1:00-2:00
+Grid Light | 6:00-10:00 | 1:00-2:00
+Filament Passage | 3:00-6:00 | 0:45-1:30
+Sodium Span | 6:00-10:00 | 1:00-2:00

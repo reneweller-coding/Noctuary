@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Between the Stars: Night
+cyclic on
+Substation Passage | 6:00-10:00 | 1:00-2:00
+Grid Level | 10:00-15:00 | 1:30-2:30
+Megastructure Interval | 6:00-10:00 | 1:00-2:00
+Arc Reach | 10:00-15:00 | 1:30-2:30
+Skyline District | 6:00-10:00 | 1:00-2:00
+Arcology Light | 3:00-6:00 | 0:45-1:30
+Neon Threshold | 6:00-10:00 | 1:00-2:00
+Megastructure Stars | 6:00-10:00 | 1:00-2:00
+Plasma Void | 3:00-6:00 | 0:45-1:30
+Filament City | 6:00-10:00 | 1:00-2:00
+Monorail Veil | 3:00-6:00 | 0:45-1:30
+Monorail Drift | 6:00-10:00 | 1:00-2:00

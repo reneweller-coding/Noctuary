@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Between the Stars: Journey
+cyclic on
+Grid Descent | 1:30-3:00 | 0:20-0:45
+Filament Passage | 3:00-6:00 | 0:30-1:15
+Grid Light | 3:00-6:00 | 0:30-1:15
+Overpass Level | 1:30-3:00 | 0:20-0:45
+Tower Passage | 3:00-6:00 | 0:30-1:15
+Arcology Field | 6:00-10:00 | 0:45-1:30
+Substation Veil | 3:00-6:00 | 0:30-1:15
+Arcology Passage | 6:00-10:00 | 0:45-1:30
+Megastructure Bed | 3:00-6:00 | 0:30-1:15
+Pneumatic Light | 1:30-3:00 | 0:20-0:45
+Pneumatic District | 6:00-10:00 | 0:45-1:30
+Sodium City | 3:00-6:00 | 0:30-1:15

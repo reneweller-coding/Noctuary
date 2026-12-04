@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Beyond the Heliopause: Night
+cyclic on
+Parity Pulse | 6:00-10:00 | 1:00-2:00
+Plasma Void | 6:00-10:00 | 1:00-2:00
+Hyades Transit | 3:00-6:00 | 0:45-1:30
+Monorail Veil | 6:00-10:00 | 1:00-2:00
+Megastructure Interval | 10:00-15:00 | 1:30-2:30
+Substation Passage | 6:00-10:00 | 1:00-2:00
+Altair Reach | 10:00-15:00 | 1:30-2:30
+Enzyme Drift | 6:00-10:00 | 1:00-2:00
+Arcology Light | 3:00-6:00 | 0:45-1:30
+Axon Grid | 6:00-10:00 | 1:00-2:00
+Parsec Passage | 3:00-6:00 | 0:45-1:30
+Protein Grid | 10:00-15:00 | 1:30-2:30

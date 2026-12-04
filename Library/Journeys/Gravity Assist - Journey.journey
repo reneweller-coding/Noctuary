@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Gravity Assist: Journey
+cyclic on
+Probe Bed | 1:30-3:00 | 0:20-0:45
+Skywave Hollow | 6:00-10:00 | 0:45-1:30
+Ionosphere Bed | 3:00-6:00 | 0:30-1:15
+Waveguide Basin | 1:30-3:00 | 0:20-0:45
+Ozone Basin | 3:00-6:00 | 0:30-1:15
+Thunderhead Field | 3:00-6:00 | 0:30-1:15
+Stormcell Hollow | 6:00-10:00 | 0:45-1:30
+Payload Field | 1:30-3:00 | 0:20-0:45
+Hibernation Signal | 3:00-6:00 | 0:30-1:15
+Waveguide Bloom | 1:30-3:00 | 0:20-0:45
+Titan Drift | 3:00-6:00 | 0:30-1:15
+Voyager Cycle | 6:00-10:00 | 0:45-1:30

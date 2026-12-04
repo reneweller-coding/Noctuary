@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Procession of Stars: Night
+cyclic on
+Dominion Interval | 3:00-6:00 | 0:45-1:30
+Dominion Crossing | 6:00-10:00 | 1:00-2:00
+Ephemeris Basin | 3:00-6:00 | 0:45-1:30
+Monument Passage | 6:00-10:00 | 1:00-2:00
+Titan Interval | 6:00-10:00 | 1:00-2:00
+Primeval Procession | 10:00-15:00 | 1:30-2:30
+Ephemeris March | 6:00-10:00 | 1:00-2:00
+Primeval Bloom | 6:00-10:00 | 1:00-2:00
+Meteor Tide | 3:00-6:00 | 0:45-1:30
+Leviathan Crossing | 10:00-15:00 | 1:30-2:30
+Galaxy Crossing | 6:00-10:00 | 1:00-2:00
+Behemoth Vigil | 10:00-15:00 | 1:30-2:30

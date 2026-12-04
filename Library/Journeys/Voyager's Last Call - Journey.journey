@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Voyager's Last Call: Journey
+cyclic on
+Arcology District | 3:00-6:00 | 0:30-1:15
+Helix Bed | 1:30-3:00 | 0:20-0:45
+Photon Veil | 3:00-6:00 | 0:30-1:15
+Quantum Span | 6:00-10:00 | 0:45-1:30
+Tramline Signal | 3:00-6:00 | 0:30-1:15
+Integer Sequence | 6:00-10:00 | 0:45-1:30
+Microbe Reach | 3:00-6:00 | 0:30-1:15
+Enzyme Field | 1:30-3:00 | 0:20-0:45
+Pulsar Array | 3:00-6:00 | 0:30-1:15
+Quantum Reach | 6:00-10:00 | 0:45-1:30
+Substation Expanse | 3:00-6:00 | 0:30-1:15
+Corona Bed | 1:30-3:00 | 0:20-0:45

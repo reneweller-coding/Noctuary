@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Procession of Stars: Journey
+cyclic on
+Titan Drums | 1:30-3:00 | 0:20-0:45
+Nebula Hollow | 3:00-6:00 | 0:30-1:15
+Cataclysm Drift | 3:00-6:00 | 0:30-1:15
+Tempest Drift | 3:00-6:00 | 0:30-1:15
+Nebulous March | 1:30-3:00 | 0:20-0:45
+Monument Reach | 6:00-10:00 | 0:45-1:30
+Behemoth Vigil | 3:00-6:00 | 0:30-1:15
+Monument Signal | 1:30-3:00 | 0:20-0:45
+Magellan Procession | 6:00-10:00 | 0:45-1:30
+Colossus Bloom | 1:30-3:00 | 0:20-0:45
+Titan Drift | 3:00-6:00 | 0:30-1:15
+Magellan Span | 6:00-10:00 | 0:45-1:30

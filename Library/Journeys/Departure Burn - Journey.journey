@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Departure Burn: Journey
+cyclic on
+Ecliptic Veil | 1:30-3:00 | 0:20-0:45
+Ecliptic Log | 6:00-10:00 | 0:45-1:30
+Payload Reach | 1:30-3:00 | 0:20-0:45
+Voyager Cycle | 6:00-10:00 | 0:45-1:30
+Tether Expanse | 3:00-6:00 | 0:30-1:15
+Telemetry Passage | 6:00-10:00 | 0:45-1:30
+Hibernation Descent | 1:30-3:00 | 0:20-0:45
+Transit Cycle | 3:00-6:00 | 0:30-1:15
+Module Sleep | 1:30-3:00 | 0:20-0:45
+Sextant Sleep | 3:00-6:00 | 0:30-1:15
+Starboard Span | 6:00-10:00 | 0:45-1:30
+Lagrange Signal | 3:00-6:00 | 0:30-1:15

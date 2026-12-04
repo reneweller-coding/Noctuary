@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Outburst: Night
+cyclic on
+Visitor Song | 6:00-10:00 | 1:00-2:00
+Nucleus Voice | 10:00-15:00 | 1:30-2:30
+Philae Chatter | 6:00-10:00 | 1:00-2:00
+Volatile Return | 10:00-15:00 | 1:30-2:30
+Visitor Field | 6:00-10:00 | 1:00-2:00
+Sublimation Passage | 3:00-6:00 | 0:45-1:30
+Apparition Basin | 6:00-10:00 | 1:00-2:00
+Comet Song | 3:00-6:00 | 0:45-1:30
+Philae Passage | 6:00-10:00 | 1:00-2:00
+Visitor Return | 6:00-10:00 | 1:00-2:00
+Comet Chatter | 10:00-15:00 | 1:30-2:30
+Jetstream Tail | 6:00-10:00 | 1:00-2:00

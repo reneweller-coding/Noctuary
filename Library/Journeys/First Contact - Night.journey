@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey First Contact: Night
+cyclic on
+Hyades Field | 3:00-6:00 | 0:45-1:30
+Andromeda Vigil | 10:00-15:00 | 1:30-2:30
+Carina Bloom | 6:00-10:00 | 1:00-2:00
+Ion Veil | 3:00-6:00 | 0:45-1:30
+Hyades Passage | 6:00-10:00 | 1:00-2:00
+Cepheid Transit | 10:00-15:00 | 1:30-2:30
+Parsec Bed | 6:00-10:00 | 1:00-2:00
+Helix Basin | 3:00-6:00 | 0:45-1:30
+Cepheid Interval | 6:00-10:00 | 1:00-2:00
+Orbit Bloom | 6:00-10:00 | 1:00-2:00
+Cepheid Span | 6:00-10:00 | 1:00-2:00
+Starfield Field | 6:00-10:00 | 1:00-2:00

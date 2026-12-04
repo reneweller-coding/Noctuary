@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Silent Network: Journey
+cyclic on
+Zenith Hollow | 3:00-6:00 | 0:30-1:15
+Carina Passage | 1:30-3:00 | 0:20-0:45
+Deneb Vigil | 6:00-10:00 | 0:45-1:30
+Parsec Dock | 3:00-6:00 | 0:30-1:15
+Nadir Belt | 1:30-3:00 | 0:20-0:45
+Deneb Transit | 3:00-6:00 | 0:30-1:15
+Hyades Vigil | 3:00-6:00 | 0:30-1:15
+Hyades Bloom | 6:00-10:00 | 0:45-1:30
+Zenith Veil | 3:00-6:00 | 0:30-1:15
+Hyades Interval | 6:00-10:00 | 0:45-1:30
+Parsec Passage | 1:30-3:00 | 0:20-0:45
+Zenith Band | 3:00-6:00 | 0:30-1:15

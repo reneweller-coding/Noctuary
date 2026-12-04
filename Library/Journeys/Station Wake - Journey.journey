@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Station Wake: Journey
+cyclic on
+Skyline Expanse | 1:30-3:00 | 0:20-0:45
+Tower City | 3:00-6:00 | 0:30-1:15
+Megastructure City | 3:00-6:00 | 0:30-1:15
+Pneumatic City | 6:00-10:00 | 0:45-1:30
+Monorail Bloom | 3:00-6:00 | 0:30-1:15
+Neon Basin | 3:00-6:00 | 0:30-1:15
+Skyline Hollow | 3:00-6:00 | 0:30-1:15
+Skyline Reach | 6:00-10:00 | 0:45-1:30
+Arc Interval | 1:30-3:00 | 0:20-0:45
+Arcology Descent | 3:00-6:00 | 0:30-1:15
+Substation Expanse | 1:30-3:00 | 0:20-0:45
+Grid Expanse | 6:00-10:00 | 0:45-1:30

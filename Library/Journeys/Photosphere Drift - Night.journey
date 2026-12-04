@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Photosphere Drift: Night
+cyclic on
+Sunspot Song | 3:00-6:00 | 0:45-1:30
+Zenith Bloom | 6:00-10:00 | 1:00-2:00
+Lumen Basin | 3:00-6:00 | 0:45-1:30
+Limb Hollow | 6:00-10:00 | 1:00-2:00
+Helio Hollow | 6:00-10:00 | 1:00-2:00
+Sunspot Expanse | 6:00-10:00 | 1:00-2:00
+Spicule Drift | 6:00-10:00 | 1:00-2:00
+Sunrise Bed | 10:00-15:00 | 1:30-2:30
+Faculae Passage | 6:00-10:00 | 1:00-2:00
+Photosphere Ringing | 10:00-15:00 | 1:30-2:30
+Sunspot Drift | 6:00-10:00 | 1:00-2:00
+Spicule Expanse | 10:00-15:00 | 1:30-2:30

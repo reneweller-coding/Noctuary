@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Shadow of a Gas Giant: Journey
+cyclic on
+Meridian Rise | 1:30-3:00 | 0:20-0:45
+Highland Echo | 3:00-6:00 | 0:30-1:15
+Orbital Descent | 3:00-6:00 | 0:30-1:15
+Copernicus Expanse | 6:00-10:00 | 0:45-1:30
+Tycho Vigil | 3:00-6:00 | 0:30-1:15
+Rille Ringing | 1:30-3:00 | 0:20-0:45
+Perigee Reach | 6:00-10:00 | 0:45-1:30
+Basalt Ringing | 3:00-6:00 | 0:30-1:15
+Heliacal Reach | 3:00-6:00 | 0:30-1:15
+Anorthosite Interval | 1:30-3:00 | 0:20-0:45
+Regolith Basin | 3:00-6:00 | 0:30-1:15
+Seismometer Coda | 6:00-10:00 | 0:45-1:30

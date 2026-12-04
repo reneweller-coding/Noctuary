@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Cruise Phase: Night
+cyclic on
+Voyager Passage | 10:00-15:00 | 1:30-2:30
+Capsule Basin | 3:00-6:00 | 0:45-1:30
+Heliosphere Span | 10:00-15:00 | 1:30-2:30
+Module Expanse | 3:00-6:00 | 0:45-1:30
+Module Drift | 6:00-10:00 | 1:00-2:00
+Telemetry Interval | 6:00-10:00 | 1:00-2:00
+Tether Passage | 6:00-10:00 | 1:00-2:00
+Relay Silence | 10:00-15:00 | 1:30-2:30
+Payload Vigil | 6:00-10:00 | 1:00-2:00
+Module Orbit | 6:00-10:00 | 1:00-2:00
+Telemetry Span | 6:00-10:00 | 1:00-2:00
+Payload Bed | 3:00-6:00 | 0:45-1:30

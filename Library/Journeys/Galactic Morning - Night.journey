@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Galactic Morning: Night
+cyclic on
+Oceanid Veil | 6:00-10:00 | 1:00-2:00
+Nebulous Drums | 3:00-6:00 | 0:45-1:30
+Oceanid March | 6:00-10:00 | 1:00-2:00
+Titan Tide | 10:00-15:00 | 1:30-2:30
+Nebulous Field | 6:00-10:00 | 1:00-2:00
+Leviathan Procession | 3:00-6:00 | 0:45-1:30
+Colossus Veil | 6:00-10:00 | 1:00-2:00
+Oceanid Crossing | 6:00-10:00 | 1:00-2:00
+Meteor Drums | 3:00-6:00 | 0:45-1:30
+Nebulous Passage | 10:00-15:00 | 1:30-2:30
+Leviathan Drift | 6:00-10:00 | 1:00-2:00
+Meteor Expanse | 10:00-15:00 | 1:30-2:30

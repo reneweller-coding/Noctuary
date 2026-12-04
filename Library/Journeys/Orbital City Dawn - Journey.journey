@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Orbital City Dawn: Journey
+cyclic on
+Quayside Bloom | 1:30-3:00 | 0:20-0:45
+Drainage Bloom | 6:00-10:00 | 0:45-1:30
+Tugboat Basin | 1:30-3:00 | 0:20-0:45
+Wharfside Signal | 3:00-6:00 | 0:30-1:15
+Foghorn Dusk | 3:00-6:00 | 0:30-1:15
+Gasworks Waterfront | 3:00-6:00 | 0:30-1:15
+Seawall Dusk | 3:00-6:00 | 0:30-1:15
+Smokestack Channel | 1:30-3:00 | 0:20-0:45
+Seawall Channel | 6:00-10:00 | 0:45-1:30
+Fog Field | 3:00-6:00 | 0:30-1:15
+Wharfside Bloom | 3:00-6:00 | 0:30-1:15
+Smokestack Span | 6:00-10:00 | 0:45-1:30

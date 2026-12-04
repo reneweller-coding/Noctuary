@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Modular Drift: Journey
+cyclic on
+Sequencer Vigil | 1:30-3:00 | 0:20-0:45
+Cable Expanse | 6:00-10:00 | 0:45-1:30
+Envelope Scan | 3:00-6:00 | 0:30-1:15
+Filter Interval | 3:00-6:00 | 0:30-1:15
+Offset Nocturne | 3:00-6:00 | 0:30-1:15
+Sequencer Loop | 1:30-3:00 | 0:20-0:45
+Clock Hollow | 3:00-6:00 | 0:30-1:15
+Ramp Drift | 1:30-3:00 | 0:20-0:45
+Clock Passage | 3:00-6:00 | 0:30-1:15
+Gate Night | 6:00-10:00 | 0:45-1:30
+Clock Pulse | 3:00-6:00 | 0:30-1:15
+Knob Signal | 6:00-10:00 | 0:45-1:30

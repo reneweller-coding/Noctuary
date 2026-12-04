@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Lightning Belt: Night
+cyclic on
+Resonance Span | 6:00-10:00 | 1:00-2:00
+Waveguide Veil | 10:00-15:00 | 1:30-2:30
+Tweek Bed | 6:00-10:00 | 1:00-2:00
+Skywave Storm | 6:00-10:00 | 1:00-2:00
+Earthglow Signal | 3:00-6:00 | 0:45-1:30
+Tweek Field | 6:00-10:00 | 1:00-2:00
+Sferic Signal | 3:00-6:00 | 0:45-1:30
+Ionosphere Veil | 10:00-15:00 | 1:30-2:30
+Ozone Hum | 3:00-6:00 | 0:45-1:30
+Ionosphere Threshold | 10:00-15:00 | 1:30-2:30
+Discharge Expanse | 6:00-10:00 | 1:00-2:00
+Cavity Threshold | 6:00-10:00 | 1:00-2:00

@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Perihelion: Journey
+cyclic on
+Perihelion Reach | 3:00-6:00 | 0:30-1:15
+Apparition Drift | 6:00-10:00 | 0:45-1:30
+Iontail Bed | 3:00-6:00 | 0:30-1:15
+Coma Threshold | 6:00-10:00 | 0:45-1:30
+Aphelion Veil | 1:30-3:00 | 0:20-0:45
+Sungrazer Field | 3:00-6:00 | 0:30-1:15
+Kuiper Glow | 1:30-3:00 | 0:20-0:45
+Philae Song | 3:00-6:00 | 0:30-1:15
+Outgassing Reach | 3:00-6:00 | 0:30-1:15
+Jetstream Basin | 3:00-6:00 | 0:30-1:15
+Sublimation Chatter | 3:00-6:00 | 0:30-1:15
+Sublimation Span | 6:00-10:00 | 0:45-1:30

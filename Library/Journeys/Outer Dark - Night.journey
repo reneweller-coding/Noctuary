@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Outer Dark: Night
+cyclic on
+Aeon Sphere | 6:00-10:00 | 1:00-2:00
+Halcyon Vigil | 6:00-10:00 | 1:00-2:00
+Wormhole Reach | 6:00-10:00 | 1:00-2:00
+Tempest Threshold | 6:00-10:00 | 1:00-2:00
+Tempest Signal | 3:00-6:00 | 0:45-1:30
+Firmament Hollow | 6:00-10:00 | 1:00-2:00
+Eclipse Reach | 3:00-6:00 | 0:45-1:30
+Magellan Reach | 6:00-10:00 | 1:00-2:00
+Perihelion Interval | 10:00-15:00 | 1:30-2:30
+Orbital Arc | 6:00-10:00 | 1:00-2:00
+Zodiac Descent | 10:00-15:00 | 1:30-2:30
+Telemetry Sleep | 6:00-10:00 | 1:00-2:00

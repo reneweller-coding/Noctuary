@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Photosphere Drift: Journey
+cyclic on
+Daystar Expanse | 6:00-10:00 | 0:45-1:30
+Daystar Threshold | 1:30-3:00 | 0:20-0:45
+Daystar Drift | 3:00-6:00 | 0:30-1:15
+Spicule Hymn | 3:00-6:00 | 0:30-1:15
+Spicule Light | 1:30-3:00 | 0:20-0:45
+Limb Modes | 3:00-6:00 | 0:30-1:15
+Limb Veil | 6:00-10:00 | 0:45-1:30
+Spicule Drift | 3:00-6:00 | 0:30-1:15
+Faculae Basin | 6:00-10:00 | 0:45-1:30
+Sunrise Signal | 3:00-6:00 | 0:30-1:15
+Helio Veil | 6:00-10:00 | 0:45-1:30
+Radiance Hymn | 3:00-6:00 | 0:30-1:15

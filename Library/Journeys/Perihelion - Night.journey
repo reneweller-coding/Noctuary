@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Perihelion: Night
+cyclic on
+Outgassing Bloom | 10:00-15:00 | 1:30-2:30
+Philae Interval | 6:00-10:00 | 1:00-2:00
+Jetstream Descent | 3:00-6:00 | 0:45-1:30
+Jetstream Song | 6:00-10:00 | 1:00-2:00
+Coma Veil | 6:00-10:00 | 1:00-2:00
+Dusttail Glow | 6:00-10:00 | 1:00-2:00
+Jetstream Veil | 3:00-6:00 | 0:45-1:30
+Dusttail Expanse | 6:00-10:00 | 1:00-2:00
+Jetstream Drift | 3:00-6:00 | 0:45-1:30
+Comet Bed | 10:00-15:00 | 1:30-2:30
+Outgassing Reach | 6:00-10:00 | 1:00-2:00
+Sungrazer Field | 6:00-10:00 | 1:00-2:00

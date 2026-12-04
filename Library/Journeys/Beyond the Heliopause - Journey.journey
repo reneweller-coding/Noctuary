@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Beyond the Heliopause: Journey
+cyclic on
+Cipher Cell | 1:30-3:00 | 0:20-0:45
+Arcology Passage | 6:00-10:00 | 0:45-1:30
+Genome Bloom | 3:00-6:00 | 0:30-1:15
+Vector Threshold | 1:30-3:00 | 0:20-0:45
+Tower Passage | 3:00-6:00 | 0:30-1:15
+Carina Passage | 1:30-3:00 | 0:20-0:45
+Zenith Veil | 3:00-6:00 | 0:30-1:15
+Quasar Beacon | 1:30-3:00 | 0:20-0:45
+Grid Light | 3:00-6:00 | 0:30-1:15
+Sodium City | 6:00-10:00 | 0:45-1:30
+Pneumatic District | 3:00-6:00 | 0:30-1:15
+Megastructure Bed | 6:00-10:00 | 0:45-1:30

@@ -1276,8 +1276,37 @@ void NoctuaryEditor::fillJourneyBox()
     if ( m_journeyBox == nullptr ) return;
     m_journeyFiles = NoctuaryProcessor::journeyFiles();
     m_journeyBox->clear( juce::dontSendNotification );
+    // In order (04.12.2026, Rene: "eine gewisse Ordnung unter den Journeys"; as Empyrean's and Zodiacal's boxes):
+    // Space (the templates tagged "# group: Space" in their head, and the space packs' crossing), the nights, the
+    // journeys and crossings, then the player's own; the ids stay the files' indices.
+    const juce::File  mine = NoctuaryProcessor::userJourneyFolder();
+    const char *const Heads[] = { "Space", "Nights", "Journeys", "Yours" };
+    std::vector<int>  kindOf( static_cast<size_t>( m_journeyFiles.size() ), 2 );
     for ( int i = 0; i < m_journeyFiles.size(); ++i )
-        m_journeyBox->addItem( m_journeyFiles[i].getFileNameWithoutExtension(), i + 1 );
+    {
+        const juce::File  &f = m_journeyFiles[i];
+        const juce::String name = f.getFileNameWithoutExtension();
+        juce::StringArray  head;
+        head.addLines( f.loadFileAsString().substring( 0, 400 ) );
+        kindOf[static_cast<size_t>( i )] = f.isAChildOf( mine )                                         ? 3
+                                           : head.contains( "# group: Space" ) || name == "Space - Crossing" ? 0
+                                           : name.endsWith( " - Night" )                                  ? 1
+                                                                                                          : 2;
+    }
+    for ( int kind = 0; kind < 4; ++kind )
+    {
+        bool headed = false;
+        for ( int i = 0; i < m_journeyFiles.size(); ++i )
+        {
+            if ( kindOf[static_cast<size_t>( i )] != kind ) continue;
+            if ( !headed )
+            {
+                m_journeyBox->addSectionHeading( Heads[kind] );
+                headed = true;
+            }
+            m_journeyBox->addItem( m_journeyFiles[i].getFileNameWithoutExtension(), i + 1 );
+        }
+    }
 }
 
 void NoctuaryEditor::saveJourneyAs()

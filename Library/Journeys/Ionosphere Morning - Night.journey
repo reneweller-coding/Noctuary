@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Ionosphere Morning: Night
+cyclic on
+Ozone Expanse | 3:00-6:00 | 0:45-1:30
+Fulgur Band | 6:00-10:00 | 1:00-2:00
+Cavity Signal | 3:00-6:00 | 0:45-1:30
+Isokeraunic Night | 10:00-15:00 | 1:30-2:30
+Ozone Drift | 6:00-10:00 | 1:00-2:00
+Earthglow Vigil | 6:00-10:00 | 1:00-2:00
+Ionosphere Span | 3:00-6:00 | 0:45-1:30
+Groundwave Bloom | 10:00-15:00 | 1:30-2:30
+Isokeraunic Span | 6:00-10:00 | 1:00-2:00
+Discharge Veil | 6:00-10:00 | 1:00-2:00
+Cavity Basin | 10:00-15:00 | 1:30-2:30
+Sferic Basin | 6:00-10:00 | 1:00-2:00

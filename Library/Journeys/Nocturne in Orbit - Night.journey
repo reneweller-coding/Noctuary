@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Nocturne in Orbit: Night
+cyclic on
+Filter Nocturne | 10:00-15:00 | 1:30-2:30
+Trigger Scan | 3:00-6:00 | 0:45-1:30
+Envelope Interval | 6:00-10:00 | 1:00-2:00
+Envelope Field | 10:00-15:00 | 1:30-2:30
+Gate Interval | 6:00-10:00 | 1:00-2:00
+Slew Bed | 6:00-10:00 | 1:00-2:00
+Oscillator Pulse | 3:00-6:00 | 0:45-1:30
+Voltage Field | 6:00-10:00 | 1:00-2:00
+Knob Bloom | 6:00-10:00 | 1:00-2:00
+Multiple Pattern | 3:00-6:00 | 0:45-1:30
+Envelope Signal | 10:00-15:00 | 1:30-2:30
+Voltage Circuit | 6:00-10:00 | 1:00-2:00

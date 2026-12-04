@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Disintegration: Journey
+cyclic on
+Dusttail Basin | 1:30-3:00 | 0:20-0:45
+Jetstream Basin | 3:00-6:00 | 0:30-1:15
+Helio Field | 6:00-10:00 | 0:45-1:30
+Faculae Threshold | 3:00-6:00 | 0:30-1:15
+Sublimation Chatter | 3:00-6:00 | 0:30-1:15
+Sublimation Span | 6:00-10:00 | 0:45-1:30
+Coma Song | 1:30-3:00 | 0:20-0:45
+Chromosphere Drift | 3:00-6:00 | 0:30-1:15
+Volatile Glow | 6:00-10:00 | 0:45-1:30
+Daystar Hollow | 3:00-6:00 | 0:30-1:15
+Jetstream Tail | 1:30-3:00 | 0:20-0:45
+Spicule Veil | 6:00-10:00 | 0:45-1:30

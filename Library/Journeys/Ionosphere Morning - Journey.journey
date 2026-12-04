@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Ionosphere Morning: Journey
+cyclic on
+Fulgur Descent | 1:30-3:00 | 0:20-0:45
+Discharge Cavity | 3:00-6:00 | 0:30-1:15
+Cavity Night | 6:00-10:00 | 0:45-1:30
+Sferic Threshold | 3:00-6:00 | 0:30-1:15
+Waveguide Signal | 6:00-10:00 | 0:45-1:30
+Cavity Basin | 3:00-6:00 | 0:30-1:15
+Resonance Basin | 3:00-6:00 | 0:30-1:15
+Cavity Reach | 1:30-3:00 | 0:20-0:45
+Thunderhead Expanse | 3:00-6:00 | 0:30-1:15
+Groundwave Band | 3:00-6:00 | 0:30-1:15
+Sferic Basin | 1:30-3:00 | 0:20-0:45
+Tweek Span | 6:00-10:00 | 0:45-1:30

@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Deep Space Network: Night
+cyclic on
+Hyades Field | 6:00-10:00 | 1:00-2:00
+Algorithm Bed | 3:00-6:00 | 0:45-1:30
+Orbit Bloom | 6:00-10:00 | 1:00-2:00
+Integer Passage | 3:00-6:00 | 0:45-1:30
+Vector Cell | 6:00-10:00 | 1:00-2:00
+Ion Veil | 6:00-10:00 | 1:00-2:00
+Cepheid Transit | 10:00-15:00 | 1:30-2:30
+Cepheid Interval | 3:00-6:00 | 0:45-1:30
+Substation Field | 6:00-10:00 | 1:00-2:00
+Megastructure City | 10:00-15:00 | 1:30-2:30
+Cepheid Span | 6:00-10:00 | 1:00-2:00
+Altair Descent | 10:00-15:00 | 1:30-2:30

@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Planetary Drift: Night
+cyclic on
+Celestial Drift | 10:00-15:00 | 1:30-2:30
+Prism Passage | 6:00-10:00 | 1:00-2:00
+Firmament Light | 6:00-10:00 | 1:00-2:00
+Orbital Bed | 6:00-10:00 | 1:00-2:00
+Meridian Vigil | 3:00-6:00 | 0:45-1:30
+Azimuth Basin | 6:00-10:00 | 1:00-2:00
+Gaia Veil | 3:00-6:00 | 0:45-1:30
+Prism Basin | 6:00-10:00 | 1:00-2:00
+Solstice Beam | 10:00-15:00 | 1:30-2:30
+Equinox Span | 6:00-10:00 | 1:00-2:00
+Firmament Passage | 6:00-10:00 | 1:00-2:00
+Harmonic Field | 3:00-6:00 | 0:45-1:30

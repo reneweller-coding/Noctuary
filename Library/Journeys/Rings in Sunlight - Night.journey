@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Rings in Sunlight: Night
+cyclic on
+Aeon Basin | 6:00-10:00 | 1:00-2:00
+Celestial Vigil | 10:00-15:00 | 1:30-2:30
+Celestial Light | 6:00-10:00 | 1:00-2:00
+Axis Sphere | 6:00-10:00 | 1:00-2:00
+Firmament Circle | 3:00-6:00 | 0:45-1:30
+Firmament Sphere | 6:00-10:00 | 1:00-2:00
+Stratos Drift | 3:00-6:00 | 0:45-1:30
+Harmonic Vigil | 6:00-10:00 | 1:00-2:00
+Stratos Beam | 3:00-6:00 | 0:45-1:30
+Firmament Bloom | 6:00-10:00 | 1:00-2:00
+Harmonic Reach | 10:00-15:00 | 1:30-2:30
+Axis Ocean | 6:00-10:00 | 1:00-2:00

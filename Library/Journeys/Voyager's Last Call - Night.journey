@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Voyager's Last Call: Night
+cyclic on
+Fibreoptic Veil | 3:00-6:00 | 0:45-1:30
+Vela Descent | 6:00-10:00 | 1:00-2:00
+Filament Field | 6:00-10:00 | 1:00-2:00
+Altair Expanse | 10:00-15:00 | 1:30-2:30
+Corona Array | 6:00-10:00 | 1:00-2:00
+Mitosis Matrix | 10:00-15:00 | 1:30-2:30
+Protein Cell | 6:00-10:00 | 1:00-2:00
+Enzyme Bed | 3:00-6:00 | 0:45-1:30
+Protein Passage | 6:00-10:00 | 1:00-2:00
+Tramline Drift | 6:00-10:00 | 1:00-2:00
+Microbe Wave | 6:00-10:00 | 1:00-2:00
+Axon Veil | 10:00-15:00 | 1:30-2:30

@@ -208,11 +208,13 @@ def retime(cache):
     print("retimed %d journeys in %s" % (changed, OUT))
 
 
-def write(path, name, steps, cyclic=True):
+def write(path, name, steps, cyclic=True, group=None):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write("# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]\n")
         f.write("# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.\n")
+        if group:   # the journey box's heading (04.12.2026: "# group: Space")
+            f.write(group + "\n")
         f.write("journey %s\n" % name)
         f.write("cyclic %s\n" % ("on" if cyclic else "off"))
         for preset, dwell, fade in steps:
@@ -291,6 +293,47 @@ def main():
               [(names[i],) + t for i, t in zip(order, timings([names[i] for i in order], cache, "journey"))])
         print("  %s crossing: %s" % (ftitle, " > ".join(owner[i] for i in order)))
         written += 1
+    # 04.12.2026 (Rene: "ca 128 Weltraum-Journeys pro Synth"): sixty-four themes of space, each a Journey and a Night
+    # (Family/tools/space_themes.py: sixteen places of the space packs, four moods), tagged for the journey box.
+    sys.path.insert(0, "G:/Tools/VRAudio/Family/tools")
+    import space_themes as st  # noqa: E402
+    mine = {"%s - %s" % (safe(n), k) for n, _, _ in st.themes("noct") for k in ("Journey", "Night")}
+    existing = {fn[:-len(".journey")] for fn in os.listdir(OUT) if fn.endswith(".journey")} - mine
+    clash = st.check_names("noct", existing)
+    if clash:
+        sys.exit("space themes collide with journeys there are: %s" % clash)
+
+    def stillness_of(i):
+        r = cache[names[i]]
+        return (r.get("flux", 0.5) * 2.0 + math.log1p(max(r.get("evo_level", 1.0), 0.0)) +
+                math.log(max(r.get("centroid", 500.0), 30.0)) * 0.5 + r.get("rough", 0.01) * 20.0)
+
+    for name, mood, pool in st.themes("noct"):
+        idx = [i for i in range(len(names)) if owner[i] in pool]
+        if len(idx) < a.per_journey:
+            print("  %s: only %d presets in %s, skipped" % (name, len(idx), pool))
+            continue
+        key = {names[i]: i for i in idx}
+        rows = {names[i]: cache[names[i]] for i in idx}
+        pn = list(rows)
+        cand = st.candidates(pn, {n: math.log(max(rows[n].get("centroid", 500.0), 30.0)) for n in pn},
+                             {n: rows[n].get("flux", 0.5) * 2.0 + math.log1p(max(rows[n].get("evo_level", 1.0), 0.0))
+                              for n in pn},
+                             {n: rows[n].get("rough", 0.01) for n in pn}, mood)
+        cidx = [key[n] for n in cand]
+        zt = standardise([vecs[i] for i in cidx])
+        local = {i: zt[k] for k, i in enumerate(cidx)}
+        med = medoid(cidx, local)
+        order = chain(farthest_points(cidx, local, a.per_journey, med), local, med)
+        write(os.path.join(OUT, "%s - Journey.journey" % safe(name)), "%s: Journey" % name,
+              [(names[i],) + t for i, t in zip(order, timings([names[i] for i in order], cache, "journey"))],
+              group=st.GROUP_LINE)
+        still = sorted(cidx, key=stillness_of)[:a.per_journey]
+        sorder = chain(still, local, medoid(still, local))
+        write(os.path.join(OUT, "%s - Night.journey" % safe(name)), "%s: Night" % name,
+              [(names[i],) + t for i, t in zip(sorder, timings([names[i] for i in sorder], cache, "night"))],
+              group=st.GROUP_LINE)
+        written += 2
     print("wrote %d journeys into %s" % (written, OUT))
 
 

@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Pulsar Morning: Journey
+cyclic on
+Parity Expanse | 1:30-3:00 | 0:20-0:45
+Protein Basin | 3:00-6:00 | 0:30-1:15
+Bacillus Bloom | 6:00-10:00 | 0:45-1:30
+Vector Cell | 1:30-3:00 | 0:20-0:45
+Genome Pulse | 3:00-6:00 | 0:30-1:15
+Sputnik Veil | 1:30-3:00 | 0:20-0:45
+Genome Signal | 3:00-6:00 | 0:30-1:15
+Vector Vigil | 3:00-6:00 | 0:30-1:15
+Photon Code | 3:00-6:00 | 0:30-1:15
+Bacillus Signal | 6:00-10:00 | 0:45-1:30
+Lattice Threshold | 3:00-6:00 | 0:30-1:15
+Algorithm Expanse | 6:00-10:00 | 0:45-1:30

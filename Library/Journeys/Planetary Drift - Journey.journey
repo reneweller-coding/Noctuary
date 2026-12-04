@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Planetary Drift: Journey
+cyclic on
+Celestial Drift | 3:00-6:00 | 0:30-1:15
+Harmonic Arc | 3:00-6:00 | 0:30-1:15
+Gaia Span | 6:00-10:00 | 0:45-1:30
+Axis Passage | 1:30-3:00 | 0:20-0:45
+Precession Reach | 6:00-10:00 | 0:45-1:30
+Aeon Gate | 3:00-6:00 | 0:30-1:15
+Aeon Hollow | 6:00-10:00 | 0:45-1:30
+Celestial Signal | 3:00-6:00 | 0:30-1:15
+Corona Descent | 1:30-3:00 | 0:20-0:45
+Meridian Interval | 3:00-6:00 | 0:30-1:15
+Prism Field | 1:30-3:00 | 0:20-0:45
+Solstice Beam | 6:00-10:00 | 0:45-1:30

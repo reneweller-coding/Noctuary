@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Grand Tour: Night
+cyclic on
+Exoplanet Vigil | 6:00-10:00 | 1:00-2:00
+Ionosphere Night | 6:00-10:00 | 1:00-2:00
+Meteor Drums | 3:00-6:00 | 0:45-1:30
+Tether Hollow | 6:00-10:00 | 1:00-2:00
+Hibernation Interval | 3:00-6:00 | 0:45-1:30
+Harmonic Vigil | 6:00-10:00 | 1:00-2:00
+Celestial Light | 10:00-15:00 | 1:30-2:30
+Relay Bloom | 6:00-10:00 | 1:00-2:00
+Firmament Bloom | 3:00-6:00 | 0:45-1:30
+Cavity Signal | 10:00-15:00 | 1:30-2:30
+Fulgur Band | 6:00-10:00 | 1:00-2:00
+Skywave Bed | 10:00-15:00 | 1:30-2:30

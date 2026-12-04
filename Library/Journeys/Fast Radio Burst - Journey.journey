@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Fast Radio Burst: Journey
+cyclic on
+Grid Passage | 1:30-3:00 | 0:20-0:45
+Hyades Dock | 3:00-6:00 | 0:30-1:15
+Ion Span | 3:00-6:00 | 0:30-1:15
+Enzyme Field | 1:30-3:00 | 0:20-0:45
+Grid Light | 3:00-6:00 | 0:30-1:15
+Vector Threshold | 1:30-3:00 | 0:20-0:45
+Skyline Hollow | 3:00-6:00 | 0:30-1:15
+Pneumatic City | 6:00-10:00 | 0:45-1:30
+Andromeda Field | 3:00-6:00 | 0:30-1:15
+Algorithm Expanse | 6:00-10:00 | 0:45-1:30
+Helix Expanse | 3:00-6:00 | 0:30-1:15
+Grid Expanse | 6:00-10:00 | 0:45-1:30

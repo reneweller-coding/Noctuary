@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Outer Dark: Journey
+cyclic on
+Meridian Rise | 3:00-6:00 | 0:30-1:15
+Fulgur Threshold | 3:00-6:00 | 0:30-1:15
+Oceanid Descent | 3:00-6:00 | 0:30-1:15
+Resonance Passage | 6:00-10:00 | 0:45-1:30
+Wormhole Interval | 1:30-3:00 | 0:20-0:45
+Isokeraunic Veil | 3:00-6:00 | 0:30-1:15
+Resonance Signal | 6:00-10:00 | 0:45-1:30
+Discharge Vigil | 3:00-6:00 | 0:30-1:15
+Tweek Resonance | 6:00-10:00 | 0:45-1:30
+Ionosphere Basin | 3:00-6:00 | 0:30-1:15
+Cavity Threshold | 3:00-6:00 | 0:30-1:15
+Zodiac Descent | 1:30-3:00 | 0:20-0:45

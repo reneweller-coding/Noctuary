@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Silent Network: Night
+cyclic on
+Altair Reach | 10:00-15:00 | 1:30-2:30
+Helix Array | 6:00-10:00 | 1:00-2:00
+Zenith Belt | 10:00-15:00 | 1:30-2:30
+Orbit Span | 6:00-10:00 | 1:00-2:00
+Vela Beacon | 6:00-10:00 | 1:00-2:00
+Zenith Field | 3:00-6:00 | 0:45-1:30
+Corona Belt | 6:00-10:00 | 1:00-2:00
+Hyades Transit | 3:00-6:00 | 0:45-1:30
+Cepheid Veil | 6:00-10:00 | 1:00-2:00
+Parsec Passage | 3:00-6:00 | 0:45-1:30
+Zenith Band | 6:00-10:00 | 1:00-2:00
+Carina Passage | 6:00-10:00 | 1:00-2:00

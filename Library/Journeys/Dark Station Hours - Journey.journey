@@ -1,0 +1,17 @@
+# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
+# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
+# group: Space
+journey Dark Station Hours: Journey
+cyclic on
+Arcology District | 3:00-6:00 | 0:30-1:15
+Fibreoptic Threshold | 1:30-3:00 | 0:20-0:45
+Tramline Signal | 6:00-10:00 | 0:45-1:30
+Tower City | 3:00-6:00 | 0:30-1:15
+Monorail Light | 6:00-10:00 | 0:45-1:30
+Neon Hollow | 3:00-6:00 | 0:30-1:15
+Arcology Hollow | 1:30-3:00 | 0:20-0:45
+Grid City | 3:00-6:00 | 0:30-1:15
+Filament Drift | 3:00-6:00 | 0:30-1:15
+Grid Vigil | 1:30-3:00 | 0:20-0:45
+Tower Bloom | 3:00-6:00 | 0:30-1:15
+Substation Expanse | 3:00-6:00 | 0:30-1:15
