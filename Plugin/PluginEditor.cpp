@@ -1811,6 +1811,10 @@ void NoctuaryEditor::buildPages()
     // Beside rather than above, as Empyrean has it: on the 32:9 screen this was asked about, a picture band above
     // made the page taller and everything on it a fifth smaller; beside, it takes the width the screen has over.
     // A page with no picture of its own borrows the one that shows what it changes: the stage for the planes.
+    // The journeys' timeline for the Journeys page (04.12.2026), a second one beside the overlay's.
+    m_journeyInline = std::make_unique<JourneyTimeline>(
+        m_proc, [this]( ambient::Journey &j ) { return chosenJourney( j ); }, [this]( int step ) { startJourneyAt( step ); } );
+    m_content.addChildComponent( *m_journeyInline );
     auto one = [this]( const char *name, juce::Colour colour, std::vector<std::vector<juce::String>> rows,
                        std::vector<juce::Component *> displays, int minRowH = 0 )
     {
@@ -1847,10 +1851,11 @@ void NoctuaryEditor::buildPages()
         { "Source 2", "SOUND", one( "VOICE", VoiceHue, { { "Source 2" } }, { m_source2View.get() } ) },
         { "Source 3", "SOUND", one( "VOICE", VoiceHue, { { "Source 3" } }, { m_source3View.get() } ) },
         { "Source 4", "SOUND", one( "VOICE", VoiceHue, { { "Source 4" } }, { m_source4View.get() } ) },
-        { "Filter", "SOUND",
-          one( "VOICE", VoiceHue, { { "Z-Plane" }, { "Air", "Filter" } }, { nullptr, m_filterView.get() } ) },
-        { "Envelope", "SOUND",
-          one( "VOICE", VoiceHue, { { "Envelope", "Expression" } }, { m_envView.get() } ) },
+        // Filter and Envelope on one page since 04.12.2026 (Rene: "eher weniger Tabs als mehr"), their two pictures
+        // beside them
+        { "Filter & Envelope", "SOUND",
+          one( "VOICE", VoiceHue, { { "Z-Plane" }, { "Air", "Filter" }, { "Envelope", "Expression" } },
+               { m_filterView.get(), m_envView.get() } ) },
         { "Cosmos", "WORLDS",
           one( "COSMOS", CosmosHue, { { "Strike" }, { "Cosmos" } }, { nullptr, m_cosmosView.get() } ) },
         { "Memory", "WORLDS", one( "COSMOS", CosmosHue, { { "Memory" } }, { m_spectrumView.get() } ) },
@@ -1872,23 +1877,18 @@ void NoctuaryEditor::buildPages()
           one( "BACKGROUND", BackHue,
                { { "Cloud", "Far Reverb" }, { "Feedback", "Room" }, { "Early Room", "Body", "Patina" } },
                { m_stageView.get() } ) },
+        // Modulation with the spectrum as its second picture (until 04.12.2026 a page of its own); Morph went to the
+        // Journeys page, beside the journey box, as Empyrean has it
         { "Modulation", "MODULATION",
-          one( "MORPH", MorphHue, { { "Morph", "Macros", "Vector" } }, { m_vectorView.get() } ) },
-        { "Spectrum", "MODULATION", one( "ANALYSIS", VoiceHue, { {} }, { m_spectrumView.get() }, 300 ) },
+          one( "MORPH", MorphHue, { { "Macros", "Vector" } }, { m_vectorView.get(), m_spectrumView.get() } ) },
+        { "Journeys", "JOURNEYS",
+          one( "MORPH", MorphHue, { { "Morph" } }, { m_journeyInline.get() } ) },
     };
     // 04.12.2026 (Rene: "Kraut und Rueben" across the three ambient synths): the family's headings in the family's
     // order -- Sound, Worlds, Harmony, Space, Modulation, Journeys -- and the same names for the same tasks (Brain ->
     // Conductor, Stage/Foreground/Background -> Space/Effects/Rooms, Morph -> Modulation, Near Layer -> Near), as in
-    // Empyrean's strip and Zodiacal's tabs. Journeys and Map close the strip, as there: they open the journeys' panel
-    // and the browser's map, which every layout has (a page of their own would leave the other layouts without them).
-    Page journeys;
-    journeys.m_name = "Journeys";
-    journeys.m_section = "JOURNEYS";
-    journeys.m_open = [this]
-    {
-        if ( m_journeyPanel != nullptr ) m_journeyPanel->open();
-    };
-    m_pages.push_back( journeys );
+    // Empyrean's strip and Zodiacal's tabs. Journeys and Map close the strip, as there: Journeys a page (the Morph
+    // section with the journey box, the timeline beside it), Map opens the browser's map, which every layout has.
     Page map;
     map.m_name = "Map";
     map.m_section = "JOURNEYS";

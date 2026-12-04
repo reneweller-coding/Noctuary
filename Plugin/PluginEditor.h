@@ -1771,6 +1771,9 @@ private:
     std::unique_ptr<frame::CommandPalette> m_palette;        ///< over everything while open
     std::unique_ptr<frame::Tour>           m_tour;           ///< the first steps
     std::unique_ptr<JourneyPanel>          m_journeyPanel;   ///< the journeys over time, an overlay
+    /** The journeys over time on the Pages layout's Journeys page (04.12.2026: a page as Empyrean's and Zodiacal's,
+     *  beside the Morph section with the journey box); the overlay stays for the other layouts and the night. */
+    std::unique_ptr<JourneyTimeline>       m_journeyInline;
     std::unique_ptr<frame::ModulationAtKnob>
                         m_modulation;   ///< a knob's menu: its routes with their depths, "Modulate with"
     frame::WindowKeeper m_window;       ///< the standalone's window back where it was left
