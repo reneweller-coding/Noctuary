@@ -1,5 +1,13 @@
 # Noctuary release notes
 
+## 2.7.1 (04.12.2026): the library measured anew
+
+**Every preset measured again** (04.12.2026). The library was last measured on 22.11.; since then the harmonic frame,
+the bass rule, Key Dark and Tame Highs, the slower pace, the near layer and the four packs of space changed how the
+presets sound, and with them their loudness. All 15360 pack presets and the built-ins were played again for a minute
+each: the presets that had left the loudness window are back in it, and the map, the journeys and the night director
+were made anew from the new measures. A Sleep night keeps its crossfades smooth rather than its brightness exact.
+
 ## 2.7.0 (03.12.2026): the sounds of space
 
 **The sounds of space** (02.12.2026). Four new source types, made from what instruments in space heard: Helio (the
