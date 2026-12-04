@@ -1,5 +1,27 @@
 # Noctuary release notes
 
+## 2.8.0 (04.12.2026): one family of panels
+
+**The panel as the family's** (04.12.2026). Noctuary, Empyrean and Zodiacal now lay out their pages alike: the
+same headings in the same order -- Sound, Worlds, Space, Modulation, Harmony, Journeys -- and the same names for the
+same tasks (Conductor, Autoplay, Cast, Tuning under Harmony; Space, Effects, Rooms; Near). Fewer pages than before:
+Filter and Envelope share one, the spectrum is the Modulation page's second picture. No knob was taken away.
+
+**Journeys as a page of their own** (04.12.2026). The journey box (choose, Play, Stop, write, save) and the timeline
+of the journey chosen stand together, as in Empyrean -- a click on a step goes there; Morph moved to the Modulation
+page with the macros and the vector.
+
+**128 journeys through space** (04.12.2026). Sixty-four places from the space packs -- Solar Chorus, Lunar Ringing,
+Schumann Field, Comet Song and the others, and their mixtures -- each in four moods, each with a journey and a night:
+255 journeys in all. The journey box sorts them under names: the space regions first (Sun & Comets, Moons & Planets,
+Earth's Sky, Star Streams, Signals from the Deep, Stations & Ships), then the families (Slumber, Abyss, Rites, Frost,
+Albion, Radiance, Space: The Packs), Crossings, and your own.
+
+**Notes by name, the cast across the width, a Map page** (04.12.2026). The conductors' rolls name every note where it
+begins and the notes sounding now at their right edge. The Cast page's view takes the whole width beside its knobs.
+A Map page as Empyrean's: the map large, the Map and Route knobs, and the route with its waypoints to type (travel,
+hold, radius); the browser keeps its map.
+
 ## 2.7.1 (04.12.2026): the library measured anew
 
 **Every preset measured again** (04.12.2026). The library was last measured on 22.11.; since then the harmonic frame,
