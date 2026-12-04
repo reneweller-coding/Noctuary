@@ -1223,26 +1223,35 @@ void NoctuaryEditor::buildCells()
         auto jb = std::make_unique<juce::ComboBox>();
         jb->setTextWhenNothingSelected( "Journey" );
         jb->setTooltip(
-            "A journey: presets in a row, each held for a while drawn from its range and crossfaded into the next over a drawn fade, round and round when it is cyclic. Choosing one starts it. The files are plain text (*.journey): one preset a line with its dwell and fade, editable by hand. Noctuary Journeys, beside the instrument, renders one into a WAV, FLAC, Ogg or MP3 file. A whole night with a form: the Journey button at the top, Night ..." );
+            "A journey: presets in a row, each held for a while drawn from its range and crossfaded into the next over a drawn fade, round and round when it is cyclic. Choosing one shows it; Play starts it, Stop ends it. The files are plain text (*.journey): one preset a line with its dwell and fade, editable by hand. Noctuary Journeys, beside the instrument, renders one into a WAV, FLAC, Ogg or MP3 file. A whole night with a form: the Journey button at the top, Night ..." );
         m_journeyBox = jb.get();
         fillJourneyBox();
+        // 04.12.2026 (Rene: the three ambient synths alike): choosing one shows it (the journeys' panel draws it),
+        // Play starts it -- as in Empyrean and Zodiacal; until then choosing it started it at once.
         jb->onChange = [this]
         {
+            if ( m_journeyPanel != nullptr ) m_journeyPanel->repaint();
+        };
+        addExtraCell( "Morph", std::move( jb ), "Journey", 2 );
+        auto play = std::make_unique<frame::IconButton>( frame::IconButton::IconE::PLAY,
+                                                         "Plays the journey chosen in the box from its first step" );
+        play->onClick = [this]
+        {
             const int id = m_journeyBox->getSelectedId();
-            if ( id <= 0 || id > m_journeyFiles.size() ) return;
+            if ( id <= 0 || id > m_journeyFiles.size() )
+            {
+                m_journeyBox->showPopup();
+                return;
+            }
             if ( !m_proc.startJourney( m_journeyFiles[id - 1] ) )
                 juce::AlertWindow::showMessageBoxAsync(
                     juce::MessageBoxIconType::WarningIcon, "Journey",
                     "This journey could not be read (a malformed line, or no steps)." );
         };
-        addExtraCell( "Morph", std::move( jb ), "Journey", 3 );
+        addExtraCell( "Morph", std::move( play ), "journey", 1 );
         auto stop = std::make_unique<frame::IconButton>( frame::IconButton::IconE::STOP,
                                                          "Stops the journey; the preset playing stays." );
-        stop->onClick = [this]
-        {
-            m_proc.stopJourney();
-            m_journeyBox->setSelectedId( 0, juce::dontSendNotification );
-        };
+        stop->onClick = [this] { m_proc.stopJourney(); };   // the box keeps its choice, so Play plays it again
         addExtraCell( "Morph", std::move( stop ), "journey", 1 );
         auto add = std::make_unique<juce::TextButton>( "+ now" );
         add->setTooltip(
@@ -1713,6 +1722,7 @@ void NoctuaryEditor::applyLayoutMode( int mode )
     m_expanded = mode == 2;
     m_paged = mode == 3;
     if ( m_paged ) m_page = juce::jlimit( 0, juce::jmax( 0, static_cast<int>( m_pages.size() ) - 1 ), m_proc.layoutPage() );
+    while ( m_paged && m_page > 0 && m_pages[static_cast<size_t>( m_page )].m_open ) --m_page;   // not Journeys, Map
     m_proc.setLayoutMode( mode );
     if ( m_compactButton )
         m_compactButton->setButtonText( mode == 0 ? "Normal" : mode == 1 ? "Compact" : mode == 2 ? "Expanded" : "Pages" );
@@ -1841,31 +1851,53 @@ void NoctuaryEditor::buildPages()
           one( "VOICE", VoiceHue, { { "Z-Plane" }, { "Air", "Filter" } }, { nullptr, m_filterView.get() } ) },
         { "Envelope", "SOUND",
           one( "VOICE", VoiceHue, { { "Envelope", "Expression" } }, { m_envView.get() } ) },
-        { "Stage", "SPACE", one( "VOICE", VoiceHue, { { "Space", "Foundation" } }, { m_stageView.get() } ) },
-        { "Foreground", "SPACE",
-          one( "FOREGROUND", ForeHue, { { "Ensemble", "Delay" }, { "Delay 2", "Loop" }, { "Near Reverb", "Blur" } },
-               { m_stageView.get() } ) },
-        { "Background", "SPACE",
-          one( "BACKGROUND", BackHue,
-               { { "Cloud", "Far Reverb" }, { "Feedback", "Room" }, { "Early Room", "Body", "Patina" } },
-               { m_stageView.get() } ) },
         { "Cosmos", "WORLDS",
           one( "COSMOS", CosmosHue, { { "Strike" }, { "Cosmos" } }, { nullptr, m_cosmosView.get() } ) },
         { "Memory", "WORLDS", one( "COSMOS", CosmosHue, { { "Memory" } }, { m_spectrumView.get() } ) },
-        { "Near Layer", "WORLDS", one( "COSMOS", CosmosHue, { { "Near Source" }, { "Near Events" } }, { m_stageView.get() } ) },
-        { "Brain", "CONDUCTOR", one( "CONDUCTOR", ConductorHue, { { "Cluster Brain" } }, { m_brainView.get() } ) },
-        { "Autoplay", "CONDUCTOR",
+        { "Near", "WORLDS", one( "COSMOS", CosmosHue, { { "Near Source" }, { "Near Events" } }, { m_stageView.get() } ) },
+        { "Conductor", "HARMONY", one( "CONDUCTOR", ConductorHue, { { "Cluster Brain" } }, { m_brainView.get() } ) },
+        { "Autoplay", "HARMONY",
           one( "CONDUCTOR", ConductorHue, { { "Autoplay" }, { "Brain 2" } },
                { m_brainView3.get(), m_brainView2.get() } ) },
         // the cast (27.11.2026): who plays what, beside its knobs
-        { "Cast", "CONDUCTOR", one( "CONDUCTOR", ConductorHue, { { "Cast" } }, { m_castView.get() } ) },
-        { "Tuning", "CONDUCTOR",
+        { "Cast", "HARMONY", one( "CONDUCTOR", ConductorHue, { { "Cast" } }, { m_castView.get() } ) },
+        { "Tuning", "HARMONY",
           one( "CONDUCTOR", ConductorHue, { { "Coherence", "Clock" }, { "Tuning" } },
                { m_coherenceView.get(), m_tuningView.get() } ) },
-        { "Morph", "MOVEMENT",
+        { "Space", "SPACE", one( "VOICE", VoiceHue, { { "Space", "Foundation" } }, { m_stageView.get() } ) },
+        { "Effects", "SPACE",
+          one( "FOREGROUND", ForeHue, { { "Ensemble", "Delay" }, { "Delay 2", "Loop" }, { "Near Reverb", "Blur" } },
+               { m_stageView.get() } ) },
+        { "Rooms", "SPACE",
+          one( "BACKGROUND", BackHue,
+               { { "Cloud", "Far Reverb" }, { "Feedback", "Room" }, { "Early Room", "Body", "Patina" } },
+               { m_stageView.get() } ) },
+        { "Modulation", "MODULATION",
           one( "MORPH", MorphHue, { { "Morph", "Macros", "Vector" } }, { m_vectorView.get() } ) },
-        { "Spectrum", "MOVEMENT", one( "ANALYSIS", VoiceHue, { {} }, { m_spectrumView.get() }, 300 ) },
+        { "Spectrum", "MODULATION", one( "ANALYSIS", VoiceHue, { {} }, { m_spectrumView.get() }, 300 ) },
     };
+    // 04.12.2026 (Rene: "Kraut und Rueben" across the three ambient synths): the family's headings in the family's
+    // order -- Sound, Worlds, Harmony, Space, Modulation, Journeys -- and the same names for the same tasks (Brain ->
+    // Conductor, Stage/Foreground/Background -> Space/Effects/Rooms, Morph -> Modulation, Near Layer -> Near), as in
+    // Empyrean's strip and Zodiacal's tabs. Journeys and Map close the strip, as there: they open the journeys' panel
+    // and the browser's map, which every layout has (a page of their own would leave the other layouts without them).
+    Page journeys;
+    journeys.m_name = "Journeys";
+    journeys.m_section = "JOURNEYS";
+    journeys.m_open = [this]
+    {
+        if ( m_journeyPanel != nullptr ) m_journeyPanel->open();
+    };
+    m_pages.push_back( journeys );
+    Page map;
+    map.m_name = "Map";
+    map.m_section = "JOURNEYS";
+    map.m_open = [this]
+    {
+        m_browseButton->setToggleState( true, juce::dontSendNotification );
+        setPage( 2 );
+    };
+    m_pages.push_back( map );
 }
 
 int NoctuaryEditor::pageOfSection( const juce::String &name ) const
@@ -1894,7 +1926,7 @@ bool NoctuaryEditor::pageLit( int page ) const
 
 void NoctuaryEditor::showPagedPage( int page )
 {
-    if ( page < 0 || page >= static_cast<int>( m_pages.size() ) ) return;
+    if ( page < 0 || page >= static_cast<int>( m_pages.size() ) || m_pages[static_cast<size_t>( page )].m_open ) return;
     m_page = page;
     m_proc.setLayoutPage( page );
     layoutBody();   // every page has the body's size, so the window keeps its shape
@@ -1921,6 +1953,7 @@ void NoctuaryEditor::layoutPaged()
 {
     if ( m_pages.empty() ) return;
     m_page = juce::jlimit( 0, static_cast<int>( m_pages.size() ) - 1, m_page );
+    while ( m_page > 0 && m_pages[static_cast<size_t>( m_page )].m_open ) --m_page;   // Journeys, Map open, not show
     // Out of sight first, everything the other layouts and the other pages place; a page shows its own.
     auto hideAll = [this]
     {
@@ -2630,7 +2663,10 @@ void NoctuaryEditor::clickTabs( juce::Point<int> pos )
         for ( size_t i = 0; i < m_pageTabs.size(); ++i )
             if ( m_pageTabs[i].contains( pos ) )
             {
-                showPagedPage( static_cast<int>( i ) );
+                if ( i < m_pages.size() && m_pages[i].m_open )
+                    m_pages[i].m_open();   // Journeys, Map: they open what every layout has (buildPages)
+                else
+                    showPagedPage( static_cast<int>( i ) );
                 return;
             }
         return;

@@ -835,6 +835,7 @@ private:
         juce::String       m_name;      ///< as the strip shows it
         juce::String       m_section;   ///< the strip's section above it (SOUND, SPACE, ...)
         std::vector<Group> m_groups;    ///< what stands on it
+        std::function<void()> m_open;   ///< set: the strip entry opens this instead of a page (Journeys, Map)
     };
     std::vector<Page> m_pages;   ///< the Pages layout's pages, in the strip's order (buildPages)
     int               m_page = 0;   ///< the page open in the Pages layout
