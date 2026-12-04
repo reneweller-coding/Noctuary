@@ -863,7 +863,8 @@ int main()
                     const juce::Image shot = ed->createComponentSnapshot( ed->getLocalBounds(), true, 1.0f );
                     check( shot.isValid() && shot.getWidth() > 100, "the editor paints" );
                     // The Pages layout (20.11.2026) leaves nothing out: every parameter stands on a page of it,
-                    // or in the header, the modulation strip or the browser's map, which every layout shares.
+                    // or in the header or the modulation strip, which every layout shares (the map's and the
+                    // route's on the Map page since 04.12.2026).
                     if ( auto *ne = dynamic_cast<NoctuaryEditor *>( ed ); ne != nullptr && i == 0 )
                     {
                         const juce::StringArray missing = ne->paramsMissingFromPages();

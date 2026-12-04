@@ -84,7 +84,9 @@ void NoctuaryEditor::BrainView::paint( juce::Graphics &g )
             kx += 56.0f;
         }
     }
-    const auto  plot = r.reduced( 8.0f ).withTrimmedTop( 16.0f );
+    // the names of the notes sounding now, in a column at the right edge (04.12.2026, Rene: "neben den Balken die
+    // konkrete Note")
+    const auto  plot = r.reduced( 8.0f ).withTrimmedTop( 16.0f ).withTrimmedRight( 34.0f );
     const int   span = juce::jmax( 12, m_hi - m_lo );
     const float rowH = plot.getHeight() / static_cast<float>( span );
     const float colW = plot.getWidth() / static_cast<float>( Cols );
@@ -114,6 +116,64 @@ void NoctuaryEditor::BrainView::paint( juce::Graphics &g )
                 12.0f, juce::Justification::left );
     g.drawText( juce::MidiMessage::getMidiNoteName( m_lo + span, true, true, 4 ), plot.getX(), plot.getY(), 40.0f,
                 12.0f, juce::Justification::left );
+    // Every bar named where it begins (when it is long enough to be read as a bar), on a small card so it reads over
+    // its neighbours; a name that would cover another is left out. The notes sounding now named at the right edge.
+    {
+        const juce::Font font = ui::body( 9.0f );
+        g.setFont( font );
+        std::vector<juce::Rectangle<float>> taken;
+        auto place = [&]( juce::Rectangle<float> box )
+        {
+            for ( const auto &t : taken )
+                if ( t.intersects( box ) ) return false;
+            taken.push_back( box );
+            return true;
+        };
+        auto rowY = [&]( int n ) { return plot.getBottom() - ( static_cast<float>( n - m_lo ) + 0.5f ) * rowH; };
+        // the column at the right edge first: those are the notes heard now
+        const auto &newest = m_hist[static_cast<size_t>( ( m_head + Cols - 1 ) % Cols )];
+        float       lastY = 1.0e9f;
+        for ( int n = juce::jmax( 0, m_lo ); n < juce::jmin( 128, m_lo + span ); ++n )
+            if ( const int s = newest[static_cast<size_t>( n )]; s != 0 )
+            {
+                const float y = juce::jmin( rowY( n ), lastY - 10.0f );   // upwards: no two on one line
+                lastY = y;
+                const juce::Rectangle<float> box( plot.getRight() + 4.0f, y - 5.0f, 30.0f, 10.0f );
+                taken.push_back( box );
+                g.setColour( Sound[juce::jlimit( 1, 4, s )] );
+                g.drawText( juce::MidiMessage::getMidiNoteName( n, true, true, 4 ), box, juce::Justification::centredLeft,
+                            false );
+            }
+        for ( int n = juce::jmax( 0, m_lo ); n < juce::jmin( 128, m_lo + span ); ++n )
+        {
+            int start = -1;
+            for ( int k = 0; k <= Cols; ++k )
+            {
+                const int s = k < Cols ? m_hist[static_cast<size_t>( ( m_head + k ) % Cols )][static_cast<size_t>( n )] : 0;
+                if ( s != 0 && start < 0 ) start = k;
+                if ( s == 0 && start >= 0 )
+                {
+                    const float x0 = plot.getX() + static_cast<float>( start ) * colW;
+                    if ( static_cast<float>( k - start ) * colW >= 22.0f )
+                    {
+                        const juce::String name = juce::MidiMessage::getMidiNoteName( n, true, true, 4 );
+                        const float        tw = static_cast<float>( juce::GlyphArrangement::getStringWidthInt( font, name ) ) + 6.0f;
+                        const juce::Rectangle<float> box( x0 + 2.0f, rowY( n ) - 5.5f, tw, 11.0f );
+                        if ( box.getRight() < plot.getRight() && place( box ) )
+                        {
+                            const float age = static_cast<float>( start ) / static_cast<float>( Cols );
+                            g.setColour( ui::CardColour.withAlpha( 0.8f ) );
+                            g.fillRoundedRectangle( box, 2.5f );
+                            const int was = m_hist[static_cast<size_t>( ( m_head + start ) % Cols )][static_cast<size_t>( n )];
+                            g.setColour( Sound[juce::jlimit( 1, 4, was )].brighter( 0.3f ).withAlpha( 0.45f + 0.55f * age ) );
+                            g.drawText( name, box, juce::Justification::centred, false );
+                        }
+                    }
+                    start = -1;
+                }
+            }
+        }
+    }
     // The cascade's aura at the newest edge: the excitation the clock is running on, as a glow
     // that each event lifts and the seconds let down.
     {

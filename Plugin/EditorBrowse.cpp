@@ -1591,3 +1591,258 @@ void NoctuaryEditor::PerformView::resized()
     m_bLabel.setBounds( morphArea.removeFromRight( 220 ) );
     m_morph.setBounds( morphArea.withSizeKeepingCentre( morphArea.getWidth(), 40 ) );
 }
+
+// ---------------------------------------------------------------- the Map page (04.12.2026, plan E)
+
+namespace
+{
+/**
+ * @brief Seconds as the route's rows write them.
+ * @param[in] s  seconds
+ * @return "m:ss"
+ */
+juce::String routeClock( float s )
+{
+    const int t = juce::jmax( 0, juce::roundToInt( s ) );
+    return juce::String( t / 60 ) + ":" + juce::String( t % 60 ).paddedLeft( '0', 2 );
+}
+
+/**
+ * @brief A row's time as typed: "m:ss" or seconds.
+ * @param[in] text  what was typed
+ * @param[in] was   the value before, kept when the text says nothing
+ * @return seconds
+ */
+float routeSeconds( const juce::String &text, float was )
+{
+    const juce::String t = text.trim();
+    if ( t.isEmpty() ) return was;
+    if ( t.containsChar( ':' ) )
+        return juce::jmax( 0.0f, 60.0f * t.upToFirstOccurrenceOf( ":", false, false ).getFloatValue() +
+                                     t.fromFirstOccurrenceOf( ":", false, false ).getFloatValue() );
+    return juce::jmax( 0.0f, t.getFloatValue() );
+}
+}   // namespace
+
+NoctuaryEditor::MapPageView::MapPageView( NoctuaryProcessor &p, BrowseView &browse )
+    : m_proc( p ), m_browse( browse ), m_map( browse )
+{
+    addAndMakeVisible( m_map );
+    m_routes.setTextWhenNothingSelected( "Choose a route" );
+    for ( int r = 0; r < numRoutePresets(); ++r ) m_routes.addItem( routePreset( r ).m_name, r + 1 );
+    m_routes.onChange = [this]
+    {
+        const int r = m_routes.getSelectedId() - 1;
+        if ( r >= 0 && r < numRoutePresets() ) m_proc.setRouteText( routePreset( r ).m_points );
+        rebuild();
+    };
+    addAndMakeVisible( m_routes );
+    m_addCursor.setTooltip( "The cursor (its place and radius) as the next waypoint: 60 s to travel there, 60 s to stay" );
+    m_addCursor.onClick = [this]
+    {
+        Waypoint w;
+        w.m_x = m_proc.engine().getParam( ParamIdE::MAP_X );
+        w.m_y = m_proc.engine().getParam( ParamIdE::MAP_Y );
+        w.m_radius = m_proc.engine().getParam( ParamIdE::MAP_RADIUS );
+        const int near = m_map.nearestPreset( m_map.toScreen( w.m_x, w.m_y ), 8.0f );
+        if ( near >= 0 )
+        {
+            w.m_preset = near;
+            w.m_x = presetMeta( near ).m_x;
+            w.m_y = presetMeta( near ).m_y;
+        }
+        m_proc.addRoutePoint( w );
+        m_routes.setSelectedId( 0, juce::dontSendNotification );
+        rebuild();
+    };
+    m_addPreset.setTooltip( "The preset playing as the next waypoint: 60 s to travel there, 60 s to stay" );
+    m_addPreset.onClick = [this]
+    {
+        const int cur = m_proc.getCurrentProgram();
+        if ( cur < 0 || cur >= numPresets() ) return;
+        Waypoint w;
+        w.m_preset = cur;
+        w.m_x = presetMeta( cur ).m_x;
+        w.m_y = presetMeta( cur ).m_y;
+        w.m_radius = m_proc.engine().getParam( ParamIdE::MAP_RADIUS );
+        m_proc.addRoutePoint( w );
+        m_routes.setSelectedId( 0, juce::dontSendNotification );
+        rebuild();
+    };
+    m_clear.setTooltip( "Takes every waypoint away" );
+    m_clear.onClick = [this]
+    {
+        m_proc.clearRoute();
+        m_routes.setSelectedId( 0, juce::dontSendNotification );
+        rebuild();
+    };
+    m_edit.setTooltip( "The route as text: preset|travel|hold[|radius] or x,y|travel|hold[|radius], separated by ;" );
+    m_edit.onClick = [this] { m_browse.showRouteEditor(); };
+    for ( auto *b : { &m_addCursor, &m_addPreset, &m_clear, &m_edit } ) addAndMakeVisible( *b );
+    rebuild();
+    startTimerHz( 10 );
+}
+
+void NoctuaryEditor::MapPageView::rebuild()
+{
+    m_text = m_proc.routeText();
+    m_route = ambient::Route();
+    if ( m_text.isNotEmpty() ) m_route.parse( m_text.toRawUTF8() );
+    m_rows.clear();
+    for ( int i = 0; i < m_route.count(); ++i )
+    {
+        const Waypoint &w = m_route.point( i );
+        auto            row = std::make_unique<Row>();
+        row->m_name.setText( juce::String( i + 1 ) + "  " +
+                                 ( w.m_preset >= 0 && w.m_preset < numPresets()
+                                       ? juce::String( preset( w.m_preset ).m_name )
+                                       : "x " + juce::String( w.m_x, 2 ) + ", y " + juce::String( w.m_y, 2 ) ),
+                             juce::dontSendNotification );
+        row->m_name.setFont( ui::body( 13.0f ) );
+        row->m_travel.setText( routeClock( w.m_travel ), juce::dontSendNotification );
+        row->m_hold.setText( routeClock( w.m_hold ), juce::dontSendNotification );
+        row->m_radius.setText( juce::String( w.m_radius, 3 ), juce::dontSendNotification );
+        for ( juce::Label *l : { &row->m_travel, &row->m_hold, &row->m_radius } )
+        {
+            l->setEditable( true );
+            l->setJustificationType( juce::Justification::centred );
+            l->setColour( juce::Label::backgroundColourId, ui::CardColour.brighter( 0.06f ) );
+            l->setColour( juce::Label::outlineColourId, ui::Faint );
+            l->setTooltip( "Click to type: minutes:seconds (radius: 0.02 .. 0.4)" );
+            l->onTextChange = [this] { write(); };
+            addAndMakeVisible( *l );
+        }
+        row->m_remove.setTooltip( "Takes this waypoint out" );
+        row->m_remove.onClick = [this, i]
+        {
+            ambient::Route r;
+            for ( int k = 0; k < m_route.count(); ++k )
+                if ( k != i ) r.add( m_route.point( k ) );
+            char buf[4096];
+            if ( r.count() == 0 )
+                m_proc.clearRoute();
+            else if ( r.write( buf, sizeof( buf ) ) > 0 )
+                m_proc.setRouteText( buf );
+            juce::MessageManager::callAsync(
+                [safe = juce::Component::SafePointer<MapPageView>( this )]
+                {
+                    if ( safe != nullptr ) safe->rebuild();
+                } );
+        };
+        addAndMakeVisible( row->m_name );
+        addAndMakeVisible( row->m_remove );
+        m_rows.push_back( std::move( row ) );
+    }
+    m_seg = -2;
+    resized();
+    repaint();
+}
+
+void NoctuaryEditor::MapPageView::write()
+{
+    ambient::Route r;
+    for ( int i = 0; i < m_route.count() && i < static_cast<int>( m_rows.size() ); ++i )
+    {
+        Waypoint   w = m_route.point( i );
+        const Row &row = *m_rows[static_cast<size_t>( i )];
+        w.m_travel = routeSeconds( row.m_travel.getText(), w.m_travel );
+        w.m_hold = routeSeconds( row.m_hold.getText(), w.m_hold );
+        w.m_radius = juce::jlimit( 0.02f, 0.4f, row.m_radius.getText().trim().isEmpty()
+                                                    ? w.m_radius
+                                                    : row.m_radius.getText().getFloatValue() );
+        r.add( w );
+    }
+    char buf[4096];
+    if ( r.count() > 0 && r.write( buf, sizeof( buf ) ) > 0 ) m_proc.setRouteText( buf );
+    juce::MessageManager::callAsync(
+        [safe = juce::Component::SafePointer<MapPageView>( this )]
+        {
+            if ( safe != nullptr ) safe->rebuild();
+        } );
+}
+
+void NoctuaryEditor::MapPageView::timerCallback()
+{
+    if ( !isShowing() ) return;
+    if ( m_proc.routeText() != m_text ) rebuild();   // changed elsewhere: the browser, a preset, the text
+    const int seg = m_proc.engine().routeRunning() ? m_proc.engine().route().segment() : -1;
+    if ( seg != m_seg )
+    {
+        m_seg = seg;
+        for ( int i = 0; i < static_cast<int>( m_rows.size() ); ++i )
+            m_rows[static_cast<size_t>( i )]->m_name.setColour( juce::Label::textColourId, i == seg ? ui::Live : ui::Text );
+        repaint();
+    }
+    m_map.repaint();
+}
+
+void NoctuaryEditor::MapPageView::resized()
+{
+    auto r = getLocalBounds();
+    m_mapBox = r.removeFromLeft( juce::jmax( 260, juce::jmin( r.getWidth() * 55 / 100, r.getHeight() + 40 ) ) );
+    r.removeFromLeft( 10 );
+    m_listBox = r;
+    m_map.setBounds( m_mapBox.reduced( 8 ).withTrimmedTop( 20 ) );
+    auto inner = m_listBox.reduced( 12, 8 ).withTrimmedTop( 22 );
+    auto top = inner.removeFromTop( 26 );
+    m_routes.setBounds( top.removeFromLeft( juce::jmin( 260, top.getWidth() ) ) );
+    inner.removeFromTop( 26 );   // the columns' names
+    const int rowH = 26, numW = 64, xW = 26;
+    for ( auto &row : m_rows )
+    {
+        auto line = inner.removeFromTop( rowH );
+        if ( line.getBottom() > m_listBox.getBottom() - 40 )
+        {   // no room: the rest out of sight (32 waypoints at the most)
+            for ( juce::Component *c : { static_cast<juce::Component *>( &row->m_name ),
+                                         static_cast<juce::Component *>( &row->m_travel ),
+                                         static_cast<juce::Component *>( &row->m_hold ),
+                                         static_cast<juce::Component *>( &row->m_radius ),
+                                         static_cast<juce::Component *>( &row->m_remove ) } )
+                c->setBounds( {} );
+            continue;
+        }
+        row->m_remove.setBounds( line.removeFromRight( xW ).reduced( 0, 2 ) );
+        line.removeFromRight( 4 );
+        row->m_radius.setBounds( line.removeFromRight( numW ).reduced( 0, 2 ) );
+        line.removeFromRight( 4 );
+        row->m_hold.setBounds( line.removeFromRight( numW ).reduced( 0, 2 ) );
+        line.removeFromRight( 4 );
+        row->m_travel.setBounds( line.removeFromRight( numW ).reduced( 0, 2 ) );
+        row->m_name.setBounds( line );
+    }
+    inner.removeFromTop( 6 );
+    auto buttons = inner.removeFromTop( 28 );
+    for ( juce::TextButton *b : { &m_addCursor, &m_addPreset, &m_clear, &m_edit } )
+    {
+        b->setBounds( buttons.removeFromLeft( 90 ) );
+        buttons.removeFromLeft( 6 );
+    }
+}
+
+void NoctuaryEditor::MapPageView::paint( juce::Graphics &g )
+{
+    for ( const auto &b : { m_mapBox, m_listBox } )
+    {
+        g.setColour( ui::CardColour );
+        g.fillRoundedRectangle( b.toFloat(), 5.0f );
+    }
+    g.setFont( ui::title( 10.0f ) );
+    g.setColour( ui::Dim );
+    g.drawText( "THE MAP: EVERY PRESET BY WHAT IT SOUNDS LIKE", m_mapBox.reduced( 10, 4 ).withHeight( 16 ),
+                juce::Justification::centredLeft );
+    g.drawText( "ROUTE: WAYPOINTS, THE TIME TO GLIDE TO EACH AND TO STAY", m_listBox.reduced( 12, 4 ).withHeight( 16 ),
+                juce::Justification::centredLeft );
+    auto inner = m_listBox.reduced( 12, 8 ).withTrimmedTop( 22 + 26 );
+    auto names = inner.removeFromTop( 24 );
+    g.setFont( ui::body( 11.0f ) );
+    const int numW = 64, xW = 26;
+    names.removeFromRight( xW + 4 );
+    g.drawText( "radius", names.removeFromRight( numW ), juce::Justification::centred );
+    names.removeFromRight( 4 );
+    g.drawText( "hold", names.removeFromRight( numW ), juce::Justification::centred );
+    names.removeFromRight( 4 );
+    g.drawText( "travel", names.removeFromRight( numW ), juce::Justification::centred );
+    g.drawText( m_route.count() == 0 ? juce::String( "no route: choose one, or add the cursor or the preset playing" )
+                                     : juce::String( "waypoint" ),
+                names, juce::Justification::centredLeft );
+}

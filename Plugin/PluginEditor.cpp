@@ -1883,6 +1883,20 @@ void NoctuaryEditor::buildPages()
         if ( !pic.m_rows.empty() ) out.push_back( pic );
         return out;
     };
+    // A page whose picture stands beside its knobs in one row and takes the width they leave, as tall as the page
+    // (04.12.2026, Rene: "Bei Noctuary ist im Cast ziemlich viel leerer Platz auf der linken Seite"): one column, so
+    // the knobs do not stand in a column of their own over an empty band.
+    auto beside = []( const char *name, juce::Colour colour, std::vector<juce::String> row, juce::Component *display )
+    {
+        Group g;
+        g.m_name = name;
+        g.m_colour = colour;
+        g.m_rows = { std::move( row ) };
+        g.m_displays = { display };
+        g.m_minRowH = 160;
+        g.m_stretch = true;
+        return std::vector<Group>{ g };
+    };
     m_pages = {
         { "Source 1", "SOUND", one( "VOICE", VoiceHue, { { "Source 1", "Strands" } }, { m_source1View.get() } ) },
         { "Source 2", "SOUND", one( "VOICE", VoiceHue, { { "Source 2" } }, { m_source2View.get() } ) },
@@ -1915,7 +1929,7 @@ void NoctuaryEditor::buildPages()
           one( "CONDUCTOR", ConductorHue, { { "Autoplay" }, { "Brain 2" } },
                { m_brainView3.get(), m_brainView2.get() } ) },
         // the cast (27.11.2026): who plays what, beside its knobs
-        { "Cast", "HARMONY", one( "CONDUCTOR", ConductorHue, { { "Cast" } }, { m_castView.get() } ) },
+        { "Cast", "HARMONY", beside( "CONDUCTOR", ConductorHue, { "Cast" }, m_castView.get() ) },
         { "Tuning", "HARMONY",
           one( "CONDUCTOR", ConductorHue, { { "Coherence", "Clock" }, { "Tuning" } },
                { m_coherenceView.get(), m_tuningView.get() } ) },
@@ -1926,16 +1940,13 @@ void NoctuaryEditor::buildPages()
     // order -- Sound, Worlds, Harmony, Space, Modulation, Journeys -- and the same names for the same tasks (Brain ->
     // Conductor, Stage/Foreground/Background -> Space/Effects/Rooms, Morph -> Modulation, Near Layer -> Near), as in
     // Empyrean's strip and Zodiacal's tabs. Journeys and Map close the strip, as there: Journeys a page (the Journeys
-    // section with the journey box, the timeline beside it; the Morph section on Modulation since 04.12.2026), Map opens the browser's map, which every layout has.
-    Page map;
-    map.m_name = "Map";
-    map.m_section = "JOURNEYS";
-    map.m_open = [this]
-    {
-        m_browseButton->setToggleState( true, juce::dontSendNotification );
-        setPage( 2 );
-    };
-    m_pages.push_back( map );
+    // section with the journey box, the timeline beside it; the Morph section on Modulation since 04.12.2026), Map a
+    // page of its own since 04.12.2026 (the browser keeps its map).
+    // The Map page (04.12.2026, plan E): the Map and Route knobs beside the map and the route, as Empyrean's; the
+    // browser keeps its map. Until then the strip's Map opened the browser's map.
+    m_mapPage = std::make_unique<MapPageView>( m_proc, *m_browse );
+    m_content.addChildComponent( *m_mapPage );
+    m_pages.push_back( { "Map", "JOURNEYS", beside( "JOURNEYS", MorphHue, { "Map", "Route" }, m_mapPage.get() ) } );
 }
 
 int NoctuaryEditor::pageOfSection( const juce::String &name ) const
@@ -1981,7 +1992,6 @@ juce::StringArray NoctuaryEditor::paramsMissingFromPages() const
         if ( d.m_id == ParamIdE::MASTER_GAIN || sec == "Master" ) continue;   // the header, over every page
         if ( sec.startsWith( "LFO " ) || sec.startsWith( "Env " ) || sec.startsWith( "Src Env " ) )
             continue;                                     // the modulation strip, under every page
-        if ( sec == "Map" || sec == "Route" ) continue;   // the browser's map, as in every layout
         if ( pageOfSection( sec ) < 0 ) out.add( d.m_key );
     }
     return out;

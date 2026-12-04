@@ -1509,6 +1509,59 @@ private:
     };
     std::unique_ptr<BrowseView> m_browse;   ///< the Browse page
     /**
+     * @brief The Map page (04.12.2026, as Empyrean's; Rene: "Die Map ist bei Noctuary auch noch voellig anders"): the
+     *        browser's map a second time, big, and the route beside it -- the route presets, its waypoints with how
+     *        long the cursor travels to each, stays there and how wide it blends (each to edit, each to remove),
+     *        + Cursor, + Preset, Clear, Route ... The Map and Route knobs stand beside it on the page; the browser keeps
+     *        its map.
+     */
+    struct MapPageView : juce::Component, juce::Timer
+    {
+        /**
+         * @brief The map of @p browse and the route of @p p.
+         * @param[in,out] p       the processor
+         * @param[in,out] browse  the browser whose map it shows (its filter, its selection)
+         */
+        MapPageView( NoctuaryProcessor &p, BrowseView &browse );
+        /** @brief The map on the left, the route on the right. */
+        void resized() override;
+        /**
+         * @brief The two boxes, their headings, the waypoints' column names.
+         * @param[in,out] g  the graphics
+         */
+        void paint( juce::Graphics &g ) override;
+        /** @brief Ten times a second while it is seen: the map moves, the rows follow the route. */
+        void timerCallback() override;
+        /** @brief The rows anew from the route's text. */
+        void rebuild();
+        /** @brief The rows' values back into the route. */
+        void write();
+        /** @brief One waypoint's row: what it is, its travel, hold and radius to edit, and the button that removes it. */
+        struct Row
+        {
+            juce::Label      m_name;                 ///< the preset, or the place on the map
+            juce::Label      m_travel;               ///< seconds to glide there (m:ss)
+            juce::Label      m_hold;                 ///< seconds to stay (m:ss)
+            juce::Label      m_radius;               ///< how wide it blends there
+            juce::TextButton m_remove{ "x" };        ///< takes it out
+        };
+        NoctuaryProcessor                &m_proc;     ///< whose route
+        BrowseView                       &m_browse;   ///< whose map
+        BrowseView::MapView               m_map;      ///< the map, big
+        juce::ComboBox                    m_routes;   ///< the route presets
+        juce::TextButton m_addCursor{ "+ Cursor" },   ///< the cursor as a waypoint
+            m_addPreset{ "+ Preset" },                ///< the preset playing as a waypoint
+            m_clear{ "Clear" },                       ///< no route
+            m_edit{ "Route ..." };                    ///< the route as text
+        std::vector<std::unique_ptr<Row>> m_rows;     ///< a row a waypoint
+        ambient::Route                    m_route;    ///< the route as the rows show it
+        juce::String                      m_text;     ///< the text the rows were made from
+        juce::Rectangle<int>              m_mapBox;   ///< where the map's box is
+        juce::Rectangle<int>              m_listBox;  ///< where the route's box is
+        int                               m_seg = -2; ///< the waypoint under way when the rows were lit
+    };
+    std::unique_ptr<MapPageView> m_mapPage;   ///< the Map page's map and route (Pages layout)
+    /**
      * @brief The modulation strip along the bottom of the main page, in the shape Pigments uses: a lane
      * of every modulator as a small card with its live curve, a row of tabs, and the full editors
      * for whichever group is open.
