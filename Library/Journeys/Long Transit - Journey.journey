@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Long Transit: Journey
 cyclic on
-Probe Bed | 1:30-3:00 | 0:20-0:45
-Sextant Cycle | 6:00-10:00 | 0:45-1:30
-Payload Field | 1:30-3:00 | 0:20-0:45
-Lagrange Interval | 3:00-6:00 | 0:30-1:15
-Sextant Signal | 6:00-10:00 | 0:45-1:30
-Starboard Span | 3:00-6:00 | 0:30-1:15
-Wormhole Transit | 3:00-6:00 | 0:30-1:15
-Voyager Cycle | 6:00-10:00 | 0:45-1:30
-Wormhole Interval | 3:00-6:00 | 0:30-1:15
-Payload Passage | 1:30-3:00 | 0:20-0:45
+Ecliptic Bloom | 1:30-3:00 | 0:20-0:45
+Lagrange Descent | 3:00-6:00 | 0:30-1:15
+Lagrange Reach | 6:00-10:00 | 0:45-1:30
 Sextant Passage | 3:00-6:00 | 0:30-1:15
+Starboard Bloom | 3:00-6:00 | 0:30-1:15
+Payload Passage | 1:30-3:00 | 0:20-0:45
+Sextant Sleep | 3:00-6:00 | 0:30-1:15
+Hibernation Signal | 6:00-10:00 | 0:45-1:30
+Payload Field | 3:00-6:00 | 0:30-1:15
+Wormhole Interval | 1:30-3:00 | 0:20-0:45
+Voyager Cycle | 6:00-10:00 | 0:45-1:30
 Ecliptic Sleep | 3:00-6:00 | 0:30-1:15

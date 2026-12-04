@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Deep Earth: Journey
 cyclic on
-Catacomb Vault | 3:00-6:00 | 0:30-1:15
-Bedrock Vigil | 6:00-10:00 | 0:45-1:30
-Seismic Bloom | 3:00-6:00 | 0:30-1:15
-Chthonic Expanse | 3:00-6:00 | 0:30-1:15
-Fumarole Bed | 1:30-3:00 | 0:20-0:45
-Chthonic Threshold | 3:00-6:00 | 0:30-1:15
-Magma Well | 6:00-10:00 | 0:45-1:30
-Ossuary Bloom | 1:30-3:00 | 0:20-0:45
+Obsidian Well | 3:00-6:00 | 0:30-1:15
+Basalt Pressure | 1:30-3:00 | 0:20-0:45
+Chthonic Well | 3:00-6:00 | 0:30-1:15
+Nadir Descent | 3:00-6:00 | 0:30-1:15
+Abyssal Vigil | 6:00-10:00 | 0:45-1:30
+Chthonic Bloom | 1:30-3:00 | 0:20-0:45
+Sulphur Well | 3:00-6:00 | 0:30-1:15
+Ossuary Threshold | 3:00-6:00 | 0:30-1:15
+Nadir Vigil | 6:00-10:00 | 0:45-1:30
 Tectonic Vigil | 3:00-6:00 | 0:30-1:15
 Crypt Span | 6:00-10:00 | 0:45-1:30
-Abyssal Vigil | 3:00-6:00 | 0:30-1:15
-Umbral Drift | 1:30-3:00 | 0:20-0:45
+Chthonic Expanse | 1:30-3:00 | 0:20-0:45

@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Atom Space: Journey
 cyclic on
-Atom Space | 3:00-6:00 | 0:30-1:15
-Electron Bloom | 1:30-3:00 | 0:20-0:45
-Nucleus Interval | 3:00-6:00 | 0:30-1:15
-Crater Vigil | 3:00-6:00 | 0:30-1:15
-Isotope Signal | 6:00-10:00 | 0:45-1:30
-Tritium Veil | 3:00-6:00 | 0:30-1:15
-Electron Signal | 3:00-6:00 | 0:30-1:15
-Lepton Passage | 1:30-3:00 | 0:20-0:45
-Tritium Core | 6:00-10:00 | 0:45-1:30
-Isotope Drift | 1:30-3:00 | 0:20-0:45
-Cathode Bloom | 3:00-6:00 | 0:30-1:15
+Plasma Drift | 1:30-3:00 | 0:20-0:45
+Lepton Horizon | 3:00-6:00 | 0:30-1:15
+Atom Descent | 1:30-3:00 | 0:20-0:45
+Plasma Sequence | 3:00-6:00 | 0:30-1:15
+Isotope Span | 1:30-3:00 | 0:20-0:45
+Positron Reach | 3:00-6:00 | 0:30-1:15
+Plasma Hollow | 3:00-6:00 | 0:30-1:15
+Positron Space | 1:30-3:00 | 0:20-0:45
+Plasma Bed | 6:00-10:00 | 0:45-1:30
+Tritium Core | 3:00-6:00 | 0:30-1:15
 Muon Bloom | 6:00-10:00 | 0:45-1:30
+Quark Signal | 3:00-6:00 | 0:30-1:15

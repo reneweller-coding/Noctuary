@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Void Station: Night
 cyclic on
-Grid Threshold | 6:00-10:00 | 1:00-2:00
-Substation Void | 10:00-15:00 | 1:30-2:30
-Pneumatic Reach | 6:00-10:00 | 1:00-2:00
-Tower Basin | 6:00-10:00 | 1:00-2:00
-Monorail District | 3:00-6:00 | 0:45-1:30
+Grid Hollow | 6:00-10:00 | 1:00-2:00
+Substation Passage | 6:00-10:00 | 1:00-2:00
+Grid Level | 10:00-15:00 | 1:30-2:30
+Megastructure Interval | 6:00-10:00 | 1:00-2:00
+Arc Reach | 10:00-15:00 | 1:30-2:30
+Skyline District | 6:00-10:00 | 1:00-2:00
+Arcology Light | 3:00-6:00 | 0:45-1:30
 Neon Threshold | 6:00-10:00 | 1:00-2:00
-Tower Passage | 10:00-15:00 | 1:30-2:30
-Overpass Field | 6:00-10:00 | 1:00-2:00
-Neon Passage | 3:00-6:00 | 0:45-1:30
-Skyline Void | 10:00-15:00 | 1:30-2:30
-Pneumatic Light | 6:00-10:00 | 1:00-2:00
-Grid Hollow | 3:00-6:00 | 0:45-1:30
+Megastructure Stars | 6:00-10:00 | 1:00-2:00
+Monorail Vigil | 3:00-6:00 | 0:45-1:30
+Monorail Veil | 6:00-10:00 | 1:00-2:00
+Plasma Void | 3:00-6:00 | 0:45-1:30

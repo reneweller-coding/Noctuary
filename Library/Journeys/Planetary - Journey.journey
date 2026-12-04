@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Planetary: Journey
 cyclic on
-Axis Field | 1:30-3:00 | 0:20-0:45
-Harmonic Field | 3:00-6:00 | 0:30-1:15
-Harmonic Reach | 3:00-6:00 | 0:30-1:15
-Orbital Veil | 6:00-10:00 | 0:45-1:30
-Celestial Drift | 3:00-6:00 | 0:30-1:15
-Meridian Drift | 1:30-3:00 | 0:20-0:45
+Axis Arc | 1:30-3:00 | 0:20-0:45
+Gaia Light | 3:00-6:00 | 0:30-1:15
+Heliacal Reach | 1:30-3:00 | 0:20-0:45
+Harmonic Bed | 3:00-6:00 | 0:30-1:15
+Celestial Bloom | 6:00-10:00 | 0:45-1:30
 Solstice Veil | 3:00-6:00 | 0:30-1:15
+Stratos Bed | 3:00-6:00 | 0:30-1:15
+Harmonic Reach | 3:00-6:00 | 0:30-1:15
+Zodiac Descent | 1:30-3:00 | 0:20-0:45
+Firmament Arc | 6:00-10:00 | 0:45-1:30
+Zodiac Basin | 3:00-6:00 | 0:30-1:15
 Solstice Vigil | 6:00-10:00 | 0:45-1:30
-Heliacal Basin | 3:00-6:00 | 0:30-1:15
-Heliacal Threshold | 1:30-3:00 | 0:20-0:45
-Zodiac Descent | 6:00-10:00 | 0:45-1:30
-Firmament Span | 3:00-6:00 | 0:30-1:15

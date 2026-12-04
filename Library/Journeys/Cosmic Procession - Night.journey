@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Cosmic Procession: Night
 cyclic on
-Galaxy Signal | 6:00-10:00 | 1:00-2:00
-Ephemeris Expanse | 6:00-10:00 | 1:00-2:00
-Dominion Bed | 3:00-6:00 | 0:45-1:30
-Behemoth Bloom | 6:00-10:00 | 1:00-2:00
-Magellan Vigil | 10:00-15:00 | 1:30-2:30
-Primeval Procession | 6:00-10:00 | 1:00-2:00
-Primeval Basin | 10:00-15:00 | 1:30-2:30
-Halcyon Vigil | 3:00-6:00 | 0:45-1:30
-Tempest Signal | 6:00-10:00 | 1:00-2:00
-Monument Drift | 6:00-10:00 | 1:00-2:00
+Galaxy Signal | 10:00-15:00 | 1:30-2:30
+Halcyon Vigil | 6:00-10:00 | 1:00-2:00
+Aeon Field | 6:00-10:00 | 1:00-2:00
+Nebula Drums | 3:00-6:00 | 0:45-1:30
+Nebula Expanse | 6:00-10:00 | 1:00-2:00
+Tempest Signal | 3:00-6:00 | 0:45-1:30
+Primeval Basin | 6:00-10:00 | 1:00-2:00
+Leviathan March | 10:00-15:00 | 1:30-2:30
 Magellan Reach | 3:00-6:00 | 0:45-1:30
-Primeval Storm | 10:00-15:00 | 1:30-2:30
+Tempest Threshold | 6:00-10:00 | 1:00-2:00
+Meteor Interval | 10:00-15:00 | 1:30-2:30
+Tempest Crossing | 6:00-10:00 | 1:00-2:00

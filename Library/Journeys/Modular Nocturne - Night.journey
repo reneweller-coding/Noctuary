@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Modular Nocturne: Night
 cyclic on
-Knob Scan | 6:00-10:00 | 1:00-2:00
-Sequencer Field | 6:00-10:00 | 1:00-2:00
-Multiple Hollow | 10:00-15:00 | 1:30-2:30
-Envelope Hollow | 6:00-10:00 | 1:00-2:00
-Attenuator Scan | 10:00-15:00 | 1:30-2:30
-Jack Passage | 6:00-10:00 | 1:00-2:00
+Oscillator Night | 6:00-10:00 | 1:00-2:00
+Multiple Field | 10:00-15:00 | 1:30-2:30
+Filter Threshold | 6:00-10:00 | 1:00-2:00
 Offset Reach | 3:00-6:00 | 0:45-1:30
-Attenuator Expanse | 6:00-10:00 | 1:00-2:00
-Patch Veil | 6:00-10:00 | 1:00-2:00
-Voltage Pulse | 3:00-6:00 | 0:45-1:30
-Phase Expanse | 6:00-10:00 | 1:00-2:00
-Knob Night | 3:00-6:00 | 0:45-1:30
+Knob Night | 6:00-10:00 | 1:00-2:00
+Ramp Loop | 6:00-10:00 | 1:00-2:00
+Filter Circuit | 10:00-15:00 | 1:30-2:30
+Trigger Signal | 3:00-6:00 | 0:45-1:30
+Phase Descent | 6:00-10:00 | 1:00-2:00
+Ramp Expanse | 10:00-15:00 | 1:30-2:30
+Sequencer Bloom | 6:00-10:00 | 1:00-2:00
+Multiple Veil | 6:00-10:00 | 1:00-2:00

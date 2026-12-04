@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Harbour Rain: Night
 cyclic on
-Slipway Current | 6:00-10:00 | 1:00-2:00
-Rainline Field | 6:00-10:00 | 1:00-2:00
-Squall Bed | 6:00-10:00 | 1:00-2:00
-Harbour Expanse | 3:00-6:00 | 0:45-1:30
-Estuary Expanse | 10:00-15:00 | 1:30-2:30
-Ferry Bloom | 6:00-10:00 | 1:00-2:00
-Slipway Pulse | 6:00-10:00 | 1:00-2:00
-Harbour Threshold | 10:00-15:00 | 1:30-2:30
-Squall Bay | 6:00-10:00 | 1:00-2:00
-Slipway Drift | 3:00-6:00 | 0:45-1:30
-Sounding Dub | 6:00-10:00 | 1:00-2:00
-Buoy Field | 3:00-6:00 | 0:45-1:30
+Drizzle Span | 6:00-10:00 | 1:00-2:00
+Ferry Reach | 10:00-15:00 | 1:30-2:30
+Kelp Pulse | 3:00-6:00 | 0:45-1:30
+Slipway Drift | 6:00-10:00 | 1:00-2:00
+Rainline Bay | 10:00-15:00 | 1:30-2:30
+Channel Descent | 6:00-10:00 | 1:00-2:00
+Kelp Bed | 3:00-6:00 | 0:45-1:30
+Drizzle Bed | 6:00-10:00 | 1:00-2:00
+Sounding Dub | 3:00-6:00 | 0:45-1:30
+Breakwater Dub | 6:00-10:00 | 1:00-2:00
+Harbour Veil | 10:00-15:00 | 1:30-2:30
+Sounding Bed | 3:00-6:00 | 0:45-1:30

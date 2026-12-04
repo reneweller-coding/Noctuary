@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Still Meadow: Journey
 cyclic on
-Moss Stillness | 3:00-6:00 | 0:30-1:15
-Cowslip Basin | 3:00-6:00 | 0:30-1:15
-Hazel Signal | 6:00-10:00 | 0:45-1:30
-Barley Interval | 1:30-3:00 | 0:20-0:45
-Dusk Drift | 3:00-6:00 | 0:30-1:15
-Dusk Air | 1:30-3:00 | 0:20-0:45
-Dusk Hour | 6:00-10:00 | 0:45-1:30
-Dew Span | 1:30-3:00 | 0:20-0:45
-Hazel Bank | 6:00-10:00 | 0:45-1:30
-Rookery Path | 3:00-6:00 | 0:30-1:15
+Thistle Span | 1:30-3:00 | 0:20-0:45
+Dusk Air | 3:00-6:00 | 0:30-1:15
 Dusk Field | 1:30-3:00 | 0:20-0:45
-Wold Bed | 3:00-6:00 | 0:30-1:15
+Rookery Path | 3:00-6:00 | 0:30-1:15
+Hazel Signal | 6:00-10:00 | 0:45-1:30
+Dusk Expanse | 1:30-3:00 | 0:20-0:45
+Hazel Bank | 6:00-10:00 | 0:45-1:30
+Wold Expanse | 3:00-6:00 | 0:30-1:15
+Thistle Passage | 3:00-6:00 | 0:30-1:15
+Fallow Descent | 6:00-10:00 | 0:45-1:30
+Fallow Basin | 3:00-6:00 | 0:30-1:15
+Dew Threshold | 3:00-6:00 | 0:30-1:15

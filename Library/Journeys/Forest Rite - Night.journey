@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Forest Rite: Night
 cyclic on
-Spruce Descent | 6:00-10:00 | 1:00-2:00
-Lichen Veil | 3:00-6:00 | 0:45-1:30
-Elk Bed | 6:00-10:00 | 1:00-2:00
-Moor Lodge | 6:00-10:00 | 1:00-2:00
-Forest Field | 3:00-6:00 | 0:45-1:30
-Wolfden Bed | 6:00-10:00 | 1:00-2:00
-Spruce Bed | 10:00-15:00 | 1:30-2:30
-Birch Bed | 6:00-10:00 | 1:00-2:00
-Lichen Tide | 10:00-15:00 | 1:30-2:30
-Marrow Span | 6:00-10:00 | 1:00-2:00
-Elk Field | 3:00-6:00 | 0:45-1:30
-Root Reach | 6:00-10:00 | 1:00-2:00
+Marrow Hollow | 3:00-6:00 | 0:45-1:30
+Bog Passage | 6:00-10:00 | 1:00-2:00
+Forest Bed | 10:00-15:00 | 1:30-2:30
+Birch Vigil | 3:00-6:00 | 0:45-1:30
+Hearth Tide | 10:00-15:00 | 1:30-2:30
+Forest Drift | 3:00-6:00 | 0:45-1:30
+Deadfall Expanse | 10:00-15:00 | 1:30-2:30
+Forest Veil | 6:00-10:00 | 1:00-2:00
+Birch Bed | 10:00-15:00 | 1:30-2:30
+Spruce Bed | 3:00-6:00 | 0:45-1:30
+Wolfden Descent | 6:00-10:00 | 1:00-2:00
+Bog Bloom | 6:00-10:00 | 1:00-2:00

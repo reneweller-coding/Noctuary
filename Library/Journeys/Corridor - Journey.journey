@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Corridor: Journey
 cyclic on
-Cloakroom Stillness | 3:00-6:00 | 0:30-1:15
-Tunnel Refuge | 3:00-6:00 | 0:30-1:15
-Recess Interval | 3:00-6:00 | 0:30-1:15
+Balustrade Hollow | 1:30-3:00 | 0:20-0:45
+Landing Vigil | 3:00-6:00 | 0:30-1:15
+Corridor Hollow | 3:00-6:00 | 0:30-1:15
+Crevice Hour | 1:30-3:00 | 0:20-0:45
 Archway Refuge | 6:00-10:00 | 0:45-1:30
-Wellspring Descent | 3:00-6:00 | 0:30-1:15
-Landing Vigil | 6:00-10:00 | 0:45-1:30
-Corridor Depth | 1:30-3:00 | 0:20-0:45
-Gallery Veil | 3:00-6:00 | 0:30-1:15
-Stairwell Descent | 1:30-3:00 | 0:20-0:45
-Tunnel Stillness | 3:00-6:00 | 0:30-1:15
-Undercroft Basin | 1:30-3:00 | 0:20-0:45
+Tunnel Hour | 1:30-3:00 | 0:20-0:45
+Archway Stillness | 3:00-6:00 | 0:30-1:15
+Doorway Depth | 6:00-10:00 | 0:45-1:30
+Recess Threshold | 1:30-3:00 | 0:20-0:45
+Cloakroom Sleep | 6:00-10:00 | 0:45-1:30
+Hallway Descent | 3:00-6:00 | 0:30-1:15
 Landing Field | 6:00-10:00 | 0:45-1:30

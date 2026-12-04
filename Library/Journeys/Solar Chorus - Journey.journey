@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Solar Chorus: Journey
 cyclic on
-Limb Song | 1:30-3:00 | 0:20-0:45
-Helio Basin | 3:00-6:00 | 0:30-1:15
-Radiance Bloom | 3:00-6:00 | 0:30-1:15
+Limb Song | 3:00-6:00 | 0:30-1:15
+Prominence Veil | 1:30-3:00 | 0:20-0:45
+Radiance Hymn | 3:00-6:00 | 0:30-1:15
 Helio Modes | 6:00-10:00 | 0:45-1:30
 Photosphere Hymn | 3:00-6:00 | 0:30-1:15
-Aureole Drift | 1:30-3:00 | 0:20-0:45
 Sunrise Veil | 3:00-6:00 | 0:30-1:15
 Helio Field | 6:00-10:00 | 0:45-1:30
 Sunrise Basin | 3:00-6:00 | 0:30-1:15
-Faculae Ringing | 6:00-10:00 | 0:45-1:30
-Prominence Hymn | 1:30-3:00 | 0:20-0:45
+Aureole Drift | 1:30-3:00 | 0:20-0:45
 Chromosphere Drift | 3:00-6:00 | 0:30-1:15
+Prominence Hymn | 1:30-3:00 | 0:20-0:45
+Faculae Ringing | 6:00-10:00 | 0:45-1:30

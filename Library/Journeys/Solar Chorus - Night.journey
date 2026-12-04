@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Solar Chorus: Night
 cyclic on
-Corona Light | 6:00-10:00 | 1:00-2:00
-Sunrise Ringing | 3:00-6:00 | 0:45-1:30
-Sunrise Hymn | 6:00-10:00 | 1:00-2:00
+Helio Threshold | 10:00-15:00 | 1:30-2:30
+Corona Light | 3:00-6:00 | 0:45-1:30
+Photosphere Signal | 6:00-10:00 | 1:00-2:00
 Radiance Ringing | 6:00-10:00 | 1:00-2:00
-Photosphere Signal | 3:00-6:00 | 0:45-1:30
 Solstice Chorus | 6:00-10:00 | 1:00-2:00
-Limb Interval | 6:00-10:00 | 1:00-2:00
-Helio Bloom | 3:00-6:00 | 0:45-1:30
 Halo Basin | 10:00-15:00 | 1:30-2:30
-Radiance Breath | 6:00-10:00 | 1:00-2:00
-Spicule Span | 10:00-15:00 | 1:30-2:30
-Radiance Field | 6:00-10:00 | 1:00-2:00
+Helio Bloom | 3:00-6:00 | 0:45-1:30
+Sunrise Ringing | 6:00-10:00 | 1:00-2:00
+Radiance Breath | 10:00-15:00 | 1:30-2:30
+Spicule Span | 6:00-10:00 | 1:00-2:00
+Limb Threshold | 10:00-15:00 | 1:30-2:30
+Limb Interval | 6:00-10:00 | 1:00-2:00

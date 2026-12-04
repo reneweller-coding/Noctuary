@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Cold: Crossing
 cyclic on
-Skerry Signal | 6:00-10:00 | 0:45-1:30
-Plover Veil | 3:00-6:00 | 0:30-1:15
-Bollard Signal | 3:00-6:00 | 0:30-1:15
-Rainwater Reach | 6:00-10:00 | 0:45-1:30
-Pressure Field | 1:30-3:00 | 0:20-0:45
-Groove Voice | 3:00-6:00 | 0:30-1:15
-Solitary Field | 1:30-3:00 | 0:20-0:45
-Slipway Rain | 3:00-6:00 | 0:30-1:15
-Nightfall Vigil | 6:00-10:00 | 0:45-1:30
-Wax Descent | 3:00-6:00 | 0:30-1:15
-Bittern Reach | 3:00-6:00 | 0:30-1:15
-Sediment Signal | 1:30-3:00 | 0:20-0:45
+Breakwater Span | 6:00-10:00 | 0:45-1:30
+Needle Drift | 3:00-6:00 | 0:30-1:15
+Gale Signal | 1:30-3:00 | 0:20-0:45
+Solitary Expanse | 3:00-6:00 | 0:30-1:15
+Kerb Passage | 1:30-3:00 | 0:20-0:45
+Mangrove Passage | 3:00-6:00 | 0:30-1:15
+Bittern Veil | 6:00-10:00 | 0:45-1:30
+Glacier Bloom | 3:00-6:00 | 0:30-1:15
+Gong Bed | 3:00-6:00 | 0:30-1:15
+Viaduct Bloom | 6:00-10:00 | 0:45-1:30
+Termite Drift | 3:00-6:00 | 0:30-1:15
+Downpour Vigil | 3:00-6:00 | 0:30-1:15

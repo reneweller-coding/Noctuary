@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Hull Rumble: Night
 cyclic on
-Deck Section | 3:00-6:00 | 0:45-1:30
-Airlock Rumble | 6:00-10:00 | 1:00-2:00
-Beacon Descent | 10:00-15:00 | 1:30-2:30
-Beacon Basin | 6:00-10:00 | 1:00-2:00
-Deck Rumble | 6:00-10:00 | 1:00-2:00
-Hull Hollow | 6:00-10:00 | 1:00-2:00
-Airlock Crew | 10:00-15:00 | 1:30-2:30
-Deck Field | 3:00-6:00 | 0:45-1:30
-Coolant Level | 6:00-10:00 | 1:00-2:00
-Vent Veil | 10:00-15:00 | 1:30-2:30
-Airlock Signal | 3:00-6:00 | 0:45-1:30
-Bulkhead Hum | 6:00-10:00 | 1:00-2:00
+Hangar Reach | 6:00-10:00 | 1:00-2:00
+Gantry Veil | 3:00-6:00 | 0:45-1:30
+Freighter Drift | 10:00-15:00 | 1:30-2:30
+Bulkhead Basin | 6:00-10:00 | 1:00-2:00
+Vent Reach | 10:00-15:00 | 1:30-2:30
+Hatch Reach | 6:00-10:00 | 1:00-2:00
+Freighter Descent | 10:00-15:00 | 1:30-2:30
+Turbine Expanse | 6:00-10:00 | 1:00-2:00
+Bulkhead Hum | 3:00-6:00 | 0:45-1:30
+Airlock Signal | 6:00-10:00 | 1:00-2:00
+Bulkhead Passage | 3:00-6:00 | 0:45-1:30
+Hatch Hollow | 6:00-10:00 | 1:00-2:00

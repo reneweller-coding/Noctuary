@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Drum Procession: Journey
 cyclic on
-Mourner March | 3:00-6:00 | 0:30-1:15
-Candlelight Vow | 6:00-10:00 | 0:45-1:30
-Drumroll Field | 3:00-6:00 | 0:30-1:15
-Hood Fire | 6:00-10:00 | 0:45-1:30
-Plaza Signal | 3:00-6:00 | 0:30-1:15
-Torch Reach | 3:00-6:00 | 0:30-1:15
-Banner Descent | 1:30-3:00 | 0:20-0:45
-Torch March | 3:00-6:00 | 0:30-1:15
-Hood March | 3:00-6:00 | 0:30-1:15
-Sackcloth Procession | 3:00-6:00 | 0:30-1:15
-Drumroll Square | 1:30-3:00 | 0:20-0:45
-Penitent Signal | 3:00-6:00 | 0:30-1:15
+Brotherhood Drums | 1:30-3:00 | 0:20-0:45
+Hood Bloom | 3:00-6:00 | 0:30-1:15
+Brotherhood Descent | 3:00-6:00 | 0:30-1:15
+Drumroll Signal | 6:00-10:00 | 0:45-1:30
+Belfry March | 3:00-6:00 | 0:30-1:15
+Hood Drums | 3:00-6:00 | 0:30-1:15
+Ashes Basin | 6:00-10:00 | 0:45-1:30
+Torch Reach | 1:30-3:00 | 0:20-0:45
+Stonefloor Descent | 3:00-6:00 | 0:30-1:15
+Brotherhood March | 1:30-3:00 | 0:20-0:45
+Banner Vigil | 6:00-10:00 | 0:45-1:30
+Pilgrim Interval | 3:00-6:00 | 0:30-1:15

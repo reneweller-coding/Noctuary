@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Field Recordings: Night
 cyclic on
-Moor Morning | 3:00-6:00 | 0:45-1:30
-Saltmarsh Bloom | 6:00-10:00 | 1:00-2:00
-Kelp Migration | 6:00-10:00 | 1:00-2:00
-Estuary Hollow | 3:00-6:00 | 0:45-1:30
-Reedbed Hollow | 6:00-10:00 | 1:00-2:00
-Birdsong Descent | 3:00-6:00 | 0:45-1:30
-Saltmarsh Night | 10:00-15:00 | 1:30-2:30
-Gannet Veil | 6:00-10:00 | 1:00-2:00
-Tideline Descent | 10:00-15:00 | 1:30-2:30
-Sealion Night | 3:00-6:00 | 0:45-1:30
-Birdsong Interval | 10:00-15:00 | 1:30-2:30
+Estuary Vigil | 10:00-15:00 | 1:30-2:30
+Wetland Hollow | 3:00-6:00 | 0:45-1:30
+Whalesong Expanse | 6:00-10:00 | 1:00-2:00
+Saltmarsh Morning | 3:00-6:00 | 0:45-1:30
+Tideline Reach | 6:00-10:00 | 1:00-2:00
+Kelp Signal | 3:00-6:00 | 0:45-1:30
+Whalesong Shore | 6:00-10:00 | 1:00-2:00
 Birdsong Span | 6:00-10:00 | 1:00-2:00
+Birdsong Threshold | 10:00-15:00 | 1:30-2:30
+Sealion Descent | 6:00-10:00 | 1:00-2:00
+Bittern Vigil | 10:00-15:00 | 1:30-2:30
+Plover Expanse | 6:00-10:00 | 1:00-2:00

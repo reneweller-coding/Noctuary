@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Slow Carousel: Night
 cyclic on
-Tinsel Signal | 6:00-10:00 | 1:00-2:00
-Reel Bloom | 3:00-6:00 | 0:45-1:30
-Circus Float | 6:00-10:00 | 1:00-2:00
-Arcade Dream | 10:00-15:00 | 1:30-2:30
-Carousel Dream | 6:00-10:00 | 1:00-2:00
-Merry Vigil | 6:00-10:00 | 1:00-2:00
+Pinwheel Vigil | 6:00-10:00 | 1:00-2:00
+Calliope Field | 3:00-6:00 | 0:45-1:30
+Wobble Ride | 6:00-10:00 | 1:00-2:00
+Gramophone Signal | 10:00-15:00 | 1:30-2:30
+Zoetrope Dream | 6:00-10:00 | 1:00-2:00
+Zoetrope Organ | 6:00-10:00 | 1:00-2:00
 Arcade Signal | 3:00-6:00 | 0:45-1:30
-Lantern Dream | 6:00-10:00 | 1:00-2:00
-Calliope Descent | 10:00-15:00 | 1:30-2:30
-Gramophone Interval | 6:00-10:00 | 1:00-2:00
-Circus Descent | 6:00-10:00 | 1:00-2:00
-Warp Dream | 3:00-6:00 | 0:45-1:30
+Merry Passage | 6:00-10:00 | 1:00-2:00
+Circus Threshold | 3:00-6:00 | 0:45-1:30
+Zoetrope Drift | 10:00-15:00 | 1:30-2:30
+Sideshow Span | 6:00-10:00 | 1:00-2:00
+Warp Signal | 10:00-15:00 | 1:30-2:30

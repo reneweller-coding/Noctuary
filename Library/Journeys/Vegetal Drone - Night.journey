@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Vegetal Drone: Night
 cyclic on
-Bark Drift | 10:00-15:00 | 1:30-2:30
-Burdock Span | 6:00-10:00 | 1:00-2:00
-Pith Threshold | 6:00-10:00 | 1:00-2:00
-Frond Hollow | 10:00-15:00 | 1:30-2:30
-Mulch Hymn | 6:00-10:00 | 1:00-2:00
-Pith Hollow | 3:00-6:00 | 0:45-1:30
-Spore Chord | 6:00-10:00 | 1:00-2:00
-Leafmould Signal | 10:00-15:00 | 1:30-2:30
-Seedpod Morning | 3:00-6:00 | 0:45-1:30
-Leafmould Span | 6:00-10:00 | 1:00-2:00
-Spore Morning | 10:00-15:00 | 1:30-2:30
-Sap Vigil | 3:00-6:00 | 0:45-1:30
+Sporangium Span | 3:00-6:00 | 0:45-1:30
+Burdock Descent | 6:00-10:00 | 1:00-2:00
+Leafmould Chord | 6:00-10:00 | 1:00-2:00
+Bark Field | 10:00-15:00 | 1:30-2:30
+Pith Morning | 3:00-6:00 | 0:45-1:30
+Mulch Threshold | 6:00-10:00 | 1:00-2:00
+Sporangium Chord | 10:00-15:00 | 1:30-2:30
+Tendril Field | 6:00-10:00 | 1:00-2:00
+Leafmould Signal | 6:00-10:00 | 1:00-2:00
+Mycelium Ground | 10:00-15:00 | 1:30-2:30
+Sporangium Descent | 3:00-6:00 | 0:45-1:30
+Burdock Chord | 6:00-10:00 | 1:00-2:00

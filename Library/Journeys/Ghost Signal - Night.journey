@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Ghost Signal: Night
 cyclic on
-Hiss Room | 6:00-10:00 | 1:00-2:00
-Hiss Voice | 6:00-10:00 | 1:00-2:00
-Phonograph Signal | 3:00-6:00 | 0:45-1:30
-Wax Haunt | 10:00-15:00 | 1:30-2:30
+Groove Voice | 3:00-6:00 | 0:45-1:30
+Phonograph Bloom | 6:00-10:00 | 1:00-2:00
 Lacquer Memory | 6:00-10:00 | 1:00-2:00
-Apparition Field | 6:00-10:00 | 1:00-2:00
-Shellac Bloom | 3:00-6:00 | 0:45-1:30
-Shellac Expanse | 10:00-15:00 | 1:30-2:30
-Wireless Memory | 6:00-10:00 | 1:00-2:00
-Attic Reach | 10:00-15:00 | 1:30-2:30
+Wax Signal | 10:00-15:00 | 1:30-2:30
+Needle Bloom | 6:00-10:00 | 1:00-2:00
+Relic Reach | 6:00-10:00 | 1:00-2:00
+Needle Interval | 3:00-6:00 | 0:45-1:30
+Needle Descent | 6:00-10:00 | 1:00-2:00
+Etching Hollow | 10:00-15:00 | 1:30-2:30
+Spectre Bed | 6:00-10:00 | 1:00-2:00
+Wax Passage | 10:00-15:00 | 1:30-2:30
 Gramophone Memory | 6:00-10:00 | 1:00-2:00
-Groove Field | 3:00-6:00 | 0:45-1:30

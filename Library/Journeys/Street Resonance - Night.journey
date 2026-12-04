@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Street Resonance: Night
 cyclic on
-Kerb Passage | 6:00-10:00 | 1:00-2:00
-Cobble Interval | 3:00-6:00 | 0:45-1:30
-Platform Veil | 10:00-15:00 | 1:30-2:30
-Siding Signal | 6:00-10:00 | 1:00-2:00
-Turnstile Resonance | 6:00-10:00 | 1:00-2:00
-Platform Resonance | 10:00-15:00 | 1:30-2:30
-Towpath Vigil | 6:00-10:00 | 1:00-2:00
-Hoarding Field | 6:00-10:00 | 1:00-2:00
-Scaffold Passage | 3:00-6:00 | 0:45-1:30
-Crane Hollow | 6:00-10:00 | 1:00-2:00
-Underpass Traffic | 3:00-6:00 | 0:45-1:30
-Crane Basin | 10:00-15:00 | 1:30-2:30
+Underpass Passage | 3:00-6:00 | 0:45-1:30
+Terminus Span | 6:00-10:00 | 1:00-2:00
+Underpass Resonance | 10:00-15:00 | 1:30-2:30
+Cobble Expanse | 6:00-10:00 | 1:00-2:00
+Underpass Reach | 6:00-10:00 | 1:00-2:00
+Crane Veil | 3:00-6:00 | 0:45-1:30
+Siding Resonance | 6:00-10:00 | 1:00-2:00
+Cobble Field | 6:00-10:00 | 1:00-2:00
+Kerb Threshold | 10:00-15:00 | 1:30-2:30
+Underpass Descent | 6:00-10:00 | 1:00-2:00
+Concourse Field | 10:00-15:00 | 1:30-2:30
+Hoarding Reach | 6:00-10:00 | 1:00-2:00

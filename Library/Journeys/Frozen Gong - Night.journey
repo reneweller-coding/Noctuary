@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Frozen Gong: Night
 cyclic on
-Nightfall Well | 6:00-10:00 | 1:00-2:00
-Katabatic Bed | 3:00-6:00 | 0:45-1:30
-Frozen Sheet | 6:00-10:00 | 1:00-2:00
-Blizzard Night | 3:00-6:00 | 0:45-1:30
-Gong Descent | 10:00-15:00 | 1:30-2:30
-Rime Sheet | 6:00-10:00 | 1:00-2:00
-Frozen Well | 3:00-6:00 | 0:45-1:30
-Gong Veil | 10:00-15:00 | 1:30-2:30
-Sastrugi Descent | 6:00-10:00 | 1:00-2:00
+Icefall Depth | 6:00-10:00 | 1:00-2:00
+Firn Vigil | 3:00-6:00 | 0:45-1:30
+Frozen Span | 6:00-10:00 | 1:00-2:00
+Icefall Plain | 3:00-6:00 | 0:45-1:30
+Katabatic Drift | 6:00-10:00 | 1:00-2:00
+Polar Bloom | 10:00-15:00 | 1:30-2:30
+Gong Veil | 6:00-10:00 | 1:00-2:00
+Iceberg Veil | 6:00-10:00 | 1:00-2:00
 Glacial Span | 6:00-10:00 | 1:00-2:00
-Crevasse Span | 10:00-15:00 | 1:30-2:30
-Blizzard Hold | 6:00-10:00 | 1:00-2:00
+Icefall Night | 10:00-15:00 | 1:30-2:30
+Crevasse Span | 3:00-6:00 | 0:45-1:30
+Gong Span | 10:00-15:00 | 1:30-2:30

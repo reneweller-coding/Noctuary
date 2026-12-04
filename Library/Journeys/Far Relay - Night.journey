@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Far Relay: Night
 cyclic on
-Parsec Relay | 6:00-10:00 | 1:00-2:00
-Deneb Drift | 6:00-10:00 | 1:00-2:00
-Zenith Band | 3:00-6:00 | 0:45-1:30
-Ion Veil | 6:00-10:00 | 1:00-2:00
 Altair Reach | 10:00-15:00 | 1:30-2:30
-Hyades Interval | 6:00-10:00 | 1:00-2:00
-Deneb Vigil | 10:00-15:00 | 1:30-2:30
+Orbit Span | 6:00-10:00 | 1:00-2:00
 Corona Belt | 3:00-6:00 | 0:45-1:30
-Zenith Relay | 10:00-15:00 | 1:30-2:30
-Hyades Vigil | 6:00-10:00 | 1:00-2:00
-Vela Bloom | 3:00-6:00 | 0:45-1:30
-Parsec Passage | 6:00-10:00 | 1:00-2:00
+Zenith Field | 6:00-10:00 | 1:00-2:00
+Hyades Transit | 3:00-6:00 | 0:45-1:30
+Zenith Belt | 10:00-15:00 | 1:30-2:30
+Cepheid Veil | 6:00-10:00 | 1:00-2:00
+Quasar Passage | 6:00-10:00 | 1:00-2:00
+Parsec Passage | 3:00-6:00 | 0:45-1:30
+Pulsar Expanse | 10:00-15:00 | 1:30-2:30
+Zenith Band | 6:00-10:00 | 1:00-2:00
+Carina Passage | 6:00-10:00 | 1:00-2:00

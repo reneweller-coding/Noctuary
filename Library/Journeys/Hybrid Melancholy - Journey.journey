@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Hybrid Melancholy: Journey
 cyclic on
-Wire Descent | 1:30-3:00 | 0:20-0:45
-Contour Form | 3:00-6:00 | 0:30-1:15
-Octahedron Form | 3:00-6:00 | 0:30-1:15
-Angle Threshold | 6:00-10:00 | 0:45-1:30
-Shard Abstraction | 3:00-6:00 | 0:30-1:15
-Chamfer Signal | 3:00-6:00 | 0:30-1:15
-Prism Veil | 3:00-6:00 | 0:30-1:15
-Hybrid Threshold | 1:30-3:00 | 0:20-0:45
-Pane Fold | 3:00-6:00 | 0:30-1:15
+Bevel Hollow | 1:30-3:00 | 0:20-0:45
+Prism Plane | 3:00-6:00 | 0:30-1:15
+Octahedron Form | 6:00-10:00 | 0:45-1:30
+Angle Threshold | 3:00-6:00 | 0:30-1:15
+Shard Bloom | 6:00-10:00 | 0:45-1:30
+Wire Basin | 1:30-3:00 | 0:20-0:45
+Hybrid Shade | 3:00-6:00 | 0:30-1:15
 Hybrid Hollow | 6:00-10:00 | 0:45-1:30
-Polyhedron Threshold | 3:00-6:00 | 0:30-1:15
+Hybrid Fold | 1:30-3:00 | 0:20-0:45
+Mosaic Vigil | 3:00-6:00 | 0:30-1:15
+Chamfer Signal | 6:00-10:00 | 0:45-1:30
 Rhombus Form | 3:00-6:00 | 0:30-1:15

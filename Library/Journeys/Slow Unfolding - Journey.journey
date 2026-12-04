@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Slow Unfolding: Journey
 cyclic on
-Coldstore Surface | 3:00-6:00 | 0:30-1:15
-Tarnish Threshold | 1:30-3:00 | 0:20-0:45
-Iron Hollow | 6:00-10:00 | 0:45-1:30
-Driftwood Stillness | 3:00-6:00 | 0:30-1:15
-Patience Unfolding | 1:30-3:00 | 0:20-0:45
-Anchorage Distance | 3:00-6:00 | 0:30-1:15
-Tarnish Bed | 6:00-10:00 | 0:45-1:30
-Quay Vigil | 3:00-6:00 | 0:30-1:15
-Anchorage Travel | 6:00-10:00 | 0:45-1:30
-Rigging Field | 1:30-3:00 | 0:20-0:45
-Quay Passage | 6:00-10:00 | 0:45-1:30
+Anchorage Stillness | 1:30-3:00 | 0:20-0:45
+Silt Reach | 6:00-10:00 | 0:45-1:30
+Ash Expanse | 3:00-6:00 | 0:30-1:15
+Driftwood Stillness | 6:00-10:00 | 0:45-1:30
+Rigging Surface | 3:00-6:00 | 0:30-1:15
+Driftwood Veil | 3:00-6:00 | 0:30-1:15
+Anchorage Signal | 6:00-10:00 | 0:45-1:30
+Rigging Reach | 3:00-6:00 | 0:30-1:15
+Anchorage Distance | 1:30-3:00 | 0:20-0:45
+Patience Unfolding | 3:00-6:00 | 0:30-1:15
+Brine Depth | 1:30-3:00 | 0:20-0:45
 Tarnish Bloom | 3:00-6:00 | 0:30-1:15

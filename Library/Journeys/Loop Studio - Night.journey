@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Loop Studio: Night
 cyclic on
-Headstock Bloom | 6:00-10:00 | 1:00-2:00
-Relay Studio | 10:00-15:00 | 1:30-2:30
-Headstock Machine | 3:00-6:00 | 0:45-1:30
-Steam Drift | 6:00-10:00 | 1:00-2:00
-Relay Delay | 6:00-10:00 | 1:00-2:00
-Headstock Basin | 10:00-15:00 | 1:30-2:30
-Splice Bed | 3:00-6:00 | 0:45-1:30
-Signal Drift | 6:00-10:00 | 1:00-2:00
-Leader Room | 10:00-15:00 | 1:30-2:30
+Bias Field | 10:00-15:00 | 1:30-2:30
 Headstock Hollow | 3:00-6:00 | 0:45-1:30
+Reel Expanse | 6:00-10:00 | 1:00-2:00
+Crossfade Delay | 6:00-10:00 | 1:00-2:00
+Echo Bloom | 3:00-6:00 | 0:45-1:30
 Bias Signal | 6:00-10:00 | 1:00-2:00
-Steam Reach | 10:00-15:00 | 1:30-2:30
+Capstan Expanse | 6:00-10:00 | 1:00-2:00
+Static Studio | 10:00-15:00 | 1:30-2:30
+Flutter Span | 6:00-10:00 | 1:00-2:00
+Varispeed Veil | 6:00-10:00 | 1:00-2:00
+Tapehead Drift | 10:00-15:00 | 1:30-2:30
+Steam Interval | 6:00-10:00 | 1:00-2:00

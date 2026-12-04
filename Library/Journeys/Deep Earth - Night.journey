@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Deep Earth: Night
 cyclic on
-Nadir Pressure | 6:00-10:00 | 1:00-2:00
-Sulphur Threshold | 3:00-6:00 | 0:45-1:30
-Mineshaft Interval | 6:00-10:00 | 1:00-2:00
-Nadir Basin | 10:00-15:00 | 1:30-2:30
-Basalt Descent | 6:00-10:00 | 1:00-2:00
-Seismic Bed | 10:00-15:00 | 1:30-2:30
-Fumarole Hollow | 3:00-6:00 | 0:45-1:30
-Umbral Bed | 10:00-15:00 | 1:30-2:30
-Chthonic Signal | 6:00-10:00 | 1:00-2:00
-Fumarole Passage | 10:00-15:00 | 1:30-2:30
-Mantle Rift | 6:00-10:00 | 1:00-2:00
-Nadir Drift | 3:00-6:00 | 0:45-1:30
+Seismic Fault | 6:00-10:00 | 1:00-2:00
+Obsidian Veil | 10:00-15:00 | 1:30-2:30
+Crypt Veil | 6:00-10:00 | 1:00-2:00
+Catacomb Bloom | 6:00-10:00 | 1:00-2:00
+Mantle Rift | 3:00-6:00 | 0:45-1:30
+Chthonic Threshold | 6:00-10:00 | 1:00-2:00
+Ossuary Shaft | 3:00-6:00 | 0:45-1:30
+Mineshaft Passage | 6:00-10:00 | 1:00-2:00
+Crypt Reach | 6:00-10:00 | 1:00-2:00
+Ossuary Bed | 10:00-15:00 | 1:30-2:30
+Ossuary Threshold | 6:00-10:00 | 1:00-2:00
+Chthonic Weight | 6:00-10:00 | 1:00-2:00

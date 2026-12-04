@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Long Transit: Night
 cyclic on
-Perihelion Basin | 6:00-10:00 | 1:00-2:00
-Module Bed | 6:00-10:00 | 1:00-2:00
-Tether Vigil | 3:00-6:00 | 0:45-1:30
-Module Log | 6:00-10:00 | 1:00-2:00
-Relay Orbit | 6:00-10:00 | 1:00-2:00
-Ecliptic Descent | 3:00-6:00 | 0:45-1:30
-Module Bloom | 10:00-15:00 | 1:30-2:30
-Telemetry Transit | 6:00-10:00 | 1:00-2:00
-Hibernation Signal | 6:00-10:00 | 1:00-2:00
-Transit Bloom | 10:00-15:00 | 1:30-2:30
-Voyager Interval | 6:00-10:00 | 1:00-2:00
-Transit Signal | 3:00-6:00 | 0:45-1:30
+Perihelion Descent | 10:00-15:00 | 1:30-2:30
+Exoplanet Cycle | 3:00-6:00 | 0:45-1:30
+Payload Threshold | 6:00-10:00 | 1:00-2:00
+Exoplanet Basin | 3:00-6:00 | 0:45-1:30
+Wormhole Reach | 6:00-10:00 | 1:00-2:00
+Hibernation Threshold | 10:00-15:00 | 1:30-2:30
+Telemetry Sleep | 6:00-10:00 | 1:00-2:00
+Wormhole Basin | 10:00-15:00 | 1:30-2:30
+Tether Sleep | 6:00-10:00 | 1:00-2:00
+Probe Transit | 10:00-15:00 | 1:30-2:30
+Perihelion Interval | 3:00-6:00 | 0:45-1:30
+Module Hollow | 6:00-10:00 | 1:00-2:00

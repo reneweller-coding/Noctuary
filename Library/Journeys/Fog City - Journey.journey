@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Fog City: Journey
 cyclic on
-Overcast Waterfront | 1:30-3:00 | 0:20-0:45
-Gasworks Bed | 3:00-6:00 | 0:30-1:15
-Seawall Dusk | 6:00-10:00 | 0:45-1:30
-Container Waterfront | 1:30-3:00 | 0:20-0:45
-Overcast Horn | 6:00-10:00 | 0:45-1:30
-Smokestack Span | 3:00-6:00 | 0:30-1:15
-Container Ward | 3:00-6:00 | 0:30-1:15
+Foghorn Bed | 1:30-3:00 | 0:20-0:45
+Container Field | 3:00-6:00 | 0:30-1:15
+Gasworks Veil | 3:00-6:00 | 0:30-1:15
 Fog Field | 6:00-10:00 | 0:45-1:30
-Foghorn Signal | 3:00-6:00 | 0:30-1:15
-Overcast Veil | 1:30-3:00 | 0:20-0:45
-Breakwater City | 3:00-6:00 | 0:30-1:15
-Drainage Horn | 3:00-6:00 | 0:30-1:15
+Gasworks Waterfront | 3:00-6:00 | 0:30-1:15
+Seawall Dusk | 3:00-6:00 | 0:30-1:15
+Smokestack Span | 6:00-10:00 | 0:45-1:30
+Wharfside Bloom | 3:00-6:00 | 0:30-1:15
+Breakwater City | 1:30-3:00 | 0:20-0:45
+Breakwater Dusk | 3:00-6:00 | 0:30-1:15
+Warehouse Bloom | 1:30-3:00 | 0:20-0:45
+Seawall Channel | 6:00-10:00 | 0:45-1:30

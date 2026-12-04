@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Comet Song: Journey
 cyclic on
-Philae Threshold | 1:30-3:00 | 0:20-0:45
-Apparition Drift | 3:00-6:00 | 0:30-1:15
+Philae Threshold | 3:00-6:00 | 0:30-1:15
+Coma Song | 3:00-6:00 | 0:30-1:15
+Aphelion Glow | 1:30-3:00 | 0:20-0:45
+Jetstream Tail | 3:00-6:00 | 0:30-1:15
 Iontail Bed | 6:00-10:00 | 0:45-1:30
-Jetstream Tail | 1:30-3:00 | 0:20-0:45
-Volatile Glow | 3:00-6:00 | 0:30-1:15
-Outgassing Reach | 3:00-6:00 | 0:30-1:15
+Coma Threshold | 3:00-6:00 | 0:30-1:15
+Dusttail Hollow | 6:00-10:00 | 0:45-1:30
+Sublimation Span | 3:00-6:00 | 0:30-1:15
 Jetstream Basin | 3:00-6:00 | 0:30-1:15
-Coma Threshold | 6:00-10:00 | 0:45-1:30
-Dusttail Hollow | 3:00-6:00 | 0:30-1:15
-Sublimation Span | 6:00-10:00 | 0:45-1:30
-Coma Song | 1:30-3:00 | 0:20-0:45
-Jetstream Chatter | 3:00-6:00 | 0:30-1:15
+Volatile Glow | 3:00-6:00 | 0:30-1:15
+Jetstream Bloom | 3:00-6:00 | 0:30-1:15
+Jetstream Chatter | 1:30-3:00 | 0:20-0:45

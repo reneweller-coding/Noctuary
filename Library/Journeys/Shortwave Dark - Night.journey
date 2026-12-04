@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Shortwave Dark: Night
 cyclic on
-Frequency Field | 6:00-10:00 | 1:00-2:00
-Longwave Dark | 10:00-15:00 | 1:30-2:30
-Sideband Span | 6:00-10:00 | 1:00-2:00
-Numbers Signal | 6:00-10:00 | 1:00-2:00
-Crystal Expanse | 10:00-15:00 | 1:30-2:30
-Skip Basin | 6:00-10:00 | 1:00-2:00
-Dial Interval | 3:00-6:00 | 0:45-1:30
-Callsign Station | 6:00-10:00 | 1:00-2:00
+Squelch Expanse | 10:00-15:00 | 1:30-2:30
+Wavetrap Passage | 3:00-6:00 | 0:45-1:30
+Dial Field | 6:00-10:00 | 1:00-2:00
+Numbers Signal | 10:00-15:00 | 1:30-2:30
+Wavetrap Reach | 3:00-6:00 | 0:45-1:30
+Callsign Bloom | 10:00-15:00 | 1:30-2:30
+Dial Veil | 6:00-10:00 | 1:00-2:00
+Shortwave Span | 3:00-6:00 | 0:45-1:30
+Callsign Drift | 6:00-10:00 | 1:00-2:00
 Crystal Station | 6:00-10:00 | 1:00-2:00
-Wavetrap Drift | 3:00-6:00 | 0:45-1:30
-Crystal Night | 10:00-15:00 | 1:30-2:30
-Numbers Interval | 3:00-6:00 | 0:45-1:30
+Wavetrap Drift | 6:00-10:00 | 1:00-2:00
+Squelch Grid | 3:00-6:00 | 0:45-1:30

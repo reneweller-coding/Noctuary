@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Chamber Grey: Night
 cyclic on
-Cellar Reach | 10:00-15:00 | 1:30-2:30
-Cellar Passage | 3:00-6:00 | 0:45-1:30
-Ashen Signal | 6:00-10:00 | 1:00-2:00
-Chamber Vigil | 3:00-6:00 | 0:45-1:30
-Grey Field | 6:00-10:00 | 1:00-2:00
+Ashen Signal | 3:00-6:00 | 0:45-1:30
+Chamber Vigil | 10:00-15:00 | 1:30-2:30
+Mantel Vigil | 3:00-6:00 | 0:45-1:30
+Keyhole Drift | 6:00-10:00 | 1:00-2:00
+Keyhole Hollow | 10:00-15:00 | 1:30-2:30
+Wainscot Hollow | 6:00-10:00 | 1:00-2:00
+Mantel Bed | 3:00-6:00 | 0:45-1:30
 Dim Bloom | 6:00-10:00 | 1:00-2:00
-Ashen Veil | 10:00-15:00 | 1:30-2:30
-Attic Bed | 6:00-10:00 | 1:00-2:00
-Closet Interior | 10:00-15:00 | 1:30-2:30
-Ashen Bloom | 3:00-6:00 | 0:45-1:30
-Curtain Expanse | 6:00-10:00 | 1:00-2:00
-Ashen Interior | 6:00-10:00 | 1:00-2:00
+Ashen Veil | 6:00-10:00 | 1:00-2:00
+Grey Field | 6:00-10:00 | 1:00-2:00
+Muted Basin | 6:00-10:00 | 1:00-2:00
+Keyhole Corner | 10:00-15:00 | 1:30-2:30

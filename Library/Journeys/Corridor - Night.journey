@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Corridor: Night
 cyclic on
-Doorway Reach | 10:00-15:00 | 1:30-2:30
-Corridor Vigil | 6:00-10:00 | 1:00-2:00
-Alcove Hour | 3:00-6:00 | 0:45-1:30
-Archway Vigil | 6:00-10:00 | 1:00-2:00
-Doorway Span | 3:00-6:00 | 0:45-1:30
-Balustrade Expanse | 10:00-15:00 | 1:30-2:30
-Colonnade Passage | 6:00-10:00 | 1:00-2:00
-Lantern Signal | 10:00-15:00 | 1:30-2:30
+Balustrade Drift | 6:00-10:00 | 1:00-2:00
+Undercroft Descent | 6:00-10:00 | 1:00-2:00
 Crevice Hollow | 6:00-10:00 | 1:00-2:00
-Vestibule Threshold | 6:00-10:00 | 1:00-2:00
-Colonnade Basin | 3:00-6:00 | 0:45-1:30
+Balustrade Interval | 6:00-10:00 | 1:00-2:00
+Hallway Bloom | 3:00-6:00 | 0:45-1:30
+Gallery Echo | 10:00-15:00 | 1:30-2:30
+Gallery Interval | 3:00-6:00 | 0:45-1:30
 Crevice Sleep | 6:00-10:00 | 1:00-2:00
+Vestibule Veil | 10:00-15:00 | 1:30-2:30
+Vestibule Reach | 6:00-10:00 | 1:00-2:00
+Balustrade Expanse | 10:00-15:00 | 1:30-2:30
+Gallery Veil | 3:00-6:00 | 0:45-1:30

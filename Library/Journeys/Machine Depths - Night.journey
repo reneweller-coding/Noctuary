@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Machine Depths: Night
 cyclic on
-Pumphouse Interval | 6:00-10:00 | 1:00-2:00
-Cistern Level | 3:00-6:00 | 0:45-1:30
-Sump Pit | 10:00-15:00 | 1:30-2:30
-Silo Depth | 6:00-10:00 | 1:00-2:00
+Sump Pit | 6:00-10:00 | 1:00-2:00
+Conduit Flow | 10:00-15:00 | 1:30-2:30
 Hopper Threshold | 6:00-10:00 | 1:00-2:00
-Conduit Span | 10:00-15:00 | 1:30-2:30
-Silo Hum | 3:00-6:00 | 0:45-1:30
+Pumphouse Underside | 10:00-15:00 | 1:30-2:30
+Sump Reach | 6:00-10:00 | 1:00-2:00
+Sludge Vigil | 10:00-15:00 | 1:30-2:30
 Sluicegate Expanse | 6:00-10:00 | 1:00-2:00
-Kiln Bed | 3:00-6:00 | 0:45-1:30
-Valve Level | 6:00-10:00 | 1:00-2:00
-Sludge Depth | 6:00-10:00 | 1:00-2:00
-Flue Chamber | 10:00-15:00 | 1:30-2:30
+Boiler Expanse | 3:00-6:00 | 0:45-1:30
+Catwalk Signal | 6:00-10:00 | 1:00-2:00
+Sludge Depth | 3:00-6:00 | 0:45-1:30
+Silo Hum | 6:00-10:00 | 1:00-2:00
+Silo Depth | 6:00-10:00 | 1:00-2:00

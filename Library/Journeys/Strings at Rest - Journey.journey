@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Strings at Rest: Journey
 cyclic on
-Viola Strings | 3:00-6:00 | 0:30-1:15
+Bassoon Field | 1:30-3:00 | 0:20-0:45
+Waning Horns | 3:00-6:00 | 0:30-1:15
+Dimmer Afternoon | 6:00-10:00 | 0:45-1:30
+Lull Threshold | 3:00-6:00 | 0:30-1:15
+Somnolent Vigil | 3:00-6:00 | 0:30-1:15
+Largo Veil | 3:00-6:00 | 0:30-1:15
 Bassoon Afternoon | 6:00-10:00 | 0:45-1:30
-Waning Movement | 3:00-6:00 | 0:30-1:15
-Curtain Field | 1:30-3:00 | 0:20-0:45
-Adagio Hollow | 3:00-6:00 | 0:30-1:15
-Bassoon Veil | 1:30-3:00 | 0:20-0:45
-Velvet Passage | 6:00-10:00 | 0:45-1:30
-Dimmer Vigil | 3:00-6:00 | 0:30-1:15
-Lament Movement | 3:00-6:00 | 0:30-1:15
-Dimmer Strings | 3:00-6:00 | 0:30-1:15
-Cello Descent | 3:00-6:00 | 0:30-1:15
-Dimmer Horns | 1:30-3:00 | 0:20-0:45
+Dimmer Horns | 3:00-6:00 | 0:30-1:15
+Bassoon Swell | 1:30-3:00 | 0:20-0:45
+Dimmer Vigil | 6:00-10:00 | 0:45-1:30
+Adagio Horns | 1:30-3:00 | 0:20-0:45
+Largo Signal | 3:00-6:00 | 0:30-1:15

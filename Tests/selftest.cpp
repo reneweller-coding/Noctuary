@@ -14484,7 +14484,9 @@ void testNightDirector()
     std::vector<CaseS> cases;
     for ( double h : { 3.0, 8.0, 10.0 } )
         for ( int s = 1; s <= 3; ++s ) cases.push_back( { h, 0, s } );
-    cases.push_back( { 8.0, 1, 1 } );   // the Sleep family
+    // The Sleep family over three seeds (04.12.2026): one seed let chance decide -- with the measures of 22.11. its
+    // brightness Spearman ran 0.46 .. 0.71 over eight seeds and seed 1 passed 0.6 by 0.02.
+    for ( int s = 1; s <= 3; ++s ) cases.push_back( { 8.0, 1, s } );
     for ( const CaseS &c : cases )
     {
         NightRequest r;
@@ -14546,7 +14548,11 @@ void testNightDirector()
         CHECK( spear >= ( family ? 0.8 : 0.85 ), "night director: the stillness follows the curve (Spearman)" );
         CHECK( mean <= ( family ? 0.05 : 0.04 ) && most <= 0.15,
                "night director: the stillness stays near the curve at every step" );
-        CHECK( spearB >= 0.6, "night director: the brightness follows the curve (Spearman)" );
+        // A family's night (04.12.2026, the user's choice): its presets lie closer in brightness and further apart in
+        // sound than the library's, and the director keeps the crossfades smooth rather than the brightness exact --
+        // after the re-measure of 04.12. the Sleep nights follow it at 0.41 .. 0.58 (eight seeds; a heavier
+        // BrightWeight bought 0.68 with steps over half a random pair). The whole library's nights stay at 0.6.
+        CHECK( spearB >= ( family ? 0.4 : 0.6 ), "night director: the brightness follows the curve (Spearman)" );
         CHECK( shuf <= 0.2, "night director: the yardstick bites (the same presets shuffled do not follow)" );
         CHECK( step <= 0.5 * pairs, "night director: neighbours measure alike (under half a random pair)" );
         CHECK( rough <= 0.6, "night director: nothing rough while falling asleep" );

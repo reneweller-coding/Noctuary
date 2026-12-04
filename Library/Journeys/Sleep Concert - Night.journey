@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Sleep Concert: Night
 cyclic on
-Steel Drift | 3:00-6:00 | 0:45-1:30
-Bamboo Vigil | 6:00-10:00 | 1:00-2:00
-Moss Threshold | 3:00-6:00 | 0:45-1:30
-Lattice Expanse | 6:00-10:00 | 1:00-2:00
-Otonal Hollow | 3:00-6:00 | 0:45-1:30
-Seventh Cycle | 10:00-15:00 | 1:30-2:30
-Glide Descent | 6:00-10:00 | 1:00-2:00
-Moss Basin | 10:00-15:00 | 1:30-2:30
-Glide Drift | 6:00-10:00 | 1:00-2:00
-Seventh Drift | 6:00-10:00 | 1:00-2:00
+Canopy Mirage | 6:00-10:00 | 1:00-2:00
+Steel Signal | 3:00-6:00 | 0:45-1:30
+Night Signal | 6:00-10:00 | 1:00-2:00
+Dream Hours | 3:00-6:00 | 0:45-1:30
+Hypnagogic Field | 6:00-10:00 | 1:00-2:00
+Seventh Expanse | 3:00-6:00 | 0:45-1:30
 Otonal Field | 6:00-10:00 | 1:00-2:00
-Rainfall Reach | 6:00-10:00 | 1:00-2:00
+Sleep Span | 10:00-15:00 | 1:30-2:30
+Glide Descent | 6:00-10:00 | 1:00-2:00
+Rainfall Chorus | 10:00-15:00 | 1:30-2:30
+Ratio Hours | 6:00-10:00 | 1:00-2:00
+Dream Cycle | 10:00-15:00 | 1:30-2:30

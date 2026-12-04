@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Northern Dark: Night
 cyclic on
-Terminator Frontier | 3:00-6:00 | 0:45-1:30
-Solar Cloud | 6:00-10:00 | 1:00-2:00
-Parallax Orbit | 3:00-6:00 | 0:45-1:30
-Terminator Interval | 6:00-10:00 | 1:00-2:00
-Magnetosphere Machinery | 3:00-6:00 | 0:45-1:30
-Solar Frontier | 6:00-10:00 | 1:00-2:00
-Nova Machinery | 10:00-15:00 | 1:30-2:30
-Perigee Wind | 6:00-10:00 | 1:00-2:00
-Halo Passage | 3:00-6:00 | 0:45-1:30
-Albedo Frontier | 10:00-15:00 | 1:30-2:30
-Meridian Machinery | 6:00-10:00 | 1:00-2:00
-Perigee Descent | 10:00-15:00 | 1:30-2:30
+Boreal Drift | 6:00-10:00 | 1:00-2:00
+Apogee Bloom | 3:00-6:00 | 0:45-1:30
+Boreal Frontier | 6:00-10:00 | 1:00-2:00
+Halo Signal | 6:00-10:00 | 1:00-2:00
+Magnetosphere Cloud | 3:00-6:00 | 0:45-1:30
+Solar Span | 6:00-10:00 | 1:00-2:00
+Oort Expanse | 10:00-15:00 | 1:30-2:30
+Perigee Wind | 3:00-6:00 | 0:45-1:30
+Solar Reach | 10:00-15:00 | 1:30-2:30
+Meridian Frontier | 6:00-10:00 | 1:00-2:00
+Nova Threshold | 10:00-15:00 | 1:30-2:30
+Perigee Descent | 6:00-10:00 | 1:00-2:00

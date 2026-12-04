@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Far Relay: Journey
 cyclic on
-Corona Threshold | 1:30-3:00 | 0:20-0:45
-Starfield Bloom | 3:00-6:00 | 0:30-1:15
-Ion Span | 3:00-6:00 | 0:30-1:15
-Vela Pulse | 6:00-10:00 | 0:45-1:30
-Cepheid Veil | 1:30-3:00 | 0:20-0:45
-Zenith Field | 3:00-6:00 | 0:30-1:15
-Vela Belt | 6:00-10:00 | 0:45-1:30
-Altair Basin | 3:00-6:00 | 0:30-1:15
+Deneb Interval | 3:00-6:00 | 0:30-1:15
+Hyades Dock | 3:00-6:00 | 0:30-1:15
+Quasar Beacon | 1:30-3:00 | 0:20-0:45
+Parsec Dock | 3:00-6:00 | 0:30-1:15
 Carina Passage | 1:30-3:00 | 0:20-0:45
 Quasar Interval | 6:00-10:00 | 0:45-1:30
-Andromeda Field | 3:00-6:00 | 0:30-1:15
-Zenith Descent | 3:00-6:00 | 0:30-1:15
+Orbit Beacon | 3:00-6:00 | 0:30-1:15
+Helix Expanse | 6:00-10:00 | 0:45-1:30
+Lyra Band | 3:00-6:00 | 0:30-1:15
+Zenith Drift | 3:00-6:00 | 0:30-1:15
+Hyades Vigil | 1:30-3:00 | 0:20-0:45
+Andromeda Field | 6:00-10:00 | 0:45-1:30

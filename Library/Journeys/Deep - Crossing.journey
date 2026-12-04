@@ -2,15 +2,15 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 journey Deep: Crossing
 cyclic on
-Libration Field | 3:00-6:00 | 0:30-1:15
-Earthglow Span | 3:00-6:00 | 0:30-1:15
-Coldstore Hollow | 1:30-3:00 | 0:20-0:45
-Bevel Form | 3:00-6:00 | 0:30-1:15
-Landing Echo | 1:30-3:00 | 0:20-0:45
-Turbine Rumble | 3:00-6:00 | 0:30-1:15
-Muon Vigil | 3:00-6:00 | 0:30-1:15
-Midnight Drift | 6:00-10:00 | 0:45-1:30
-Root Descent | 3:00-6:00 | 0:30-1:15
-Obelisk Reach | 6:00-10:00 | 0:45-1:30
-Pumphouse Vigil | 3:00-6:00 | 0:30-1:15
-Tectonic Expanse | 6:00-10:00 | 0:45-1:30
+Libration Field | 6:00-10:00 | 0:45-1:30
+Cloakroom Interval | 3:00-6:00 | 0:30-1:15
+Foundry Passage | 6:00-10:00 | 0:45-1:30
+Sidereal Expanse | 3:00-6:00 | 0:30-1:15
+Morse Grid | 6:00-10:00 | 0:45-1:30
+Contour Passage | 3:00-6:00 | 0:30-1:15
+Positron Vigil | 1:30-3:00 | 0:20-0:45
+Stonefloor Procession | 3:00-6:00 | 0:30-1:15
+Beacon Passage | 1:30-3:00 | 0:20-0:45
+Occult Threshold | 3:00-6:00 | 0:30-1:15
+Spruce Drift | 3:00-6:00 | 0:30-1:15
+Sediment Expanse | 1:30-3:00 | 0:20-0:45
