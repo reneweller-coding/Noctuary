@@ -248,6 +248,11 @@ def main():
             row = cache.get(p)
             if row is None:
                 continue
+            # A preset that plays a few loud moments over near silence has no place in a journey (05.12.2026: 50 s of
+            # silence in a video): its ungated RMS lies far under its gated loudness (Tools/library/measure_packs.py
+            # SILENT_GAP; fix_silent.py opens such presets).
+            if row.get("lufs_i", -200.0) > -100.0 and "rms_db" in row and row["lufs_i"] - row["rms_db"] > 8.0:
+                continue
             names.append(p); vecs.append(features(row)); owner.append(title)
     print("%d presets of %d packs measured" % (len(names), len(packs)))
     z = standardise(vecs)

@@ -61,6 +61,65 @@ GUIDE_CREST_MIN = 12.0
 GUIDE_MONO_MAX = 3.0
 GUIDE_TRUEPEAK_MAX = -1.0
 GAIN_MIN, GAIN_MAX = -40.0, 12.0
+# A preset that plays a few loud moments over near silence (05.12.2026: Grid Expanse, 50 s of silence in a journey's
+# video): BS.1770's gate leaves the silence out of the integrated loudness, so it read -19.6 LUFS and sat in the window,
+# and the window had lifted it by the twelve decibels it allows, which only made the few loud moments louder. What
+# tells: the RMS over the same window is not gated, so a preset that is silent most of the time lies far under its
+# integrated loudness there (Grid Expanse 29.7 dB). Across the library the gap is 1.3 dB in the median (K-weighting
+# against plain RMS) and 5.8 at the 99th percentile; a preset loud a fraction p of the time and silent otherwise reads
+# about 1.3 - 10 log10 p, so eight decibels is silent four fifths of the time. Over SILENT_GAP a preset is reported
+# and never lifted -- its filter or its resonator chokes its sources, and Tools/library/fix_silent.py opens them.
+# (Not lufs_s: that is the renderer's LAST three seconds, and a preset that ends in a rest read as silent by it.)
+SILENT_GAP = 8.0
+
+
+def silent_gap(m):
+    """How far a measurement's ungated RMS lies under its gated integrated loudness, dB (0 without a BS.1770 line)."""
+    li = m.get("lufs_i", -200.0)
+    return li - m["rms_db"] if li > -100.0 and "rms_db" in m else 0.0
+
+
+def window_delta(m):
+    """The gain, dB, that brings a measurement into the loudness window: the LUFS window where the renderer measured
+    LUFS (25.09.2026), the RMS window otherwise; never up for a mostly silent preset (SILENT_GAP), never past the
+    guide's true peak. measure_packs and remeasure_presets both level by it."""
+    if m.get("lufs_i", -200.0) > -100.0:
+        lufs = m["lufs_i"]
+        delta = 0.0
+        if lufs > LUFS_HI:
+            delta = LUFS_HI - lufs
+        elif lufs < LUFS_LO:
+            # Never shout a quiet preset awake -- but a lift of twelve decibels, not six, since
+            # 26.09.2026: the guide's engine (the horizon twenty decibels down, the halls fed no
+            # fundamentals, the sub an octave lower) took the whole library down by about eight,
+            # median -28.1 LUFS measured, and at six the window stayed out of reach for most of
+            # it. The true peak below still has the last word.
+            delta = min(LUFS_LO - lufs, 12.0)
+        if silent_gap(m) > SILENT_GAP:
+            delta = min(delta, 0.0)
+        # And never past the guide's true peak (25.09.2026): a lift stops at -1 dBTP, and a
+        # preset already over it comes down to it, whatever that leaves of the window.
+        tp = m.get("truepeak", -120.0)
+        if tp > -100.0 and tp + delta > GUIDE_TRUEPEAK_MAX:
+            delta = GUIDE_TRUEPEAK_MAX - tp
+        return delta
+    rms = m["rms_db"]
+    if rms > TARGET_HI:
+        return TARGET_HI - rms
+    if rms < TARGET_LO:
+        return min(TARGET_LO - rms, 6.0)
+    return 0.0
+
+
+def moved(m, g):
+    """A measurement as it reads after its gain moved by g dB: every level, not the RMS alone (with only rms_db
+    following the gain, a --resume run read the LUFS of before the correction and applied it a second time,
+    25.09.2026)."""
+    out = dict(m, rms_db=m["rms_db"] + g)
+    for k in ("lufs_i", "lufs_s", "lufs_m", "truepeak"):
+        if k in out and out[k] > -100.0:
+            out[k] = out[k] + g
+    return out
 
 
 def sub_balance(m):
@@ -471,7 +530,7 @@ def main():
 
     # Loudness: move each preset's master gain by exactly the distance to the window -- the LUFS
     # window where the renderer measured LUFS (25.09.2026), the RMS window otherwise.
-    moved = 0
+    corrected = 0
     def has_lufs(r):
         return r["m"].get("lufs_i", -200.0) > -100.0
     gain_names = None
@@ -483,36 +542,18 @@ def main():
             continue
         if gain_names is not None and r["name"] not in gain_names:
             continue
-        delta = 0.0
-        if has_lufs(r):
-            lufs = r["m"]["lufs_i"]
-            if lufs > LUFS_HI:
-                delta = LUFS_HI - lufs
-            elif lufs < LUFS_LO:
-                # Never shout a quiet preset awake -- but a lift of twelve decibels, not six, since
-                # 26.09.2026: the guide's engine (the horizon twenty decibels down, the halls fed no
-                # fundamentals, the sub an octave lower) took the whole library down by about eight,
-                # median -28.1 LUFS measured, and at six the window stayed out of reach for most of
-                # it. The true peak below still has the last word.
-                delta = min(LUFS_LO - lufs, 12.0)
-            # And never past the guide's true peak (25.09.2026): a lift stops at -1 dBTP, and a
-            # preset already over it comes down to it, whatever that leaves of the window.
-            tp = r["m"].get("truepeak", -120.0)
-            if tp > -100.0 and tp + delta > GUIDE_TRUEPEAK_MAX:
-                delta = GUIDE_TRUEPEAK_MAX - tp
-        else:
-            rms = r["m"]["rms_db"]
-            if rms > TARGET_HI:
-                delta = TARGET_HI - rms
-            elif rms < TARGET_LO:
-                delta = min(TARGET_LO - rms, 6.0)
+        delta = window_delta(r["m"])
         if abs(delta) > 0.2:
-            r["settings"] = set_gain(r["settings"], get_gain(r["settings"]) + delta)
-            r["gain_delta"] = delta       # the meta line stores the loudness after this correction
-            moved += 1
+            was = get_gain(r["settings"])
+            r["settings"] = set_gain(r["settings"], was + delta)
+            # What the gain really moved, which the meta line and the cache follow: set_gain stops at GAIN_MIN ..
+            # GAIN_MAX, and until 05.12.2026 they took the whole delta (Spicule Veil, at +12 already, stood 5.5 dB
+            # louder in the cache than it plays).
+            r["gain_delta"] = get_gain(r["settings"]) - was
+            corrected += 1
     rmsv = np.array([r["m"]["rms_db"] for r in good])
     print(f"loudness before: median {np.median(rmsv):.1f} dBFS, {int((rmsv > TARGET_HI).sum())} above "
-          f"{TARGET_HI:.0f}, {int((rmsv < TARGET_LO).sum())} below {TARGET_LO:.0f}; {moved} gains corrected")
+          f"{TARGET_HI:.0f}, {int((rmsv < TARGET_LO).sum())} below {TARGET_LO:.0f}; {corrected} gains corrected")
     withl = [r for r in good if has_lufs(r)]
     if withl:
         lv = np.array([r["m"]["lufs_i"] for r in withl])
@@ -520,9 +561,11 @@ def main():
               f"{int((lv < LUFS_LO).sum())} below {LUFS_LO:.0f} (window {LUFS_LO:.0f} .. {LUFS_HI:.0f} LUFS)")
         # The guide's gates a gain does not fix: listed, counted, written beside the cache.
         report = {"crest_under_12": [], "mono_loss_over_3": [], "true_peak_over_-1": [],
-                  "correlation_outside_0.3_0.7": [], "lra_under_8": [], "sub_balance_outside_3_6": []}
+                  "correlation_outside_0.3_0.7": [], "lra_under_8": [], "sub_balance_outside_3_6": [],
+                  "mostly_silent": []}
         for r in withl:
             m = r["m"]; g = r.get("gain_delta", 0.0)
+            if silent_gap(m) > SILENT_GAP: report["mostly_silent"].append([r["name"], round(silent_gap(m), 1)])
             if m.get("crest", 99.0) < GUIDE_CREST_MIN: report["crest_under_12"].append([r["name"], round(m["crest"], 1)])
             if m.get("monoloss", 0.0) > GUIDE_MONO_MAX: report["mono_loss_over_3"].append([r["name"], round(m["monoloss"], 2)])
             if m.get("truepeak", -99.0) + g > GUIDE_TRUEPEAK_MAX: report["true_peak_over_-1"].append([r["name"], round(m["truepeak"] + g, 1)])
@@ -535,6 +578,10 @@ def main():
                  GUIDE_TRUEPEAK_MAX, len(report["true_peak_over_-1"]), len(withl)))
         print("guide targets: correlation outside 0.3 .. 0.7: %d, loudness range under 8 LU: %d, sub balance outside 3 .. 6 dB: %d"
               % (len(report["correlation_outside_0.3_0.7"]), len(report["lra_under_8"]), len(report["sub_balance_outside_3_6"])))
+        if report["mostly_silent"]:
+            print("MOSTLY SILENT: %d presets play a few loud moments over near silence (RMS more than "
+                  "%.0f dB under the integrated loudness) and were not lifted -- open them with Tools/library/fix_silent.py: %s"
+                  % (len(report["mostly_silent"]), SILENT_GAP, ", ".join(n for n, _ in report["mostly_silent"][:12])))
         if a.cache:
             path = os.path.join(os.path.dirname(os.path.abspath(a.cache)), "guide-report.json")
             with open(path, "w", encoding="utf-8") as f:
@@ -571,14 +618,7 @@ def main():
     # it. Without this a second --resume run calls every corrected preset stale and renders the
     # whole library again for nothing.
     if a.cache and not a.from_cache:
-        # Every level the correction moved, not the RMS alone: with only rms_db following the gain, a
-        # --resume run read the LUFS of before the correction and applied it a second time (25.09.2026).
-        def moved(m, g):
-            out = dict(m, rms_db=m["rms_db"] + g)
-            for k in ("lufs_i", "lufs_s", "lufs_m", "truepeak"):
-                if k in out and out[k] > -100.0:
-                    out[k] = out[k] + g
-            return out
+        # Every level the correction moved, not the RMS alone (moved()).
         with open(a.cache, "w", encoding="utf-8") as fh:
             json.dump({r["name"]: moved(r["m"], r.get("gain_delta", 0.0)) for r in rows if r["m"]}, fh)
         with open(a.cache + ".fp", "w", encoding="utf-8") as fh:

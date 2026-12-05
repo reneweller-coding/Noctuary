@@ -133,9 +133,12 @@ def main():
     if failed:
         print(f"  {len(failed)} did not render: {', '.join(failed[:8])}")
 
-    # 3. The loudness window, on these rows only, exactly as measure_packs applies it.
+    # 3. The loudness window, on these rows only, exactly as measure_packs applies it (mp.window_delta: the LUFS
+    #    window since 25.09.2026 -- until 05.12.2026 this tool still held the old RMS window and its six decibels --
+    #    and never a lift for a mostly silent preset).
     method = METHOD.format(sec=a.seconds)
     touched = set()
+    silent = []
     print()
     print(f"{'preset':34s} {'was':>8s} {'measured':>9s} {'gain':>6s} {'now':>8s}")
     for n in names:
@@ -144,13 +147,13 @@ def main():
             continue
         r = rows[n]
         rms = m["rms_db"]
-        delta = 0.0
-        if rms > mp.TARGET_HI:
-            delta = mp.TARGET_HI - rms
-        elif rms < mp.TARGET_LO:
-            delta = min(mp.TARGET_LO - rms, 6.0)
+        delta = mp.window_delta(m)
+        if mp.silent_gap(m) > mp.SILENT_GAP:
+            silent.append((n, mp.silent_gap(m)))
         if abs(delta) > 0.2:
-            r["settings"] = mp.set_gain(r["settings"], mp.get_gain(r["settings"]) + delta)
+            was_gain = mp.get_gain(r["settings"])
+            r["settings"] = mp.set_gain(r["settings"], was_gain + delta)
+            delta = mp.get_gain(r["settings"]) - was_gain   # what it really moved: set_gain stops at GAIN_MAX
         else:
             delta = 0.0
         # The meta line's tenth token is the loudness the preset now plays at; the rest of the
@@ -160,7 +163,7 @@ def main():
             toks[9] = f"{rms + delta:.1f}"
             r["meta"] = " ".join(toks)
         was = float(cache.get(n, {}).get("rms_db", 0.0))
-        cache[n] = dict(m, rms_db=rms + delta)
+        cache[n] = mp.moved(m, delta)
         fps[n] = mp._fingerprint(r, method)
         touched.add(where[n])
         print(f"{n:34s} {was:8.1f} {rms:9.1f} {delta:+6.1f} {rms + delta:8.1f}")
@@ -170,6 +173,8 @@ def main():
         mp.write_pack(os.path.join(a.packs, f), head, rr)
     save_json(cache_path, cache)
     save_json(fp_path, fps)
+    if silent:
+        print(f"\nMOSTLY SILENT, not lifted: " + ", ".join(f"{n} ({g:.0f} dB under its loudness)" for n, g in silent))
     print(f"\nwrote {len(touched)} packs, {len(names) - len(failed)} cache rows; now: clap_embed.py --resume, then map_all.py")
     return 1 if failed else 0
 
