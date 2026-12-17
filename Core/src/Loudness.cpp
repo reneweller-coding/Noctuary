@@ -123,6 +123,50 @@ inline float hzOfBark( float z )
     return 0.5f * ( lo + hi );
 }
 
+/**
+ * @brief What the sone model needs that the signal has no say in: each third octave's edges in Bark,
+ *        and the threshold in quiet at every 0.1 Bark step of the excitation pattern.
+ *
+ * rawLoudness() used to work all of this out again on every frame -- the threshold alone is a
+ * forty-step bisection of barkOf() (two atan a step) for each of the 240 steps, some twenty
+ * thousand atan calls a frame, to arrive at the same 240 numbers each time. It is worked out once
+ * here, by the very expressions that were in the loop, so the loudness comes out the same to the bit.
+ */
+struct ZwickerFixed
+{
+    float  m_zLo[ZwickerLoudness::Bands] = {};    ///< the lower edge of each third octave, in Bark
+    float  m_zHi[ZwickerLoudness::Bands] = {};    ///< the upper edge of each third octave, in Bark
+    double m_etq[ZwickerLoudness::Steps] = {};    ///< the threshold in quiet at each step, as an intensity
+    double m_law[ZwickerLoudness::Steps] = {};    ///< Zwicker's 0.08 times that intensity to the 0.23, per step
+    /** @brief Builds the tables. */
+    ZwickerFixed()
+    {
+        for ( int b = 0; b < ZwickerLoudness::Bands; ++b )
+        {
+            m_zLo[b] = barkOf( ThirdOctave[b] * 0.8909f );
+            m_zHi[b] = barkOf( ThirdOctave[b] * 1.1225f );
+        }
+        for ( int i = 0; i < ZwickerLoudness::Steps; ++i )
+        {
+            const float z = 0.1f * static_cast<float>( i );
+            const float ltq = ZwickerLoudness::thresholdInQuiet( hzOfBark( z ) );
+            m_etq[i] = std::pow( 10.0, 0.1 * static_cast<double>( ltq ) );
+            m_law[i] = 0.08 * std::pow( m_etq[i], 0.23 );
+        }
+    }
+};
+
+/**
+ * @brief The tables, built on first use (thread-safe) and kept; prepare() asks for them early so
+ *        that the first use is not on the audio thread.
+ * @return the tables
+ */
+const ZwickerFixed &zwickerFixed()
+{
+    static const ZwickerFixed fixed;
+    return fixed;
+}
+
 }   // namespace
 
 /**
@@ -144,15 +188,16 @@ float ZwickerLoudness::rawLoudness( const float *levelsDb )
     // lower frequencies the slope is steep and fixed; towards higher ones it gets shallower the
     // louder the band is, which is the asymmetry of masking and the reason a loud low note covers
     // so much of what is above it.
-    double e[Steps] = {};
+    const ZwickerFixed &fixed = zwickerFixed();
+    double              e[Steps] = {};
     for ( int b = 0; b < Bands; ++b )
     {
         const float lvl = levelsDb[b];
         if ( lvl < -20.0f ) continue;
         // The band is not a line: a third octave at a kilohertz is a third of a Bark wide, and its
         // energy sits across that width before any slope begins.
-        const float zLo = barkOf( ThirdOctave[b] * 0.8909f );
-        const float zHi = barkOf( ThirdOctave[b] * 1.1225f );
+        const float zLo = fixed.m_zLo[b];
+        const float zHi = fixed.m_zHi[b];
         // Terhardt's slopes. The 230 over f is in HERTZ, and putting kilohertz there instead makes
         // the upper slope 246 dB per Bark at a kilohertz -- the masking pattern then has no upper
         // side at all, and the whole scale came out four times too quiet while every ratio in it
@@ -176,12 +221,9 @@ float ZwickerLoudness::rawLoudness( const float *levelsDb )
     double total = 0.0;
     for ( int i = 0; i < Steps; ++i )
     {
-        const float  z = 0.1f * static_cast<float>( i );
-        const float  ltq = thresholdInQuiet( hzOfBark( z ) );
-        const double etq = std::pow( 10.0, 0.1 * static_cast<double>( ltq ) );
-        const double ratio = e[i] / etq;
+        const double ratio = e[i] / fixed.m_etq[i];
         if ( ratio <= 1.0 ) continue;   // under the threshold in quiet: not heard
-        const double n = 0.08 * std::pow( etq, 0.23 ) * ( std::pow( 0.5 + 0.5 * ratio, 0.23 ) - 1.0 );
+        const double n = fixed.m_law[i] * ( std::pow( 0.5 + 0.5 * ratio, 0.23 ) - 1.0 );
         if ( n > 0.0 ) total += n * 0.1;   // 0.1 Bark per step
     }
     return static_cast<float>( total );
@@ -231,6 +273,13 @@ void ZwickerLoudness::prepare( double sampleRate )
         m_binHi[b] = std::min( N / 2 - 1, std::max( m_binLo[b], static_cast<int>( hi / binHz + 0.5 ) ) );
     }
     m_history.prepare( History );
+    {   // The model's fixed tables and the sone's pinning constant, built here rather than in the first frame, which is
+        // the audio thread's. A level under the -20 dB floor adds nothing, so this runs the pinning and nothing else.
+        float quiet[Bands];
+        for ( int b = 0; b < Bands; ++b ) quiet[b] = -100.0f;
+        (void)zwickerFixed();
+        (void)fromBandLevels( quiet );
+    }
     reset();
 }
 

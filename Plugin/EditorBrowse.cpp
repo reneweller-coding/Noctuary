@@ -798,9 +798,15 @@ void NoctuaryEditor::BrowseView::listBoxItemClicked( int row, const juce::MouseE
 
 void NoctuaryEditor::BrowseView::timerCallback()
 {
-    m_map.repaint();
-    m_list.repaint();
-    updateInfo();
+    // The other views' timers return at once while they are out of sight; this one had kept redrawing the map and
+    // the list of a page nobody was looking at, fifteen times a second. The route editor below still has to be
+    // watched, though: its dialog can stay open over another page.
+    if ( isShowing() )
+    {
+        m_map.repaint();
+        m_list.repaint();
+        updateInfo();
+    }
     if ( m_routeEditOpen )
     {   // same pattern as the gesture editor: mirror while open, apply when gone
         if ( m_routeEditor != nullptr )
