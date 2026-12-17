@@ -528,8 +528,52 @@ private:
      * @param[in] subtle  true (shift held) keeps every value near where it already is
      */
     void randomiseSection( const juce::String &name, bool subtle );
-    /** @brief Lays the body out again and resizes the window to the new design shape. */
-    void rebuildLayout();
+    /**
+     * @brief Lays the body out again and resizes the window to the new design shape, keeping the zoom (the size of the
+     *        labels) -- or, with @p keepHeight, the window's height, so that what the design lost in height is the
+     *        panel's gain in size (hiding the modulation strip).
+     * @param[in] keepHeight  the window height to keep, in pixels; 0 keeps the zoom instead
+     */
+    void rebuildLayout( int keepHeight = 0 );
+    /**
+     * @brief Resizes the window to @p scale times the design size, as far as its screen holds it (09.12.2026).
+     *
+     * The panel is laid out once in a design space and scaled into the window, so the window's width over the
+     * design's is what makes the labels readable: "all layouts seem tiny" was a window that opened at the design size
+     * at the very most, on a screen that could have held twice that. Never beyond what the screen holds, never beyond
+     * the constrainer's own limits (a third to twice the design).
+     * @param[in] scale     screen pixels to a design pixel; 1 is the design size, 0 or less the most the screen holds
+     * @param[in] remember  true writes the choice to the settings ("windowScale"), so every window opens at it
+     * @param[in] snug      true leaves the margins for the frame and the taskbar (a size chosen); false lets the window
+     *                      be as large as the screen (a layout rebuilt, which must not shrink a window the player has
+     *                      dragged large)
+     */
+    void applyWindowScale( float scale, bool remember, bool snug = true );
+    /**
+     * @brief The scale at which the design just fits the screen the window is on (the primary screen before it is
+     *        shown).
+     * @param[in] snug  true with the margins the constructor has always left for the frame and the taskbar (6 % across,
+     *                  10 % down), false for the whole of the screen
+     * @return screen pixels to a design pixel
+     */
+    float screenHolds( bool snug ) const;
+    /**
+     * @brief Hides or shows the modulation strip along the bottom of the main page (09.12.2026).
+     *
+     * It is a quarter of the panel's height in every layout, and hidden the design is that much shorter, so the
+     * panel stands that much larger in the same window. The routes stay as they are; only dragging a source from
+     * the strip onto a knob needs it shown (the knob's own menu and the matrix still route). Kept in the settings
+     * ("stripHidden"), like the night.
+     * @param[in] hide  true hides the strip, false shows it
+     */
+    void setStripHidden( bool hide );
+    /** @brief The modulation strip is hidden (setStripHidden). */
+    bool m_stripHidden = false;
+    /**
+     * @brief The strip's height in the design now.
+     * @return StripH, or nothing while the strip is hidden
+     */
+    int stripHeight() const;
     /**
      * @brief Switches the layout mode, stores it in the processor and rebuilds.
      * @param[in] mode  0 normal, 1 compact, 2 expanded, 3 pages

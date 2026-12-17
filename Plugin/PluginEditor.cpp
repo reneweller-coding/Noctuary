@@ -592,23 +592,31 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
     buildPages();
     setConstrainer( &m_fitConstrainer );
     setResizable( true, true );
+    // The strip hidden by the player (setStripHidden), before the first measurement: the design height needs it.
+    m_stripHidden = !automated() && frame::Settings::of( "Noctuary" ).value( "stripHidden" ) == "1";
     layoutBody();   // measure once: the design size is what the body needs
     // Width and height: exactly what header, body and modulation strip need, so nothing scrolls.
     m_designW = std::max( MinDesignW, m_bodyW );
-    m_designH = std::max( MinDesignH, HeaderH + m_bodyH + StripH );
+    m_designH = std::max( MinDesignH, HeaderH + m_bodyH + stripHeight() );
     if ( auto *con = getConstrainer() )
     {
         con->setFixedAspectRatio( static_cast<double>( m_designW ) / static_cast<double>( m_designH ) );
         con->setSizeLimits( m_designW / 3, m_designH / 3, m_designW * 2, m_designH * 2 );
     }
     {
-        float fit = 1.0f;
+        // The window opens at the size the player chose (Settings > Window size, 09.12.2026, after a submitted
+        // patch), as far as the screen holds it -- "fit" is the most the screen holds, up to the constrainer's own
+        // limit of twice the design. Nothing chosen, it opens as it always has: the design size at most.
+        juce::String chosen;
+        if ( !automated() ) chosen = frame::Settings::of( "Noctuary" ).value( "windowScale" );
+        float holds = 1.0f;
         if ( auto *screen = juce::Desktop::getInstance().getDisplays().getPrimaryDisplay() )
         {
             const auto area = screen->userArea;
-            fit = juce::jlimit(
-                0.34f, 1.0f, juce::jmin( area.getWidth() * 0.94f / m_designW, area.getHeight() * 0.90f / m_designH ) );
+            holds = juce::jmin( area.getWidth() * 0.94f / m_designW, area.getHeight() * 0.90f / m_designH );
         }
+        const float asked = chosen == "fit" ? holds : ( chosen.getFloatValue() > 0.0f ? chosen.getFloatValue() : 1.0f );
+        const float fit = juce::jlimit( 0.34f, 2.0f, juce::jmin( asked, holds ) );
         setSize( juce::roundToInt( m_designW * fit ), juce::roundToInt( m_designH * fit ) );
     }
     {
@@ -1575,7 +1583,7 @@ void NoctuaryEditor::resized()
     {
         layoutBody();
         m_designW = std::max( m_paged ? PagedMinW : MinDesignW, m_bodyW );
-        m_designH = std::max( MinDesignH, HeaderH + m_bodyH + StripH );
+        m_designH = std::max( MinDesignH, HeaderH + m_bodyH + stripHeight() );
     };
     const auto fitScale = [this]
     {
@@ -1696,8 +1704,8 @@ void NoctuaryEditor::resized()
     if ( m_help ) m_help->setBounds( 0, HeaderH, W, H - HeaderH );
     // The modulation strip sits along the bottom of the main page, the way Pigments puts its
     // modulator lane there: the sources are always in sight, and a route is a drag away.
-    const int stripH = StripH;
-    if ( m_mod )
+    const int stripH = stripHeight();
+    if ( m_mod && !m_stripHidden )
     {
         m_mod->setBounds( 0, H - stripH, W, stripH );
         m_mod->toFront( false );
@@ -1766,8 +1774,12 @@ void NoctuaryEditor::applyLayoutMode( int mode )
     rebuildLayout();
 }
 
-void NoctuaryEditor::rebuildLayout()
+void NoctuaryEditor::rebuildLayout( int keepHeight )
 {
+    // The zoom the window has now, taken before resized() measures the new design against the old width: a new
+    // layout keeps the size of the labels (09.12.2026) rather than the width of the window, which made every wider
+    // layout -- Pages, at 2140 -- a smaller one.
+    float keepScale = m_scale;
     resized();
     // Filling the screen, the window keeps the screen's shape and the page fits into it (resized); the ratio is set
     // again when the window comes back.
@@ -1777,17 +1789,56 @@ void NoctuaryEditor::rebuildLayout()
         repaint();
         return;
     }
-    // The design's shape has changed, so the window has to follow: keep the width, take the new
-    // height from the new ratio, and tell the constrainer about it or the corner would fight it.
+    // The design's shape has changed, so the window has to follow: keep the zoom, take the new width and height from
+    // the new design (as far as the screen holds them), and tell the constrainer about it or the corner would fight it.
     if ( auto *con = getConstrainer() )
     {
         con->setFixedAspectRatio( static_cast<double>( m_designW ) / static_cast<double>( m_designH ) );
         con->setSizeLimits( m_designW / 3, m_designH / 3, m_designW * 2, m_designH * 2 );
     }
-    setSize( getWidth(),
-             juce::roundToInt( getWidth() * static_cast<double>( m_designH ) / static_cast<double>( m_designW ) ) );
+    if ( keepHeight > 0 ) keepScale = static_cast<float>( keepHeight ) / static_cast<float>( m_designH );
+    applyWindowScale( keepScale, false, false );
     m_content.repaint();
     repaint();
+}
+
+float NoctuaryEditor::screenHolds( bool snug ) const
+{
+    const juce::Displays          &displays = juce::Desktop::getInstance().getDisplays();
+    const juce::Displays::Display *display = nullptr;
+    if ( isShowing() )
+        if ( auto *top = getTopLevelComponent() ) display = displays.getDisplayForRect( top->getScreenBounds() );
+    if ( display == nullptr ) display = displays.getPrimaryDisplay();
+    if ( display == nullptr ) return 1.0f;
+    const auto area = display->userArea;
+    return juce::jmin( area.getWidth() * ( snug ? 0.94f : 1.0f ) / static_cast<float>( m_designW ),
+                       area.getHeight() * ( snug ? 0.90f : 1.0f ) / static_cast<float>( m_designH ) );
+}
+
+void NoctuaryEditor::applyWindowScale( float scale, bool remember, bool snug )
+{
+    if ( fillsScreen() ) return;   // the screen's shape is what there is: the page fits into it (resized)
+    const float holds = screenHolds( snug );
+    const float asked = scale > 0.0f ? scale : holds;
+    const float s = juce::jlimit( 0.34f, 2.0f, juce::jmin( asked, holds ) );
+    if ( remember && !automated() )
+        frame::Settings::of( "Noctuary" )
+            .setValue( "windowScale", scale > 0.0f ? juce::String( scale, 3 ) : juce::String( "fit" ) );
+    setSize( juce::roundToInt( m_designW * s ), juce::roundToInt( m_designH * s ) );
+}
+
+int NoctuaryEditor::stripHeight() const
+{
+    return m_stripHidden ? 0 : StripH;
+}
+
+void NoctuaryEditor::setStripHidden( bool hide )
+{
+    if ( hide == m_stripHidden ) return;
+    m_stripHidden = hide;
+    if ( !automated() ) frame::Settings::of( "Noctuary" ).setValue( "stripHidden", hide ? "1" : "0" );
+    if ( m_mod ) m_mod->setVisible( !hide && m_viewport.isVisible() );   // the main page's, as setPage has it
+    rebuildLayout( getHeight() );   // the window keeps its height: the strip's room becomes the panel's size, or back
 }
 
 bool NoctuaryEditor::fillsScreen() const
@@ -2759,7 +2810,7 @@ void NoctuaryEditor::setPage( int page )
     m_perform->setVisible( page == 1 );
     m_browse->setVisible( page == 2 );
     if ( m_help ) m_help->setVisible( page == 3 );
-    if ( m_mod ) m_mod->setVisible( page == 0 );
+    if ( m_mod ) m_mod->setVisible( page == 0 && !m_stripHidden );
     if ( m_mainButton && m_mainButton->getToggleState() != ( page == 0 ) )
         m_mainButton->setToggleState( page == 0, juce::dontSendNotification );
     if ( m_performButton->getToggleState() != ( page == 1 ) )
@@ -4134,6 +4185,7 @@ void NoctuaryEditor::showSettings()
                    [this] { m_proc.gestures().startCalibration( 6.0f ); } );
         h.addItem( "Gestures ... (the gesture / macro mapping table)", [this] { showMappingEditor(); } );
     };
+    m.m_setWindowScale = [this]( float scale ) { applyWindowScale( scale, true ); };   // the frame's "Window size" (09.12.2026)
     m.m_moreItems = [this]( juce::PopupMenu &menu )
     {
         juce::PopupMenu          layout;
@@ -4144,6 +4196,9 @@ void NoctuaryEditor::showSettings()
                                               "Pages: one page at a time, larger (as in Empyrean)" };
         for ( int i = 0; i < 4; ++i ) layout.addItem( Modes[i], true, mode == i, [this, i] { applyLayoutMode( i ); } );
         menu.addSubMenu( "Layout", layout );
+        menu.addItem( "Fit the window to this screen (the largest size it holds)", [this] { applyWindowScale( 0.0f, true ); } );
+        menu.addItem( "Modulation strip along the bottom (hidden, the panel stands larger)", true, !m_stripHidden,
+                      [this] { setStripHidden( !m_stripHidden ); } );
         if ( NoctuaryProcessor::sessionRecallAvailable() )
             menu.addItem( "Start where you left off (session recall)", true, m_proc.sessionRecall(),
                           [this]
@@ -5255,6 +5310,9 @@ std::vector<frame::CommandPalette::Command> NoctuaryEditor::paletteCommands()
     action( "Settings", "the layout, the headset, the jam, Link", [this] { showSettings(); } );
     static const char *const Modes[4] = { "Layout: Normal", "Layout: Compact", "Layout: Expanded", "Layout: Pages" };
     for ( int i = 0; i < 4; ++i ) action( Modes[i], "settings", [this, i] { applyLayoutMode( i ); } );
+    action( "Window: fit to this screen", "the largest size the screen holds", [this] { applyWindowScale( 0.0f, true ); } );
+    action( "Modulation strip: show or hide", "hidden, the panel stands larger in the same window",
+            [this] { setStripHidden( !m_stripHidden ); } );
     // The tabs of the paging rows.
     for ( size_t ti = 0; ti < m_tabRows.size(); ++ti )
     {
