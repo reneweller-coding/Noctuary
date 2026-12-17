@@ -32,6 +32,7 @@
 #include "ambient/NameList.h"
 #include <cstdlib>
 #include <memory>
+#include <string>
 #include <unordered_map>
 #include <unordered_set>
 #include <cstdio>      // the crash log writes with C file I/O: no allocation in a broken process
@@ -40,12 +41,53 @@
 
 using namespace ambient;
 
+juce::String NoctuaryProcessor::hostName( const ParamDesc &d )
+{
+    static const std::unordered_map<std::string, juce::String> names = []
+    {
+        const auto section = []( const ParamDesc &p )
+        {
+            juce::String s( p.m_section != nullptr ? p.m_section : "" );
+            if ( s.startsWith( "Source " ) ) s = "S" + s.fromFirstOccurrenceOf( "Source ", false, false );
+            return s;
+        };
+        const auto withSection = [&section]( const ParamDesc &p )
+        {
+            const juce::String s = section( p );
+            return s.isEmpty() ? juce::String( p.m_name ) : s + " " + p.m_name;
+        };
+        std::unordered_map<std::string, int> uses;
+        for ( const ParamDesc &p : paramTable() ) ++uses[p.m_name];
+        std::unordered_map<std::string, juce::String> out;
+        for ( const ParamDesc &p : paramTable() )
+            out[p.m_key] = uses[p.m_name] > 1 ? withSection( p ) : juce::String( p.m_name );
+        // Second pass: a name kept as it was can still meet one that got its section in front.
+        const auto count = [&out]
+        {
+            std::unordered_map<std::string, int> shown;
+            for ( const auto &kv : out ) ++shown[kv.second.toStdString()];
+            return shown;
+        };
+        auto shown = count();
+        for ( const ParamDesc &p : paramTable() )
+            if ( shown[out[p.m_key].toStdString()] > 1 && out[p.m_key] == juce::String( p.m_name ) )
+                out[p.m_key] = withSection( p );
+        shown = count();
+        for ( const ParamDesc &p : paramTable() )
+            if ( shown[out[p.m_key].toStdString()] > 1 ) out[p.m_key] << " (" << p.m_key << ")";
+        return out;
+    }();
+    const auto it = names.find( d.m_key );
+    return it != names.end() ? it->second : juce::String( d.m_name );
+}
+
 juce::AudioProcessorValueTreeState::ParameterLayout NoctuaryProcessor::createLayout()
 {
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
     for ( const ParamDesc &d : paramTable() )
     {
         const juce::ParameterID id( d.m_key, 1 );
+        const juce::String      name = hostName( d );
         switch ( d.m_kind )
         {
         case ParamKindE::FLOAT:
@@ -54,7 +96,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout NoctuaryProcessor::createLay
             const float                    span = d.m_max - d.m_min;
             const int                      decimals = span >= 100.0f ? 0 : ( span >= 5.0f ? 1 : 2 );
             layout.add( std::make_unique<juce::AudioParameterFloat>(
-                id, d.m_name, range, d.m_def,
+                id, name, range, d.m_def,
                 juce::AudioParameterFloatAttributes()
                     .withLabel( d.m_unit )
                     // A rate of 0.004 Hz printed with one decimal is "0.0": below one, show enough
@@ -70,18 +112,18 @@ juce::AudioProcessorValueTreeState::ParameterLayout NoctuaryProcessor::createLay
         }
         case ParamKindE::INT:
             layout.add( std::make_unique<juce::AudioParameterInt>(
-                id, d.m_name, static_cast<int>( d.m_min ), static_cast<int>( d.m_max ), static_cast<int>( d.m_def ),
+                id, name, static_cast<int>( d.m_min ), static_cast<int>( d.m_max ), static_cast<int>( d.m_def ),
                 juce::AudioParameterIntAttributes().withLabel( d.m_unit ) ) );
             break;
         case ParamKindE::BOOL:
-            layout.add( std::make_unique<juce::AudioParameterBool>( id, d.m_name, d.m_def >= 0.5f ) );
+            layout.add( std::make_unique<juce::AudioParameterBool>( id, name, d.m_def >= 0.5f ) );
             break;
         case ParamKindE::CHOICE:
         {
             juce::StringArray names;
             for ( int i = 0; i < d.m_numChoices; ++i ) names.add( d.m_choices[i] );
             layout.add(
-                std::make_unique<juce::AudioParameterChoice>( id, d.m_name, names, static_cast<int>( d.m_def ) ) );
+                std::make_unique<juce::AudioParameterChoice>( id, name, names, static_cast<int>( d.m_def ) ) );
             break;
         }
         }

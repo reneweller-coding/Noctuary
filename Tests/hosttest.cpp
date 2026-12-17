@@ -29,6 +29,7 @@
 #include <chrono>
 #include <fstream>
 #include <thread>
+#include <unordered_map>
 #include <vector>
 
 using namespace ambient;
@@ -234,6 +235,23 @@ int main()
             ++i;
         }
         check( wrong == 0, "every host parameter is restored by setStateInformation" );
+    }
+
+    // ---------------------------------------------------------------- what the host lists
+    // A host shows a parameter by its name alone: "Level" four times over, one per source, was all an automation
+    // lane said (18.12.2026, a report from Ableton). Every name a host can list has to be its own.
+    {
+        auto                                 p = std::make_unique<NoctuaryProcessor>();
+        std::unordered_map<std::string, int> seen;
+        int                                  twice = 0;
+        for ( auto *par : p->getParameters() )
+            if ( ++seen[par->getName( 1000 ).toStdString()] == 2 )
+            {
+                if ( twice < 8 ) std::printf( "  listed twice: %s\n", par->getName( 1000 ).toRawUTF8() );
+                ++twice;
+            }
+        check( twice == 0 && !seen.empty(), "every host parameter has a name of its own" );
+        check( seen.count( "S2 Level" ) == 1 && seen.count( "Level" ) == 0, "a source's level is listed with its source" );
     }
 
     // ---------------------------------------------------------------- random parameter settings

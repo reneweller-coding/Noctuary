@@ -840,10 +840,23 @@ public:
      */
     ambient::Engine &engine() { return live(); }
 
+    /**
+     * @brief The name a host lists a parameter by (18.12.2026, after a submitted patch).
+     *
+     * The table's names are the panel's labels, read under a section title: "Level" four times (one per source),
+     * "Depth" twenty-two times. A host shows the name alone, so a name that more than one parameter has gets its
+     * section in front ("S2 Level", "Filter Depth"); a name that is still not unique after that ("Strike Decay" of
+     * the Strike section against Near Events' own "Strike Decay") gets its section too, and anything left over its
+     * key in brackets. Only the shown name changes: presets, projects and automation find a parameter by its key.
+     * @param[in] d  the parameter
+     * @return the name, unique over the whole table
+     */
+    static juce::String hostName( const ambient::ParamDesc &d );
+
 private:
     /**
      * @brief One host parameter per entry of ambient::paramTable(): Float (with a value text that
-     *        shows more digits below one), Int, Bool or Choice, each under its key.
+     *        shows more digits below one), Int, Bool or Choice, each under its key and hostName().
      * @return the layout the parameter tree is built from, once, in the constructor
      */
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
