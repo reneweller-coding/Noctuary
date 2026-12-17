@@ -237,6 +237,31 @@ int main()
         check( wrong == 0, "every host parameter is restored by setStateInformation" );
     }
 
+    // ---------------------------------------------------------------- the player's own presets
+    // A preset file names the sound the Sound box shows (18.12.2026): saving takes the file's name, a whole state
+    // brings it back, and a preset of the library chosen afterwards is no longer the player's own.
+    {
+        auto p = std::make_unique<NoctuaryProcessor>();
+        p->prepareToPlay( 48000.0, 256 );
+        const juce::File file =
+            juce::File::getSpecialLocation( juce::File::tempDirectory ).getChildFile( "hosttest Mine.noctuary" );
+        check( p->savePresetFile( file ) && p->userPresetName() == "hosttest Mine",
+               "a saved preset is the player's own, by its file's name" );
+        p->applySoundPreset( 1 );
+        check( p->userPresetName().isEmpty(), "a preset of the library chosen is no longer the player's own" );
+        check( p->loadPresetFile( file ) && p->userPresetName() == "hosttest Mine", "a loaded preset file names the sound" );
+        juce::MemoryBlock blob;
+        p->getStateInformation( blob );
+        auto q = std::make_unique<NoctuaryProcessor>();
+        q->prepareToPlay( 48000.0, 256 );
+        q->setStateInformation( blob.getData(), static_cast<int>( blob.getSize() ) );
+        check( q->userPresetName() == "hosttest Mine", "a project brings the player's preset name back" );
+        file.deleteFile();
+        check( NoctuaryProcessor::userPresetFolder().getFileName() == "Presets" &&
+                   NoctuaryProcessor::userPresetFolder().getParentDirectory().getFileName() == "Noctuary",
+               "the player's presets live in Documents/Noctuary/Presets" );
+    }
+
     // ---------------------------------------------------------------- what the host lists
     // A host shows a parameter by its name alone: "Level" four times over, one per source, was all an automation
     // lane said (18.12.2026, a report from Ableton). Every name a host can list has to be its own.

@@ -422,14 +422,28 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
     setWantsKeyboardFocus( true );
 
     // Header controls
-    m_soundBox = std::make_unique<juce::ComboBox>();
+    m_soundBox = std::make_unique<SoundBox>();
     m_soundBox->setTextWhenNothingSelected( "Sound preset" );
-    fillPresetBox( *m_soundBox );
-    m_soundBox->setSelectedId( m_proc.soundPresetIndex() + 1, juce::dontSendNotification );
+    m_soundBox->m_beforeOpen = [this] { refreshSoundBox(); };
+    refreshSoundBox();
     m_soundBox->onChange = [this]
     {
-        const int idx = m_soundBox->getSelectedId() - 1;
-        if ( idx >= 0 && idx != m_proc.soundPresetIndex() )
+        const int id = m_soundBox->getSelectedId();
+        if ( id > UserPresetId )
+        {   // the player's own: a file, loaded as a whole state
+            const int k = id - UserPresetId - 1;
+            if ( k < 0 || k >= m_userPresets.size() ) return;
+            const juce::File file = m_userPresets[k];
+            if ( file.getFileNameWithoutExtension() == m_proc.userPresetName() ) return;
+            pushUndo( "preset" );
+            if ( !m_proc.loadPresetFile( file ) )
+                juce::AlertWindow::showMessageBoxAsync( juce::MessageBoxIconType::WarningIcon, "Preset",
+                                                        "This is not a Noctuary preset file." );
+            repaint();
+            return;
+        }
+        const int idx = id - 1;
+        if ( idx >= 0 && ( idx != m_proc.soundPresetIndex() || m_proc.userPresetName().isNotEmpty() ) )
         {
             pushUndo( "preset" );
             m_proc.applySoundPreset( idx );
@@ -441,7 +455,15 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
                                                         "Save the sound as a preset file (.noctuary)" );
     m_saveButton->onClick = [this]
     {
-        m_chooser = std::make_unique<juce::FileChooser>( "Save preset", juce::File(), "*.noctuary" );
+        // In the player's own folder (18.12.2026), under the name of what is playing: the Sound box lists that
+        // folder first. Anywhere else can still be chosen.
+        const juce::String name = m_proc.userPresetName().isNotEmpty() ? m_proc.userPresetName()
+                                  : m_proc.soundPresetIndex() >= 0 ? juce::String( preset( m_proc.soundPresetIndex() ).m_name )
+                                                                   : juce::String( "My preset" );
+        m_chooser = std::make_unique<juce::FileChooser>(
+            "Save preset",
+            NoctuaryProcessor::userPresetFolder().getChildFile( juce::File::createLegalFileName( name ) + ".noctuary" ),
+            "*.noctuary" );
         m_chooser->launchAsync( juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles |
                                     juce::FileBrowserComponent::warnAboutOverwriting,
                                 [this]( const juce::FileChooser &fc )
@@ -454,6 +476,7 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
                                         juce::AlertWindow::showMessageBoxAsync( juce::MessageBoxIconType::WarningIcon,
                                                                                 "Preset",
                                                                                 "Could not write the preset file." );
+                                    refreshSoundBox();
                                 } );
     };
     addAndMakeVisible( *m_saveButton );
@@ -461,7 +484,8 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
         std::make_unique<frame::IconButton>( frame::IconButton::IconE::OPEN, "Load a preset file (.noctuary)" );
     m_loadButton->onClick = [this]
     {
-        m_chooser = std::make_unique<juce::FileChooser>( "Load preset", juce::File(), "*.noctuary" );
+        m_chooser =
+            std::make_unique<juce::FileChooser>( "Load preset", NoctuaryProcessor::userPresetFolder(), "*.noctuary" );
         m_chooser->launchAsync( juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
                                 [this]( const juce::FileChooser &fc )
                                 {
@@ -470,7 +494,8 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
                                     if ( !m_proc.loadPresetFile( file ) )
                                         juce::AlertWindow::showMessageBoxAsync(
                                             juce::MessageBoxIconType::WarningIcon, "Preset",
-                                            "This is not an Noctuary preset file." );
+                                            "This is not a Noctuary preset file." );
+                                    refreshSoundBox();
                                     repaint();
                                 } );
     };
@@ -869,6 +894,42 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
     setNight( frame::Settings::of( "Noctuary" ).value( "night" ) == "1" );
     resized();
     startTimerHz( 12 );
+}
+
+void NoctuaryEditor::refreshSoundBox()
+{
+    if ( m_soundBox == nullptr ) return;
+    const juce::Array<juce::File> files = NoctuaryProcessor::userPresetFiles();
+    if ( files != m_userPresets || m_soundBox->getNumItems() == 0 )
+    {   // the library's list is thousands of rows: built again only when the player's own have changed
+        m_userPresets = files;
+        m_soundBox->clear( juce::dontSendNotification );
+        if ( !m_userPresets.isEmpty() )
+        {
+            juce::PopupMenu *root = m_soundBox->getRootMenu();
+            root->addSectionHeader( "Your presets" );
+            for ( int k = 0; k < m_userPresets.size(); ++k )
+                root->addItem( UserPresetId + k + 1, m_userPresets[k].getFileNameWithoutExtension() );
+            root->addSeparator();
+            root->addSectionHeader( "Library" );
+        }
+        fillPresetBox( *m_soundBox );
+    }
+    selectSoundBoxItem();
+}
+
+void NoctuaryEditor::selectSoundBoxItem()
+{
+    if ( m_soundBox == nullptr ) return;
+    int id = m_proc.soundPresetIndex() + 1;
+    if ( m_proc.userPresetName().isNotEmpty() )
+        for ( int k = 0; k < m_userPresets.size(); ++k )
+            if ( m_userPresets[k].getFileNameWithoutExtension() == m_proc.userPresetName() )
+            {
+                id = UserPresetId + k + 1;
+                break;
+            }
+    if ( m_soundBox->getSelectedId() != id ) m_soundBox->setSelectedId( id, juce::dontSendNotification );
 }
 
 NoctuaryEditor::~NoctuaryEditor()
@@ -4397,8 +4458,7 @@ void NoctuaryEditor::timerCallback()
                                                         "A line could not be parsed; the previous table is kept." );
         }
     }
-    if ( m_soundBox && m_soundBox->getSelectedId() != m_proc.soundPresetIndex() + 1 )
-        m_soundBox->setSelectedId( m_proc.soundPresetIndex() + 1, juce::dontSendNotification );
+    if ( m_soundBox ) selectSoundBoxItem();
     // The three section boxes follow the processor rather than the other way round, so a layer
     // loaded from a program change, from OSC or by a whole state coming back shows up in them --
     // and so does a sound preset clearing them, which it does, because a sound preset brings its
@@ -5352,7 +5412,15 @@ std::vector<frame::CommandPalette::Command> NoctuaryEditor::paletteCommands()
                   revealParam( id );
               } } );
     }
-    // Every preset of the bank (the packs' too): the Sound box takes it, as a choice there does.
+    // The player's own presets (18.12.2026), then every preset of the bank (the packs' too): the Sound box takes
+    // each, as a choice there does.
+    for ( int k = 0; k < m_userPresets.size(); ++k )
+        out.push_back( { m_userPresets[k].getFileNameWithoutExtension(), "your preset", "Preset", false,
+                         [this, k]( const juce::String & )
+                         {
+                             if ( m_soundBox != nullptr )
+                                 m_soundBox->setSelectedId( UserPresetId + k + 1, juce::sendNotificationSync );
+                         } } );
     for ( int i = 0; i < numPresets(); ++i )
         out.push_back( { preset( i ).m_name, "sound preset", "Preset", false, [this, i]( const juce::String & )
                          {

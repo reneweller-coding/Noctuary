@@ -30,6 +30,7 @@
 #include "ambient/Tuning.h"
 #include "ambient/Presets.h"
 #include "ambient/NameList.h"
+#include <algorithm>
 #include <cstdlib>
 #include <memory>
 #include <string>
@@ -1186,6 +1187,7 @@ void NoctuaryProcessor::setCurrentProgram( int index )
     m_currentProgram = index;
     m_soundIndex = index;
     m_soundName = preset( index ).m_name;
+    m_userPresetName.clear();
     m_zIndex = -1;
     m_strikeIndex = -1;
     m_cosmosIndex = -1;   // the program brought its own Cosmos layer
@@ -1244,6 +1246,7 @@ void NoctuaryProcessor::applySoundPreset( int index )
 {
     if ( index < 0 || index >= numPresets() ) return;
     m_soundIndex = index;
+    m_userPresetName.clear();
     // ...and the program number with it. Only setCurrentProgram used to move this, which is the
     // DAW's way in -- so picking a preset in the box or in the browser left it at 0, and every
     // view that asks "what is playing" (the map's ring, the host's program display) answered
@@ -1646,11 +1649,35 @@ bool NoctuaryProcessor::playSetFile( const juce::File &file )
 
 bool NoctuaryProcessor::savePresetFile( const juce::File &file )
 {
+    // The name first, so the file carries it as the state's own and a load of it reads back what was saved.
+    const juce::String before = m_userPresetName;
+    m_userPresetName = file.getFileNameWithoutExtension();
     juce::MemoryBlock block;
     getStateInformation( block );
     auto xml = getXmlFromBinary( block.getData(), static_cast<int>( block.getSize() ) );
-    if ( xml == nullptr ) return false;
-    return xml->writeTo( file );
+    if ( xml == nullptr || !xml->writeTo( file ) )
+    {
+        m_userPresetName = before;
+        return false;
+    }
+    return true;
+}
+
+juce::File NoctuaryProcessor::userPresetFolder()
+{
+    const juce::File dir = juce::File::getSpecialLocation( juce::File::userDocumentsDirectory )
+                               .getChildFile( "Noctuary" )
+                               .getChildFile( "Presets" );
+    dir.createDirectory();
+    return dir;
+}
+
+juce::Array<juce::File> NoctuaryProcessor::userPresetFiles()
+{
+    juce::Array<juce::File> files = userPresetFolder().findChildFiles( juce::File::findFiles, false, "*.noctuary" );
+    std::sort( files.begin(), files.end(), []( const juce::File &a, const juce::File &b )
+               { return a.getFileName().compareIgnoreCase( b.getFileName() ) < 0; } );
+    return files;
 }
 
 bool NoctuaryProcessor::loadPresetFile( const juce::File &file )
@@ -1660,6 +1687,7 @@ bool NoctuaryProcessor::loadPresetFile( const juce::File &file )
     juce::MemoryBlock block;
     copyXmlToBinary( *xml, block );
     setStateInformation( block.getData(), static_cast<int>( block.getSize() ) );
+    m_userPresetName = file.getFileNameWithoutExtension();
     return true;
 }
 
@@ -2307,6 +2335,7 @@ void NoctuaryProcessor::getStateInformation( juce::MemoryBlock &destData )
     if ( m_impulseBFile.existsAsFile() ) state.setProperty( "impulseBFile", m_impulseBFile.getFullPathName(), nullptr );
     // The names of the two loaded presets, so the boxes still say what is loaded after a restart.
     if ( m_soundName.isNotEmpty() ) state.setProperty( "soundPreset", m_soundName, nullptr );
+    if ( m_userPresetName.isNotEmpty() ) state.setProperty( "userPreset", m_userPresetName, nullptr );
     if ( m_cosmosName.isNotEmpty() ) state.setProperty( "cosmosPreset", m_cosmosName, nullptr );
     if ( m_nearName.isNotEmpty() ) state.setProperty( "nearPreset", m_nearName, nullptr );
     if ( m_compact ) state.setProperty( "compact", 1, nullptr );   // how the editor is laid out
@@ -2408,6 +2437,7 @@ void NoctuaryProcessor::setStateInformation( const void *data, int sizeInBytes )
             // either way, only the label would have been a lie.
             m_soundName = tree.getProperty( "soundPreset" ).toString();
             m_cosmosName = tree.getProperty( "cosmosPreset" ).toString();
+            m_userPresetName = tree.getProperty( "userPreset" ).toString();
             // A whole state came in: the layer boxes have no name to show, because the state is
             // the parameters themselves and not the presets they may once have come from.
             m_zIndex = -1;

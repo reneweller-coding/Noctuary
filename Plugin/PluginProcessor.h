@@ -300,6 +300,25 @@ public:
      * @return false if it does not parse as a Noctuary state
      */
     bool loadPresetFile( const juce::File &file );
+    /**
+     * @brief Where the player's own presets live: Documents/Noctuary/Presets, made if it is not there (18.12.2026).
+     *
+     * The save dialog used to open wherever the host's working folder happened to be, so presets ended up in a
+     * project folder and the Sound box never knew of them.
+     * @return the folder
+     */
+    static juce::File userPresetFolder();
+    /**
+     * @brief The player's own presets: every *.noctuary in userPresetFolder(), sorted by name (case ignored).
+     * @return the files
+     */
+    static juce::Array<juce::File> userPresetFiles();
+    /**
+     * @brief The name of the player's own preset that is loaded: the file's name without its extension, set by
+     *        savePresetFile and loadPresetFile, kept in the state, and cleared when a preset of the library is chosen.
+     * @return the name, empty if the sound is not one of the player's files
+     */
+    const juce::String &userPresetName() const { return m_userPresetName; }
     /** @} */
 
     /**
@@ -1212,6 +1231,7 @@ private:
      *        preset behind it, and an index would then name a different sound.
      */
     juce::String m_soundName, m_cosmosName, m_nearName;   ///< the near preset's name, for the state
+    juce::String m_userPresetName;   ///< the player's own preset that is loaded (userPresetName), empty if none
     /** @var juce::String NoctuaryProcessor::m_cosmosName
      *  @brief the Cosmos preset's name, for the state */
     /** @return the standalone's settings, or null in a plugin */

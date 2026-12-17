@@ -2548,7 +2548,32 @@ private:
     juce::Component::SafePointer<juce::TextEditor> m_mapEditor;   ///< the mapping editor while its dialog lives
     juce::String                                   m_mapText;     ///< its text as the timer last saw it
     bool m_mapOpen = false;                       ///< the dialog is up: mirror the text, apply it when it is gone
-    std::unique_ptr<juce::ComboBox> m_soundBox;   ///< the sound presets, in the header, one submenu per family
+    /**
+     * @brief The Sound box: a ComboBox that brings its list up to date just before it opens, so a preset the player
+     *        saved (or put into the folder by hand) is there without reopening the editor (18.12.2026).
+     */
+    struct SoundBox : juce::ComboBox
+    {
+        std::function<void()> m_beforeOpen;   ///< called before the popup is built
+        /** @brief Brings the list up to date, then opens it. */
+        void showPopup() override
+        {
+            if ( m_beforeOpen ) m_beforeOpen();
+            juce::ComboBox::showPopup();
+        }
+    };
+    /**
+     * @brief Fills the Sound box again if the player's own presets changed, and selects what is playing.
+     *
+     * Ids: a library preset is its index + 1; the player's own are UserPresetId + their place in
+     * NoctuaryProcessor::userPresetFiles().
+     */
+    void refreshSoundBox();
+    /** @brief Selects in the Sound box what is playing: the player's own preset by name, else the library's. */
+    void selectSoundBoxItem();
+    static constexpr int    UserPresetId = 1000000;   ///< the first id of the player's own presets in the Sound box
+    juce::Array<juce::File> m_userPresets;            ///< the player's own presets as the Sound box lists them
+    std::unique_ptr<SoundBox> m_soundBox;   ///< the sound presets, in the header: the player's own, then one submenu per family
     juce::ComboBox                 *m_cosmosBox = nullptr;   ///< not owned: its cell in the Cosmos section owns it
     juce::ComboBox                 *m_morphABox = nullptr;   ///< owned by their cells
     juce::ComboBox                 *m_morphBBox = nullptr;   ///< the preset chooser of morph slot B

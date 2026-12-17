@@ -1238,7 +1238,7 @@ PERFORM (header button) shows only the eight macros and the morph, large, for pl
 GESTURES: the same layer that will drive the Quest version listens to OSC (/ambient/hand/L|R, /head, /param, /gesture, /note, /preset, /morph, port 9000): hand height, distance, pinch. Calibrate learns your range (hands together and apart, low and high, near and far, for six seconds). The right pinch is the clutch: mappings act only while it is engaged.)" },
 
         { "Presets, packs, browser, map, routes, sets",
-          R"(Presets come in two independent layers: the Sound box (voices, space, effects, brain, tuning -- 256 built in) and the Cosmos box (32 presets for the Cosmos section only), with the z-plane and the Strike layers beside them. Loading one never touches the other; in a DAW the full presets are the programs. The disk and the folder in the header store and load the whole state as an .noctuary file.
+          R"(Presets come in two independent layers: the Sound box (voices, space, effects, brain, tuning -- 256 built in) and the Cosmos box (32 presets for the Cosmos section only), with the z-plane and the Strike layers beside them. Loading one never touches the other; in a DAW the full presets are the programs. The disk and the folder in the header store and load the whole state as a .noctuary file; they open in Documents/Noctuary/Presets, and every preset there is listed first in the Sound box, under Your presets.
 
 THE BUILT-IN PRESETS
 
