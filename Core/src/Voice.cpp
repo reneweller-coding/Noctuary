@@ -311,6 +311,10 @@ void Voice::noteOn( int note, double freqHz, float velocity, int owner, float di
         m_xT = 1.0f;
     // The slot roles start where the note stands; control() fades them as the cluster changes.
     for ( int k = 0; k < Slots; ++k ) m_roleGain[k] = roleTarget( p.m_slot[k].m_role, m_placeLowest, m_placeHighest );
+    // The sources' mixer (18.12.2026): a note that starts fresh starts where Mute and Solo stand; one that takes over a
+    // sounding voice keeps the fade it is in, so a change under way finishes on its line.
+    if ( !wasSounding )
+        for ( int k = 0; k < Slots; ++k ) m_mixGain[k] = m_mixFrom[k] = p.m_mix[k];
     // Velocity as an attack time rather than as a level (R7.1): the air floats in, the foundation
     // simply stands. Positive lets a quiet note enter slower and a loud one faster; at the extreme
     // the slowest is four times the written attack and the fastest a quarter of it. The factor is
@@ -728,6 +732,19 @@ void Voice::control( int blockLen, const VoiceParams &p )
             if ( std::fabs( m_roleGain[k] - t ) < 1.0e-4f ) m_roleGain[k] = t;
         }
     }
+    {   // The sources' mixer (18.12.2026): Mute and Solo are played, not placed -- a straight line over a tenth of a
+        // second, which ends exactly at 0 or 1, so a slot that has arrived at 1 renders as it always did.
+        const float step = dtReal / MixFadeSec;
+        for ( int k = 0; k < Slots; ++k )
+        {
+            m_mixFrom[k] = m_mixGain[k];
+            const float t = p.m_mix[k];
+            if ( m_mixGain[k] < t )
+                m_mixGain[k] = std::min( t, m_mixGain[k] + step );
+            else if ( m_mixGain[k] > t )
+                m_mixGain[k] = std::max( t, m_mixGain[k] - step );
+        }
+    }
     const float brightness = clampv( p.m_brightness * m_shape.m_bright * ( 1.0f - p.m_bloom * ( 1.0f - bloomOpen ) ) +
                                          p.m_cohBrightness + p.m_pressBright * m_press,
                                      0.0f, 1.0f );
@@ -769,7 +786,10 @@ void Voice::control( int blockLen, const VoiceParams &p )
         m_cachedB = B;
     }
     const int    unison = clampv( p.m_unison, 1, MaxStrands );
-    const float  norm = p.m_level * ( 1.0f + p.m_pressLevel * m_press ) / std::sqrt( static_cast<float>( unison ) );
+    float norm = p.m_level * ( 1.0f + p.m_pressLevel * m_press ) / std::sqrt( static_cast<float>( unison ) );
+    // The mixer on Source 1's strand bank (18.12.2026): the partials' targets, which each block ramps to, so the bank
+    // fades on the same line as the slots; at 1 the multiplication is left out and nothing changes to the bit.
+    if ( m_mixGain[0] != 1.0f ) norm *= m_mixGain[0];
     const double nyq = 0.45 * m_sr;
     const float  invLen = 1.0f / static_cast<float>( blockLen );
 
@@ -1209,8 +1229,11 @@ void Voice::render( float *nearL, float *nearR, float *farL, float *farR, int n,
         for ( int k = 0; k < Slots; ++k )
         {
             const SlotParams &sp = p.m_slot[k];
-            // A slot whose role has faded out is left idle like an Off one, not rendered at nothing.
-            if ( sp.m_type == SourceTypeE::OFF || ( k == 0 && bank ) || m_roleGain[k] < 1.0e-3f )
+            // A slot whose role has faded out is left idle like an Off one, not rendered at nothing; so is one the
+            // mixer has faded all the way out (it costs nothing while muted, and resumes from where it stood).
+            const float mixA = m_mixFrom[k], mixB = m_mixGain[k];
+            if ( sp.m_type == SourceTypeE::OFF || ( k == 0 && bank ) || m_roleGain[k] < 1.0e-3f ||
+                 ( mixA == 0.0f && mixB == 0.0f ) )
             {
                 m_slots[k].render( nullptr, nullptr, 0, m_freq, sp, nullptr, nullptr, 0.0f );
                 continue;
@@ -1232,8 +1255,25 @@ void Voice::render( float *nearL, float *nearR, float *farL, float *farR, int n,
             // is heard. Costs one struct copy per slot per control block.
             SlotParams entered = sp;
             entered.m_level *= m_slotGain[k] * m_roleGain[k];
-            m_slots[k].render( slotL, slotR, len, m_freq * ( static_cast<double>( p.m_pitchMul ) * m_dopplerMul ),
-                               entered, table, p.m_texture[k], p.m_driftRate * m_rateMul, cycles );
+            const double slotHz = m_freq * ( static_cast<double>( p.m_pitchMul ) * m_dopplerMul );
+            if ( mixA == 1.0f && mixB == 1.0f )
+                m_slots[k].render( slotL, slotR, len, slotHz, entered, table, p.m_texture[k],
+                                   p.m_driftRate * m_rateMul, cycles );
+            else
+            {   // Mute or Solo under way: the slot on its own, then laid in on the line from mixA to mixB
+                float mixL[ControlBlock], mixR[ControlBlock];
+                std::memset( mixL, 0, sizeof( float ) * static_cast<size_t>( len ) );
+                std::memset( mixR, 0, sizeof( float ) * static_cast<size_t>( len ) );
+                m_slots[k].render( mixL, mixR, len, slotHz, entered, table, p.m_texture[k], p.m_driftRate * m_rateMul,
+                                   cycles );
+                const float d = ( mixB - mixA ) / static_cast<float>( len );
+                for ( int i = 0; i < len; ++i )
+                {
+                    const float gm = mixA + d * static_cast<float>( i + 1 );
+                    slotL[i] += gm * mixL[i];
+                    slotR[i] += gm * mixR[i];
+                }
+            }
         }
         for ( int i = 0; i < len; ++i )
         {

@@ -574,6 +574,26 @@ void NoctuaryProcessor::servePanic()
     m_halt.store( HaltPurged, std::memory_order_release );
 }
 
+void NoctuaryProcessor::setSourceMute( int slot, bool on )
+{
+    if ( slot < 0 || slot >= ambient::Slots ) return;
+    const unsigned bit = 1u << slot;
+    if ( on )
+        m_srcMute.fetch_or( bit, std::memory_order_relaxed );
+    else
+        m_srcMute.fetch_and( ~bit, std::memory_order_relaxed );
+}
+
+void NoctuaryProcessor::setSourceSolo( int slot, bool on )
+{
+    if ( slot < 0 || slot >= ambient::Slots ) return;
+    const unsigned bit = 1u << slot;
+    if ( on )
+        m_srcSolo.fetch_or( bit, std::memory_order_relaxed );
+    else
+        m_srcSolo.fetch_and( ~bit, std::memory_order_relaxed );
+}
+
 void NoctuaryProcessor::processBlock( juce::AudioBuffer<float> &buffer, juce::MidiBuffer &midi )
 {
     // The panic (11.11.2026) stands in front of the block. While it holds, nothing of the engines is touched here:
@@ -708,6 +728,13 @@ void NoctuaryProcessor::renderBlock( juce::AudioBuffer<float> &buffer, juce::Mid
         ambient::Engine &dst = *m_engines[pt >= 0 ? pt : m_live.load( std::memory_order_relaxed )];
         for ( int i = 0; i < NumParams; ++i )
             dst.setParam( static_cast<ParamIdE>( i ), m_raw[static_cast<size_t>( i )]->load() );
+        // The sources' mixer (18.12.2026): Mute and Solo into the instrument, the one on its way and the one leaving,
+        // so a preset's crossfade keeps what is being listened to. Not a parameter (setSourceMute).
+        const unsigned mute = m_srcMute.load( std::memory_order_relaxed ),
+                       solo = m_srcSolo.load( std::memory_order_relaxed );
+        dst.setSourceMix( mute, solo );
+        live().setSourceMix( mute, solo );
+        if ( const int f = m_fading.load( std::memory_order_relaxed ); f >= 0 ) m_engines[f]->setSourceMix( mute, solo );
     }
 
     // The host's play head, when there is one (the standalone has none and the engine then runs
@@ -2085,6 +2112,8 @@ void NoctuaryProcessor::carryUserData( ambient::Engine &e )
 {
     ambient::Engine &from = live();
     e.setNearGuard( from.nearGuard() );   // the near preset's night guard (20.11.2026)
+    e.setSourceMix( m_srcMute.load( std::memory_order_relaxed ),
+                    m_srcSolo.load( std::memory_order_relaxed ) );   // Mute and Solo from its first note (18.12.2026)
     if ( m_scalaText.isNotEmpty() )
     {
         FixedScale sc;

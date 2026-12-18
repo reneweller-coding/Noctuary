@@ -2,6 +2,13 @@
 
 ## 2.9.0 (not released)
 
+**A mixer for the four sources** (18.12.2026, after a submitted patch). Mix in the header opens a small window:
+each source's Level as a fader, its type and role, and a Mute and a Solo -- to hear one source alone, or the sound
+without it. Mute and Solo fade in a tenth of a second and are for listening only: the source keeps its Role (a
+soloed source on Highest still plays the highest notes only), and they are not saved in presets or projects, not
+undone and never thrown by the dice. They stay set while the window or the editor is closed. Also in the search
+(Ctrl+K): "Mixer".
+
 **Every parameter has a name of its own in the host** (18.12.2026, reported from Ableton). A host lists a parameter
 by its name alone, and 484 of the 705 shared theirs -- "Level" four times, "Depth" twenty-two times. A shared name now
 has its section in front ("S2 Level", "Filter Depth"); presets, projects and automation are untouched, because they

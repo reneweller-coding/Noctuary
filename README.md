@@ -73,7 +73,8 @@ small speaker hear it.
   minute of silence after the note, then a fade or a sixteen-breakpoint shape of its own, so a
   texture can arrive twenty seconds under a wavetable that is already sounding. A slot can also be
   given a role — the lowest note of the cluster, an inner one, the highest — so the cello under the
-  chord is not also the chime on top of it.
+  chord is not also the chime on top of it. The header's **Mix** window has the four sources' levels side by
+  side, with Mute and Solo to hear one of them alone; those two are for listening and are never saved.
 * **Two filters.** Ten models with a wavefolder, and a Z-plane morphing filter after the E-mu
   Morpheus with 155 shapes on a cube rather than a square, plus a modal mode that turns it into a
   struck body.

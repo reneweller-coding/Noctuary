@@ -15158,6 +15158,180 @@ void testNoteTension()
 }
 
 /**
+ * @brief The sources' mixer (18.12.2026, after a submitted patch): Mute and Solo beside the Role (Engine::setSourceMix).
+ *
+ * Source 1 a sine on the note, Source 2 a sine a fifth above it (3/2), so each is heard at its own frequency. Muting
+ * Source 2 takes its fifth away and leaves Source 1 as it was; a Solo on Source 2 takes Source 1 away; letting go
+ * brings both back to their levels; Mute wins over Solo; the strand bank of an Additive Source 1 is muted as the slots
+ * are; a soloed source still obeys its Role (on Highest, the lower of two notes stays without it); no parameter moves;
+ * the fade has no step in it; and a mixer set and let go before the note leaves the output the same to the bit.
+ */
+void testSourceMixer()
+{
+    std::printf( "\n--- the sources' mixer: Mute and Solo ---\n" );
+    const double sr = 48000.0;
+    const int    block = 256;
+    auto         setup = [&]( Engine &e, float src1Type, float src2Role )
+    {
+        neutralMaster( e );
+        e.prepare( sr, block );
+        for ( int i = 0; i < NumParams; ++i )
+            e.setParam( static_cast<ParamIdE>( i ), paramTable()[static_cast<size_t>( i )].m_def );
+        neutralMaster( e );
+        e.setParam( ParamIdE::BRAIN_ON, 0.0f );
+        e.setParam( ParamIdE::BRAIN2_ON, 0.0f );
+        e.setParam( ParamIdE::FORE_LEVEL, 0.0f );
+        e.setParam( ParamIdE::SUB_LEVEL, 0.0f );
+        e.setParam( ParamIdE::SRC1_TYPE, src1Type );
+        e.setParam( ParamIdE::SRC1_FM_INDEX, 0.0f );   // FM at index 0: a sine
+        e.setParam( ParamIdE::SRC2_TYPE, 2.0f );       // FM
+        e.setParam( ParamIdE::SRC2_FM_INDEX, 0.0f );
+        e.setParam( ParamIdE::SRC2_RATIO, 5.0f );      // 3/2
+        e.setParam( ParamIdE::SRC2_LEVEL, 0.5f );
+        e.setParam( ParamIdE::SRC2_ROLE, src2Role );
+        e.setParam( ParamIdE::AIR, 0.0f );
+        e.setParam( ParamIdE::FILTER_ON, 0.0f );
+        e.setParam( ParamIdE::NEAR_MIX, 0.0f );
+        e.setParam( ParamIdE::FAR_LEVEL, 0.0f );
+        e.setParam( ParamIdE::ENSEMBLE_MIX, 0.0f );
+        e.setParam( ParamIdE::DELAY_MIX, 0.0f );
+        e.setParam( ParamIdE::DELAY2_MIX, 0.0f );
+        e.setParam( ParamIdE::ATTACK, 0.05f );
+        e.setParam( ParamIdE::RELEASE, 0.5f );
+        e.reset();
+        std::vector<float> l( block ), r( block );
+        e.process( l.data(), r.data(), block );   // one block first: the roles are read there, before any note
+    };
+    // Goertzel: the power at one frequency over a Hann window (the other source stands a fifth away, and a plain
+    // window's leakage from it would read as -50 dB where there is nothing)
+    auto power = [&]( const std::vector<float> &v, double f )
+    {
+        const double w = TwoPi * f / sr, c = 2.0 * std::cos( w );
+        const double n = static_cast<double>( v.size() );
+        double       s1 = 0.0, s2 = 0.0;
+        for ( size_t i = 0; i < v.size(); ++i )
+        {
+            const double x = v[i] * ( 0.5 - 0.5 * std::cos( TwoPi * static_cast<double>( i ) / n ) );
+            const double s0 = x + c * s1 - s2;
+            s2 = s1;
+            s1 = s0;
+        }
+        return s1 * s1 + s2 * s2 - c * s1 * s2;
+    };
+    auto db = [&]( double a, double b ) { return 10.0 * std::log10( ( a + 1e-30 ) / ( b + 1e-30 ) ); };
+    std::vector<float> L( block ), R( block );
+    // Renders `skip` blocks, then `keep` blocks into the returned window (left channel).
+    auto play = [&]( Engine &e, int skip, int keep )
+    {
+        std::vector<float> win;
+        for ( int b = 0; b < skip + keep; ++b )
+        {
+            e.process( L.data(), R.data(), block );
+            if ( b >= skip ) win.insert( win.end(), L.begin(), L.end() );
+        }
+        return win;
+    };
+    auto maxStep = [&]( const std::vector<float> &v )
+    {
+        double m = 0.0;
+        for ( size_t i = 1; i < v.size(); ++i ) m = std::max( m, std::fabs( static_cast<double>( v[i] - v[i - 1] ) ) );
+        return m;
+    };
+
+    {   // Mute, Solo, both, and back
+        Engine e;
+        setup( e, 2.0f, 0.0f );
+        const double fA = e.frequencyOf( 57 ), fB = 1.5 * fA;
+        e.noteOn( 57, 0.9f );
+        const std::vector<float> w0 = play( e, 200, 200 );
+        const double             a0 = power( w0, fA ), b0 = power( w0, fB );
+        std::vector<float>       params0( NumParams );
+        for ( int i = 0; i < NumParams; ++i ) params0[static_cast<size_t>( i )] = e.getParam( static_cast<ParamIdE>( i ) );
+        e.setSourceMix( 0x2u, 0u );                              // Mute on Source 2
+        const std::vector<float> fade = play( e, 0, 40 );        // the fade, for its steps
+        const std::vector<float> w1 = play( e, 60, 200 );
+        e.setSourceMix( 0u, 0x2u );                              // Solo on Source 2
+        const std::vector<float> w2 = play( e, 100, 200 );
+        e.setSourceMix( 0x2u, 0x2u );                            // both on Source 2: Mute wins
+        const std::vector<float> w3 = play( e, 100, 200 );
+        e.setSourceMix( 0u, 0u );                                // let go
+        const std::vector<float> w4 = play( e, 100, 200 );
+        bool same = true;
+        for ( int i = 0; i < NumParams; ++i )
+            same = same && e.getParam( static_cast<ParamIdE>( i ) ) == params0[static_cast<size_t>( i )];
+        std::printf( "  [probe] mixer: Mute S2: S1 %+.2f dB, S2 %+.1f dB; Solo S2: S1 %+.1f dB, S2 %+.2f dB; "
+                     "Mute+Solo S2: S1 %+.1f dB, S2 %+.1f dB; let go: S1 %+.2f dB, S2 %+.2f dB; steps %.4f -> %.4f\n",
+                     db( power( w1, fA ), a0 ), db( power( w1, fB ), b0 ), db( power( w2, fA ), a0 ),
+                     db( power( w2, fB ), b0 ), db( power( w3, fA ), a0 ), db( power( w3, fB ), b0 ),
+                     db( power( w4, fA ), a0 ), db( power( w4, fB ), b0 ), maxStep( w0 ), maxStep( fade ) );
+        CHECK( a0 > 0.0 && b0 > 0.0, "both sources sound before the mixer is touched" );
+        CHECK( db( power( w1, fB ), b0 ) < -60.0, "Mute silences the source" );
+        CHECK( std::fabs( db( power( w1, fA ), a0 ) ) < 0.5, "and leaves the other one as it was" );
+        CHECK( db( power( w2, fA ), a0 ) < -60.0, "Solo silences every source that is not soloed" );
+        CHECK( std::fabs( db( power( w2, fB ), b0 ) ) < 0.5, "and leaves the soloed one as it was" );
+        CHECK( db( power( w3, fA ), a0 ) < -60.0 && db( power( w3, fB ), b0 ) < -60.0,
+               "Mute wins over Solo on the same source, and the Solo still silences the others" );
+        CHECK( std::fabs( db( power( w4, fA ), a0 ) ) < 1.0 && std::fabs( db( power( w4, fB ), b0 ) ) < 1.0,
+               "let go, both sources are back at their levels" );
+        CHECK( maxStep( fade ) <= 1.05 * maxStep( w0 ), "the fade has no step in it" );
+        CHECK( same, "Mute and Solo move no parameter (the Role included)" );
+    }
+    {   // the strand bank: Source 1 Additive
+        Engine e;
+        setup( e, 5.0f, 0.0f );
+        const double fA = e.frequencyOf( 57 ), fB = 1.5 * fA;
+        e.noteOn( 57, 0.9f );
+        const std::vector<float> w0 = play( e, 200, 200 );
+        e.setSourceMix( 0x1u, 0u );
+        const std::vector<float> w1 = play( e, 100, 200 );
+        e.setSourceMix( 0u, 0x2u );
+        const std::vector<float> w2 = play( e, 100, 200 );
+        std::printf( "  [probe] mixer, the strand bank: Mute S1 %+.1f dB (S2 %+.2f dB), Solo S2: S1 %+.1f dB\n",
+                     db( power( w1, fA ), power( w0, fA ) ), db( power( w1, fB ), power( w0, fB ) ),
+                     db( power( w2, fA ), power( w0, fA ) ) );
+        CHECK( db( power( w1, fA ), power( w0, fA ) ) < -40.0, "Mute silences Source 1's strand bank" );
+        CHECK( std::fabs( db( power( w1, fB ), power( w0, fB ) ) ) < 0.5, "and leaves Source 2 alone" );
+        CHECK( db( power( w2, fA ), power( w0, fA ) ) < -40.0, "a Solo elsewhere silences the strand bank too" );
+    }
+    {   // a soloed source keeps its Role: Source 2 on Highest, two notes
+        Engine e;
+        setup( e, 2.0f, 3.0f );   // Highest
+        const double fLo = e.frequencyOf( 57 ), fHi = e.frequencyOf( 69 );
+        e.noteOn( 57, 0.9f );
+        e.noteOn( 69, 0.9f );
+        const std::vector<float> w0 = play( e, 800, 200 );
+        e.setSourceMix( 0u, 0x2u );
+        const std::vector<float> w1 = play( e, 100, 200 );
+        std::printf( "  [probe] mixer, Solo on a Highest source: S2 on the high note %+.2f dB, on the low one %+.1f dB "
+                     "under it; S1 %+.1f dB\n",
+                     db( power( w1, 1.5 * fHi ), power( w0, 1.5 * fHi ) ),
+                     db( power( w1, 1.5 * fLo ), power( w1, 1.5 * fHi ) ), db( power( w1, fLo ), power( w0, fLo ) ) );
+        CHECK( std::fabs( db( power( w1, 1.5 * fHi ), power( w0, 1.5 * fHi ) ) ) < 0.5,
+               "the soloed source sounds on the note its Role gives it" );
+        CHECK( db( power( w1, 1.5 * fLo ), power( w1, 1.5 * fHi ) ) < -15.0,
+               "and not on the one its Role does not: Solo does not override the Role" );
+        CHECK( db( power( w1, fLo ), power( w0, fLo ) ) < -60.0, "the other source is silenced" );
+        CHECK( std::lround( e.getParam( ParamIdE::SRC2_ROLE ) ) == 3, "the Role is still Highest" );
+    }
+    {   // set and let go before the note: the same output to the bit (a block after letting go, for the engine reads
+        // the mixer once per block, and a note started between two blocks starts where the last one left it)
+        Engine a, b;
+        setup( a, 2.0f, 0.0f );
+        setup( b, 2.0f, 0.0f );
+        b.setSourceMix( 0xFu, 0x1u );
+        b.process( L.data(), R.data(), block );
+        b.setSourceMix( 0u, 0u );
+        b.process( L.data(), R.data(), block );
+        a.process( L.data(), R.data(), block );
+        a.process( L.data(), R.data(), block );
+        a.noteOn( 57, 0.9f );
+        b.noteOn( 57, 0.9f );
+        const std::vector<float> wa = play( a, 0, 300 ), wb = play( b, 0, 300 );
+        CHECK( wa == wb, "a mixer set and let go leaves the output the same to the bit" );
+    }
+}
+
+/**
  * @brief Runs the test functions in turn -- all of them, or those the arguments pick -- and reports.
  *
  * The order is deliberate only in that the near layer goes first (it switches stdout to
@@ -15270,6 +15444,7 @@ int main( int argc, char **argv )
         { "testNightDirector", testNightDirector },
         { "testNeverAgain", testNeverAgain },
         { "testNoteTension", testNoteTension },
+        { "testSourceMixer", testSourceMixer },
     };
     const int count = static_cast<int>( sizeof( tests ) / sizeof( tests[0] ) );
     std::vector<bool> pick( static_cast<size_t>( count ), true );
