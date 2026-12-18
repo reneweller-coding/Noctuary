@@ -1245,6 +1245,36 @@ int main()
         p->releaseResources();
     }
 
+    // ---------------------------------------------------------------- the sources' mixer (18.12.2026)
+    {   // Mute and Solo are no part of the state: the blob a host saves is the same with them as without, a project
+        // loaded does not bring them, and they outlast the editor being closed (they are the processor's).
+        auto p = std::make_unique<NoctuaryProcessor>();
+        p->setPlayConfigDetails( 0, 2, 48000.0, 512 );
+        p->prepareToPlay( 48000.0, 512 );
+        juce::AudioBuffer<float> buf( 2, 512 );
+        feed( *p, buf, 20, true );
+        juce::MemoryBlock before, after;
+        p->getStateInformation( before );
+        p->setSourceMute( 1, true );
+        p->setSourceSolo( 2, true );
+        p->getStateInformation( after );
+        check( before == after, "Mute and Solo leave the state a host saves as it was" );
+        feed( *p, buf, 4, false );
+        check( p->engine().sourceMuteMask() == 0x2u && p->engine().sourceSoloMask() == 0x4u,
+               "the processor hands Mute and Solo to the engine" );
+        if ( auto *ed = p->createEditorIfNeeded() )
+        {
+            p->editorBeingDeleted( ed );
+            delete ed;
+        }
+        check( p->sourceMuted( 1 ) && p->sourceSoloed( 2 ) && !p->sourceMuted( 0 ),
+               "Mute and Solo outlast the editor" );
+        auto q = std::make_unique<NoctuaryProcessor>();
+        q->setStateInformation( after.getData(), static_cast<int>( after.getSize() ) );
+        check( !q->sourceMuted( 1 ) && !q->sourceSoloed( 2 ), "a project loaded does not bring them" );
+        p->releaseResources();
+    }
+
     if ( failures == 0 )
         std::printf( "hosttest: all checks passed\n" );
     else

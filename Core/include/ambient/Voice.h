@@ -179,6 +179,11 @@ struct VoiceParams
     const Wavetable  *m_userTable = nullptr;    ///< the loaded user wavetable as spectra (Harmonic type), or nullptr
     const CycleTable *m_userCycles = nullptr;   ///< the same file as single cycles, for the Wavetable type
     const Texture    *m_texture[Slots] = {};    ///< each slot's clip, or nullptr
+    /// The sources' mixer (18.12.2026, Engine::setSourceMix): 1 for a slot that sounds, 0 for one that is muted or
+    /// silenced by another slot's Solo. A listening aid beside the Role, not a parameter: every voice fades the slot
+    /// there in a straight line over Voice::MixFadeSec, Source 1's strand bank with m_mix[0]. All ones -- what the
+    /// engine writes while nothing is muted or soloed -- leave every sample as it was.
+    float m_mix[Slots] = { 1.0f, 1.0f, 1.0f, 1.0f };
     /// The preset's six envelope shapes, for a slot that borrows one as its entrance. The same
     /// shapes the modulation matrix reads, with the same Mode and Time; the difference is that here
     /// they run from the note rather than from the phrase. Null for a shape that is not set.
@@ -718,6 +723,15 @@ private:
     bool m_placeLowest = true,                              ///< @brief this note is the lowest of its owner's cluster
         m_placeHighest = true;                              ///< this note is the highest
     float m_roleGain[Slots] = { 1.0f, 1.0f, 1.0f, 1.0f };   ///< each slot's gain from its role, faded over 1.5 s
+    /// The sources' mixer (18.12.2026): each slot's gain from Mute and Solo (VoiceParams::m_mix) where it stands after
+    /// this control block and where it stood before it, so a slot that is fading is ramped sample by sample across the
+    /// block. On the slot's output rather than on its level: a grain keeps the level it was born with, so a level
+    /// would let a texture's grains sound on to their end and then idle them mid-flight.
+    float m_mixGain[Slots] = { 1.0f, 1.0f, 1.0f, 1.0f },   ///< @brief after this control block
+        m_mixFrom[Slots] = { 1.0f, 1.0f, 1.0f, 1.0f };      ///< before it
+    /** @brief How long Mute or Solo takes to fade a source out or in, in seconds: a straight line, the same for
+     *         all four sources and for Source 1's strand bank. */
+    static constexpr float MixFadeSec = 0.1f;
     /**
      * @brief The gain a role asks for at a given place: 1 when the note is where the role says, else 0.
      * @param[in] r        the slot's role

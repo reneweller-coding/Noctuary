@@ -1348,6 +1348,13 @@ void Engine::setHeadYaw( float degrees )
     m_headYawDeg.store( degrees, std::memory_order_relaxed );
 }
 
+void Engine::setSourceMix( unsigned muteMask, unsigned soloMask )
+{
+    constexpr unsigned all = ( 1u << Slots ) - 1u;
+    m_srcMute.store( muteMask & all, std::memory_order_relaxed );
+    m_srcSolo.store( soloMask & all, std::memory_order_relaxed );
+}
+
 void Engine::setWheel( float v )
 {
     m_wheelTarget = clampv( v, 0.0f, 1.0f );

@@ -119,6 +119,35 @@ public:
     /** @brief The message thread's part: empties the engines once the audio thread has let go of them (the pump calls it). */
     void servePanic();
     /** @} */
+    /**
+     * @name The sources' mixer (18.12.2026, after a submitted patch)
+     * Mute and Solo for the four sources, a listening aid beside each source's Role (ambient::Engine::setSourceMix).
+     * They live here, in the processor, so they outlast the editor being closed and opened again, and go into both
+     * engines every block, so a preset's crossfade keeps them. They are not parameters: no preset, project, undo step
+     * or automation lane holds them, and the dice cannot throw them. A project does not remember them either -- like a
+     * desk's solo button they are for listening now, and a session that opened with a source silenced, and nothing on
+     * the panel saying why, would be a fault to hunt for.
+     * @{ */
+    /**
+     * @brief Mutes or unmutes a source. Any thread.
+     * @param[in] slot  the source, 0 .. 3 (others are ignored)
+     * @param[in] on    true: silent
+     */
+    void setSourceMute( int slot, bool on );
+    /**
+     * @brief Solos a source or lets it go. Any thread.
+     * @param[in] slot  the source, 0 .. 3 (others are ignored)
+     * @param[in] on    true: while any source is soloed, the ones that are not fall silent
+     */
+    void setSourceSolo( int slot, bool on );
+    /** @brief Whether a source is muted. Any thread. @param[in] slot 0 .. 3 @return true when muted */
+    bool sourceMuted( int slot ) const { return ( ( m_srcMute.load( std::memory_order_relaxed ) >> slot ) & 1u ) != 0u; }
+    /** @brief Whether a source is soloed. Any thread. @param[in] slot 0 .. 3 @return true when soloed */
+    bool sourceSoloed( int slot ) const
+    {
+        return ( ( m_srcSolo.load( std::memory_order_relaxed ) >> slot ) & 1u ) != 0u;
+    }
+    /** @} */
 
     /** @return a new NoctuaryEditor over this processor; the host owns and deletes it */
     juce::AudioProcessorEditor *createEditor() override;
@@ -1052,6 +1081,9 @@ private:
      */
     void renderBlock( juce::AudioBuffer<float> &buffer, juce::MidiBuffer &midi );
     /** @} */
+    /** @var std::atomic\<unsigned\> m_srcMute
+     *  @brief The sources' mixer: the muted sources as bits (setSourceMute); m_srcSolo the soloed ones. */
+    std::atomic<unsigned> m_srcMute{ 0u }, m_srcSolo{ 0u };   ///< m_srcSolo: the soloed sources as bits
     /**
      * @brief Which preset the leaving engine is playing, so the map can draw the line from there.
      *

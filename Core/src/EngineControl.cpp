@@ -1024,6 +1024,16 @@ void Engine::readParams()
     m_vp.m_release = g( ParamIdE::RELEASE );
     m_vp.m_binaural = std::lround( getParam( ParamIdE::BINAURAL ) ) == 1;
     m_vp.m_headYawDeg = m_headYawDeg.load( std::memory_order_relaxed );
+    {   // The sources' mixer (18.12.2026, setSourceMix): Mute silences a slot, a Solo every slot that is not one; Mute
+        // wins. The guests of the cast take it over with the rest of home's VoiceParams, the near layer does not.
+        const unsigned mute = m_srcMute.load( std::memory_order_relaxed ),
+                       solo = m_srcSolo.load( std::memory_order_relaxed );
+        for ( int k = 0; k < Slots; ++k )
+        {
+            const bool muted = ( ( mute >> k ) & 1u ) != 0u, soloed = ( ( solo >> k ) & 1u ) != 0u;
+            m_vp.m_mix[k] = muted || ( solo != 0u && !soloed ) ? 0.0f : 1.0f;
+        }
+    }
     m_vp.m_keyDark = g( ParamIdE::KEY_DARK );   // 25.11.2026
     m_vp.m_panDrift = g( ParamIdE::PAN_DRIFT );
     m_vp.m_itd = g( ParamIdE::ITD );
@@ -1670,6 +1680,7 @@ void Engine::readParams()
         {
             m_vpNear.m_slot[k].m_type = SourceTypeE::OFF;
             m_vpNear.m_slot[k].m_role = SlotRoleE::ALL;
+            m_vpNear.m_mix[k] = 1.0f;   // the sources' mixer is the background's four sources, not the near layer's
         }
         SlotParams &s = m_vpNear.m_slot[Slots - 1];
         s = SlotParams{};

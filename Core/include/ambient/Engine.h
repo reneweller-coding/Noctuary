@@ -487,6 +487,23 @@ public:
      * @param[in] degrees  the yaw
      */
     void setHeadYaw( float degrees );
+    /**
+     * @brief The sources' mixer (18.12.2026, after a submitted patch): which of the four source slots are muted and
+     *        which soloed -- a listening aid, as a desk's Mute and Solo are, and not a parameter.
+     *
+     * A muted slot falls silent; while any slot is soloed, every slot that is not falls silent too, and Mute wins over
+     * Solo. Underneath, each slot's Role still decides which notes it sounds in: a soloed slot on Highest plays the
+     * highest notes only. Every voice fades a slot to its new gain in a straight line over a tenth of a second
+     * (Voice::MixFadeSec), Source 1's strand bank included; the near layer is not touched. Nothing of it is a
+     * parameter, so presets, projects and the undo history never see it. Any thread; read once per block.
+     * @param[in] muteMask  bit k set: slot k muted (bits past the fourth are ignored)
+     * @param[in] soloMask  bit k set: slot k soloed
+     */
+    void setSourceMix( unsigned muteMask, unsigned soloMask );
+    /** @return the mute mask setSourceMix() was last given (bit k: slot k muted) */
+    unsigned sourceMuteMask() const { return m_srcMute.load( std::memory_order_relaxed ); }
+    /** @return the solo mask setSourceMix() was last given (bit k: slot k soloed) */
+    unsigned sourceSoloMask() const { return m_srcSolo.load( std::memory_order_relaxed ); }
 
     /**
      * @brief Renders `n` stereo samples (replaces L/R).
@@ -1954,6 +1971,10 @@ private:
      * Written from any thread.
      */
     std::atomic<float> m_headYawDeg{ 0.0f };
+    /** @var std::atomic\<unsigned\> m_srcMute
+     *  @brief The sources' mixer (setSourceMix): the muted slots as bits; m_srcSolo the soloed ones. Written from any
+     *         thread, turned into VoiceParams::m_mix once per block (readParams). */
+    std::atomic<unsigned> m_srcMute{ 0u }, m_srcSolo{ 0u };   ///< m_srcSolo: the soloed slots as bits
     /**
      * @brief One step of every modulator, then the matrix summed into m_modOut.
      *
