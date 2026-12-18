@@ -52,10 +52,11 @@ juce::String NoctuaryProcessor::hostName( const ParamDesc &d )
             if ( s.startsWith( "Source " ) ) s = "S" + s.fromFirstOccurrenceOf( "Source ", false, false );
             return s;
         };
+        // A name that already begins with its section ("Strike" in Strike, "Air" in Air) stays as it is.
         const auto withSection = [&section]( const ParamDesc &p )
         {
-            const juce::String s = section( p );
-            return s.isEmpty() ? juce::String( p.m_name ) : s + " " + p.m_name;
+            const juce::String s = section( p ), n( p.m_name );
+            return s.isEmpty() || n.startsWithIgnoreCase( s ) ? n : s + " " + n;
         };
         std::unordered_map<std::string, int> uses;
         for ( const ParamDesc &p : paramTable() ) ++uses[p.m_name];
