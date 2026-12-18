@@ -2,6 +2,23 @@
 
 ## 2.9.0 (not released)
 
+**Every parameter has a name of its own in the host** (18.12.2026, reported from Ableton). A host lists a parameter
+by its name alone, and 484 of the 705 shared theirs -- "Level" four times, "Depth" twenty-two times. A shared name now
+has its section in front ("S2 Level", "Filter Depth"); presets, projects and automation are untouched, because they
+find a parameter by its key.
+
+**Your own presets** (18.12.2026). Save and Open in the header start in Documents/Noctuary/Presets, and every preset
+there is listed first in the Sound box, under Your presets (and in the command palette). A project remembers which of
+them was loaded.
+
+**Window size** (18.12.2026). Settings > Window size (75 to 200 %) and "Fit the window to this screen" set how large
+the panel opens, remembered; changing the layout keeps the size of the labels. The modulation strip along the bottom
+can be hidden (Settings), and the panel takes its room.
+
+**Lighter loudness meter** (18.12.2026). The sone model's fixed tables are built once instead of in every analysis
+frame: the same figures to the bit, a tenth of the time on the audio thread. The browser no longer redraws while it
+is hidden.
+
 **Pop out a section** (09.12.2026, after a patch sent in by a player with a 3440 x 1440 screen). Settings > Pop out a
 section, or Ctrl-click a section's title, puts that section into a window of its own, resizable, with the section's
 shape kept on the window's content -- large on a second screen, or beside the panel on a wide one. The panel is laid
