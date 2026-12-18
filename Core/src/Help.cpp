@@ -1428,6 +1428,11 @@ Maximise            (standalone) the page fits the screen whole; on a screen muc
 Gear > Layout       Normal, Compact, Expanded, or Pages: one page at a time, chosen in the strip of pages under
                     the header (Sound, Space, Worlds, Conductor, Movement), each a few sections, so the knobs
                     come out larger; a dot beside a page is lit while something on it is on
+Gear > Pop out a section, or Ctrl-click a section's title
+                    the section in a window of its own, as large as you like (on a second screen, beside the
+                    panel on a wide one); the panel closes up without it, closing the window puts it back. Its
+                    knobs are the panel's own: right-click, MIDI Learn, undo and a card dragged from the strip
+                    work there as on the panel. The windows that were out open again with the editor.
 Options             (standalone) audio device, sample rate, MIDI input
 Perform / Browse    the two other pages; the header stays
 

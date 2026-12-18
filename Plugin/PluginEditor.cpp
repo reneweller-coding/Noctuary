@@ -215,6 +215,14 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
                 randomiseSection( d.first, e.mods.isShiftDown() );
                 return;
             }
+        if ( e.mods.isCommandDown() )   // Ctrl (Cmd) on a section's title: out into a window of its own
+            for ( const auto &sec : m_sections )
+                if ( sec.m_visible && canPopOut( sec.m_name ) &&
+                     sec.m_bounds.withHeight( TitleH ).contains( e.getPosition() ) )
+                {
+                    popOutSection( sec.m_name );
+                    return;
+                }
         clickTabs( e.getPosition() );
     };
     m_viewport.setViewedComponent( &m_content, false );
@@ -773,6 +781,26 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
                     juce::PNGImageFormat png;
                     if ( auto out = std::unique_ptr<juce::FileOutputStream>( f.createOutputStream() ) )
                         png.writeImageToStream( img, *out );
+                    // A section out in a window of its own (AMBIENT_POPOUT): its window's content beside the panel's
+                    // picture, as \<shot\>_popout_\<section\>.png -- the whole of the window's client area.
+                    for ( const auto &sec : m_sections )
+                        if ( sec.m_popped )
+                            if ( juce::Component *panel = popOutPanelFor( sec.m_name ) )
+                                if ( auto *content = panel->getParentComponent() )
+                                {
+                                    juce::Component *client = content->getParentComponent() != nullptr
+                                                                  ? content->getParentComponent()
+                                                                  : content;
+                                    const juce::Image pi = client->createComponentSnapshot( client->getLocalBounds(),
+                                                                                           true, scale );
+                                    const juce::File  pf = f.getSiblingFile(
+                                        f.getFileNameWithoutExtension() + "_popout_" +
+                                        juce::File::createLegalFileName( sec.m_name ).replaceCharacter( ' ', '_' ) +
+                                        ".png" );
+                                    pf.deleteFile();
+                                    if ( auto out = std::unique_ptr<juce::FileOutputStream>( pf.createOutputStream() ) )
+                                        png.writeImageToStream( pi, *out );
+                                }
                     juce::JUCEApplicationBase::quit();
                 } );
         }
@@ -892,6 +920,17 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
     for ( auto &c : m_cells )
         if ( c.m_param >= 0 && c.m_comp != nullptr ) c.m_comp->getProperties().set( "frameId", c.m_param );
     setNight( frame::Settings::of( "Noctuary" ).value( "night" ) == "1" );
+    {   // The sections the player had out in windows of their own, opened again once the editor is on the screen
+        // (restorePopOuts); AMBIENT_POPOUT=\<name\>[;\<name\>...] takes sections out for a picture of them.
+        if ( !automated() )
+            for ( const auto &s : m_sections )
+                if ( canPopOut( s.m_name ) &&
+                     frame::Settings::of( "Noctuary" ).value( "popOut:" + s.m_name ).startsWith( "1" ) )
+                    m_popRestore.add( s.m_name );
+        for ( const auto &n : juce::StringArray::fromTokens(
+                  juce::SystemStats::getEnvironmentVariable( "AMBIENT_POPOUT", "" ), ";", "" ) )
+            if ( canPopOut( n.trim() ) ) m_popRestore.addIfNotAlreadyThere( n.trim() );
+    }
     resized();
     startTimerHz( 12 );
 }
@@ -934,6 +973,11 @@ void NoctuaryEditor::selectSoundBoxItem()
 
 NoctuaryEditor::~NoctuaryEditor()
 {
+    // The windows first, their knobs back home: they hold cells this editor owns and draw with its look and feel. The
+    // settings keep them out, so the editor opened again opens them again.
+    m_closingEditor = true;
+    hideDepthPopup();
+    popBackAll();
     setLookAndFeel( nullptr );
 }
 
@@ -1421,9 +1465,14 @@ void NoctuaryEditor::saveJourneyAs()
  */
 int NoctuaryEditor::cellParamAt( juce::Point<int> screenPos ) const
 {
+    // The window under the point first: a pop-out window may stand over the panel, and a knob hidden behind it is not
+    // the one the card is dropped on.
+    const juce::Component *top = nullptr;
+    if ( auto *hit = juce::Desktop::getInstance().findComponentAt( screenPos ) ) top = hit->getTopLevelComponent();
     for ( const auto &c : m_cells )
     {
         if ( c.m_param < 0 || c.m_comp == nullptr || !c.m_comp->isShowing() ) continue;
+        if ( top != nullptr && c.m_comp->getTopLevelComponent() != top ) continue;
         if ( c.m_comp->getScreenBounds().contains( screenPos ) ) return c.m_param;
     }
     return -1;
@@ -1604,6 +1653,7 @@ int NoctuaryEditor::sectionHeight( const Section &s ) const
 void NoctuaryEditor::layoutSection( Section &s, int x, int y )
 {
     s.m_bounds = { x, y, sectionWidth( s ), sectionHeight( s ) };
+    if ( s.m_popped ) return;   // its knobs stand in its window, which places them (layoutPopped)
     int cx = x + Pad, cy = y + TitleH, row = 0;
     for ( int ci : s.m_cells )
     {
@@ -1844,6 +1894,7 @@ void NoctuaryEditor::rebuildLayout( int keepHeight )
     resized();
     // Filling the screen, the window keeps the screen's shape and the page fits into it (resized); the ratio is set
     // again when the window comes back.
+    relayoutPopOuts();   // a type or a switch changed: the windows follow as the panel does
     if ( fillsScreen() )
     {
         m_content.repaint();
@@ -2243,7 +2294,7 @@ void NoctuaryEditor::layoutBody()
     for ( auto &s : m_sections )
     {
         s.m_collapsed = sectionCollapsed( s );
-        s.m_opened = false;   // decided again below, from the room each row turns out to have
+        s.m_opened = s.m_popped;   // decided again below, from the room each row turns out to have; a window has it
         const int natural = m_expanded ? s.m_flowUnits : s.m_wideUnits;
         if ( natural > 0 ) s.m_maxUnits = natural;
     }
@@ -2298,14 +2349,14 @@ void NoctuaryEditor::layoutBody()
     {
         int w = Pad;
         for ( auto &n : names )
-            if ( Section *s = findSection( n ) ) w += sectionWidth( *s ) + Pad;
+            if ( Section *s = findSection( n ); s != nullptr && !s->m_popped ) w += sectionWidth( *s ) + Pad;
         return w;
     };
     auto pageHeight = [this]( const std::vector<juce::String> &names )
     {
         int h = 0;
         for ( auto &n : names )
-            if ( Section *s = findSection( n ) ) h = std::max( h, sectionHeight( *s ) );
+            if ( Section *s = findSection( n ); s != nullptr && !s->m_popped ) h = std::max( h, sectionHeight( *s ) );
         return h;
     };
     // A row that wraps: sections left to right, a new line when the next would run past maxW.
@@ -2318,7 +2369,7 @@ void NoctuaryEditor::layoutBody()
         for ( auto &n : names )
         {
             Section *s = findSection( n );
-            if ( s == nullptr ) continue;
+            if ( s == nullptr || s->m_popped ) continue;   // out in a window of its own: no place here
             // Closed only where closing buys room: if it fits open on the line as it stands, it
             // is laid out open. (Both passes see the same flags, so measuring and placing agree.)
             if ( s->closedNow() )
@@ -2366,7 +2417,8 @@ void NoctuaryEditor::layoutBody()
                     continue;
                 }
             if ( d != nullptr && names.size() == 1 )
-                if ( const Section *only = findSection( names[0] ); only != nullptr && only->closedNow() )
+                if ( const Section *only = findSection( names[0] );
+                     only != nullptr && only->closedNow() && !only->m_popped )
                 {
                     d->setVisible( false );
                     d = nullptr;
@@ -2426,7 +2478,7 @@ void NoctuaryEditor::layoutBody()
                 for ( auto &n : names )
                 {
                     Section *s = findSection( n );
-                    if ( s == nullptr ) continue;
+                    if ( s == nullptr || s->m_popped ) continue;   // out in a window: the display takes its room
                     setSectionVisible( *s, true );
                     layoutSection( *s, x, y );
                     x += s->m_bounds.getWidth() + Pad;
@@ -2510,7 +2562,7 @@ void NoctuaryEditor::layoutTabbed()
         for ( auto &n : names )
             if ( Section *s = findSection( n ) )
             {
-                if ( shownCells( *s ) > 0 )
+                if ( shownCells( *s ) > 0 && !s->m_popped )   // out in a window: laid out as if it had no cells
                     out.push_back( s );
                 else
                     setSectionVisible( *s, false );
@@ -2800,6 +2852,11 @@ NoctuaryEditor::TabRow *NoctuaryEditor::tabRowFor( int group, int row )
 
 void NoctuaryEditor::setSectionVisible( Section &s, bool v )
 {
+    if ( s.m_popped )   // its knobs stand in a window of its own, which shows them (layoutPopped)
+    {
+        s.m_visible = false;   // so the panel paints no box where it was
+        return;
+    }
     s.m_visible = v;
     for ( int ci : s.m_cells )
     {
@@ -3189,6 +3246,9 @@ juce::Image NoctuaryEditor::snapshotSection( const juce::String &name )
 {
     Section *sec = findSection( name );
     if ( sec == nullptr ) return {};
+    if ( sec->m_popped )   // out in a window of its own: the picture is of the window's panel
+        if ( juce::Component *panel = popOutPanelFor( name ) )
+            return panel->createComponentSnapshot( panel->getLocalBounds(), true, 1.0f );
     // If the section lives on a tab that is not open, open it for the picture and put it back.
     TabRow *row = nullptr;
     int     was = 0;
@@ -4260,6 +4320,20 @@ void NoctuaryEditor::showSettings()
         menu.addItem( "Fit the window to this screen (the largest size it holds)", [this] { applyWindowScale( 0.0f, true ); } );
         menu.addItem( "Modulation strip along the bottom (hidden, the panel stands larger)", true, !m_stripHidden,
                       [this] { setStripHidden( !m_stripHidden ); } );
+        {   // A section in a window of its own (09.12.2026, after a submitted patch); also Ctrl-click on its title.
+            juce::PopupMenu out;
+            bool            anyOut = false;
+            for ( const auto &sec : m_sections )
+            {
+                if ( !canPopOut( sec.m_name ) ) continue;
+                anyOut = anyOut || sec.m_popped;
+                out.addItem( sec.m_name, true, sec.m_popped,
+                             [this, n = sec.m_name] { sectionPopped( n ) ? popBackSection( n ) : popOutSection( n ); } );
+            }
+            out.addSeparator();
+            out.addItem( "Put every section back", anyOut, false, [this] { popBackAll(); } );
+            menu.addSubMenu( "Pop out a section (or Ctrl-click its title)", out );
+        }
         if ( NoctuaryProcessor::sessionRecallAvailable() )
             menu.addItem( "Start where you left off (session recall)", true, m_proc.sessionRecall(),
                           [this]
@@ -4994,6 +5068,8 @@ void NoctuaryEditor::parentHierarchyChanged()
             const bool pictures = juce::SystemStats::getEnvironmentVariable( "AMBIENT_SHOT", "" ).isNotEmpty() ||
                                   juce::SystemStats::getEnvironmentVariable( "AMBIENT_MANUAL", "" ).isNotEmpty();
             if ( safe != nullptr && !pictures ) safe->m_window.attach( *safe, "Noctuary" );
+            // The sections out in windows of their own when the editor was last closed (once it is on the screen).
+            if ( safe != nullptr && !safe->m_popRestore.isEmpty() ) safe->restorePopOuts( 20 );
         } );
 }
 
@@ -5373,6 +5449,11 @@ std::vector<frame::CommandPalette::Command> NoctuaryEditor::paletteCommands()
     action( "Window: fit to this screen", "the largest size the screen holds", [this] { applyWindowScale( 0.0f, true ); } );
     action( "Modulation strip: show or hide", "hidden, the panel stands larger in the same window",
             [this] { setStripHidden( !m_stripHidden ); } );
+    for ( const auto &sec : m_sections )
+        if ( canPopOut( sec.m_name ) )
+            action( "Pop out: " + sec.m_name, "a window of its own; close it to put the section back",
+                    [this, n = sec.m_name] { sectionPopped( n ) ? popBackSection( n ) : popOutSection( n ); } );
+    action( "Pop out: put every section back", "close every pop-out window", [this] { popBackAll(); } );
     // The tabs of the paging rows.
     for ( size_t ti = 0; ti < m_tabRows.size(); ++ti )
     {

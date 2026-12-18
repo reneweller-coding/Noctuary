@@ -26,6 +26,8 @@ target_sources(Noctuary PRIVATE
     EditorModStrip.cpp
     EditorBrowse.cpp
     EditorDrag.cpp
+    EditorPopOut.cpp
+    PopOutOwner.cpp
     JourneyTimeline.cpp
     NoctuaryLookAndFeel.cpp Frame.cpp LinkClock.cpp Jam.cpp)
 

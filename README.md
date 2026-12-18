@@ -180,6 +180,8 @@ sonifications from NASA, 724 cylinder and early-radio transfers from the Library
 
 **Around the panel** (15.10.2026): Ctrl+K searches any knob, preset, page or action; the night mode, A|B held for the preset as loaded (and a star while the knobs have moved), the journeys over time, each route's depth in a knob's menu; the first steps on the first start; the standalone's window comes back where it was left, and its audio settings offer ASIO (Windows).
 
+**Pop out a section** (09.12.2026): Settings > Pop out a section, or Ctrl-click a section's title, takes the section into a window of its own, as large as you like -- on a second screen, or beside the panel on a wide one. The panel closes up without it; closing the window puts it back. Its knobs are the panel's own (right-click, MIDI Learn, undo, a card dragged from the modulation strip), and the windows that were out open again with the editor.
+
 ## With a DAW and other apps
 
 In a DAW Noctuary sends what its conductors play as MIDI (channel 1 the Cluster Brain, 2 the second brain, 3 the

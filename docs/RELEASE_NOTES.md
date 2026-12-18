@@ -1,5 +1,16 @@
 # Noctuary release notes
 
+## 2.9.0 (not released)
+
+**Pop out a section** (09.12.2026, after a patch sent in by a player with a 3440 x 1440 screen). Settings > Pop out a
+section, or Ctrl-click a section's title, puts that section into a window of its own, resizable, with the section's
+shape kept on the window's content -- large on a second screen, or beside the panel on a wide one. The panel is laid
+out without it in every layout (no hole where it stood); closing the window puts it back. The knobs are the panel's
+own, so right-click, MIDI Learn, undo, the help line and dragging a card from the modulation strip onto them work in
+the window too (the card and the ring on the target knob are drawn there). A section switched off shows whole in its
+window, its title saying it is off. The windows stand over the plugin's window (owned by it on Windows), close with
+the editor and open again where they were when the editor is opened again; the command palette has "Pop out: ...".
+
 ## 2.8.0 (04.12.2026): one family of panels
 
 **The panel as the family's** (04.12.2026). Noctuary, Empyrean and Zodiacal now lay out their pages alike: the

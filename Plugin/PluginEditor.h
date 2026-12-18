@@ -127,8 +127,94 @@ public:
      * @return the keys of the parameters on no page, empty when every one is reachable
      */
     juce::StringArray paramsMissingFromPages() const;
+    /**
+     * @name Pop-out windows: a section in a window of its own (09.12.2026, after a submitted patch; EditorPopOut.cpp)
+     *
+     * A section of the panel can be taken out into a resizable window of its own -- large, on a second screen, or
+     * beside the panel on a wide one. The panel is laid out without it while it is out (no hole where it stood), and
+     * gets it back when the window closes. Which sections are out, and where their windows stand, is kept in the
+     * editor's settings and restored when the editor opens again (never in automated runs).
+     * @{ */
+    /**
+     * @brief Whether a section can be taken out: one that stands on the panel (on a page of the Pages layout), not the
+     *        Master in the header, not the modulation strip's.
+     * @param[in] name  the section's name
+     * @return true if popOutSection would take it out
+     */
+    bool canPopOut( const juce::String &name ) const;
+    /**
+     * @brief Takes a section's knobs out of the panel into a window of their own; the panel is laid out without it.
+     * @param[in] name    the section's name; nothing happens if it cannot be taken out (canPopOut) or is already out
+     * @param[in] bounds  where the window's content goes on the screen; empty: the size the screen suits, beside the
+     *                    windows already out
+     */
+    void popOutSection( const juce::String &name, juce::Rectangle<int> bounds = {} );
+    /**
+     * @brief Puts a section's knobs back into the panel and closes its window.
+     * @param[in] name  the section's name; nothing happens if it is not out
+     */
+    void popBackSection( const juce::String &name );
+    /** @brief Puts every section back into the panel. */
+    void popBackAll();
+    /**
+     * @brief Whether a section stands in a window of its own.
+     * @param[in] name  the section's name
+     * @return true while it is out
+     */
+    bool sectionPopped( const juce::String &name ) const;
+    /**
+     * @brief The check the host test makes: every cell's component has a parent -- the panel's content, the header,
+     *        or a pop-out window's panel for a section that is out.
+     * @return the number of cells whose component has none (0 is right)
+     */
+    int cellsWithoutParent() const;
+    /** @} */
 
 private:
+    /** @brief A pop-out window (EditorPopOut.cpp): the section's box, its knobs, scaled to the window. */
+    class PopOutWindow;
+    /** @brief Deletes a pop-out window where its class is known (EditorPopOut.cpp), so this header need not know it. */
+    struct PopOutDeleter
+    {
+        /**
+         * @brief Deletes the window.
+         * @param[in] w  the window
+         */
+        void operator()( PopOutWindow *w ) const;
+    };
+    /** @brief The pop-out windows, one per section that is out. */
+    std::vector<std::unique_ptr<PopOutWindow, PopOutDeleter>> m_popOuts;
+    /**
+     * @brief The window a section stands in.
+     * @param[in] name  the section's name
+     * @return its window, or null while it is in the panel
+     */
+    PopOutWindow *popOutWindowFor( const juce::String &name ) const;
+    /**
+     * @brief Places a section's knobs in its window's panel, from the top left corner, every cell open (a window has
+     *        the room, so a section switched off is shown whole, its title saying it is off).
+     * @param[in] name  the section's name
+     * @return the size the section needs in design pixels, or 0, 0 if it is not out
+     */
+    juce::Point<int> layoutPopped( const juce::String &name );
+    /** @brief Lays every pop-out window out again, after the cells a type uses or a switch changed (rebuildLayout). */
+    void relayoutPopOuts();
+    /**
+     * @brief Writes a section's pop-out state to the settings ("popOut:<name>" = "1|0 x y w h"), never in automated
+     *        runs.
+     * @param[in] name    the section's name
+     * @param[in] out     whether it is out
+     * @param[in] bounds  its window's content on the screen; empty keeps the bounds stored before
+     */
+    void rememberPopOut( const juce::String &name, bool out, juce::Rectangle<int> bounds );
+    /**
+     * @brief Opens the windows the settings (and AMBIENT_POPOUT) name, once the editor is on the screen: their owner
+     *        is the editor's window, which does not exist before that.
+     * @param[in] triesLeft  how many more times to wait for the editor's window
+     */
+    void restorePopOuts( int triesLeft );
+    juce::StringArray m_popRestore;            ///< the sections to take out once the editor is on the screen
+    bool              m_closingEditor = false;   ///< the destructor runs: windows close, the settings keep them out
     /**
      * @brief The 12 Hz refresh: the near layer's Auto edge, the journey status, the modulation
      *        and live arcs on every knob, the gesture editor's text, the four preset boxes
@@ -459,6 +545,28 @@ public:
      * @param[in] screenAt  where the drop happened, in screen coordinates
      */
     void showDepthPopup( ambient::ModSourceE, ambient::ParamIdE, juce::Colour, juce::Point<int> screenAt );
+    /**
+     * @brief The pop-out window's panel a parameter's knob stands in.
+     * @param[in] param  the parameter
+     * @return the panel, or null while its section is in the main panel
+     */
+    juce::Component *popOutPanelOf( int param ) const;
+    /**
+     * @brief The pop-out window's panel a section stands in.
+     * @param[in] name  the section's name
+     * @return the panel, or null while the section is in the main panel
+     */
+    juce::Component *popOutPanelFor( const juce::String &name ) const;
+    /**
+     * @brief The drag in flight as the pop-out windows show it: the window under the cursor draws the card there and
+     *        the ring on the knob it would land on; the others draw nothing.
+     * @param[in] screenTo  where the cursor is, in screen coordinates
+     * @param[in] param     the parameter under it, -1 for none
+     * @param[in] name      the modulator's label
+     * @param[in] c         the modulator's colour
+     * @param[in] active    false: the drag ended, every window draws nothing
+     */
+    void popOutDrag( juce::Point<int> screenTo, int param, const juce::String &name, juce::Colour c, bool active );
     /** @brief Deletes the depth popup, if one is up. */
     void hideDepthPopup();
     /**
@@ -826,6 +934,11 @@ private:
          * watches for a switch being thrown cannot see this and rebuild for ever.
          */
         bool m_opened = false;
+        /**
+         * @brief Its knobs stand in a pop-out window (popOutSection): the panel neither shows nor places it, and the
+         *        window shows it whole (m_opened stays set while it is out).
+         */
+        bool m_popped = false;
         /**
          * @brief Whether the section shows only its title and switch as it stands.
          * @return collapsed by its switch and not opened by the layout
