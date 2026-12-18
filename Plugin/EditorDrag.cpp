@@ -72,7 +72,10 @@ void NoctuaryEditor::showModDrag( juce::Point<int> screenFrom, juce::Point<int> 
     m_dragOverlay.m_target = {};
     m_dragOverlay.m_targetName = {};
     const int param = cellParamAt( screenTo );
-    if ( param >= 0 )
+    // A knob in a pop-out window: that window draws the ring and the card (popOutDrag); the overlay here only reaches
+    // as far as the editor's own edge.
+    popOutDrag( screenTo, param, name, c, true );
+    if ( param >= 0 && popOutPanelOf( param ) == nullptr )
     {
         const int                  ci = cellForParam( static_cast<ParamIdE>( param ) );
         const juce::Rectangle<int> b = cellScreenBounds( ci );
@@ -91,6 +94,7 @@ void NoctuaryEditor::showModDrag( juce::Point<int> screenFrom, juce::Point<int> 
 
 void NoctuaryEditor::hideModDrag()
 {
+    popOutDrag( {}, -1, {}, {}, false );
     if ( !m_dragOverlay.m_active ) return;
     m_dragOverlay.m_active = false;
     m_dragOverlay.repaint();
@@ -223,6 +227,18 @@ void NoctuaryEditor::showDepthPopup( ModSourceE src, ParamIdE target, juce::Colo
 {
     hideDepthPopup();
     m_depthPopup = std::make_unique<DepthPopup>( *this, src, target, c );
+    // A knob in a pop-out window: the popup beside it in that window, in its panel's design pixels.
+    if ( juce::Component *panel = popOutPanelOf( static_cast<int>( target ) ) )
+    {
+        panel->addAndMakeVisible( *m_depthPopup );
+        const auto at = panel->getLocalPoint( nullptr, screenAt.toFloat() );
+        const int  w = m_depthPopup->getWidth(), h = m_depthPopup->getHeight();
+        m_depthPopup->setTopLeftPosition(
+            juce::jlimit( 2, juce::jmax( 2, panel->getWidth() - w - 2 ), juce::roundToInt( at.x ) + 14 ),
+            juce::jlimit( 2, juce::jmax( 2, panel->getHeight() - h - 2 ), juce::roundToInt( at.y ) - h / 2 ) );
+        m_depthPopup->toFront( false );
+        return;
+    }
     addAndMakeVisible( *m_depthPopup );
     m_depthPopup->setTransform( m_toWindow );
     const auto at = m_depthPopup->getLocalPoint( nullptr, screenAt.toFloat() );

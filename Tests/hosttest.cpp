@@ -39,6 +39,23 @@ namespace
 int failures = 0;   ///< how many checks failed; decides the exit code
 
 /**
+ * @brief Sets or clears an environment variable of this process (the editor reads AMBIENT_MUTE to know it is tested).
+ * @param[in] name   the variable
+ * @param[in] value  its value, or nullptr to clear it
+ */
+void setTestEnv( const char *name, const char *value )
+{
+#ifdef _WIN32
+    _putenv_s( name, value != nullptr ? value : "" );
+#else
+    if ( value != nullptr )
+        setenv( name, value, 1 );
+    else
+        unsetenv( name );
+#endif
+}
+
+/**
  * @brief Records one check: prints a FAIL line and counts it when @p ok is false.
  * @param[in] ok    the condition that has to hold
  * @param[in] what  what was measured, as the FAIL line prints it
@@ -890,8 +907,31 @@ int main()
                             std::printf( "  on no page: %s\n", missing[m].toRawUTF8() );
                         check( missing.isEmpty(), "every parameter stands on a page of the Pages layout" );
                     }
+                    // A section in a window of its own (09.12.2026): its knobs go with it and come back, every cell
+                    // keeps a parent all the while, and the editor can be thrown away with a section still out (the
+                    // second editor is deleted that way).
+                    // AMBIENT_MUTE marks the run as automated: the pop-out windows then leave the player's settings
+                    // alone (they remember which sections are out), until the editor is gone.
+                    if ( auto *ne = dynamic_cast<NoctuaryEditor *>( ed ); ne != nullptr )
+                    {
+                        setTestEnv( "AMBIENT_MUTE", "1" );
+                        check( ne->canPopOut( "Brain 2" ) && !ne->canPopOut( "Master" ),
+                               "a panel section can be taken out, the header's cannot" );
+                        ne->popOutSection( "Brain 2" );
+                        check( ne->sectionPopped( "Brain 2" ), "a section goes out into a window of its own" );
+                        check( ne->cellsWithoutParent() == 0, "every cell has a parent with a section out" );
+                        const juce::Image outShot = ed->createComponentSnapshot( ed->getLocalBounds(), true, 1.0f );
+                        check( outShot.isValid(), "the editor paints with a section out" );
+                        if ( i == 0 )
+                        {
+                            ne->popBackSection( "Brain 2" );
+                            check( !ne->sectionPopped( "Brain 2" ), "and it comes back" );
+                            check( ne->cellsWithoutParent() == 0, "every cell has a parent after it came back" );
+                        }
+                    }
                     p->editorBeingDeleted( ed );
                     delete ed;
+                    setTestEnv( "AMBIENT_MUTE", nullptr );
                 }
             }
         }
