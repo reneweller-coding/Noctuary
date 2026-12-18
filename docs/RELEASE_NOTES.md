@@ -1,6 +1,6 @@
 # Noctuary release notes
 
-## 2.9.0 (not released)
+## 2.9.0 (18.12.2026): patches from a player
 
 **A mixer for the four sources** (18.12.2026, after a submitted patch). Mix in the header opens a small window:
 each source's Level as a fader, its type and role, and a Mute and a Solo -- to hear one source alone, or the sound
