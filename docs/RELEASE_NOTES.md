@@ -1,5 +1,14 @@
 # Noctuary release notes
 
+## 2.9.0 (not released)
+
+**A mixer for the four sources** (18.12.2026, after a submitted patch). Mix in the header opens a small window:
+each source's Level as a fader, its type and role, and a Mute and a Solo -- to hear one source alone, or the sound
+without it. Mute and Solo fade in a tenth of a second and are for listening only: the source keeps its Role (a
+soloed source on Highest still plays the highest notes only), and they are not saved in presets or projects, not
+undone and never thrown by the dice. They stay set while the window or the editor is closed. Also in the search
+(Ctrl+K): "Mixer".
+
 ## 2.8.0 (04.12.2026): one family of panels
 
 **The panel as the family's** (04.12.2026). Noctuary, Empyrean and Zodiacal now lay out their pages alike: the
