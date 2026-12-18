@@ -15,13 +15,7 @@
 
 using namespace ambient;
 
-/**
- * @brief Makes @p window an owned window of @p owner's top-level window (PopOutOwner.cpp): it then stands over the
- *        plugin's window, goes with it when it is minimised, and has no button of its own on the taskbar. Nothing on
- *        systems without owned windows.
- * @param[in] window  the pop-out window's native handle
- * @param[in] owner   the editor's native handle (a child window in a host: its top-level ancestor is taken)
- */
+// Makes a window an owned window of the editor's top-level window; documented where it is defined (PopOutOwner.cpp).
 void noctuarySetNativeOwner( void *window, void *owner );
 
 /** @brief The pieces of a pop-out window (members of NoctuaryEditor::PopOutWindow, so not in an anonymous namespace). */
