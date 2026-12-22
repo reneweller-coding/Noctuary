@@ -133659,5 +133659,6007 @@
 0.238
 ]
 ]
+},
+"bell-07007_A#5.flac": {
+"cents": 0,
+"fit": 0.65,
+"chord": 0.324,
+"clash": 0.0,
+"between": 0.025,
+"tones": [
+[
+7,
+0.324
+]
+],
+"other": 0,
+"fit_other": 0.65,
+"rough": 0.0802,
+"away": 0.0,
+"foreign": 0.272,
+"roughest": 0.1768,
+"tonal": 0.941,
+"peaks": 6
+},
+"bell-07024_F#5.flac": {
+"cents": 0,
+"fit": 0.838,
+"chord": 0.0,
+"clash": 0.038,
+"between": 0.124,
+"tones": [],
+"other": 0,
+"fit_other": 0.838,
+"rough": 0.1197,
+"away": 0.0,
+"foreign": 0.28,
+"roughest": 0.172,
+"tonal": 0.911,
+"peaks": 6
+},
+"bell-07025_G3.flac": {
+"cents": 0,
+"fit": 0.791,
+"chord": 0.034,
+"clash": 0.081,
+"between": 0.095,
+"tones": [
+[
+11,
+0.048
+]
+],
+"other": 0,
+"fit_other": 0.791,
+"rough": 0.0738,
+"away": 0.0,
+"foreign": 0.295,
+"roughest": 0.1549,
+"tonal": 0.997,
+"peaks": 8
+},
+"bell-07028_G3.flac": {
+"cents": 0,
+"fit": 0.927,
+"chord": 0.0,
+"clash": 0.073,
+"between": 0.0,
+"tones": [
+[
+11,
+0.073
+]
+],
+"other": 0,
+"fit_other": 0.927,
+"rough": 0.0005,
+"away": 0.0,
+"foreign": 0.186,
+"roughest": 0.0861,
+"tonal": 0.995,
+"peaks": 2
+},
+"bell-07034_B5.flac": {
+"cents": 2,
+"fit": 0.923,
+"chord": 0.03,
+"clash": 0.0,
+"between": 0.046,
+"tones": [],
+"other": 0,
+"fit_other": 0.923,
+"rough": 0.0414,
+"away": 0.0,
+"foreign": 0.243,
+"roughest": 0.1943,
+"tonal": 0.781,
+"peaks": 4
+},
+"bell-07037_A#4.flac": {
+"cents": 0,
+"fit": 0.959,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.041,
+"tones": [],
+"other": 0,
+"fit_other": 0.959,
+"rough": 0.0239,
+"away": 0.0,
+"foreign": 0.122,
+"roughest": 0.0646,
+"tonal": 0.991,
+"peaks": 3
+},
+"bell-07040_E5.flac": {
+"cents": 10,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.1101,
+"away": 0.0,
+"foreign": 0.208,
+"roughest": 0.2846,
+"tonal": 0.874,
+"peaks": 5
+},
+"bell-07058_G4.flac": {
+"cents": 0,
+"fit": 0.866,
+"chord": 0.038,
+"clash": 0.045,
+"between": 0.051,
+"tones": [
+[
+11,
+0.045
+]
+],
+"other": 0,
+"fit_other": 0.866,
+"rough": 0.0724,
+"away": 0.0,
+"foreign": 0.247,
+"roughest": 0.1222,
+"tonal": 1.0,
+"peaks": 5
+},
+"bell-07067_G#3.flac": {
+"cents": 2,
+"fit": 0.786,
+"chord": 0.046,
+"clash": 0.046,
+"between": 0.123,
+"tones": [],
+"other": 0,
+"fit_other": 0.786,
+"rough": 0.2399,
+"away": 0.0,
+"foreign": 0.191,
+"roughest": 0.1707,
+"tonal": 0.961,
+"peaks": 19
+},
+"bell-07073_C5.flac": {
+"cents": 4,
+"fit": 0.807,
+"chord": 0.061,
+"clash": 0.029,
+"between": 0.103,
+"tones": [
+[
+5,
+0.061
+]
+],
+"other": 0,
+"fit_other": 0.807,
+"rough": 0.1576,
+"away": 0.0,
+"foreign": 0.274,
+"roughest": 0.1677,
+"tonal": 0.876,
+"peaks": 8
+},
+"bell-07087_A#4.flac": {
+"cents": 2,
+"fit": 0.828,
+"chord": 0.0,
+"clash": 0.053,
+"between": 0.119,
+"tones": [
+[
+6,
+0.053
+]
+],
+"other": 0,
+"fit_other": 0.828,
+"rough": 0.1375,
+"away": 0.0,
+"foreign": 0.159,
+"roughest": 0.1463,
+"tonal": 0.827,
+"peaks": 7
+},
+"bell-07098_F3.flac": {
+"cents": -2,
+"fit": 0.863,
+"chord": 0.137,
+"clash": 0.0,
+"between": 0.0,
+"tones": [
+[
+7,
+0.137
+]
+],
+"other": 0,
+"fit_other": 0.863,
+"rough": 0.0529,
+"away": 0.0,
+"foreign": 0.096,
+"roughest": 0.1329,
+"tonal": 0.994,
+"peaks": 7
+},
+"bell-07118_F#4.flac": {
+"cents": 0,
+"fit": 0.857,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.143,
+"tones": [],
+"other": 0,
+"fit_other": 0.857,
+"rough": 0.1188,
+"away": 0.0,
+"foreign": 0.214,
+"roughest": 0.1609,
+"tonal": 0.993,
+"peaks": 7
+},
+"bell-07120_F5.flac": {
+"cents": 0,
+"fit": 0.913,
+"chord": 0.087,
+"clash": 0.0,
+"between": 0.0,
+"tones": [
+[
+4,
+0.047
+],
+[
+7,
+0.041
+]
+],
+"other": 0,
+"fit_other": 0.913,
+"rough": 0.0361,
+"away": 0.0,
+"foreign": 0.145,
+"roughest": 0.1093,
+"tonal": 0.994,
+"peaks": 4
+},
+"bell-07131_A4.flac": {
+"cents": -2,
+"fit": 0.675,
+"chord": 0.049,
+"clash": 0.0,
+"between": 0.277,
+"tones": [
+[
+5,
+0.049
+]
+],
+"other": 0,
+"fit_other": 0.675,
+"rough": 0.1999,
+"away": 0.0,
+"foreign": 0.278,
+"roughest": 0.1472,
+"tonal": 0.679,
+"peaks": 11
+},
+"bell-07139_C5.flac": {
+"cents": 6,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0268,
+"away": 0.0,
+"foreign": 0.179,
+"roughest": 0.1397,
+"tonal": 0.724,
+"peaks": 7
+},
+"bell-07140_D4.flac": {
+"cents": 0,
+"fit": 0.843,
+"chord": 0.069,
+"clash": 0.0,
+"between": 0.089,
+"tones": [
+[
+7,
+0.04
+]
+],
+"other": 0,
+"fit_other": 0.843,
+"rough": 0.1035,
+"away": 0.0,
+"foreign": 0.253,
+"roughest": 0.223,
+"tonal": 0.95,
+"peaks": 8
+},
+"bell-07141_D3.flac": {
+"cents": 4,
+"fit": 0.828,
+"chord": 0.095,
+"clash": 0.016,
+"between": 0.061,
+"tones": [
+[
+7,
+0.048
+]
+],
+"other": 0,
+"fit_other": 0.828,
+"rough": 0.2306,
+"away": 0.0,
+"foreign": 0.196,
+"roughest": 0.3091,
+"tonal": 0.918,
+"peaks": 12
+},
+"bell-07146_G5.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.1894,
+"away": 0.0,
+"foreign": 0.263,
+"roughest": 0.2079,
+"tonal": 0.776,
+"peaks": 3
+},
+"bell-07161_A4.flac": {
+"cents": 2,
+"fit": 0.556,
+"chord": 0.342,
+"clash": 0.083,
+"between": 0.018,
+"tones": [
+[
+9,
+0.214
+],
+[
+7,
+0.092
+],
+[
+2,
+0.083
+]
+],
+"other": 0,
+"fit_other": 0.556,
+"rough": 0.0992,
+"away": 0.0,
+"foreign": 0.265,
+"roughest": 0.1528,
+"tonal": 0.609,
+"peaks": 11
+},
+"bell-07163_C#2.flac": {
+"cents": 4,
+"fit": 0.827,
+"chord": 0.095,
+"clash": 0.034,
+"between": 0.044,
+"tones": [
+[
+5,
+0.095
+]
+],
+"other": 0,
+"fit_other": 0.827,
+"rough": 0.27,
+"away": 0.0,
+"foreign": 0.2,
+"roughest": 0.3137,
+"tonal": 0.893,
+"peaks": 14
+},
+"bell-07164_G5.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0368,
+"away": 0.0,
+"foreign": 0.3,
+"roughest": 0.0981,
+"tonal": 0.996,
+"peaks": 2
+},
+"bell-07175_C#4.flac": {
+"cents": 6,
+"fit": 0.946,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.054,
+"tones": [],
+"other": 0,
+"fit_other": 0.946,
+"rough": 0.1092,
+"away": 0.0,
+"foreign": 0.198,
+"roughest": 0.1673,
+"tonal": 0.764,
+"peaks": 6
+},
+"bell-07182_F5.flac": {
+"cents": 0,
+"fit": 0.905,
+"chord": 0.095,
+"clash": 0.0,
+"between": 0.0,
+"tones": [
+[
+4,
+0.049
+],
+[
+7,
+0.046
+]
+],
+"other": 0,
+"fit_other": 0.905,
+"rough": 0.0471,
+"away": 0.0,
+"foreign": 0.123,
+"roughest": 0.0825,
+"tonal": 0.919,
+"peaks": 4
+},
+"bell-07187_F#5.flac": {
+"cents": 6,
+"fit": 0.88,
+"chord": 0.026,
+"clash": 0.025,
+"between": 0.069,
+"tones": [],
+"other": 0,
+"fit_other": 0.88,
+"rough": 0.0391,
+"away": 0.0,
+"foreign": 0.18,
+"roughest": 0.1107,
+"tonal": 0.988,
+"peaks": 7
+},
+"bell-07207_F#3.flac": {
+"cents": -2,
+"fit": 0.864,
+"chord": 0.08,
+"clash": 0.055,
+"between": 0.0,
+"tones": [
+[
+7,
+0.08
+]
+],
+"other": 0,
+"fit_other": 0.864,
+"rough": 0.1029,
+"away": 0.0,
+"foreign": 0.212,
+"roughest": 0.2272,
+"tonal": 0.982,
+"peaks": 8
+},
+"bell-07217_B5.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.161,
+"roughest": 0.1068,
+"tonal": 0.998,
+"peaks": 1
+},
+"bell-07220_D#3.flac": {
+"cents": 2,
+"fit": 0.916,
+"chord": 0.026,
+"clash": 0.0,
+"between": 0.058,
+"tones": [],
+"other": 0,
+"fit_other": 0.916,
+"rough": 0.1969,
+"away": 0.0,
+"foreign": 0.222,
+"roughest": 0.2964,
+"tonal": 0.944,
+"peaks": 7
+},
+"bell-07229_B5.flac": {
+"cents": 0,
+"fit": 0.812,
+"chord": 0.061,
+"clash": 0.0,
+"between": 0.127,
+"tones": [
+[
+7,
+0.061
+]
+],
+"other": 0,
+"fit_other": 0.812,
+"rough": 0.0005,
+"away": 0.0,
+"foreign": 0.25,
+"roughest": 0.2212,
+"tonal": 0.917,
+"peaks": 3
+},
+"bell-07238_F#5.flac": {
+"cents": 2,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.194,
+"roughest": 0.1406,
+"tonal": 0.935,
+"peaks": 2
+},
+"bell-07239_D#6.flac": {
+"cents": 0,
+"fit": 0.907,
+"chord": 0.0,
+"clash": 0.049,
+"between": 0.044,
+"tones": [
+[
+2,
+0.049
+]
+],
+"other": 0,
+"fit_other": 0.907,
+"rough": 0.0142,
+"away": 0.0,
+"foreign": 0.296,
+"roughest": 0.1504,
+"tonal": 0.933,
+"peaks": 3
+},
+"bell-07240_G#2.flac": {
+"cents": 0,
+"fit": 0.855,
+"chord": 0.051,
+"clash": 0.058,
+"between": 0.035,
+"tones": [
+[
+2,
+0.058
+],
+[
+9,
+0.051
+]
+],
+"other": 0,
+"fit_other": 0.855,
+"rough": 0.0974,
+"away": 0.0,
+"foreign": 0.256,
+"roughest": 0.2465,
+"tonal": 0.991,
+"peaks": 7
+},
+"bell-07252_F#4.flac": {
+"cents": -4,
+"fit": 0.737,
+"chord": 0.153,
+"clash": 0.0,
+"between": 0.11,
+"tones": [
+[
+7,
+0.153
+]
+],
+"other": 0,
+"fit_other": 0.737,
+"rough": 0.1365,
+"away": 0.0,
+"foreign": 0.184,
+"roughest": 0.1889,
+"tonal": 0.909,
+"peaks": 10
+},
+"bell-07260_F3.flac": {
+"cents": 0,
+"fit": 0.963,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.037,
+"tones": [],
+"other": 0,
+"fit_other": 0.963,
+"rough": 0.0572,
+"away": 0.0,
+"foreign": 0.116,
+"roughest": 0.085,
+"tonal": 0.988,
+"peaks": 7
+},
+"bell-07264_F#4.flac": {
+"cents": 2,
+"fit": 0.668,
+"chord": 0.283,
+"clash": 0.023,
+"between": 0.027,
+"tones": [
+[
+7,
+0.283
+]
+],
+"other": 0,
+"fit_other": 0.668,
+"rough": 0.1535,
+"away": 0.0,
+"foreign": 0.229,
+"roughest": 0.2796,
+"tonal": 0.987,
+"peaks": 9
+},
+"bell-07268_F#5.flac": {
+"cents": 0,
+"fit": 0.706,
+"chord": 0.258,
+"clash": 0.0,
+"between": 0.036,
+"tones": [
+[
+7,
+0.222
+]
+],
+"other": 0,
+"fit_other": 0.706,
+"rough": 0.111,
+"away": 0.0,
+"foreign": 0.175,
+"roughest": 0.1105,
+"tonal": 0.853,
+"peaks": 7
+},
+"bell-07276_F5.flac": {
+"cents": 2,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.197,
+"roughest": 0.1633,
+"tonal": 0.965,
+"peaks": 1
+},
+"bell-07284_D#6.flac": {
+"cents": 0,
+"fit": 0.724,
+"chord": 0.062,
+"clash": 0.037,
+"between": 0.177,
+"tones": [
+[
+9,
+0.043
+]
+],
+"other": 0,
+"fit_other": 0.724,
+"rough": 0.3241,
+"away": 0.0,
+"foreign": 0.261,
+"roughest": 0.2275,
+"tonal": 0.969,
+"peaks": 14
+},
+"bell-07285_A4.flac": {
+"cents": -4,
+"fit": 0.888,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.112,
+"tones": [],
+"other": 0,
+"fit_other": 0.888,
+"rough": 0.1994,
+"away": 0.0,
+"foreign": 0.133,
+"roughest": 0.1392,
+"tonal": 0.841,
+"peaks": 7
+},
+"bell-07293_F#4.flac": {
+"cents": 0,
+"fit": 0.788,
+"chord": 0.063,
+"clash": 0.031,
+"between": 0.118,
+"tones": [],
+"other": 0,
+"fit_other": 0.788,
+"rough": 0.1888,
+"away": 0.0,
+"foreign": 0.248,
+"roughest": 0.1976,
+"tonal": 0.969,
+"peaks": 16
+},
+"bell-07294_A3.flac": {
+"cents": 4,
+"fit": 0.655,
+"chord": 0.299,
+"clash": 0.03,
+"between": 0.016,
+"tones": [
+[
+7,
+0.157
+],
+[
+4,
+0.141
+]
+],
+"other": 0,
+"fit_other": 0.655,
+"rough": 0.095,
+"away": 0.0,
+"foreign": 0.248,
+"roughest": 0.165,
+"tonal": 0.99,
+"peaks": 11
+},
+"bell-07302_A#3.flac": {
+"cents": 2,
+"fit": 0.768,
+"chord": 0.136,
+"clash": 0.015,
+"between": 0.081,
+"tones": [
+[
+7,
+0.136
+]
+],
+"other": 0,
+"fit_other": 0.768,
+"rough": 0.1204,
+"away": 0.0,
+"foreign": 0.202,
+"roughest": 0.163,
+"tonal": 0.989,
+"peaks": 14
+},
+"bell-07306_D#6.flac": {
+"cents": 0,
+"fit": 0.954,
+"chord": 0.046,
+"clash": 0.0,
+"between": 0.0,
+"tones": [
+[
+9,
+0.046
+]
+],
+"other": 0,
+"fit_other": 0.954,
+"rough": 0.0028,
+"away": 0.0,
+"foreign": 0.213,
+"roughest": 0.1083,
+"tonal": 0.619,
+"peaks": 2
+},
+"bell-07307_G3.flac": {
+"cents": 0,
+"fit": 0.86,
+"chord": 0.033,
+"clash": 0.043,
+"between": 0.063,
+"tones": [],
+"other": 0,
+"fit_other": 0.86,
+"rough": 0.1981,
+"away": 0.0,
+"foreign": 0.232,
+"roughest": 0.2203,
+"tonal": 0.951,
+"peaks": 13
+},
+"bell-07308_C#4.flac": {
+"cents": -2,
+"fit": 0.736,
+"chord": 0.018,
+"clash": 0.041,
+"between": 0.205,
+"tones": [],
+"other": 0,
+"fit_other": 0.736,
+"rough": 0.2153,
+"away": 0.0,
+"foreign": 0.272,
+"roughest": 0.1982,
+"tonal": 0.94,
+"peaks": 14
+},
+"bell-07309_C#5.flac": {
+"cents": 20,
+"fit": 0.792,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.208,
+"tones": [],
+"other": 0,
+"fit_other": 0.792,
+"rough": 0.1341,
+"away": 0.0,
+"foreign": 0.23,
+"roughest": 0.2551,
+"tonal": 0.59,
+"peaks": 2
+},
+"bell-07310_B5.flac": {
+"cents": 0,
+"fit": 0.932,
+"chord": 0.035,
+"clash": 0.0,
+"between": 0.033,
+"tones": [],
+"other": 0,
+"fit_other": 0.932,
+"rough": 0.232,
+"away": 0.0,
+"foreign": 0.203,
+"roughest": 0.2166,
+"tonal": 0.798,
+"peaks": 5
+},
+"bell-07314_B5.flac": {
+"cents": -2,
+"fit": 0.653,
+"chord": 0.212,
+"clash": 0.0,
+"between": 0.134,
+"tones": [
+[
+4,
+0.212
+]
+],
+"other": 0,
+"fit_other": 0.653,
+"rough": 0.2588,
+"away": 0.0,
+"foreign": 0.308,
+"roughest": 0.1346,
+"tonal": 0.772,
+"peaks": 12
+},
+"bell-07331_F#5.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.175,
+"roughest": 0.0686,
+"tonal": 1.0,
+"peaks": 1
+},
+"bell-07335_F#5.flac": {
+"cents": 0,
+"fit": 0.782,
+"chord": 0.049,
+"clash": 0.033,
+"between": 0.137,
+"tones": [
+[
+5,
+0.049
+]
+],
+"other": 0,
+"fit_other": 0.782,
+"rough": 0.07,
+"away": 0.0,
+"foreign": 0.298,
+"roughest": 0.1452,
+"tonal": 0.805,
+"peaks": 7
+},
+"bell-07336_E6.flac": {
+"cents": -2,
+"fit": 0.454,
+"chord": 0.341,
+"clash": 0.175,
+"between": 0.03,
+"tones": [
+[
+7,
+0.248
+],
+[
+10,
+0.115
+],
+[
+8,
+0.076
+],
+[
+11,
+0.06
+]
+],
+"other": 0,
+"fit_other": 0.454,
+"rough": 0.1272,
+"away": 0.0,
+"foreign": 0.246,
+"roughest": 0.2219,
+"tonal": 0.768,
+"peaks": 12
+},
+"bell-07356_A#4.flac": {
+"cents": 0,
+"fit": 0.95,
+"chord": 0.05,
+"clash": 0.0,
+"between": 0.0,
+"tones": [
+[
+4,
+0.05
+]
+],
+"other": 0,
+"fit_other": 0.95,
+"rough": 0.0007,
+"away": 0.0,
+"foreign": 0.213,
+"roughest": 0.1229,
+"tonal": 0.999,
+"peaks": 2
+},
+"bell-07357_A#5.flac": {
+"cents": -2,
+"fit": 0.943,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.057,
+"tones": [],
+"other": 0,
+"fit_other": 0.943,
+"rough": 0.1805,
+"away": 0.0,
+"foreign": 0.246,
+"roughest": 0.2673,
+"tonal": 0.973,
+"peaks": 7
+},
+"bell-07370_A#4.flac": {
+"cents": -2,
+"fit": 0.854,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.146,
+"tones": [],
+"other": 0,
+"fit_other": 0.854,
+"rough": 0.2212,
+"away": 0.0,
+"foreign": 0.259,
+"roughest": 0.1977,
+"tonal": 0.992,
+"peaks": 6
+},
+"bell-07375_F3.flac": {
+"cents": -2,
+"fit": 0.876,
+"chord": 0.078,
+"clash": 0.0,
+"between": 0.047,
+"tones": [
+[
+7,
+0.078
+]
+],
+"other": 0,
+"fit_other": 0.876,
+"rough": 0.0605,
+"away": 0.0,
+"foreign": 0.11,
+"roughest": 0.1052,
+"tonal": 0.983,
+"peaks": 9
+},
+"bell-07380_B5.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.261,
+"roughest": 0.1783,
+"tonal": 0.998,
+"peaks": 1
+},
+"bell-07388_F#4.flac": {
+"cents": 10,
+"fit": 0.733,
+"chord": 0.157,
+"clash": 0.019,
+"between": 0.091,
+"tones": [
+[
+7,
+0.157
+]
+],
+"other": 0,
+"fit_other": 0.733,
+"rough": 0.1574,
+"away": 0.0,
+"foreign": 0.233,
+"roughest": 0.285,
+"tonal": 0.716,
+"peaks": 10
+},
+"bell-07406_F#2.flac": {
+"cents": 0,
+"fit": 0.856,
+"chord": 0.0,
+"clash": 0.115,
+"between": 0.029,
+"tones": [
+[
+6,
+0.088
+]
+],
+"other": 0,
+"fit_other": 0.856,
+"rough": 0.1324,
+"away": 0.0,
+"foreign": 0.233,
+"roughest": 0.2375,
+"tonal": 0.993,
+"peaks": 10
+},
+"bell-07418_G#5.flac": {
+"cents": 0,
+"fit": 0.8,
+"chord": 0.121,
+"clash": 0.032,
+"between": 0.048,
+"tones": [],
+"other": 0,
+"fit_other": 0.8,
+"rough": 0.2117,
+"away": 0.0,
+"foreign": 0.223,
+"roughest": 0.1768,
+"tonal": 0.986,
+"peaks": 9
+},
+"bell-07434_F#4.flac": {
+"cents": 2,
+"fit": 0.927,
+"chord": 0.022,
+"clash": 0.022,
+"between": 0.028,
+"tones": [],
+"other": 0,
+"fit_other": 0.927,
+"rough": 0.1494,
+"away": 0.0,
+"foreign": 0.269,
+"roughest": 0.182,
+"tonal": 0.978,
+"peaks": 9
+},
+"bell-07437_C#3.flac": {
+"cents": 0,
+"fit": 0.739,
+"chord": 0.17,
+"clash": 0.023,
+"between": 0.068,
+"tones": [
+[
+7,
+0.099
+],
+[
+4,
+0.071
+]
+],
+"other": 0,
+"fit_other": 0.739,
+"rough": 0.2072,
+"away": 0.0,
+"foreign": 0.196,
+"roughest": 0.2384,
+"tonal": 0.998,
+"peaks": 11
+},
+"bell-07439_C#5.flac": {
+"cents": 2,
+"fit": 0.964,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.036,
+"tones": [],
+"other": 0,
+"fit_other": 0.964,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.195,
+"roughest": 0.1427,
+"tonal": 0.824,
+"peaks": 4
+},
+"bell-07440_C4.flac": {
+"cents": 2,
+"fit": 0.752,
+"chord": 0.029,
+"clash": 0.0,
+"between": 0.218,
+"tones": [],
+"other": 0,
+"fit_other": 0.752,
+"rough": 0.1911,
+"away": 0.0,
+"foreign": 0.218,
+"roughest": 0.1362,
+"tonal": 0.846,
+"peaks": 8
+},
+"bell-07443_G3.flac": {
+"cents": -4,
+"fit": 0.831,
+"chord": 0.053,
+"clash": 0.043,
+"between": 0.073,
+"tones": [
+[
+11,
+0.043
+]
+],
+"other": 0,
+"fit_other": 0.831,
+"rough": 0.0487,
+"away": 0.0,
+"foreign": 0.256,
+"roughest": 0.178,
+"tonal": 0.956,
+"peaks": 7
+},
+"bell-07447_C#4.flac": {
+"cents": 6,
+"fit": 0.738,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.262,
+"tones": [],
+"other": 0,
+"fit_other": 0.738,
+"rough": 0.1351,
+"away": 0.0,
+"foreign": 0.248,
+"roughest": 0.2206,
+"tonal": 0.765,
+"peaks": 5
+},
+"bell-07451_A5.flac": {
+"cents": 2,
+"fit": 0.867,
+"chord": 0.026,
+"clash": 0.0,
+"between": 0.107,
+"tones": [],
+"other": 0,
+"fit_other": 0.867,
+"rough": 0.1624,
+"away": 0.0,
+"foreign": 0.265,
+"roughest": 0.1668,
+"tonal": 0.942,
+"peaks": 8
+},
+"bell-07466_G5.flac": {
+"cents": 4,
+"fit": 0.773,
+"chord": 0.063,
+"clash": 0.042,
+"between": 0.122,
+"tones": [],
+"other": 0,
+"fit_other": 0.773,
+"rough": 0.2286,
+"away": 0.0,
+"foreign": 0.253,
+"roughest": 0.2328,
+"tonal": 0.563,
+"peaks": 14
+},
+"bell-07473_F#6.flac": {
+"cents": -2,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.128,
+"roughest": 0.1601,
+"tonal": 0.995,
+"peaks": 2
+},
+"bell-07485_A4.flac": {
+"cents": 2,
+"fit": 0.967,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.033,
+"tones": [],
+"other": 0,
+"fit_other": 0.967,
+"rough": 0.0004,
+"away": 0.0,
+"foreign": 0.165,
+"roughest": 0.1199,
+"tonal": 0.965,
+"peaks": 3
+},
+"bell-07488_D#2.flac": {
+"cents": 0,
+"fit": 0.88,
+"chord": 0.094,
+"clash": 0.026,
+"between": 0.0,
+"tones": [
+[
+5,
+0.075
+]
+],
+"other": 0,
+"fit_other": 0.88,
+"rough": 0.183,
+"away": 0.0,
+"foreign": 0.194,
+"roughest": 0.2646,
+"tonal": 0.999,
+"peaks": 13
+},
+"bell-07493_C5.flac": {
+"cents": 0,
+"fit": 0.863,
+"chord": 0.034,
+"clash": 0.0,
+"between": 0.103,
+"tones": [],
+"other": 0,
+"fit_other": 0.863,
+"rough": 0.1636,
+"away": 0.0,
+"foreign": 0.218,
+"roughest": 0.1669,
+"tonal": 0.876,
+"peaks": 6
+},
+"bell-07495_G3.flac": {
+"cents": -2,
+"fit": 0.791,
+"chord": 0.06,
+"clash": 0.028,
+"between": 0.121,
+"tones": [
+[
+5,
+0.041
+]
+],
+"other": 0,
+"fit_other": 0.791,
+"rough": 0.1526,
+"away": 0.0,
+"foreign": 0.207,
+"roughest": 0.1702,
+"tonal": 0.997,
+"peaks": 10
+},
+"bell-07500_A5.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.115,
+"roughest": 0.0294,
+"tonal": 0.946,
+"peaks": 1
+},
+"bell-07501_G3.flac": {
+"cents": 0,
+"fit": 0.912,
+"chord": 0.0,
+"clash": 0.041,
+"between": 0.047,
+"tones": [
+[
+11,
+0.041
+]
+],
+"other": 0,
+"fit_other": 0.912,
+"rough": 0.0731,
+"away": 0.0,
+"foreign": 0.229,
+"roughest": 0.1207,
+"tonal": 0.997,
+"peaks": 5
+},
+"bell-07503_G3.flac": {
+"cents": 0,
+"fit": 0.687,
+"chord": 0.181,
+"clash": 0.047,
+"between": 0.085,
+"tones": [
+[
+7,
+0.141
+],
+[
+11,
+0.047
+]
+],
+"other": 0,
+"fit_other": 0.687,
+"rough": 0.2045,
+"away": 0.0,
+"foreign": 0.261,
+"roughest": 0.2374,
+"tonal": 0.967,
+"peaks": 6
+},
+"bell-07505_G5.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.232,
+"roughest": 0.1911,
+"tonal": 0.899,
+"peaks": 1
+},
+"bell-07506_F3.flac": {
+"cents": -6,
+"fit": 0.853,
+"chord": 0.121,
+"clash": 0.0,
+"between": 0.026,
+"tones": [
+[
+5,
+0.049
+]
+],
+"other": 0,
+"fit_other": 0.853,
+"rough": 0.1983,
+"away": 0.0,
+"foreign": 0.196,
+"roughest": 0.1853,
+"tonal": 0.99,
+"peaks": 14
+},
+"bell-07513_C#4.flac": {
+"cents": 2,
+"fit": 0.865,
+"chord": 0.0,
+"clash": 0.066,
+"between": 0.069,
+"tones": [],
+"other": 0,
+"fit_other": 0.865,
+"rough": 0.0514,
+"away": 0.0,
+"foreign": 0.221,
+"roughest": 0.1399,
+"tonal": 0.998,
+"peaks": 7
+},
+"bell-07516_C5.flac": {
+"cents": 0,
+"fit": 0.893,
+"chord": 0.067,
+"clash": 0.0,
+"between": 0.041,
+"tones": [
+[
+5,
+0.067
+]
+],
+"other": 0,
+"fit_other": 0.893,
+"rough": 0.101,
+"away": 0.0,
+"foreign": 0.25,
+"roughest": 0.1898,
+"tonal": 0.889,
+"peaks": 5
+},
+"bell-07517_C3.flac": {
+"cents": 0,
+"fit": 0.567,
+"chord": 0.281,
+"clash": 0.063,
+"between": 0.09,
+"tones": [
+[
+7,
+0.26
+]
+],
+"other": 0,
+"fit_other": 0.567,
+"rough": 0.3755,
+"away": 0.0,
+"foreign": 0.195,
+"roughest": 0.3535,
+"tonal": 0.937,
+"peaks": 13
+},
+"bell-07537_E3.flac": {
+"cents": 0,
+"fit": 0.866,
+"chord": 0.134,
+"clash": 0.0,
+"between": 0.0,
+"tones": [
+[
+7,
+0.134
+]
+],
+"other": 0,
+"fit_other": 0.866,
+"rough": 0.1293,
+"away": 0.0,
+"foreign": 0.226,
+"roughest": 0.1573,
+"tonal": 0.994,
+"peaks": 4
+},
+"bell-07548_C5.flac": {
+"cents": 18,
+"fit": 0.886,
+"chord": 0.0,
+"clash": 0.042,
+"between": 0.072,
+"tones": [
+[
+2,
+0.042
+]
+],
+"other": 0,
+"fit_other": 0.886,
+"rough": 0.0469,
+"away": 0.0,
+"foreign": 0.228,
+"roughest": 0.1418,
+"tonal": 0.74,
+"peaks": 3
+},
+"bell-07549_C#5.flac": {
+"cents": 2,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.269,
+"roughest": 0.178,
+"tonal": 0.884,
+"peaks": 1
+},
+"bell-07556_E6.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.224,
+"roughest": 0.176,
+"tonal": 0.998,
+"peaks": 1
+},
+"bell-07558_C5.flac": {
+"cents": -2,
+"fit": 0.906,
+"chord": 0.094,
+"clash": 0.0,
+"between": 0.0,
+"tones": [
+[
+5,
+0.057
+]
+],
+"other": 0,
+"fit_other": 0.906,
+"rough": 0.0546,
+"away": 0.0,
+"foreign": 0.223,
+"roughest": 0.0727,
+"tonal": 0.958,
+"peaks": 5
+},
+"bell-07566_C4.flac": {
+"cents": -28,
+"fit": 0.885,
+"chord": 0.06,
+"clash": 0.0,
+"between": 0.055,
+"tones": [],
+"other": 0,
+"fit_other": 0.885,
+"rough": 0.1076,
+"away": 0.0,
+"foreign": 0.199,
+"roughest": 0.1273,
+"tonal": 0.944,
+"peaks": 8
+},
+"bell-07578_E6.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.206,
+"roughest": 0.1488,
+"tonal": 0.96,
+"peaks": 2
+},
+"bell-07582_C#4.flac": {
+"cents": 4,
+"fit": 0.971,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.029,
+"tones": [],
+"other": 0,
+"fit_other": 0.971,
+"rough": 0.0539,
+"away": 0.0,
+"foreign": 0.155,
+"roughest": 0.1613,
+"tonal": 0.985,
+"peaks": 7
+},
+"bell-07583_A#4.flac": {
+"cents": 0,
+"fit": 0.92,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.08,
+"tones": [],
+"other": 0,
+"fit_other": 0.92,
+"rough": 0.0868,
+"away": 0.0,
+"foreign": 0.129,
+"roughest": 0.12,
+"tonal": 0.982,
+"peaks": 4
+},
+"bell-07589_C5.flac": {
+"cents": 0,
+"fit": 0.946,
+"chord": 0.054,
+"clash": 0.0,
+"between": 0.0,
+"tones": [
+[
+5,
+0.054
+]
+],
+"other": 0,
+"fit_other": 0.946,
+"rough": 0.002,
+"away": 0.0,
+"foreign": 0.169,
+"roughest": 0.0822,
+"tonal": 0.991,
+"peaks": 3
+},
+"bell-07590_A5.flac": {
+"cents": -2,
+"fit": 0.866,
+"chord": 0.061,
+"clash": 0.0,
+"between": 0.072,
+"tones": [],
+"other": 0,
+"fit_other": 0.866,
+"rough": 0.1497,
+"away": 0.0,
+"foreign": 0.235,
+"roughest": 0.1553,
+"tonal": 0.954,
+"peaks": 7
+},
+"bell-07618_D#6.flac": {
+"cents": 0,
+"fit": 0.879,
+"chord": 0.077,
+"clash": 0.0,
+"between": 0.045,
+"tones": [],
+"other": 0,
+"fit_other": 0.879,
+"rough": 0.0831,
+"away": 0.0,
+"foreign": 0.259,
+"roughest": 0.1475,
+"tonal": 0.984,
+"peaks": 5
+},
+"bell-07626_G3.flac": {
+"cents": 2,
+"fit": 0.812,
+"chord": 0.0,
+"clash": 0.067,
+"between": 0.121,
+"tones": [
+[
+11,
+0.041
+]
+],
+"other": 0,
+"fit_other": 0.812,
+"rough": 0.0982,
+"away": 0.0,
+"foreign": 0.246,
+"roughest": 0.1957,
+"tonal": 0.994,
+"peaks": 9
+},
+"bell-07640_A#4.flac": {
+"cents": 14,
+"fit": 0.858,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.142,
+"tones": [],
+"other": 0,
+"fit_other": 0.858,
+"rough": 0.0327,
+"away": 0.0,
+"foreign": 0.214,
+"roughest": 0.167,
+"tonal": 0.957,
+"peaks": 7
+},
+"bell-07643_C#3.flac": {
+"cents": 0,
+"fit": 0.776,
+"chord": 0.139,
+"clash": 0.0,
+"between": 0.085,
+"tones": [
+[
+4,
+0.112
+]
+],
+"other": 0,
+"fit_other": 0.776,
+"rough": 0.1793,
+"away": 0.0,
+"foreign": 0.235,
+"roughest": 0.1705,
+"tonal": 0.998,
+"peaks": 10
+},
+"bell-07648_C#4.flac": {
+"cents": 6,
+"fit": 0.75,
+"chord": 0.032,
+"clash": 0.057,
+"between": 0.161,
+"tones": [],
+"other": 0,
+"fit_other": 0.75,
+"rough": 0.3258,
+"away": 0.0,
+"foreign": 0.263,
+"roughest": 0.2119,
+"tonal": 0.892,
+"peaks": 14
+},
+"bell-07650_C#4.flac": {
+"cents": 2,
+"fit": 0.674,
+"chord": 0.018,
+"clash": 0.047,
+"between": 0.262,
+"tones": [],
+"other": 0,
+"fit_other": 0.674,
+"rough": 0.1729,
+"away": 0.0,
+"foreign": 0.297,
+"roughest": 0.1632,
+"tonal": 0.948,
+"peaks": 12
+},
+"bell-07651_F#5.flac": {
+"cents": 0,
+"fit": 0.923,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.077,
+"tones": [],
+"other": 0,
+"fit_other": 0.923,
+"rough": 0.0528,
+"away": 0.0,
+"foreign": 0.224,
+"roughest": 0.1395,
+"tonal": 0.87,
+"peaks": 2
+},
+"bell-07663_C#3.flac": {
+"cents": 2,
+"fit": 0.904,
+"chord": 0.0,
+"clash": 0.02,
+"between": 0.076,
+"tones": [],
+"other": 0,
+"fit_other": 0.904,
+"rough": 0.1202,
+"away": 0.0,
+"foreign": 0.197,
+"roughest": 0.1943,
+"tonal": 0.987,
+"peaks": 8
+},
+"bell-07664_D2.flac": {
+"cents": 4,
+"fit": 0.953,
+"chord": 0.024,
+"clash": 0.0,
+"between": 0.023,
+"tones": [],
+"other": 0,
+"fit_other": 0.953,
+"rough": 0.155,
+"away": 0.0,
+"foreign": 0.194,
+"roughest": 0.3581,
+"tonal": 0.982,
+"peaks": 11
+},
+"bell-07676_G#3.flac": {
+"cents": -2,
+"fit": 0.899,
+"chord": 0.049,
+"clash": 0.0,
+"between": 0.052,
+"tones": [
+[
+5,
+0.049
+]
+],
+"other": 0,
+"fit_other": 0.899,
+"rough": 0.0496,
+"away": 0.0,
+"foreign": 0.216,
+"roughest": 0.1137,
+"tonal": 0.946,
+"peaks": 4
+},
+"bell-07692_B5.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.231,
+"roughest": 0.1779,
+"tonal": 0.963,
+"peaks": 1
+},
+"bell-07697_C#5.flac": {
+"cents": 0,
+"fit": 0.865,
+"chord": 0.097,
+"clash": 0.0,
+"between": 0.038,
+"tones": [
+[
+5,
+0.097
+]
+],
+"other": 0,
+"fit_other": 0.865,
+"rough": 0.0001,
+"away": 0.0,
+"foreign": 0.227,
+"roughest": 0.1583,
+"tonal": 0.895,
+"peaks": 5
+},
+"bell-07704_G#3.flac": {
+"cents": 0,
+"fit": 0.822,
+"chord": 0.051,
+"clash": 0.0,
+"between": 0.128,
+"tones": [
+[
+5,
+0.051
+]
+],
+"other": 0,
+"fit_other": 0.822,
+"rough": 0.1418,
+"away": 0.0,
+"foreign": 0.248,
+"roughest": 0.1268,
+"tonal": 1.0,
+"peaks": 7
+},
+"bell-07729_G3.flac": {
+"cents": 4,
+"fit": 0.821,
+"chord": 0.048,
+"clash": 0.033,
+"between": 0.098,
+"tones": [],
+"other": 0,
+"fit_other": 0.821,
+"rough": 0.2628,
+"away": 0.0,
+"foreign": 0.228,
+"roughest": 0.2132,
+"tonal": 0.99,
+"peaks": 14
+},
+"bell-07735_G3.flac": {
+"cents": -6,
+"fit": 0.674,
+"chord": 0.281,
+"clash": 0.023,
+"between": 0.022,
+"tones": [
+[
+7,
+0.243
+]
+],
+"other": 0,
+"fit_other": 0.674,
+"rough": 0.1692,
+"away": 0.0,
+"foreign": 0.235,
+"roughest": 0.2947,
+"tonal": 0.939,
+"peaks": 9
+},
+"bell-07746_A#4.flac": {
+"cents": 0,
+"fit": 0.855,
+"chord": 0.107,
+"clash": 0.0,
+"between": 0.038,
+"tones": [
+[
+3,
+0.057
+],
+[
+4,
+0.05
+]
+],
+"other": 0,
+"fit_other": 0.855,
+"rough": 0.0288,
+"away": 0.0,
+"foreign": 0.282,
+"roughest": 0.1514,
+"tonal": 0.999,
+"peaks": 5
+},
+"bell-07756_C#3.flac": {
+"cents": 4,
+"fit": 0.816,
+"chord": 0.046,
+"clash": 0.049,
+"between": 0.088,
+"tones": [],
+"other": 0,
+"fit_other": 0.816,
+"rough": 0.2383,
+"away": 0.0,
+"foreign": 0.214,
+"roughest": 0.188,
+"tonal": 0.979,
+"peaks": 12
+},
+"bell-07778_F5.flac": {
+"cents": -2,
+"fit": 0.833,
+"chord": 0.139,
+"clash": 0.0,
+"between": 0.028,
+"tones": [
+[
+5,
+0.139
+]
+],
+"other": 0,
+"fit_other": 0.833,
+"rough": 0.167,
+"away": 0.0,
+"foreign": 0.248,
+"roughest": 0.2274,
+"tonal": 0.848,
+"peaks": 7
+},
+"bell-07784_C#3.flac": {
+"cents": 0,
+"fit": 0.778,
+"chord": 0.0,
+"clash": 0.077,
+"between": 0.144,
+"tones": [
+[
+11,
+0.044
+]
+],
+"other": 0,
+"fit_other": 0.778,
+"rough": 0.1282,
+"away": 0.0,
+"foreign": 0.26,
+"roughest": 0.1416,
+"tonal": 0.998,
+"peaks": 8
+},
+"bell-07785_E5.flac": {
+"cents": 2,
+"fit": 0.668,
+"chord": 0.172,
+"clash": 0.049,
+"between": 0.111,
+"tones": [
+[
+4,
+0.122
+],
+[
+5,
+0.051
+]
+],
+"other": 0,
+"fit_other": 0.668,
+"rough": 0.1951,
+"away": 0.0,
+"foreign": 0.205,
+"roughest": 0.176,
+"tonal": 0.82,
+"peaks": 11
+},
+"bell-07790_D3.flac": {
+"cents": -2,
+"fit": 0.669,
+"chord": 0.287,
+"clash": 0.02,
+"between": 0.025,
+"tones": [
+[
+7,
+0.258
+]
+],
+"other": 0,
+"fit_other": 0.669,
+"rough": 0.1699,
+"away": 0.0,
+"foreign": 0.176,
+"roughest": 0.2435,
+"tonal": 0.994,
+"peaks": 9
+},
+"bell-07794_B5.flac": {
+"cents": -2,
+"fit": 0.971,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.029,
+"tones": [],
+"other": 0,
+"fit_other": 0.971,
+"rough": 0.0804,
+"away": 0.0,
+"foreign": 0.246,
+"roughest": 0.1881,
+"tonal": 0.895,
+"peaks": 5
+},
+"bell-07795_F#5.flac": {
+"cents": 0,
+"fit": 0.835,
+"chord": 0.0,
+"clash": 0.036,
+"between": 0.129,
+"tones": [],
+"other": 0,
+"fit_other": 0.835,
+"rough": 0.1905,
+"away": 0.0,
+"foreign": 0.268,
+"roughest": 0.197,
+"tonal": 0.989,
+"peaks": 7
+},
+"bell-07805_E6.flac": {
+"cents": 0,
+"fit": 0.81,
+"chord": 0.0,
+"clash": 0.07,
+"between": 0.12,
+"tones": [
+[
+10,
+0.07
+]
+],
+"other": 0,
+"fit_other": 0.81,
+"rough": 0.1005,
+"away": 0.0,
+"foreign": 0.237,
+"roughest": 0.1564,
+"tonal": 0.869,
+"peaks": 6
+},
+"bell-07807_G#3.flac": {
+"cents": 0,
+"fit": 0.845,
+"chord": 0.036,
+"clash": 0.083,
+"between": 0.036,
+"tones": [
+[
+6,
+0.083
+]
+],
+"other": 0,
+"fit_other": 0.845,
+"rough": 0.0651,
+"away": 0.0,
+"foreign": 0.234,
+"roughest": 0.171,
+"tonal": 0.973,
+"peaks": 5
+},
+"bell-07810_A#5.flac": {
+"cents": 0,
+"fit": 0.524,
+"chord": 0.37,
+"clash": 0.041,
+"between": 0.065,
+"tones": [
+[
+7,
+0.37
+],
+[
+2,
+0.041
+]
+],
+"other": 0,
+"fit_other": 0.524,
+"rough": 0.0095,
+"away": 0.0,
+"foreign": 0.229,
+"roughest": 0.1807,
+"tonal": 0.937,
+"peaks": 4
+},
+"bell-07813_G4.flac": {
+"cents": 0,
+"fit": 0.934,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.066,
+"tones": [],
+"other": 0,
+"fit_other": 0.934,
+"rough": 0.0202,
+"away": 0.0,
+"foreign": 0.203,
+"roughest": 0.1929,
+"tonal": 0.968,
+"peaks": 5
+},
+"bell-07815_G3.flac": {
+"cents": 0,
+"fit": 0.752,
+"chord": 0.0,
+"clash": 0.094,
+"between": 0.154,
+"tones": [
+[
+11,
+0.057
+]
+],
+"other": 0,
+"fit_other": 0.752,
+"rough": 0.0235,
+"away": 0.0,
+"foreign": 0.28,
+"roughest": 0.074,
+"tonal": 0.998,
+"peaks": 6
+},
+"bell-07824_G#4.flac": {
+"cents": 0,
+"fit": 0.888,
+"chord": 0.04,
+"clash": 0.037,
+"between": 0.034,
+"tones": [
+[
+3,
+0.04
+]
+],
+"other": 0,
+"fit_other": 0.888,
+"rough": 0.0237,
+"away": 0.0,
+"foreign": 0.291,
+"roughest": 0.157,
+"tonal": 0.994,
+"peaks": 5
+},
+"bell-07828_A#4.flac": {
+"cents": -2,
+"fit": 0.964,
+"chord": 0.036,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 0.964,
+"rough": 0.0023,
+"away": 0.0,
+"foreign": 0.197,
+"roughest": 0.1477,
+"tonal": 0.996,
+"peaks": 3
+},
+"bell-07833_G3.flac": {
+"cents": 0,
+"fit": 0.946,
+"chord": 0.0,
+"clash": 0.027,
+"between": 0.027,
+"tones": [],
+"other": 0,
+"fit_other": 0.946,
+"rough": 0.1332,
+"away": 0.0,
+"foreign": 0.238,
+"roughest": 0.1596,
+"tonal": 1.0,
+"peaks": 7
+},
+"bell-07845_A#4.flac": {
+"cents": -8,
+"fit": 0.879,
+"chord": 0.096,
+"clash": 0.025,
+"between": 0.0,
+"tones": [
+[
+5,
+0.078
+]
+],
+"other": 0,
+"fit_other": 0.879,
+"rough": 0.0366,
+"away": 0.0,
+"foreign": 0.2,
+"roughest": 0.1584,
+"tonal": 0.953,
+"peaks": 9
+},
+"bell-07851_A4.flac": {
+"cents": 0,
+"fit": 0.841,
+"chord": 0.0,
+"clash": 0.075,
+"between": 0.085,
+"tones": [],
+"other": 0,
+"fit_other": 0.841,
+"rough": 0.0417,
+"away": 0.0,
+"foreign": 0.24,
+"roughest": 0.1261,
+"tonal": 0.996,
+"peaks": 7
+},
+"bell-07853_C#5.flac": {
+"cents": 2,
+"fit": 0.922,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.078,
+"tones": [],
+"other": 0,
+"fit_other": 0.922,
+"rough": 0.1926,
+"away": 0.0,
+"foreign": 0.249,
+"roughest": 0.2288,
+"tonal": 0.444,
+"peaks": 6
+},
+"bell-07854_A5.flac": {
+"cents": -2,
+"fit": 0.791,
+"chord": 0.155,
+"clash": 0.0,
+"between": 0.054,
+"tones": [
+[
+5,
+0.106
+]
+],
+"other": 0,
+"fit_other": 0.791,
+"rough": 0.0547,
+"away": 0.0,
+"foreign": 0.269,
+"roughest": 0.1787,
+"tonal": 0.955,
+"peaks": 7
+},
+"bell-07859_C#3.flac": {
+"cents": 0,
+"fit": 0.913,
+"chord": 0.034,
+"clash": 0.0,
+"between": 0.053,
+"tones": [],
+"other": 0,
+"fit_other": 0.913,
+"rough": 0.0238,
+"away": 0.0,
+"foreign": 0.243,
+"roughest": 0.1929,
+"tonal": 0.998,
+"peaks": 5
+},
+"bell-07860_A#4.flac": {
+"cents": -2,
+"fit": 0.957,
+"chord": 0.043,
+"clash": 0.0,
+"between": 0.0,
+"tones": [
+[
+4,
+0.043
+]
+],
+"other": 0,
+"fit_other": 0.957,
+"rough": 0.0006,
+"away": 0.0,
+"foreign": 0.211,
+"roughest": 0.166,
+"tonal": 0.999,
+"peaks": 3
+},
+"bell-07864_A5.flac": {
+"cents": 0,
+"fit": 0.883,
+"chord": 0.041,
+"clash": 0.0,
+"between": 0.076,
+"tones": [
+[
+8,
+0.041
+]
+],
+"other": 0,
+"fit_other": 0.883,
+"rough": 0.0487,
+"away": 0.0,
+"foreign": 0.279,
+"roughest": 0.187,
+"tonal": 0.999,
+"peaks": 5
+},
+"bell-07865_A4.flac": {
+"cents": 2,
+"fit": 0.801,
+"chord": 0.124,
+"clash": 0.0,
+"between": 0.074,
+"tones": [
+[
+3,
+0.124
+]
+],
+"other": 0,
+"fit_other": 0.801,
+"rough": 0.2897,
+"away": 0.0,
+"foreign": 0.282,
+"roughest": 0.133,
+"tonal": 0.874,
+"peaks": 10
+},
+"bell-07866_D3.flac": {
+"cents": 0,
+"fit": 0.857,
+"chord": 0.069,
+"clash": 0.038,
+"between": 0.037,
+"tones": [
+[
+9,
+0.069
+]
+],
+"other": 0,
+"fit_other": 0.857,
+"rough": 0.0367,
+"away": 0.0,
+"foreign": 0.307,
+"roughest": 0.1426,
+"tonal": 0.996,
+"peaks": 5
+},
+"bell-07867_G#5.flac": {
+"cents": 12,
+"fit": 0.889,
+"chord": 0.111,
+"clash": 0.0,
+"between": 0.0,
+"tones": [
+[
+7,
+0.111
+]
+],
+"other": 0,
+"fit_other": 0.889,
+"rough": 0.0581,
+"away": 0.0,
+"foreign": 0.216,
+"roughest": 0.1731,
+"tonal": 0.73,
+"peaks": 4
+},
+"bell-07871_C#3.flac": {
+"cents": 0,
+"fit": 0.954,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.046,
+"tones": [],
+"other": 0,
+"fit_other": 0.954,
+"rough": 0.0254,
+"away": 0.0,
+"foreign": 0.216,
+"roughest": 0.1328,
+"tonal": 0.998,
+"peaks": 5
+},
+"bell-07875_B5.flac": {
+"cents": 0,
+"fit": 0.955,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.045,
+"tones": [],
+"other": 0,
+"fit_other": 0.955,
+"rough": 0.0407,
+"away": 0.0,
+"foreign": 0.193,
+"roughest": 0.1744,
+"tonal": 0.993,
+"peaks": 2
+},
+"bell-07882_E3.flac": {
+"cents": -2,
+"fit": 0.876,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.124,
+"tones": [],
+"other": 0,
+"fit_other": 0.876,
+"rough": 0.033,
+"away": 0.0,
+"foreign": 0.248,
+"roughest": 0.1673,
+"tonal": 0.984,
+"peaks": 5
+},
+"bell-07895_B5.flac": {
+"cents": 0,
+"fit": 0.815,
+"chord": 0.155,
+"clash": 0.03,
+"between": 0.0,
+"tones": [
+[
+8,
+0.155
+]
+],
+"other": 0,
+"fit_other": 0.815,
+"rough": 0.0434,
+"away": 0.0,
+"foreign": 0.255,
+"roughest": 0.1853,
+"tonal": 0.871,
+"peaks": 5
+},
+"ice-06001_D#6.flac": {
+"cents": 2,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.2502,
+"away": 0.0,
+"foreign": 0.114,
+"roughest": 0.2456,
+"tonal": 0.446,
+"peaks": 5
+},
+"ice-06004_C#4.flac": {
+"cents": 4,
+"fit": 0.97,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.03,
+"tones": [],
+"other": 0,
+"fit_other": 0.97,
+"rough": 0.0271,
+"away": 0.0,
+"foreign": 0.187,
+"roughest": 0.1328,
+"tonal": 0.769,
+"peaks": 5
+},
+"ice-06018_D5.flac": {
+"cents": 0,
+"fit": 0.942,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.058,
+"tones": [],
+"other": 0,
+"fit_other": 0.942,
+"rough": 0.1249,
+"away": 0.0,
+"foreign": 0.182,
+"roughest": 0.1042,
+"tonal": 0.83,
+"peaks": 3
+},
+"ice-06019_F5.flac": {
+"cents": 2,
+"fit": 0.618,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.382,
+"tones": [],
+"other": 0,
+"fit_other": 0.618,
+"rough": 0.4226,
+"away": 0.0,
+"foreign": 0.182,
+"roughest": 0.2992,
+"tonal": 0.752,
+"peaks": 4
+},
+"ice-06024_G3.flac": {
+"cents": 18,
+"fit": 0.813,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.187,
+"tones": [],
+"other": 0,
+"fit_other": 0.813,
+"rough": 0.1813,
+"away": 0.083,
+"foreign": 0.19,
+"roughest": 0.1192,
+"tonal": 0.821,
+"peaks": 6
+},
+"ice-06025_C#5.flac": {
+"cents": 0,
+"fit": 0.906,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.094,
+"tones": [],
+"other": 0,
+"fit_other": 0.906,
+"rough": 0.0989,
+"away": 0.0,
+"foreign": 0.113,
+"roughest": 0.1112,
+"tonal": 0.959,
+"peaks": 3
+},
+"ice-06032_C#4.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.169,
+"roughest": 0.1266,
+"tonal": 0.905,
+"peaks": 1
+},
+"ice-06034_D4.flac": {
+"cents": -2,
+"fit": 0.857,
+"chord": 0.143,
+"clash": 0.0,
+"between": 0.0,
+"tones": [
+[
+7,
+0.143
+]
+],
+"other": 0,
+"fit_other": 0.857,
+"rough": 0.0597,
+"away": 0.0,
+"foreign": 0.104,
+"roughest": 0.0834,
+"tonal": 0.639,
+"peaks": 14
+},
+"ice-06035_F5.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0716,
+"away": 0.0,
+"foreign": 0.099,
+"roughest": 0.161,
+"tonal": 0.812,
+"peaks": 5
+},
+"ice-06036_A#4.flac": {
+"cents": 0,
+"fit": 0.88,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.12,
+"tones": [],
+"other": 0,
+"fit_other": 0.88,
+"rough": 0.1287,
+"away": 0.0,
+"foreign": 0.081,
+"roughest": 0.0742,
+"tonal": 0.966,
+"peaks": 4
+},
+"ice-06041_E6.flac": {
+"cents": -6,
+"fit": 0.937,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.063,
+"tones": [],
+"other": 0,
+"fit_other": 0.937,
+"rough": 0.1537,
+"away": 0.0,
+"foreign": 0.163,
+"roughest": 0.1623,
+"tonal": 0.39,
+"peaks": 5
+},
+"ice-06043_A#4.flac": {
+"cents": -4,
+"fit": 0.967,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.033,
+"tones": [],
+"other": 0,
+"fit_other": 0.967,
+"rough": 0.1201,
+"away": 0.0,
+"foreign": 0.103,
+"roughest": 0.1465,
+"tonal": 0.529,
+"peaks": 5
+},
+"ice-06047_G#5.flac": {
+"cents": 0,
+"fit": 0.682,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.318,
+"tones": [],
+"other": 0,
+"fit_other": 0.682,
+"rough": 0.3704,
+"away": 0.0,
+"foreign": 0.232,
+"roughest": 0.2413,
+"tonal": 0.715,
+"peaks": 4
+},
+"ice-06048_F5.flac": {
+"cents": 0,
+"fit": 0.955,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.045,
+"tones": [],
+"other": 0,
+"fit_other": 0.955,
+"rough": 0.0322,
+"away": 0.0,
+"foreign": 0.056,
+"roughest": 0.0407,
+"tonal": 0.997,
+"peaks": 2
+},
+"ice-06049_D3.flac": {
+"cents": 2,
+"fit": 0.914,
+"chord": 0.0,
+"clash": 0.027,
+"between": 0.058,
+"tones": [],
+"other": 0,
+"fit_other": 0.914,
+"rough": 0.2959,
+"away": 0.0,
+"foreign": 0.219,
+"roughest": 0.2552,
+"tonal": 0.86,
+"peaks": 18
+},
+"ice-06055_C#5.flac": {
+"cents": 0,
+"fit": 0.776,
+"chord": 0.028,
+"clash": 0.051,
+"between": 0.145,
+"tones": [],
+"other": 0,
+"fit_other": 0.776,
+"rough": 0.3891,
+"away": 0.0,
+"foreign": 0.238,
+"roughest": 0.2837,
+"tonal": 0.675,
+"peaks": 19
+},
+"ice-06058_D2.flac": {
+"cents": -4,
+"fit": 0.977,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.023,
+"tones": [],
+"other": 0,
+"fit_other": 0.977,
+"rough": 0.1075,
+"away": 0.0,
+"foreign": 0.081,
+"roughest": 0.1668,
+"tonal": 0.969,
+"peaks": 8
+},
+"ice-06060_F#3.flac": {
+"cents": 0,
+"fit": 0.785,
+"chord": 0.039,
+"clash": 0.139,
+"between": 0.037,
+"tones": [
+[
+6,
+0.092
+],
+[
+11,
+0.047
+]
+],
+"other": 0,
+"fit_other": 0.785,
+"rough": 0.0088,
+"away": 0.0,
+"foreign": 0.299,
+"roughest": 0.1245,
+"tonal": 0.89,
+"peaks": 6
+},
+"ice-06062_A#4.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.099,
+"roughest": 0.0568,
+"tonal": 0.71,
+"peaks": 1
+},
+"ice-06066_D3.flac": {
+"cents": -4,
+"fit": 0.878,
+"chord": 0.036,
+"clash": 0.053,
+"between": 0.032,
+"tones": [],
+"other": 0,
+"fit_other": 0.878,
+"rough": 0.2671,
+"away": 0.0,
+"foreign": 0.231,
+"roughest": 0.2385,
+"tonal": 0.705,
+"peaks": 13
+},
+"ice-06067_D3.flac": {
+"cents": -8,
+"fit": 0.978,
+"chord": 0.022,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 0.978,
+"rough": 0.0321,
+"away": 0.0,
+"foreign": 0.123,
+"roughest": 0.1037,
+"tonal": 0.895,
+"peaks": 4
+},
+"ice-06068_G5.flac": {
+"cents": 0,
+"fit": 0.873,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.127,
+"tones": [],
+"other": 0,
+"fit_other": 0.873,
+"rough": 0.1256,
+"away": 0.0,
+"foreign": 0.097,
+"roughest": 0.0867,
+"tonal": 0.76,
+"peaks": 4
+},
+"ice-06069_F5.flac": {
+"cents": 0,
+"fit": 0.866,
+"chord": 0.118,
+"clash": 0.0,
+"between": 0.016,
+"tones": [
+[
+7,
+0.102
+]
+],
+"other": 0,
+"fit_other": 0.866,
+"rough": 0.1101,
+"away": 0.0,
+"foreign": 0.107,
+"roughest": 0.0622,
+"tonal": 0.896,
+"peaks": 12
+},
+"ice-06071_C#3.flac": {
+"cents": -10,
+"fit": 0.921,
+"chord": 0.0,
+"clash": 0.01,
+"between": 0.07,
+"tones": [],
+"other": 0,
+"fit_other": 0.921,
+"rough": 0.16,
+"away": 0.0,
+"foreign": 0.143,
+"roughest": 0.2274,
+"tonal": 0.719,
+"peaks": 24
+},
+"ice-06074_F5.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.157,
+"roughest": 0.1221,
+"tonal": 0.991,
+"peaks": 1
+},
+"ice-06075_D3.flac": {
+"cents": 6,
+"fit": 0.945,
+"chord": 0.024,
+"clash": 0.0,
+"between": 0.031,
+"tones": [],
+"other": 0,
+"fit_other": 0.945,
+"rough": 0.0839,
+"away": 0.0,
+"foreign": 0.129,
+"roughest": 0.1228,
+"tonal": 0.773,
+"peaks": 9
+},
+"ice-06076_G#4.flac": {
+"cents": -2,
+"fit": 0.916,
+"chord": 0.04,
+"clash": 0.032,
+"between": 0.012,
+"tones": [],
+"other": 0,
+"fit_other": 0.916,
+"rough": 0.2494,
+"away": 0.0,
+"foreign": 0.137,
+"roughest": 0.1749,
+"tonal": 0.531,
+"peaks": 19
+},
+"ice-06077_D3.flac": {
+"cents": -4,
+"fit": 0.869,
+"chord": 0.057,
+"clash": 0.019,
+"between": 0.055,
+"tones": [],
+"other": 0,
+"fit_other": 0.869,
+"rough": 0.2055,
+"away": 0.0,
+"foreign": 0.17,
+"roughest": 0.1637,
+"tonal": 0.854,
+"peaks": 15
+},
+"ice-06080_D#5.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0355,
+"away": 0.0,
+"foreign": 0.252,
+"roughest": 0.1864,
+"tonal": 0.996,
+"peaks": 2
+},
+"ice-06082_D4.flac": {
+"cents": -2,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0232,
+"away": 0.0,
+"foreign": 0.148,
+"roughest": 0.095,
+"tonal": 0.892,
+"peaks": 10
+},
+"ice-06083_G3.flac": {
+"cents": 2,
+"fit": 0.911,
+"chord": 0.0,
+"clash": 0.026,
+"between": 0.063,
+"tones": [],
+"other": 0,
+"fit_other": 0.911,
+"rough": 0.0894,
+"away": 0.0,
+"foreign": 0.151,
+"roughest": 0.1869,
+"tonal": 0.979,
+"peaks": 7
+},
+"ice-06087_G#2.flac": {
+"cents": -2,
+"fit": 0.948,
+"chord": 0.019,
+"clash": 0.0,
+"between": 0.032,
+"tones": [],
+"other": 0,
+"fit_other": 0.948,
+"rough": 0.1238,
+"away": 0.0,
+"foreign": 0.098,
+"roughest": 0.1681,
+"tonal": 0.993,
+"peaks": 7
+},
+"ice-06089_C4.flac": {
+"cents": 10,
+"fit": 0.96,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.04,
+"tones": [],
+"other": 0,
+"fit_other": 0.96,
+"rough": 0.1252,
+"away": 0.0,
+"foreign": 0.124,
+"roughest": 0.1373,
+"tonal": 0.833,
+"peaks": 15
+},
+"ice-06093_A4.flac": {
+"cents": 0,
+"fit": 0.889,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.111,
+"tones": [],
+"other": 0,
+"fit_other": 0.889,
+"rough": 0.0692,
+"away": 0.0,
+"foreign": 0.167,
+"roughest": 0.14,
+"tonal": 0.883,
+"peaks": 2
+},
+"ice-06094_D#3.flac": {
+"cents": 0,
+"fit": 0.955,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.045,
+"tones": [],
+"other": 0,
+"fit_other": 0.955,
+"rough": 0.0171,
+"away": 0.0,
+"foreign": 0.097,
+"roughest": 0.0239,
+"tonal": 0.998,
+"peaks": 2
+},
+"ice-06096_G#2.flac": {
+"cents": 2,
+"fit": 0.838,
+"chord": 0.053,
+"clash": 0.0,
+"between": 0.109,
+"tones": [],
+"other": 0,
+"fit_other": 0.838,
+"rough": 0.3409,
+"away": 0.0,
+"foreign": 0.119,
+"roughest": 0.2002,
+"tonal": 0.941,
+"peaks": 12
+},
+"ice-06097_G#3.flac": {
+"cents": 2,
+"fit": 0.891,
+"chord": 0.037,
+"clash": 0.0,
+"between": 0.073,
+"tones": [],
+"other": 0,
+"fit_other": 0.891,
+"rough": 0.0296,
+"away": 0.0,
+"foreign": 0.17,
+"roughest": 0.08,
+"tonal": 0.982,
+"peaks": 5
+},
+"ice-06098_G5.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.1123,
+"away": 0.0,
+"foreign": 0.175,
+"roughest": 0.0756,
+"tonal": 0.936,
+"peaks": 3
+},
+"ice-06102_F#5.flac": {
+"cents": 0,
+"fit": 0.534,
+"chord": 0.403,
+"clash": 0.03,
+"between": 0.033,
+"tones": [
+[
+7,
+0.403
+]
+],
+"other": 0,
+"fit_other": 0.534,
+"rough": 0.2133,
+"away": 0.0,
+"foreign": 0.158,
+"roughest": 0.2241,
+"tonal": 0.654,
+"peaks": 9
+},
+"ice-06104_C6.flac": {
+"cents": 2,
+"fit": 0.781,
+"chord": 0.143,
+"clash": 0.027,
+"between": 0.048,
+"tones": [
+[
+7,
+0.12
+]
+],
+"other": 0,
+"fit_other": 0.781,
+"rough": 0.3809,
+"away": 0.0,
+"foreign": 0.184,
+"roughest": 0.2747,
+"tonal": 0.298,
+"peaks": 15
+},
+"ice-06105_C#5.flac": {
+"cents": 0,
+"fit": 0.957,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.043,
+"tones": [],
+"other": 0,
+"fit_other": 0.957,
+"rough": 0.09,
+"away": 0.0,
+"foreign": 0.081,
+"roughest": 0.1059,
+"tonal": 0.986,
+"peaks": 5
+},
+"ice-06106_C5.flac": {
+"cents": -10,
+"fit": 0.679,
+"chord": 0.043,
+"clash": 0.243,
+"between": 0.035,
+"tones": [
+[
+11,
+0.228
+]
+],
+"other": 0,
+"fit_other": 0.679,
+"rough": 0.4323,
+"away": 0.0,
+"foreign": 0.175,
+"roughest": 0.1826,
+"tonal": 0.795,
+"peaks": 21
+},
+"ice-06109_C#5.flac": {
+"cents": 6,
+"fit": 0.965,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.035,
+"tones": [],
+"other": 0,
+"fit_other": 0.965,
+"rough": 0.0933,
+"away": 0.0,
+"foreign": 0.13,
+"roughest": 0.1548,
+"tonal": 0.844,
+"peaks": 7
+},
+"ice-06111_E5.flac": {
+"cents": 36,
+"fit": 0.771,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.229,
+"tones": [],
+"other": 0,
+"fit_other": 0.771,
+"rough": 0.3615,
+"away": 0.0,
+"foreign": 0.157,
+"roughest": 0.1151,
+"tonal": 0.635,
+"peaks": 3
+},
+"ice-06113_E5.flac": {
+"cents": 2,
+"fit": 0.907,
+"chord": 0.024,
+"clash": 0.0,
+"between": 0.069,
+"tones": [],
+"other": 0,
+"fit_other": 0.907,
+"rough": 0.3184,
+"away": 0.0,
+"foreign": 0.1,
+"roughest": 0.184,
+"tonal": 0.703,
+"peaks": 9
+},
+"ice-06118_C#5.flac": {
+"cents": 0,
+"fit": 0.811,
+"chord": 0.069,
+"clash": 0.0,
+"between": 0.119,
+"tones": [
+[
+9,
+0.069
+]
+],
+"other": 0,
+"fit_other": 0.811,
+"rough": 0.1577,
+"away": 0.0,
+"foreign": 0.242,
+"roughest": 0.135,
+"tonal": 0.932,
+"peaks": 8
+},
+"ice-06124_C#3.flac": {
+"cents": 0,
+"fit": 0.951,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.049,
+"tones": [],
+"other": 0,
+"fit_other": 0.951,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.107,
+"roughest": 0.0242,
+"tonal": 0.969,
+"peaks": 2
+},
+"ice-06129_C#4.flac": {
+"cents": -16,
+"fit": 0.69,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.31,
+"tones": [],
+"other": 0,
+"fit_other": 0.69,
+"rough": 0.3448,
+"away": 0.0,
+"foreign": 0.202,
+"roughest": 0.2026,
+"tonal": 0.709,
+"peaks": 10
+},
+"ice-06142_C#5.flac": {
+"cents": 2,
+"fit": 0.947,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.053,
+"tones": [],
+"other": 0,
+"fit_other": 0.947,
+"rough": 0.1062,
+"away": 0.0,
+"foreign": 0.062,
+"roughest": 0.0692,
+"tonal": 0.919,
+"peaks": 4
+},
+"ice-06143_D4.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.08,
+"roughest": 0.068,
+"tonal": 0.997,
+"peaks": 1
+},
+"ice-06160_C#4.flac": {
+"cents": 0,
+"fit": 0.814,
+"chord": 0.0,
+"clash": 0.011,
+"between": 0.174,
+"tones": [],
+"other": 0,
+"fit_other": 0.814,
+"rough": 0.2218,
+"away": 0.0,
+"foreign": 0.149,
+"roughest": 0.177,
+"tonal": 0.855,
+"peaks": 17
+},
+"ice-06166_F5.flac": {
+"cents": 24,
+"fit": 0.886,
+"chord": 0.015,
+"clash": 0.05,
+"between": 0.049,
+"tones": [
+[
+2,
+0.05
+]
+],
+"other": 0,
+"fit_other": 0.886,
+"rough": 0.2733,
+"away": 0.167,
+"foreign": 0.216,
+"roughest": 0.1182,
+"tonal": 0.713,
+"peaks": 11
+},
+"ice-06168_C#5.flac": {
+"cents": 0,
+"fit": 0.967,
+"chord": 0.0,
+"clash": 0.033,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 0.967,
+"rough": 0.1838,
+"away": 0.0,
+"foreign": 0.11,
+"roughest": 0.0689,
+"tonal": 0.898,
+"peaks": 6
+},
+"ice-06178_E5.flac": {
+"cents": 2,
+"fit": 0.854,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.146,
+"tones": [],
+"other": 0,
+"fit_other": 0.854,
+"rough": 0.1978,
+"away": 0.0,
+"foreign": 0.103,
+"roughest": 0.1411,
+"tonal": 0.538,
+"peaks": 10
+},
+"ice-06184_D#5.flac": {
+"cents": -4,
+"fit": 0.909,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.091,
+"tones": [],
+"other": 0,
+"fit_other": 0.909,
+"rough": 0.2197,
+"away": 0.0,
+"foreign": 0.179,
+"roughest": 0.1865,
+"tonal": 0.681,
+"peaks": 10
+},
+"ice-06186_A#4.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.035,
+"roughest": 0.0201,
+"tonal": 0.932,
+"peaks": 1
+},
+"ice-06189_A#4.flac": {
+"cents": 0,
+"fit": 0.724,
+"chord": 0.074,
+"clash": 0.097,
+"between": 0.105,
+"tones": [
+[
+4,
+0.074
+]
+],
+"other": 0,
+"fit_other": 0.724,
+"rough": 0.2654,
+"away": 0.0,
+"foreign": 0.238,
+"roughest": 0.166,
+"tonal": 0.994,
+"peaks": 9
+},
+"ice-06190_D3.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0913,
+"away": 0.0,
+"foreign": 0.205,
+"roughest": 0.1228,
+"tonal": 1.0,
+"peaks": 2
+},
+"ice-06194_F5.flac": {
+"cents": 0,
+"fit": 0.788,
+"chord": 0.15,
+"clash": 0.035,
+"between": 0.027,
+"tones": [
+[
+7,
+0.097
+],
+[
+4,
+0.053
+]
+],
+"other": 0,
+"fit_other": 0.788,
+"rough": 0.0943,
+"away": 0.0,
+"foreign": 0.224,
+"roughest": 0.1971,
+"tonal": 0.768,
+"peaks": 10
+},
+"ice-06196_D5.flac": {
+"cents": 0,
+"fit": 0.948,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.052,
+"tones": [],
+"other": 0,
+"fit_other": 0.948,
+"rough": 0.1032,
+"away": 0.0,
+"foreign": 0.129,
+"roughest": 0.1115,
+"tonal": 0.955,
+"peaks": 3
+},
+"ice-06199_F#6.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.1313,
+"away": 0.0,
+"foreign": 0.087,
+"roughest": 0.0931,
+"tonal": 0.835,
+"peaks": 3
+},
+"ice-06200_F#4.flac": {
+"cents": 0,
+"fit": 0.522,
+"chord": 0.363,
+"clash": 0.0,
+"between": 0.116,
+"tones": [
+[
+7,
+0.267
+],
+[
+4,
+0.095
+]
+],
+"other": 0,
+"fit_other": 0.522,
+"rough": 0.1694,
+"away": 0.0,
+"foreign": 0.146,
+"roughest": 0.1511,
+"tonal": 0.947,
+"peaks": 12
+},
+"ice-06205_A5.flac": {
+"cents": 0,
+"fit": 0.945,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.055,
+"tones": [],
+"other": 0,
+"fit_other": 0.945,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.134,
+"roughest": 0.0706,
+"tonal": 0.931,
+"peaks": 3
+},
+"ice-06206_F#4.flac": {
+"cents": 6,
+"fit": 0.965,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.035,
+"tones": [],
+"other": 0,
+"fit_other": 0.965,
+"rough": 0.0439,
+"away": 0.0,
+"foreign": 0.136,
+"roughest": 0.1127,
+"tonal": 0.963,
+"peaks": 4
+},
+"ice-06211_F#4.flac": {
+"cents": 2,
+"fit": 0.668,
+"chord": 0.21,
+"clash": 0.0,
+"between": 0.122,
+"tones": [
+[
+7,
+0.21
+]
+],
+"other": 0,
+"fit_other": 0.668,
+"rough": 0.1597,
+"away": 0.0,
+"foreign": 0.167,
+"roughest": 0.1592,
+"tonal": 0.908,
+"peaks": 10
+},
+"ice-06213_C#3.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.271,
+"roughest": 0.1558,
+"tonal": 0.918,
+"peaks": 2
+},
+"ice-06215_F5.flac": {
+"cents": 0,
+"fit": 0.598,
+"chord": 0.322,
+"clash": 0.0,
+"between": 0.079,
+"tones": [
+[
+7,
+0.322
+]
+],
+"other": 0,
+"fit_other": 0.598,
+"rough": 0.1195,
+"away": 0.0,
+"foreign": 0.067,
+"roughest": 0.1066,
+"tonal": 0.819,
+"peaks": 6
+},
+"ice-06223_E3.flac": {
+"cents": 0,
+"fit": 0.955,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.045,
+"tones": [],
+"other": 0,
+"fit_other": 0.955,
+"rough": 0.019,
+"away": 0.0,
+"foreign": 0.099,
+"roughest": 0.0297,
+"tonal": 1.0,
+"peaks": 2
+},
+"ice-06229_F5.flac": {
+"cents": 26,
+"fit": 0.795,
+"chord": 0.02,
+"clash": 0.0,
+"between": 0.185,
+"tones": [],
+"other": 0,
+"fit_other": 0.795,
+"rough": 0.3512,
+"away": 0.0,
+"foreign": 0.183,
+"roughest": 0.3165,
+"tonal": 0.398,
+"peaks": 9
+},
+"ice-06236_B5.flac": {
+"cents": 0,
+"fit": 0.506,
+"chord": 0.144,
+"clash": 0.283,
+"between": 0.067,
+"tones": [
+[
+10,
+0.283
+],
+[
+5,
+0.144
+]
+],
+"other": 0,
+"fit_other": 0.506,
+"rough": 0.1765,
+"away": 0.0,
+"foreign": 0.208,
+"roughest": 0.1885,
+"tonal": 0.771,
+"peaks": 8
+},
+"singing-bowl-08004_G#4.flac": {
+"cents": 0,
+"fit": 0.571,
+"chord": 0.429,
+"clash": 0.0,
+"between": 0.0,
+"tones": [
+[
+9,
+0.429
+]
+],
+"other": 0,
+"fit_other": 0.571,
+"rough": 0.0407,
+"away": 0.0,
+"foreign": 0.297,
+"roughest": 0.1035,
+"tonal": 0.969,
+"peaks": 7
+},
+"singing-bowl-08005_F#5.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.073,
+"roughest": 0.0915,
+"tonal": 0.559,
+"peaks": 1
+},
+"singing-bowl-08020_C4.flac": {
+"cents": -2,
+"fit": 0.936,
+"chord": 0.038,
+"clash": 0.0,
+"between": 0.027,
+"tones": [],
+"other": 0,
+"fit_other": 0.936,
+"rough": 0.0217,
+"away": 0.0,
+"foreign": 0.151,
+"roughest": 0.1072,
+"tonal": 0.995,
+"peaks": 5
+},
+"singing-bowl-08022_F#5.flac": {
+"cents": 0,
+"fit": 0.964,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.036,
+"tones": [],
+"other": 0,
+"fit_other": 0.964,
+"rough": 0.1205,
+"away": 0.0,
+"foreign": 0.13,
+"roughest": 0.0983,
+"tonal": 0.687,
+"peaks": 6
+},
+"singing-bowl-08023_F#5.flac": {
+"cents": 2,
+"fit": 0.928,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.072,
+"tones": [],
+"other": 0,
+"fit_other": 0.928,
+"rough": 0.1598,
+"away": 0.0,
+"foreign": 0.185,
+"roughest": 0.1649,
+"tonal": 0.769,
+"peaks": 6
+},
+"singing-bowl-08024_C#4.flac": {
+"cents": -2,
+"fit": 0.775,
+"chord": 0.015,
+"clash": 0.0,
+"between": 0.21,
+"tones": [],
+"other": 0,
+"fit_other": 0.775,
+"rough": 0.3462,
+"away": 0.0,
+"foreign": 0.191,
+"roughest": 0.3405,
+"tonal": 0.693,
+"peaks": 19
+},
+"singing-bowl-08027_C4.flac": {
+"cents": 0,
+"fit": 0.951,
+"chord": 0.049,
+"clash": 0.0,
+"between": 0.0,
+"tones": [
+[
+9,
+0.049
+]
+],
+"other": 0,
+"fit_other": 0.951,
+"rough": 0.0231,
+"away": 0.0,
+"foreign": 0.131,
+"roughest": 0.0567,
+"tonal": 1.0,
+"peaks": 3
+},
+"singing-bowl-08029_C4.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0255,
+"away": 0.0,
+"foreign": 0.164,
+"roughest": 0.0646,
+"tonal": 1.0,
+"peaks": 2
+},
+"singing-bowl-08030_E5.flac": {
+"cents": 0,
+"fit": 0.916,
+"chord": 0.038,
+"clash": 0.0,
+"between": 0.046,
+"tones": [],
+"other": 0,
+"fit_other": 0.916,
+"rough": 0.1107,
+"away": 0.0,
+"foreign": 0.097,
+"roughest": 0.0988,
+"tonal": 0.797,
+"peaks": 5
+},
+"singing-bowl-08031_C5.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0908,
+"away": 0.0,
+"foreign": 0.093,
+"roughest": 0.0784,
+"tonal": 0.941,
+"peaks": 4
+},
+"singing-bowl-08035_E5.flac": {
+"cents": 20,
+"fit": 0.589,
+"chord": 0.331,
+"clash": 0.0,
+"between": 0.08,
+"tones": [
+[
+7,
+0.331
+]
+],
+"other": 0,
+"fit_other": 0.589,
+"rough": 0.0997,
+"away": 0.0,
+"foreign": 0.129,
+"roughest": 0.1558,
+"tonal": 0.575,
+"peaks": 6
+},
+"singing-bowl-08036_F#5.flac": {
+"cents": -2,
+"fit": 0.939,
+"chord": 0.0,
+"clash": 0.029,
+"between": 0.031,
+"tones": [],
+"other": 0,
+"fit_other": 0.939,
+"rough": 0.0756,
+"away": 0.0,
+"foreign": 0.174,
+"roughest": 0.1112,
+"tonal": 0.904,
+"peaks": 6
+},
+"singing-bowl-08044_C4.flac": {
+"cents": 0,
+"fit": 0.887,
+"chord": 0.045,
+"clash": 0.0,
+"between": 0.069,
+"tones": [
+[
+5,
+0.045
+]
+],
+"other": 0,
+"fit_other": 0.887,
+"rough": 0.0331,
+"away": 0.0,
+"foreign": 0.235,
+"roughest": 0.1352,
+"tonal": 0.99,
+"peaks": 4
+},
+"singing-bowl-08046_E5.flac": {
+"cents": 0,
+"fit": 0.81,
+"chord": 0.0,
+"clash": 0.042,
+"between": 0.148,
+"tones": [
+[
+1,
+0.042
+]
+],
+"other": 0,
+"fit_other": 0.81,
+"rough": 0.2243,
+"away": 0.0,
+"foreign": 0.237,
+"roughest": 0.2363,
+"tonal": 0.899,
+"peaks": 5
+},
+"singing-bowl-08047_F#5.flac": {
+"cents": 0,
+"fit": 0.948,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.052,
+"tones": [],
+"other": 0,
+"fit_other": 0.948,
+"rough": 0.0373,
+"away": 0.0,
+"foreign": 0.262,
+"roughest": 0.1931,
+"tonal": 0.962,
+"peaks": 2
+},
+"singing-bowl-08048_C4.flac": {
+"cents": 0,
+"fit": 0.903,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.097,
+"tones": [],
+"other": 0,
+"fit_other": 0.903,
+"rough": 0.0325,
+"away": 0.0,
+"foreign": 0.145,
+"roughest": 0.085,
+"tonal": 0.993,
+"peaks": 3
+},
+"singing-bowl-08049_E5.flac": {
+"cents": 10,
+"fit": 0.88,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.12,
+"tones": [],
+"other": 0,
+"fit_other": 0.88,
+"rough": 0.1371,
+"away": 0.0,
+"foreign": 0.102,
+"roughest": 0.1417,
+"tonal": 0.914,
+"peaks": 8
+},
+"singing-bowl-08053_G#5.flac": {
+"cents": 4,
+"fit": 0.97,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.03,
+"tones": [],
+"other": 0,
+"fit_other": 0.97,
+"rough": 0.1097,
+"away": 0.0,
+"foreign": 0.199,
+"roughest": 0.1744,
+"tonal": 0.803,
+"peaks": 5
+},
+"singing-bowl-08055_A#4.flac": {
+"cents": 0,
+"fit": 0.908,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.092,
+"tones": [],
+"other": 0,
+"fit_other": 0.908,
+"rough": 0.084,
+"away": 0.0,
+"foreign": 0.127,
+"roughest": 0.1814,
+"tonal": 0.782,
+"peaks": 4
+},
+"singing-bowl-08056_C4.flac": {
+"cents": 0,
+"fit": 0.933,
+"chord": 0.067,
+"clash": 0.0,
+"between": 0.0,
+"tones": [
+[
+4,
+0.067
+]
+],
+"other": 0,
+"fit_other": 0.933,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.227,
+"roughest": 0.129,
+"tonal": 0.991,
+"peaks": 2
+},
+"singing-bowl-08057_G#3.flac": {
+"cents": 0,
+"fit": 0.882,
+"chord": 0.056,
+"clash": 0.0,
+"between": 0.063,
+"tones": [
+[
+5,
+0.056
+]
+],
+"other": 0,
+"fit_other": 0.882,
+"rough": 0.0018,
+"away": 0.0,
+"foreign": 0.237,
+"roughest": 0.0967,
+"tonal": 0.998,
+"peaks": 3
+},
+"singing-bowl-08059_C#5.flac": {
+"cents": 0,
+"fit": 0.779,
+"chord": 0.137,
+"clash": 0.0,
+"between": 0.084,
+"tones": [
+[
+7,
+0.137
+]
+],
+"other": 0,
+"fit_other": 0.779,
+"rough": 0.1638,
+"away": 0.0,
+"foreign": 0.246,
+"roughest": 0.2464,
+"tonal": 0.97,
+"peaks": 8
+},
+"singing-bowl-08060_F5.flac": {
+"cents": 0,
+"fit": 0.711,
+"chord": 0.254,
+"clash": 0.0,
+"between": 0.035,
+"tones": [
+[
+7,
+0.254
+]
+],
+"other": 0,
+"fit_other": 0.711,
+"rough": 0.0844,
+"away": 0.25,
+"foreign": 0.083,
+"roughest": 0.0828,
+"tonal": 0.962,
+"peaks": 4
+},
+"singing-bowl-08062_A#5.flac": {
+"cents": 6,
+"fit": 0.873,
+"chord": 0.025,
+"clash": 0.023,
+"between": 0.079,
+"tones": [],
+"other": 0,
+"fit_other": 0.873,
+"rough": 0.0675,
+"away": 0.0,
+"foreign": 0.247,
+"roughest": 0.2487,
+"tonal": 0.894,
+"peaks": 8
+},
+"singing-bowl-08064_A#4.flac": {
+"cents": -2,
+"fit": 0.63,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.37,
+"tones": [],
+"other": 0,
+"fit_other": 0.63,
+"rough": 0.3669,
+"away": 0.0,
+"foreign": 0.195,
+"roughest": 0.3247,
+"tonal": 0.875,
+"peaks": 8
+},
+"singing-bowl-08065_C4.flac": {
+"cents": 0,
+"fit": 0.817,
+"chord": 0.048,
+"clash": 0.0,
+"between": 0.135,
+"tones": [
+[
+9,
+0.048
+]
+],
+"other": 0,
+"fit_other": 0.817,
+"rough": 0.0306,
+"away": 0.0,
+"foreign": 0.278,
+"roughest": 0.0928,
+"tonal": 0.997,
+"peaks": 5
+},
+"singing-bowl-08066_C5.flac": {
+"cents": -2,
+"fit": 0.753,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.247,
+"tones": [],
+"other": 0,
+"fit_other": 0.753,
+"rough": 0.2911,
+"away": 0.0,
+"foreign": 0.165,
+"roughest": 0.2253,
+"tonal": 0.616,
+"peaks": 6
+},
+"singing-bowl-08068_E5.flac": {
+"cents": 0,
+"fit": 0.916,
+"chord": 0.084,
+"clash": 0.0,
+"between": 0.0,
+"tones": [
+[
+7,
+0.084
+]
+],
+"other": 0,
+"fit_other": 0.916,
+"rough": 0.1433,
+"away": 0.0,
+"foreign": 0.183,
+"roughest": 0.2215,
+"tonal": 0.968,
+"peaks": 5
+},
+"singing-bowl-08073_A#4.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.129,
+"roughest": 0.0697,
+"tonal": 0.98,
+"peaks": 1
+},
+"singing-bowl-08074_C#4.flac": {
+"cents": -2,
+"fit": 0.851,
+"chord": 0.0,
+"clash": 0.028,
+"between": 0.121,
+"tones": [],
+"other": 0,
+"fit_other": 0.851,
+"rough": 0.2113,
+"away": 0.0,
+"foreign": 0.189,
+"roughest": 0.1918,
+"tonal": 0.885,
+"peaks": 7
+},
+"singing-bowl-08075_A5.flac": {
+"cents": 14,
+"fit": 0.757,
+"chord": 0.024,
+"clash": 0.0,
+"between": 0.219,
+"tones": [],
+"other": 0,
+"fit_other": 0.757,
+"rough": 0.0834,
+"away": 0.0,
+"foreign": 0.262,
+"roughest": 0.1527,
+"tonal": 0.838,
+"peaks": 6
+},
+"singing-bowl-08080_C#4.flac": {
+"cents": 0,
+"fit": 0.954,
+"chord": 0.0,
+"clash": 0.046,
+"between": 0.0,
+"tones": [
+[
+10,
+0.046
+]
+],
+"other": 0,
+"fit_other": 0.954,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.23,
+"roughest": 0.1153,
+"tonal": 0.992,
+"peaks": 2
+},
+"singing-bowl-08081_C4.flac": {
+"cents": 0,
+"fit": 0.868,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.132,
+"tones": [],
+"other": 0,
+"fit_other": 0.868,
+"rough": 0.0623,
+"away": 0.0,
+"foreign": 0.2,
+"roughest": 0.1119,
+"tonal": 0.811,
+"peaks": 3
+},
+"singing-bowl-08083_A#4.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.099,
+"roughest": 0.0669,
+"tonal": 0.985,
+"peaks": 2
+},
+"singing-bowl-08086_F#5.flac": {
+"cents": -2,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.1513,
+"away": 0.0,
+"foreign": 0.241,
+"roughest": 0.1576,
+"tonal": 0.682,
+"peaks": 4
+},
+"singing-bowl-08088_C#4.flac": {
+"cents": -2,
+"fit": 0.808,
+"chord": 0.0,
+"clash": 0.027,
+"between": 0.165,
+"tones": [],
+"other": 0,
+"fit_other": 0.808,
+"rough": 0.054,
+"away": 0.0,
+"foreign": 0.235,
+"roughest": 0.1645,
+"tonal": 0.978,
+"peaks": 6
+},
+"singing-bowl-08092_E5.flac": {
+"cents": 0,
+"fit": 0.843,
+"chord": 0.157,
+"clash": 0.0,
+"between": 0.0,
+"tones": [
+[
+8,
+0.157
+]
+],
+"other": 0,
+"fit_other": 0.843,
+"rough": 0.0425,
+"away": 0.0,
+"foreign": 0.285,
+"roughest": 0.1931,
+"tonal": 0.981,
+"peaks": 4
+},
+"singing-bowl-08094_F5.flac": {
+"cents": 0,
+"fit": 0.547,
+"chord": 0.306,
+"clash": 0.0,
+"between": 0.147,
+"tones": [
+[
+7,
+0.282
+]
+],
+"other": 0,
+"fit_other": 0.547,
+"rough": 0.145,
+"away": 0.0,
+"foreign": 0.154,
+"roughest": 0.1697,
+"tonal": 0.95,
+"peaks": 6
+},
+"singing-bowl-08096_A#5.flac": {
+"cents": 0,
+"fit": 0.689,
+"chord": 0.0,
+"clash": 0.268,
+"between": 0.043,
+"tones": [
+[
+6,
+0.24
+]
+],
+"other": 0,
+"fit_other": 0.689,
+"rough": 0.0047,
+"away": 0.0,
+"foreign": 0.285,
+"roughest": 0.0594,
+"tonal": 0.74,
+"peaks": 5
+},
+"singing-bowl-08097_C4.flac": {
+"cents": -2,
+"fit": 0.949,
+"chord": 0.027,
+"clash": 0.0,
+"between": 0.023,
+"tones": [],
+"other": 0,
+"fit_other": 0.949,
+"rough": 0.0405,
+"away": 0.0,
+"foreign": 0.172,
+"roughest": 0.0947,
+"tonal": 0.999,
+"peaks": 6
+},
+"singing-bowl-08101_F#5.flac": {
+"cents": -6,
+"fit": 0.777,
+"chord": 0.0,
+"clash": 0.174,
+"between": 0.048,
+"tones": [
+[
+6,
+0.174
+]
+],
+"other": 0,
+"fit_other": 0.777,
+"rough": 0.2979,
+"away": 0.0,
+"foreign": 0.245,
+"roughest": 0.2618,
+"tonal": 0.721,
+"peaks": 18
+},
+"singing-bowl-08107_C4.flac": {
+"cents": -2,
+"fit": 0.461,
+"chord": 0.213,
+"clash": 0.107,
+"between": 0.219,
+"tones": [
+[
+5,
+0.155
+],
+[
+1,
+0.107
+],
+[
+8,
+0.042
+]
+],
+"other": 0,
+"fit_other": 0.461,
+"rough": 0.1947,
+"away": 0.0,
+"foreign": 0.251,
+"roughest": 0.149,
+"tonal": 0.88,
+"peaks": 18
+},
+"singing-bowl-08108_A4.flac": {
+"cents": -2,
+"fit": 0.702,
+"chord": 0.121,
+"clash": 0.023,
+"between": 0.154,
+"tones": [
+[
+8,
+0.047
+]
+],
+"other": 0,
+"fit_other": 0.702,
+"rough": 0.2441,
+"away": 0.0,
+"foreign": 0.249,
+"roughest": 0.2055,
+"tonal": 0.912,
+"peaks": 13
+},
+"singing-bowl-08109_C#4.flac": {
+"cents": 0,
+"fit": 0.908,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.092,
+"tones": [],
+"other": 0,
+"fit_other": 0.908,
+"rough": 0.048,
+"away": 0.0,
+"foreign": 0.186,
+"roughest": 0.1218,
+"tonal": 0.987,
+"peaks": 4
+},
+"singing-bowl-08112_C#4.flac": {
+"cents": 0,
+"fit": 0.869,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.131,
+"tones": [],
+"other": 0,
+"fit_other": 0.869,
+"rough": 0.1134,
+"away": 0.0,
+"foreign": 0.104,
+"roughest": 0.0568,
+"tonal": 0.992,
+"peaks": 3
+},
+"singing-bowl-08114_C4.flac": {
+"cents": 0,
+"fit": 0.622,
+"chord": 0.053,
+"clash": 0.021,
+"between": 0.304,
+"tones": [
+[
+9,
+0.053
+]
+],
+"other": 0,
+"fit_other": 0.622,
+"rough": 0.1593,
+"away": 0.0,
+"foreign": 0.193,
+"roughest": 0.1323,
+"tonal": 0.946,
+"peaks": 10
+},
+"singing-bowl-08118_G4.flac": {
+"cents": 0,
+"fit": 0.797,
+"chord": 0.0,
+"clash": 0.021,
+"between": 0.182,
+"tones": [],
+"other": 0,
+"fit_other": 0.797,
+"rough": 0.2888,
+"away": 0.0,
+"foreign": 0.205,
+"roughest": 0.201,
+"tonal": 0.874,
+"peaks": 10
+},
+"singing-bowl-08120_C#3.flac": {
+"cents": 22,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0059,
+"away": 0.0,
+"foreign": 0.181,
+"roughest": 0.119,
+"tonal": 0.967,
+"peaks": 3
+},
+"singing-bowl-08121_E5.flac": {
+"cents": 24,
+"fit": 0.79,
+"chord": 0.113,
+"clash": 0.0,
+"between": 0.097,
+"tones": [
+[
+7,
+0.113
+]
+],
+"other": 0,
+"fit_other": 0.79,
+"rough": 0.2906,
+"away": 0.0,
+"foreign": 0.164,
+"roughest": 0.3053,
+"tonal": 0.77,
+"peaks": 8
+},
+"singing-bowl-08125_C4.flac": {
+"cents": -4,
+"fit": 0.649,
+"chord": 0.028,
+"clash": 0.034,
+"between": 0.29,
+"tones": [],
+"other": 0,
+"fit_other": 0.649,
+"rough": 0.223,
+"away": 0.0,
+"foreign": 0.247,
+"roughest": 0.1858,
+"tonal": 0.89,
+"peaks": 14
+},
+"singing-bowl-08126_G#5.flac": {
+"cents": 0,
+"fit": 0.858,
+"chord": 0.078,
+"clash": 0.0,
+"between": 0.063,
+"tones": [],
+"other": 0,
+"fit_other": 0.858,
+"rough": 0.0627,
+"away": 0.0,
+"foreign": 0.25,
+"roughest": 0.1686,
+"tonal": 0.971,
+"peaks": 4
+},
+"singing-bowl-08127_A4.flac": {
+"cents": -2,
+"fit": 0.896,
+"chord": 0.052,
+"clash": 0.0,
+"between": 0.052,
+"tones": [],
+"other": 0,
+"fit_other": 0.896,
+"rough": 0.155,
+"away": 0.0,
+"foreign": 0.264,
+"roughest": 0.1566,
+"tonal": 0.939,
+"peaks": 9
+},
+"singing-bowl-08129_G4.flac": {
+"cents": 0,
+"fit": 0.568,
+"chord": 0.181,
+"clash": 0.0,
+"between": 0.251,
+"tones": [
+[
+7,
+0.142
+]
+],
+"other": 0,
+"fit_other": 0.568,
+"rough": 0.213,
+"away": 0.0,
+"foreign": 0.25,
+"roughest": 0.2598,
+"tonal": 0.947,
+"peaks": 10
+},
+"singing-bowl-08135_C4.flac": {
+"cents": -2,
+"fit": 0.962,
+"chord": 0.038,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 0.962,
+"rough": 0.0114,
+"away": 0.0,
+"foreign": 0.157,
+"roughest": 0.1007,
+"tonal": 0.984,
+"peaks": 4
+},
+"singing-bowl-08136_E5.flac": {
+"cents": 0,
+"fit": 0.914,
+"chord": 0.038,
+"clash": 0.0,
+"between": 0.048,
+"tones": [],
+"other": 0,
+"fit_other": 0.914,
+"rough": 0.1251,
+"away": 0.0,
+"foreign": 0.179,
+"roughest": 0.1652,
+"tonal": 0.925,
+"peaks": 4
+},
+"singing-bowl-08137_D5.flac": {
+"cents": -4,
+"fit": 0.98,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.02,
+"tones": [],
+"other": 0,
+"fit_other": 0.98,
+"rough": 0.0498,
+"away": 0.0,
+"foreign": 0.109,
+"roughest": 0.0999,
+"tonal": 0.699,
+"peaks": 8
+},
+"singing-bowl-08139_F5.flac": {
+"cents": 0,
+"fit": 0.881,
+"chord": 0.081,
+"clash": 0.0,
+"between": 0.038,
+"tones": [
+[
+4,
+0.042
+]
+],
+"other": 0,
+"fit_other": 0.881,
+"rough": 0.1074,
+"away": 0.0,
+"foreign": 0.075,
+"roughest": 0.0932,
+"tonal": 0.991,
+"peaks": 5
+},
+"singing-bowl-08140_A#4.flac": {
+"cents": -2,
+"fit": 0.958,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.042,
+"tones": [],
+"other": 0,
+"fit_other": 0.958,
+"rough": 0.1186,
+"away": 0.0,
+"foreign": 0.131,
+"roughest": 0.1457,
+"tonal": 0.936,
+"peaks": 6
+},
+"singing-bowl-08141_C4.flac": {
+"cents": 0,
+"fit": 0.949,
+"chord": 0.051,
+"clash": 0.0,
+"between": 0.0,
+"tones": [
+[
+9,
+0.051
+]
+],
+"other": 0,
+"fit_other": 0.949,
+"rough": 0.0006,
+"away": 0.0,
+"foreign": 0.121,
+"roughest": 0.029,
+"tonal": 0.998,
+"peaks": 2
+},
+"singing-bowl-08146_F5.flac": {
+"cents": 0,
+"fit": 0.886,
+"chord": 0.071,
+"clash": 0.0,
+"between": 0.044,
+"tones": [
+[
+5,
+0.071
+]
+],
+"other": 0,
+"fit_other": 0.886,
+"rough": 0.0997,
+"away": 0.0,
+"foreign": 0.135,
+"roughest": 0.0981,
+"tonal": 0.916,
+"peaks": 4
+},
+"singing-bowl-08150_F5.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0321,
+"away": 0.0,
+"foreign": 0.011,
+"roughest": 0.0379,
+"tonal": 0.966,
+"peaks": 2
+},
+"singing-bowl-08151_F#5.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.139,
+"roughest": 0.1231,
+"tonal": 0.892,
+"peaks": 1
+},
+"singing-bowl-08152_F#5.flac": {
+"cents": 0,
+"fit": 0.832,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.168,
+"tones": [],
+"other": 0,
+"fit_other": 0.832,
+"rough": 0.161,
+"away": 0.0,
+"foreign": 0.131,
+"roughest": 0.1269,
+"tonal": 0.84,
+"peaks": 3
+},
+"singing-bowl-08153_G#5.flac": {
+"cents": 0,
+"fit": 0.796,
+"chord": 0.133,
+"clash": 0.071,
+"between": 0.0,
+"tones": [
+[
+7,
+0.133
+],
+[
+10,
+0.071
+]
+],
+"other": 0,
+"fit_other": 0.796,
+"rough": 0.2751,
+"away": 0.0,
+"foreign": 0.191,
+"roughest": 0.2553,
+"tonal": 0.788,
+"peaks": 10
+},
+"singing-bowl-08157_A#4.flac": {
+"cents": -2,
+"fit": 0.93,
+"chord": 0.0,
+"clash": 0.028,
+"between": 0.042,
+"tones": [],
+"other": 0,
+"fit_other": 0.93,
+"rough": 0.0845,
+"away": 0.0,
+"foreign": 0.144,
+"roughest": 0.1591,
+"tonal": 0.921,
+"peaks": 5
+},
+"singing-bowl-08158_G#5.flac": {
+"cents": 0,
+"fit": 0.88,
+"chord": 0.0,
+"clash": 0.046,
+"between": 0.075,
+"tones": [
+[
+1,
+0.046
+]
+],
+"other": 0,
+"fit_other": 0.88,
+"rough": 0.2268,
+"away": 0.0,
+"foreign": 0.176,
+"roughest": 0.1778,
+"tonal": 0.986,
+"peaks": 4
+},
+"singing-bowl-08159_C4.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.114,
+"roughest": 0.0537,
+"tonal": 0.999,
+"peaks": 1
+},
+"singing-bowl-08160_C4.flac": {
+"cents": -2,
+"fit": 0.956,
+"chord": 0.023,
+"clash": 0.0,
+"between": 0.021,
+"tones": [],
+"other": 0,
+"fit_other": 0.956,
+"rough": 0.0255,
+"away": 0.0,
+"foreign": 0.216,
+"roughest": 0.1198,
+"tonal": 0.99,
+"peaks": 5
+},
+"singing-bowl-08162_C4.flac": {
+"cents": 10,
+"fit": 0.48,
+"chord": 0.0,
+"clash": 0.448,
+"between": 0.072,
+"tones": [
+[
+6,
+0.448
+]
+],
+"other": 0,
+"fit_other": 0.48,
+"rough": 0.0417,
+"away": 0.0,
+"foreign": 0.218,
+"roughest": 0.076,
+"tonal": 0.826,
+"peaks": 5
+},
+"singing-bowl-08165_E5.flac": {
+"cents": 16,
+"fit": 0.808,
+"chord": 0.06,
+"clash": 0.025,
+"between": 0.107,
+"tones": [
+[
+4,
+0.06
+]
+],
+"other": 0,
+"fit_other": 0.808,
+"rough": 0.1571,
+"away": 0.0,
+"foreign": 0.231,
+"roughest": 0.2112,
+"tonal": 0.797,
+"peaks": 8
+},
+"singing-bowl-08166_B3.flac": {
+"cents": 0,
+"fit": 0.786,
+"chord": 0.037,
+"clash": 0.0,
+"between": 0.176,
+"tones": [],
+"other": 0,
+"fit_other": 0.786,
+"rough": 0.0593,
+"away": 0.0,
+"foreign": 0.255,
+"roughest": 0.1694,
+"tonal": 0.999,
+"peaks": 4
+},
+"singing-bowl-08170_C4.flac": {
+"cents": -2,
+"fit": 0.857,
+"chord": 0.028,
+"clash": 0.061,
+"between": 0.055,
+"tones": [
+[
+10,
+0.061
+]
+],
+"other": 0,
+"fit_other": 0.857,
+"rough": 0.1422,
+"away": 0.0,
+"foreign": 0.232,
+"roughest": 0.2048,
+"tonal": 0.953,
+"peaks": 12
+},
+"singing-bowl-08171_C4.flac": {
+"cents": 4,
+"fit": 0.7,
+"chord": 0.0,
+"clash": 0.02,
+"between": 0.28,
+"tones": [],
+"other": 0,
+"fit_other": 0.7,
+"rough": 0.2892,
+"away": 0.0,
+"foreign": 0.223,
+"roughest": 0.2113,
+"tonal": 0.611,
+"peaks": 12
+},
+"singing-bowl-08174_F#5.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.068,
+"roughest": 0.0681,
+"tonal": 0.651,
+"peaks": 1
+},
+"singing-bowl-08175_A4.flac": {
+"cents": 20,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.096,
+"away": 0.0,
+"foreign": 0.248,
+"roughest": 0.2318,
+"tonal": 0.851,
+"peaks": 4
+},
+"singing-bowl-08177_C4.flac": {
+"cents": -4,
+"fit": 0.726,
+"chord": 0.248,
+"clash": 0.0,
+"between": 0.027,
+"tones": [
+[
+7,
+0.248
+]
+],
+"other": 0,
+"fit_other": 0.726,
+"rough": 0.0409,
+"away": 0.0,
+"foreign": 0.084,
+"roughest": 0.1074,
+"tonal": 0.962,
+"peaks": 6
+},
+"singing-bowl-08179_F#5.flac": {
+"cents": 0,
+"fit": 0.869,
+"chord": 0.073,
+"clash": 0.0,
+"between": 0.057,
+"tones": [
+[
+5,
+0.073
+]
+],
+"other": 0,
+"fit_other": 0.869,
+"rough": 0.0634,
+"away": 0.083,
+"foreign": 0.257,
+"roughest": 0.1228,
+"tonal": 0.915,
+"peaks": 8
+},
+"singing-bowl-08185_F5.flac": {
+"cents": 0,
+"fit": 0.682,
+"chord": 0.056,
+"clash": 0.227,
+"between": 0.035,
+"tones": [
+[
+10,
+0.227
+]
+],
+"other": 0,
+"fit_other": 0.682,
+"rough": 0.1131,
+"away": 0.0,
+"foreign": 0.264,
+"roughest": 0.2002,
+"tonal": 0.945,
+"peaks": 7
+},
+"singing-bowl-08186_C4.flac": {
+"cents": -12,
+"fit": 0.937,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.063,
+"tones": [],
+"other": 0,
+"fit_other": 0.937,
+"rough": 0.1465,
+"away": 0.0,
+"foreign": 0.145,
+"roughest": 0.0932,
+"tonal": 0.922,
+"peaks": 6
+},
+"singing-bowl-08188_C4.flac": {
+"cents": -2,
+"fit": 0.849,
+"chord": 0.093,
+"clash": 0.032,
+"between": 0.026,
+"tones": [
+[
+5,
+0.058
+]
+],
+"other": 0,
+"fit_other": 0.849,
+"rough": 0.043,
+"away": 0.0,
+"foreign": 0.21,
+"roughest": 0.1438,
+"tonal": 0.993,
+"peaks": 7
+},
+"singing-bowl-08189_C5.flac": {
+"cents": 0,
+"fit": 0.893,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.107,
+"tones": [],
+"other": 0,
+"fit_other": 0.893,
+"rough": 0.1191,
+"away": 0.0,
+"foreign": 0.153,
+"roughest": 0.1717,
+"tonal": 0.801,
+"peaks": 4
+},
+"singing-bowl-08190_B5.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.163,
+"roughest": 0.0953,
+"tonal": 0.869,
+"peaks": 1
+},
+"singing-bowl-08192_C5.flac": {
+"cents": 32,
+"fit": 0.343,
+"chord": 0.272,
+"clash": 0.059,
+"between": 0.326,
+"tones": [
+[
+3,
+0.225
+],
+[
+9,
+0.047
+]
+],
+"other": 0,
+"fit_other": 0.343,
+"rough": 0.228,
+"away": 0.0,
+"foreign": 0.286,
+"roughest": 0.1596,
+"tonal": 0.895,
+"peaks": 17
+},
+"singing-bowl-08193_E5.flac": {
+"cents": -10,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0371,
+"away": 0.0,
+"foreign": 0.098,
+"roughest": 0.122,
+"tonal": 0.783,
+"peaks": 4
+},
+"singing-bowl-08200_C4.flac": {
+"cents": 2,
+"fit": 0.932,
+"chord": 0.038,
+"clash": 0.0,
+"between": 0.03,
+"tones": [],
+"other": 0,
+"fit_other": 0.932,
+"rough": 0.0233,
+"away": 0.0,
+"foreign": 0.143,
+"roughest": 0.1032,
+"tonal": 0.991,
+"peaks": 5
+},
+"singing-bowl-08205_G#4.flac": {
+"cents": 0,
+"fit": 0.932,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.068,
+"tones": [],
+"other": 0,
+"fit_other": 0.932,
+"rough": 0.0441,
+"away": 0.0,
+"foreign": 0.26,
+"roughest": 0.1976,
+"tonal": 0.989,
+"peaks": 2
+},
+"singing-bowl-08210_D5.flac": {
+"cents": 8,
+"fit": 0.905,
+"chord": 0.095,
+"clash": 0.0,
+"between": 0.0,
+"tones": [
+[
+7,
+0.077
+]
+],
+"other": 0,
+"fit_other": 0.905,
+"rough": 0.0384,
+"away": 0.0,
+"foreign": 0.261,
+"roughest": 0.1805,
+"tonal": 0.895,
+"peaks": 7
+},
+"singing-bowl-08211_C4.flac": {
+"cents": -2,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.016,
+"away": 0.0,
+"foreign": 0.089,
+"roughest": 0.0626,
+"tonal": 0.99,
+"peaks": 3
+},
+"singing-bowl-08212_A#4.flac": {
+"cents": -2,
+"fit": 0.804,
+"chord": 0.036,
+"clash": 0.0,
+"between": 0.159,
+"tones": [],
+"other": 0,
+"fit_other": 0.804,
+"rough": 0.1472,
+"away": 0.0,
+"foreign": 0.205,
+"roughest": 0.1798,
+"tonal": 0.966,
+"peaks": 6
+},
+"singing-bowl-08214_C4.flac": {
+"cents": -2,
+"fit": 0.641,
+"chord": 0.258,
+"clash": 0.0,
+"between": 0.101,
+"tones": [
+[
+7,
+0.246
+]
+],
+"other": 0,
+"fit_other": 0.641,
+"rough": 0.2547,
+"away": 0.0,
+"foreign": 0.197,
+"roughest": 0.2315,
+"tonal": 0.887,
+"peaks": 14
+},
+"singing-bowl-08215_C#6.flac": {
+"cents": 0,
+"fit": 0.8,
+"chord": 0.037,
+"clash": 0.088,
+"between": 0.075,
+"tones": [
+[
+11,
+0.048
+],
+[
+1,
+0.04
+]
+],
+"other": 0,
+"fit_other": 0.8,
+"rough": 0.1337,
+"away": 0.0,
+"foreign": 0.252,
+"roughest": 0.2483,
+"tonal": 0.92,
+"peaks": 6
+},
+"singing-bowl-08216_C#5.flac": {
+"cents": 0,
+"fit": 0.971,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.029,
+"tones": [],
+"other": 0,
+"fit_other": 0.971,
+"rough": 0.0634,
+"away": 0.0,
+"foreign": 0.196,
+"roughest": 0.207,
+"tonal": 0.989,
+"peaks": 6
+},
+"singing-bowl-08219_E5.flac": {
+"cents": 22,
+"fit": 0.847,
+"chord": 0.017,
+"clash": 0.0,
+"between": 0.136,
+"tones": [],
+"other": 0,
+"fit_other": 0.847,
+"rough": 0.3026,
+"away": 0.0,
+"foreign": 0.159,
+"roughest": 0.3091,
+"tonal": 0.631,
+"peaks": 10
+},
+"singing-bowl-08222_F5.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0923,
+"away": 0.0,
+"foreign": 0.125,
+"roughest": 0.1459,
+"tonal": 0.991,
+"peaks": 3
+},
+"singing-bowl-08227_F#5.flac": {
+"cents": 0,
+"fit": 0.752,
+"chord": 0.035,
+"clash": 0.044,
+"between": 0.169,
+"tones": [
+[
+1,
+0.044
+]
+],
+"other": 0,
+"fit_other": 0.752,
+"rough": 0.094,
+"away": 0.0,
+"foreign": 0.284,
+"roughest": 0.149,
+"tonal": 0.934,
+"peaks": 8
+},
+"singing-bowl-08228_C4.flac": {
+"cents": 0,
+"fit": 0.667,
+"chord": 0.036,
+"clash": 0.069,
+"between": 0.228,
+"tones": [
+[
+11,
+0.069
+]
+],
+"other": 0,
+"fit_other": 0.667,
+"rough": 0.082,
+"away": 0.0,
+"foreign": 0.208,
+"roughest": 0.0723,
+"tonal": 0.999,
+"peaks": 5
+},
+"singing-bowl-08238_F#5.flac": {
+"cents": 0,
+"fit": 0.433,
+"chord": 0.362,
+"clash": 0.063,
+"between": 0.141,
+"tones": [
+[
+5,
+0.281
+],
+[
+3,
+0.081
+],
+[
+2,
+0.063
+]
+],
+"other": 0,
+"fit_other": 0.433,
+"rough": 0.1691,
+"away": 0.0,
+"foreign": 0.257,
+"roughest": 0.0853,
+"tonal": 0.907,
+"peaks": 9
+},
+"singing-bowl-08239_C4.flac": {
+"cents": 0,
+"fit": 0.425,
+"chord": 0.351,
+"clash": 0.034,
+"between": 0.19,
+"tones": [
+[
+5,
+0.331
+]
+],
+"other": 0,
+"fit_other": 0.425,
+"rough": 0.2155,
+"away": 0.0,
+"foreign": 0.262,
+"roughest": 0.1022,
+"tonal": 0.984,
+"peaks": 9
+},
+"singing-bowl-08241_D#5.flac": {
+"cents": 0,
+"fit": 0.782,
+"chord": 0.0,
+"clash": 0.162,
+"between": 0.056,
+"tones": [
+[
+10,
+0.162
+]
+],
+"other": 0,
+"fit_other": 0.782,
+"rough": 0.1866,
+"away": 0.0,
+"foreign": 0.232,
+"roughest": 0.1894,
+"tonal": 0.979,
+"peaks": 8
+},
+"singing-bowl-08243_E5.flac": {
+"cents": 0,
+"fit": 0.89,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.11,
+"tones": [],
+"other": 0,
+"fit_other": 0.89,
+"rough": 0.109,
+"away": 0.0,
+"foreign": 0.211,
+"roughest": 0.2753,
+"tonal": 0.865,
+"peaks": 4
+},
+"singing-bowl-08244_A#4.flac": {
+"cents": 0,
+"fit": 0.711,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.289,
+"tones": [],
+"other": 0,
+"fit_other": 0.711,
+"rough": 0.2314,
+"away": 0.0,
+"foreign": 0.244,
+"roughest": 0.1871,
+"tonal": 0.929,
+"peaks": 6
+},
+"singing-bowl-08246_C4.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0216,
+"away": 0.0,
+"foreign": 0.188,
+"roughest": 0.0664,
+"tonal": 1.0,
+"peaks": 2
+},
+"singing-bowl-08248_C5.flac": {
+"cents": 0,
+"fit": 0.757,
+"chord": 0.0,
+"clash": 0.201,
+"between": 0.042,
+"tones": [
+[
+6,
+0.201
+]
+],
+"other": 0,
+"fit_other": 0.757,
+"rough": 0.0271,
+"away": 0.0,
+"foreign": 0.276,
+"roughest": 0.0897,
+"tonal": 0.973,
+"peaks": 3
+},
+"singing-bowl-08252_F#5.flac": {
+"cents": 0,
+"fit": 0.953,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.047,
+"tones": [],
+"other": 0,
+"fit_other": 0.953,
+"rough": 0.0941,
+"away": 0.0,
+"foreign": 0.132,
+"roughest": 0.0952,
+"tonal": 0.922,
+"peaks": 3
+},
+"singing-bowl-08253_C4.flac": {
+"cents": 2,
+"fit": 0.729,
+"chord": 0.068,
+"clash": 0.144,
+"between": 0.059,
+"tones": [
+[
+2,
+0.118
+],
+[
+5,
+0.068
+]
+],
+"other": 0,
+"fit_other": 0.729,
+"rough": 0.1232,
+"away": 0.0,
+"foreign": 0.203,
+"roughest": 0.1214,
+"tonal": 0.927,
+"peaks": 13
+},
+"singing-bowl-08257_F5.flac": {
+"cents": 0,
+"fit": 0.955,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.045,
+"tones": [],
+"other": 0,
+"fit_other": 0.955,
+"rough": 0.1152,
+"away": 0.0,
+"foreign": 0.094,
+"roughest": 0.1321,
+"tonal": 0.976,
+"peaks": 3
+},
+"singing-bowl-08258_C4.flac": {
+"cents": 0,
+"fit": 0.945,
+"chord": 0.055,
+"clash": 0.0,
+"between": 0.0,
+"tones": [
+[
+9,
+0.055
+]
+],
+"other": 0,
+"fit_other": 0.945,
+"rough": 0.0007,
+"away": 0.0,
+"foreign": 0.258,
+"roughest": 0.088,
+"tonal": 0.985,
+"peaks": 2
+},
+"singing-bowl-08259_F#5.flac": {
+"cents": 0,
+"fit": 0.831,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.169,
+"tones": [],
+"other": 0,
+"fit_other": 0.831,
+"rough": 0.0604,
+"away": 0.0,
+"foreign": 0.268,
+"roughest": 0.1974,
+"tonal": 0.847,
+"peaks": 5
+},
+"singing-bowl-08265_C4.flac": {
+"cents": -4,
+"fit": 0.937,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.063,
+"tones": [],
+"other": 0,
+"fit_other": 0.937,
+"rough": 0.0033,
+"away": 0.0,
+"foreign": 0.225,
+"roughest": 0.0594,
+"tonal": 0.892,
+"peaks": 3
+},
+"singing-bowl-08266_F5.flac": {
+"cents": 0,
+"fit": 0.604,
+"chord": 0.058,
+"clash": 0.181,
+"between": 0.157,
+"tones": [
+[
+1,
+0.181
+],
+[
+8,
+0.058
+]
+],
+"other": 0,
+"fit_other": 0.604,
+"rough": 0.3829,
+"away": 0.0,
+"foreign": 0.182,
+"roughest": 0.1593,
+"tonal": 0.913,
+"peaks": 9
+},
+"singing-bowl-08270_A#4.flac": {
+"cents": 0,
+"fit": 0.905,
+"chord": 0.0,
+"clash": 0.023,
+"between": 0.072,
+"tones": [],
+"other": 0,
+"fit_other": 0.905,
+"rough": 0.1163,
+"away": 0.0,
+"foreign": 0.104,
+"roughest": 0.1088,
+"tonal": 0.919,
+"peaks": 6
+},
+"singing-bowl-08273_A#4.flac": {
+"cents": -2,
+"fit": 0.871,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.129,
+"tones": [],
+"other": 0,
+"fit_other": 0.871,
+"rough": 0.1022,
+"away": 0.0,
+"foreign": 0.206,
+"roughest": 0.2486,
+"tonal": 0.891,
+"peaks": 4
+},
+"singing-bowl-08275_F5.flac": {
+"cents": 0,
+"fit": 0.884,
+"chord": 0.083,
+"clash": 0.0,
+"between": 0.033,
+"tones": [
+[
+7,
+0.083
+]
+],
+"other": 0,
+"fit_other": 0.884,
+"rough": 0.0741,
+"away": 0.0,
+"foreign": 0.087,
+"roughest": 0.1101,
+"tonal": 0.911,
+"peaks": 5
+},
+"singing-bowl-08276_C#3.flac": {
+"cents": 0,
+"fit": 0.748,
+"chord": 0.0,
+"clash": 0.074,
+"between": 0.178,
+"tones": [
+[
+1,
+0.043
+]
+],
+"other": 0,
+"fit_other": 0.748,
+"rough": 0.0801,
+"away": 0.0,
+"foreign": 0.261,
+"roughest": 0.1586,
+"tonal": 0.999,
+"peaks": 6
+},
+"singing-bowl-08280_C4.flac": {
+"cents": 0,
+"fit": 1.0,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.0,
+"tones": [],
+"other": 0,
+"fit_other": 1.0,
+"rough": 0.0,
+"away": 0.0,
+"foreign": 0.044,
+"roughest": 0.0235,
+"tonal": 0.992,
+"peaks": 1
+},
+"singing-bowl-08283_E5.flac": {
+"cents": 0,
+"fit": 0.907,
+"chord": 0.046,
+"clash": 0.048,
+"between": 0.0,
+"tones": [
+[
+10,
+0.048
+],
+[
+7,
+0.046
+]
+],
+"other": 0,
+"fit_other": 0.907,
+"rough": 0.0015,
+"away": 0.0,
+"foreign": 0.242,
+"roughest": 0.181,
+"tonal": 0.956,
+"peaks": 3
+},
+"singing-bowl-08284_C#4.flac": {
+"cents": -2,
+"fit": 0.87,
+"chord": 0.038,
+"clash": 0.0,
+"between": 0.092,
+"tones": [],
+"other": 0,
+"fit_other": 0.87,
+"rough": 0.0481,
+"away": 0.0,
+"foreign": 0.186,
+"roughest": 0.1344,
+"tonal": 0.971,
+"peaks": 5
+},
+"singing-bowl-08291_C4.flac": {
+"cents": 2,
+"fit": 0.596,
+"chord": 0.271,
+"clash": 0.064,
+"between": 0.069,
+"tones": [
+[
+7,
+0.238
+],
+[
+1,
+0.064
+]
+],
+"other": 0,
+"fit_other": 0.596,
+"rough": 0.1768,
+"away": 0.0,
+"foreign": 0.191,
+"roughest": 0.1017,
+"tonal": 0.918,
+"peaks": 13
+},
+"singing-bowl-08292_C5.flac": {
+"cents": -2,
+"fit": 0.853,
+"chord": 0.0,
+"clash": 0.0,
+"between": 0.147,
+"tones": [],
+"other": 0,
+"fit_other": 0.853,
+"rough": 0.0613,
+"away": 0.0,
+"foreign": 0.193,
+"roughest": 0.2213,
+"tonal": 0.856,
+"peaks": 4
+},
+"singing-bowl-08295_E5.flac": {
+"cents": 0,
+"fit": 0.445,
+"chord": 0.039,
+"clash": 0.428,
+"between": 0.088,
+"tones": [
+[
+2,
+0.404
+]
+],
+"other": 0,
+"fit_other": 0.445,
+"rough": 0.218,
+"away": 0.0,
+"foreign": 0.283,
+"roughest": 0.1733,
+"tonal": 0.95,
+"peaks": 12
 }
 }

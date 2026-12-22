@@ -154,7 +154,7 @@ motion and brightness, every crossfade a step to a preset that measures alike, n
 of the library is `Core/src/NightDirector.inc` (`Tools/make_night.py`, from the measurement the journeys are made
 from); `ambient_night` prints a night and `Tools/night_plot.py` draws it.
 
-Beside the presets: **8686 samples** (5748 textures and 2938 field recordings, every one of the
+Beside the presets: **9012 samples** (6074 textures and 2938 field recordings, every one of the
 latter made seamless by construction), **2191 wavetables** on three shelves, and **1100 impulse
 responses** — not only rooms but tuned partial banks that ring in key, inharmonic modal metal,
 reversed swells, combs and pipes, and struck objects cut from the recordings, 421 of them as a/b

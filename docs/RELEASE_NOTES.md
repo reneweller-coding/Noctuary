@@ -22,6 +22,12 @@ a whole tone against each other whatever the conductor played; the quieter of th
 stretch window brought onto that note; where it holds other notes beside it, or a high harmonic louder than the note
 itself, those are turned down. (Library/clip_pitch.json, Tools/library/clip_pitch.py: what each clip holds.)
 
+**Clips of one note** (22.12.2026). Measured, one clip in six was a single clean note; the others held a chord, a second or
+a glide, and a preset plays that on every note. 326 new clips of ice, bells and singing bowls, one note each, and in 31
+kinds of sound -- strings, organs, guitars, winds, flutes, glass and those three -- a clip that is not one note gave way to
+a clean one of its own kind: 6962 of 19428 places, 54 % of them clean now instead of 18 %. Gongs, choirs, water, wires and
+hulls keep theirs: more than one note is what they are.
+
 **No more pile of notes** (22.12.2026). Where onsets came as fast as the Release Gap let notes go, a conductor set to
 four notes stood at eleven to fifteen (about one preset in seventy); the gap shortens while more than two wait.
 

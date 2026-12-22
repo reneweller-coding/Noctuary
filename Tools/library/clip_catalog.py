@@ -27,6 +27,7 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 LIBRARY = os.path.join(ROOT, "Library")
 PROMPTS = os.environ.get("AMBIENT_PROMPTS", os.path.normpath(os.path.join(ROOT, "..", "_Sources", "StableAudio3", "prompts")))
 TEX_PROMPTS = "stable_audio3_granular_prompts.jsonl"
+CLEAN_PROMPTS = "stable_audio3_clean_prompts.jsonl"   # 22.12.2026: ice, bells and bowls of one note, from 06001 on
 FR_PROMPTS = "stable_audio3_fieldrecording_prompts.jsonl"
 NOTE_RE = re.compile(r"_([A-G][#b]?-?\d+)\.(?:flac|wav)$")
 PITCH_CLASS = {"C": 0, "C#": 1, "Db": 1, "D": 2, "D#": 3, "Eb": 3, "E": 4, "F": 5, "F#": 6, "Gb": 6,
@@ -88,7 +89,7 @@ def clips(root=LIBRARY):
             blob = json.load(f)
         tonality = blob.get("clips", {})
         silent = set(blob.get("silent", []))
-    tex_rows = _prompts(TEX_PROMPTS)
+    tex_rows = {**_prompts(TEX_PROMPTS), **_prompts(CLEAN_PROMPTS)}
     fr_rows = {k[2:] if k.startswith("FR") else k: v for k, v in _prompts(FR_PROMPTS).items()}
     out = []
     for folder, kind in (("Textures", "texture"), ("FieldRecordings", "field")):
