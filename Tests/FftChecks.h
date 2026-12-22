@@ -13,12 +13,19 @@
  * noise, and a constant (all the energy in bin 0). Then the round trip, which is what the effects
  * actually do: forward, touch nothing, inverse, and the samples have to come back.
  *
+ * Since 22.12.2026 the complex transform itself runs eight butterflies at a time, so it is held against the plain
+ * textbook loop first; and the two other loops that went into lanes that day -- the matching stages' meters and the
+ * random phases -- against their serial forms.
+ *
  * Include after a CHECK(cond, msg) macro is defined.
  * @author Rene Weller
  */
 #pragma once
+#include "ambient/Balance.h"
 #include "ambient/Cosmos.h"
+#include "ambient/MeterLanes.h"
 #include "ambient/Dsp.h"
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <vector>
@@ -174,10 +181,131 @@ inline void fftChecks()
     }
 }
 
+/**
+ * @brief Holds Fft against the plain radix-2 loop, both ways, at every length from 2 to 65536.
+ *
+ * Without fused operations the two are the same to the bit; a compiler that fuses may move the last one, so the bar is
+ * a few parts in ten million of the largest bin.
+ */
+inline void plainChecks()
+{
+    for ( int n = 2; n <= 65536; n *= 2 )
+        for ( int way = 0; way < 2; ++way )
+        {
+            const bool         inverse = way == 1;
+            const auto         size = static_cast<size_t>( n );
+            std::vector<float> re( size ), im( size ), pr( size ), pi( size );
+            ambient::Rng       rng;
+            rng.seed( static_cast<uint64_t>( 31 * n + way ) );
+            for ( int i = 0; i < n; ++i )
+            {
+                re[static_cast<size_t>( i )] = rng.bipolar();
+                im[static_cast<size_t>( i )] = rng.bipolar();
+                int back = 0;
+                for ( int b = 1, r = n / 2; b < n; b *= 2, r /= 2 )
+                    if ( i & b ) back |= r;
+                pr[static_cast<size_t>( back )] = re[static_cast<size_t>( i )];
+                pi[static_cast<size_t>( back )] = im[static_cast<size_t>( i )];
+            }
+            for ( int len = 2; len <= n; len *= 2 )
+                for ( int start = 0; start < n; start += len )
+                    for ( int k = 0; k < len / 2; ++k )
+                    {
+                        const int    at = k * ( n / len );
+                        const float  c = std::cos( ambient::TwoPi * at / n );
+                        const float  s = inverse ? std::sin( ambient::TwoPi * at / n ) : -std::sin( ambient::TwoPi * at / n );
+                        const size_t a = static_cast<size_t>( start + k ), b = a + static_cast<size_t>( len / 2 );
+                        const float  tr = pr[b] * c - pi[b] * s, ti = pr[b] * s + pi[b] * c;
+                        pr[b] = pr[a] - tr;
+                        pi[b] = pi[a] - ti;
+                        pr[a] += tr;
+                        pi[a] += ti;
+                    }
+            const ambient::Fft fft( n );
+            fft.transform( re.data(), im.data(), inverse );
+            const float scale = inverse ? 1.0f / static_cast<float>( n ) : 1.0f;
+            float       peak = 0.0f, err = 0.0f;
+            for ( size_t i = 0; i < size; ++i )
+            {
+                peak = std::max( { peak, std::fabs( pr[i] * scale ), std::fabs( pi[i] * scale ) } );
+                err = std::max( { err, std::fabs( re[i] - pr[i] * scale ), std::fabs( im[i] - pi[i] * scale ) } );
+            }
+            CHECK( err <= 1.0e-6f * peak, "the transform gives what the plain loop gives" );
+        }
+}
+
+/** @brief Holds MeterLanes against BandMeter::run(), a band without a lower and one without an upper edge included. */
+inline void meterChecks()
+{
+    constexpr int       Side = 6;
+    const float         edge[Side + 1] = { 0.0f, 56.0f, 141.0f, 449.0f, 1425.0f, 5700.0f, 0.0f };
+    ambient::BandMeter  serial[2][Side], kept[2][Side];
+    ambient::MeterLanes lanes;
+    for ( int c = 0; c < 2; ++c )
+        for ( int b = 0; b < Side; ++b ) serial[c][b].prepare( edge[b], edge[b + 1], 48000.0 );
+    for ( int c = 0; c < 2; ++c )
+        for ( int b = 0; b < Side; ++b )
+        {
+            kept[c][b] = serial[c][b];
+            lanes.take( c * ambient::MeterLanes::Half + b, kept[c][b] );
+        }
+    lanes.ready();
+    ambient::Rng rng;
+    rng.seed( 4711 );
+    alignas( 32 ) double sq[ambient::MeterLanes::Lanes];
+    double               err = 0.0;
+    for ( int i = 0; i < 48000; ++i )
+    {
+        const float x[2] = { rng.bipolar(), rng.bipolar() };
+        lanes.step( x[0], x[1], sq );
+        for ( int c = 0; c < 2; ++c )
+            for ( int b = 0; b < Side; ++b )
+            {
+                const double y = serial[c][b].run( x[c] );
+                err = std::max( err, std::fabs( sq[c * ambient::MeterLanes::Half + b] - y * y ) );
+            }
+    }
+    CHECK( err <= 1.0e-5, "the meters in lanes pass what they pass one by one" );
+    float memory = 0.0f;
+    for ( int c = 0; c < 2; ++c )
+        for ( int b = 0; b < Side; ++b )
+        {
+            lanes.give( c * ambient::MeterLanes::Half + b, kept[c][b] );
+            for ( int s = 0; s < 4; ++s )
+                memory = std::max( { memory, std::fabs( kept[c][b].m_s1[s] - serial[c][b].m_s1[s] ),
+                                     std::fabs( kept[c][b].m_s2[s] - serial[c][b].m_s2[s] ) } );
+        }
+    CHECK( memory <= 1.0e-4f, "and hand back the memory they would have had" );
+}
+
+/** @brief Holds scatterPhases() against sin01() bin by bin, in place as its callers use it, and its count of draws. */
+inline void phaseChecks()
+{
+    constexpr int      Count = 1029;   // not a multiple of eight
+    std::vector<float> re( Count ), im( Count ), mag( Count );
+    ambient::Rng       a, b;
+    a.seed( 99 );
+    b.seed( 99 );
+    for ( int k = 0; k < Count; ++k ) re[static_cast<size_t>( k )] = mag[static_cast<size_t>( k )] = 0.1f + 0.001f * static_cast<float>( k );
+    ambient::scatterPhases( re.data(), re.data(), im.data(), Count, a );
+    float err = 0.0f;
+    for ( int k = 0; k < Count; ++k )
+    {
+        const float ph = b.uniform(), m = mag[static_cast<size_t>( k )];
+        err = std::max( { err, std::fabs( re[static_cast<size_t>( k )] - m * ambient::sin01( ph + 0.25 >= 1.0 ? ph - 0.75 : ph + 0.25 ) ),
+                          std::fabs( im[static_cast<size_t>( k )] - m * ambient::sin01( ph ) ) } );
+    }
+    CHECK( err <= 1.0e-6f, "the phases drawn by eights are the ones drawn one by one" );
+    CHECK( a.uniform() == b.uniform(), "and the generator stands where it would have stood" );
+}
+
 }   // namespace fftchecks
 
 /** @brief The one call the selftest makes: runs fftchecks::fftChecks(). */
 inline void fftChecks()
 {
+    fftchecks::plainChecks();
     fftchecks::fftChecks();
+    fftchecks::meterChecks();
+    fftchecks::phaseChecks();
 }

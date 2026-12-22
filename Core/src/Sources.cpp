@@ -1415,7 +1415,7 @@ void Texture::analyse()
     const Fft           fft( N );
     std::vector<float>  re( static_cast<size_t>( N ) ), im( static_cast<size_t>( N ) );
     std::vector<float>  win( static_cast<size_t>( N ) ), mag( static_cast<size_t>( N / 2 + 1 ) );
-    std::vector<double> logSum( static_cast<size_t>( N / 2 + 2 ) );
+    std::vector<double> logSum( static_cast<size_t>( N / 2 + 2 ) ), logMag( static_cast<size_t>( N / 2 + 1 ) );
     for ( int i = 0; i < N; ++i )
         win[static_cast<size_t>( i )] =
             0.5f - 0.5f * std::cos( TwoPi * static_cast<float>( i ) / static_cast<float>( N ) );
@@ -1442,9 +1442,10 @@ void Texture::analyse()
         // band is, and it needs no fundamental and no pitch tracker to say so.
         logSum[0] = 0.0;
         for ( int k = 0; k <= N / 2; ++k )
-            logSum[static_cast<size_t>( k + 1 )] =
-                logSum[static_cast<size_t>( k )] +
-                std::log( static_cast<double>( mag[static_cast<size_t>( k )] ) + 1e-12 );
+        {
+            logMag[static_cast<size_t>( k )] = std::log( static_cast<double>( mag[static_cast<size_t>( k )] ) + 1e-12 );
+            logSum[static_cast<size_t>( k + 1 )] = logSum[static_cast<size_t>( k )] + logMag[static_cast<size_t>( k )];
+        }
         for ( int b = 0; b < SpectralModel::Bands; ++b )
         {
             double power = 0.0, toneSum = 0.0;
@@ -1460,8 +1461,11 @@ void Texture::analyse()
                     peakBin = k;
                 }
                 const int    a = std::max( 0, k - 10 ), c = std::min( N / 2, k + 10 );
-                const double floorMag = std::exp(
-                    ( logSum[static_cast<size_t>( c + 1 )] - logSum[static_cast<size_t>( a )] ) / ( c - a + 1 ) );
+                const double floorLog =
+                    ( logSum[static_cast<size_t>( c + 1 )] - logSum[static_cast<size_t>( a )] ) / ( c - a + 1 );
+                // Under 1.2 times its floor a bin adds nothing (below): most do not reach it, and need no exponential.
+                if ( logMag[static_cast<size_t>( k )] < floorLog + 0.18232 ) continue;   // ln 1.2 = 0.182322
+                const double floorMag = std::exp( floorLog );
                 const double above = static_cast<double>( v ) / ( floorMag + 1e-12 );
                 toneSum += clampv( ( above - 1.2 ) / 3.0, 0.0, 1.0 ) * static_cast<double>( v ) * v;
             }
@@ -1471,9 +1475,9 @@ void Texture::analyse()
             double refined = peakBin;
             if ( peakBin > 0 && peakBin < N / 2 )
             {
-                const double a = std::log( static_cast<double>( mag[static_cast<size_t>( peakBin - 1 )] ) + 1e-12 );
-                const double c = std::log( static_cast<double>( mag[static_cast<size_t>( peakBin + 1 )] ) + 1e-12 );
-                const double bb = std::log( static_cast<double>( mag[static_cast<size_t>( peakBin )] ) + 1e-12 );
+                const double a = logMag[static_cast<size_t>( peakBin - 1 )];
+                const double c = logMag[static_cast<size_t>( peakBin + 1 )];
+                const double bb = logMag[static_cast<size_t>( peakBin )];
                 const double den = a - 2.0 * bb + c;
                 if ( std::fabs( den ) > 1e-9 ) refined += clampv( 0.5 * ( a - c ) / den, -0.5, 0.5 );
             }
@@ -1969,25 +1973,61 @@ void SourceSlot::stretchFrame( const SlotParams &p, const Texture *tex, double r
     const double centre = clampv( static_cast<double>( p.m_position ), 0.0, 1.0 ) * loopLen + zone + m_st.m_advance;
     const double tuned = rate * tex->tuneAt( wrap( centre ) );   // onto the clip's note from here
     const double start = centre - 0.5 * N * tuned;
-    for ( int i = 0; i < N; ++i )
+    int          done = 0;
+#if AMBIENT_HAS_AVX
+    // Eight reads at a time wherever none of them lies in the fade at the seam or far outside the loop (22.12.2026);
+    // the wrap is the one above, step for step, and the few others go one by one.
+    const __m256d vLen = _mm256_set1_pd( len ), vLoop = _mm256_set1_pd( loopLen ), vZone = _mm256_set1_pd( zone );
+    const __m256d farUp = _mm256_set1_pd( len + 2.0 * loopLen ), farDown = _mm256_set1_pd( zone - 2.0 * loopLen );
+    const __m256d fade = _mm256_set1_pd( zone > 0.0 ? len - zone : 2.0 * len );
+    const auto    place = [&]( __m256d &q )
+    {
+        if ( _mm256_movemask_pd( _mm256_or_pd( _mm256_cmp_pd( q, farUp, _CMP_GE_OQ ), _mm256_cmp_pd( q, farDown, _CMP_LT_OQ ) ) ) )
+            return false;
+        for ( __m256d m = _mm256_cmp_pd( q, vLen, _CMP_GE_OQ ); _mm256_movemask_pd( m ) != 0; m = _mm256_cmp_pd( q, vLen, _CMP_GE_OQ ) )
+            q = _mm256_blendv_pd( q, _mm256_sub_pd( q, vLoop ), m );
+        for ( __m256d m = _mm256_cmp_pd( q, vZone, _CMP_LT_OQ ); _mm256_movemask_pd( m ) != 0; m = _mm256_cmp_pd( q, vZone, _CMP_LT_OQ ) )
+            q = _mm256_blendv_pd( q, _mm256_add_pd( q, vLoop ), m );
+        return _mm256_movemask_pd( _mm256_cmp_pd( q, fade, _CMP_GT_OQ ) ) == 0;
+    };
+    for ( ; done + 8 <= N && loopLen > 1.0; done += 8 )
+    {
+        const __m128i at = _mm_setr_epi32( done, done + 1, done + 2, done + 3 );
+        const __m256d vs = _mm256_set1_pd( start ), vt = _mm256_set1_pd( tuned );
+        __m256d       qa = _mm256_add_pd( vs, _mm256_mul_pd( _mm256_cvtepi32_pd( at ), vt ) );
+        __m256d       qb = _mm256_add_pd( vs, _mm256_mul_pd( _mm256_cvtepi32_pd( _mm_add_epi32( at, _mm_set1_epi32( 4 ) ) ), vt ) );
+        if ( !place( qa ) || !place( qb ) )
+        {
+            for ( int i = done; i < done + 8; ++i )
+                m_st.m_re[static_cast<size_t>( i )] = read( start + i * tuned ) * m_st.m_win[static_cast<size_t>( i )];
+            continue;
+        }
+        const __m128i ia = _mm256_cvttpd_epi32( qa ), ib = _mm256_cvttpd_epi32( qb );
+        const __m256i ip = _mm256_set_m128i( ib, ia );
+        const __m256i ip1 = _mm256_min_epi32( _mm256_add_epi32( ip, _mm256_set1_epi32( 1 ) ), _mm256_set1_epi32( len - 1 ) );
+        const __m256  f = _mm256_set_m128( _mm256_cvtpd_ps( _mm256_sub_pd( qb, _mm256_cvtepi32_pd( ib ) ) ),
+                                           _mm256_cvtpd_ps( _mm256_sub_pd( qa, _mm256_cvtepi32_pd( ia ) ) ) );
+        const __m256  a = _mm256_i32gather_ps( s, ip, 4 ), b = _mm256_i32gather_ps( s, ip1, 4 );
+        const __m256  v = _mm256_add_ps( a, _mm256_mul_ps( f, _mm256_sub_ps( b, a ) ) );
+        _mm256_storeu_ps( m_st.m_re.data() + done, _mm256_mul_ps( v, _mm256_loadu_ps( m_st.m_win.data() + done ) ) );
+    }
+#endif
+    for ( int i = done; i < N; ++i )
         m_st.m_re[static_cast<size_t>( i )] = read( start + i * tuned ) * m_st.m_win[static_cast<size_t>( i )];
     const RealFft &fft = stretchFft( N );
     fft.forward( m_st.m_re.data(), m_st.m_re.data(), m_st.m_im.data() );
     // Keep the magnitudes, draw the phases: what makes it a continuum rather than a loop.
-    for ( int k = 0; k <= N / 2; ++k )
+    float *re = m_st.m_re.data(), *im = m_st.m_im.data();
+    int    bin = 0;
+#if AMBIENT_HAS_AVX
+    for ( ; bin + 8 <= N / 2 + 1; bin += 8 )
     {
-        const float m = std::sqrt( m_st.m_re[static_cast<size_t>( k )] * m_st.m_re[static_cast<size_t>( k )] +
-                                   m_st.m_im[static_cast<size_t>( k )] * m_st.m_im[static_cast<size_t>( k )] );
-        const float ph = m_rng.uniform();
-        const float r = m * sin01( ph + 0.25 >= 1.0 ? ph - 0.75 : ph + 0.25 ), q = m * sin01( ph );
-        m_st.m_re[static_cast<size_t>( k )] = r;
-        m_st.m_im[static_cast<size_t>( k )] = q;
-        if ( k > 0 && k < N / 2 )
-        {
-            m_st.m_re[static_cast<size_t>( N - k )] = r;
-            m_st.m_im[static_cast<size_t>( N - k )] = -q;
-        }
+        const __m256 x = _mm256_loadu_ps( re + bin ), y = _mm256_loadu_ps( im + bin );
+        _mm256_storeu_ps( re + bin, _mm256_sqrt_ps( _mm256_add_ps( _mm256_mul_ps( x, x ), _mm256_mul_ps( y, y ) ) ) );
     }
+#endif
+    for ( ; bin <= N / 2; ++bin ) re[bin] = std::sqrt( re[bin] * re[bin] + im[bin] * im[bin] );
+    scatterPhases( re, re, im, N / 2 + 1, m_rng );
     m_st.m_im[0] = 0.0f;
     m_st.m_im[static_cast<size_t>( N / 2 )] = 0.0f;
     // The scratch is the imaginary half itself: this transform is shared by every slot of
@@ -1998,9 +2038,14 @@ void SourceSlot::stretchFrame( const SlotParams &p, const Texture *tex, double r
     // quiet recording to the level the other types normalise themselves to.
     const int   outMask = 2 * StretchMaxN - 1;
     const float g = 1.3f * tex->m_gain;
-    for ( int i = 0; i < N; ++i )
-        m_st.m_out[static_cast<size_t>( ( m_st.m_outPos + i ) & outMask )] +=
-            m_st.m_re[static_cast<size_t>( i )] * m_st.m_win[static_cast<size_t>( i )] * g;
+    const float *win = m_st.m_win.data();
+    for ( int i = 0; i < N; )
+    {   // in the runs between the ring's ends
+        const int at = ( m_st.m_outPos + i ) & outMask, run = std::min( N - i, outMask + 1 - at );
+        float    *to = m_st.m_out.data() + at;
+        for ( int j = 0; j < run; ++j ) to[j] += re[i + j] * win[i + j] * g;
+        i += run;
+    }
     // The read moves on by a hop, slowed by the stretch. At 1000 that is four samples of clip per
     // frame of a third of a second.
     m_st.m_advance += ( 0.25 * N ) * rate / std::max( static_cast<double>( p.m_stretch ), 1.0 );
@@ -2395,7 +2440,67 @@ void SourceSlot::renderSpectral( float *out, int n, double transpose, const Slot
     // A state-variable band pass per band, all fed from one white noise: the bands overlap the way
     // the ear's own do, so one source is right -- six-and-thirty independent noises would be six
     // and thirty times the wind.
-    for ( int i = 0; i < n; ++i )
+    int i = 0;
+#if AMBIENT_HAS_AVX
+    // Eight samples at a time (22.12.2026; this loop was 6 % of a preset's render): the bands go side by side, sample
+    // after sample, and what each of them adds is kept, so that the sum is taken over the bands in the plain loop's
+    // order -- for eight samples at once. The same numbers, bit for bit.
+    static_assert( SpectralModel::Bands % 8 == 0, "the bands fill whole registers" );
+    const __m256 body = _mm256_set1_ps( 1.6f );
+    for ( ; i + 8 <= n; i += 8 )
+    {
+        float white[8];
+        for ( float &w : white ) w = m_rng.bipolar();
+        __m256 sum = _mm256_setzero_ps();
+        for ( int b = 0; b < B; b += 8 )
+        {
+            __m256       a = _mm256_loadu_ps( m_specA + b ), no = _mm256_loadu_ps( m_specN + b );
+            __m256       pc = _mm256_loadu_ps( m_pc + b ), ps = _mm256_loadu_ps( m_ps + b );
+            __m256       bp = _mm256_loadu_ps( m_specBp + b ), lp = _mm256_loadu_ps( m_specLp + b );
+            const __m256 da = _mm256_loadu_ps( m_specAStep + b ), dn = _mm256_loadu_ps( m_specNStep + b );
+            const __m256 rc = _mm256_loadu_ps( m_rc + b ), rs = _mm256_loadu_ps( m_rs + b );
+            const __m256 fq = _mm256_loadu_ps( m_specF + b ), q = _mm256_loadu_ps( m_specQ + b );
+            __m256       add[8];
+            for ( int j = 0; j < 8; ++j )
+            {
+                a = _mm256_add_ps( a, da );
+                no = _mm256_add_ps( no, dn );
+                const __m256 c = _mm256_sub_ps( _mm256_mul_ps( pc, rc ), _mm256_mul_ps( ps, rs ) );
+                ps = _mm256_add_ps( _mm256_mul_ps( pc, rs ), _mm256_mul_ps( ps, rc ) );
+                pc = c;
+                const __m256 hp = _mm256_sub_ps( _mm256_sub_ps( _mm256_set1_ps( white[j] ), lp ), _mm256_mul_ps( q, bp ) );
+                bp = _mm256_add_ps( bp, _mm256_mul_ps( fq, hp ) );
+                lp = _mm256_add_ps( lp, _mm256_mul_ps( fq, bp ) );
+                add[j] = _mm256_add_ps( _mm256_mul_ps( a, ps ),
+                                        _mm256_mul_ps( _mm256_mul_ps( _mm256_mul_ps( no, bp ), q ), body ) );
+            }
+            _mm256_storeu_ps( m_specA + b, a );
+            _mm256_storeu_ps( m_specN + b, no );
+            _mm256_storeu_ps( m_pc + b, pc );
+            _mm256_storeu_ps( m_ps + b, ps );
+            _mm256_storeu_ps( m_specBp + b, bp );
+            _mm256_storeu_ps( m_specLp + b, lp );
+            // samples by bands turned into bands by samples
+            __m256 u[8], v[8];
+            for ( int j = 0; j < 8; j += 2 )
+            {
+                u[j] = _mm256_unpacklo_ps( add[j], add[j + 1] );
+                u[j + 1] = _mm256_unpackhi_ps( add[j], add[j + 1] );
+            }
+            for ( int j = 0; j < 8; j += 4 )
+            {
+                v[j] = _mm256_shuffle_ps( u[j], u[j + 2], 0x44 );
+                v[j + 1] = _mm256_shuffle_ps( u[j], u[j + 2], 0xee );
+                v[j + 2] = _mm256_shuffle_ps( u[j + 1], u[j + 3], 0x44 );
+                v[j + 3] = _mm256_shuffle_ps( u[j + 1], u[j + 3], 0xee );
+            }
+            for ( int j = 0; j < 4; ++j ) sum = _mm256_add_ps( sum, _mm256_permute2f128_ps( v[j], v[j + 4], 0x20 ) );
+            for ( int j = 0; j < 4; ++j ) sum = _mm256_add_ps( sum, _mm256_permute2f128_ps( v[j], v[j + 4], 0x31 ) );
+        }
+        _mm256_storeu_ps( out + i, _mm256_add_ps( _mm256_loadu_ps( out + i ), sum ) );
+    }
+#endif
+    for ( ; i < n; ++i )
     {
         const float white = m_rng.bipolar();
         float       sum = 0.0f;

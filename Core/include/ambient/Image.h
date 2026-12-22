@@ -101,14 +101,6 @@ private:
         bool  m_low = true;    ///< and an upper edge
     };
 
-    /**
-     * @brief One sample through a meter.
-     * @param[in,out] m  the meter
-     * @param[in]     x  the sample
-     * @return the band's sample
-     */
-    static float run( Meter &m, float x );
-
     /** @brief A block's end: the gate, the averages, the aims and a step of the trims towards them. */
     void block();
 

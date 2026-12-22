@@ -214,7 +214,9 @@ private:
     {
         int                m_n = 0;      ///< the transform length, a power of two
         long long          m_work = 0;   ///< what one whole transform counts in the schedule
-        std::vector<int>   m_rev;        ///< the bit-reversal permutation of 0 .. n - 1
+        static constexpr int SwapRun = 4096;   ///< points whose exchanges are one step of the schedule
+        std::vector<int>   m_swap,       ///< the bit reversal: the pairs (i, j) that change places, by rising i
+            m_swapAt;                    ///< where each run of SwapRun points begins in it, and the end
         std::vector<float> m_cs,         ///< the cosines of every level, cs[h + k]
             m_snF,                       ///< the sines for the forward transform, negated
             m_snI;                       ///< sine negated for the forward transform, as is for the inverse

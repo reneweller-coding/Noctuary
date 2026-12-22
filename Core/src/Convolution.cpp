@@ -613,13 +613,19 @@ void Convolver::StepFft::init( int size )
     m_n = size;
     int bits = 0;
     while ( ( 1 << bits ) < m_n ) ++bits;
-    m_rev.assign( static_cast<size_t>( m_n ), 0 );
+    m_swap.clear();
+    m_swapAt.assign( 1, 0 );
     for ( int i = 0; i < m_n; ++i )
     {
         int r = 0;
         for ( int b = 0; b < bits; ++b )
             if ( i & ( 1 << b ) ) r |= 1 << ( bits - 1 - b );
-        m_rev[static_cast<size_t>( i )] = r;
+        if ( r > i )
+        {
+            m_swap.push_back( i );
+            m_swap.push_back( r );
+        }
+        if ( ( i + 1 ) % SwapRun == 0 || i + 1 == m_n ) m_swapAt.push_back( static_cast<int>( m_swap.size() ) );
     }
     m_cs.assign( static_cast<size_t>( m_n ), 0.0f );
     m_snF.assign( static_cast<size_t>( m_n ), 0.0f );
@@ -650,15 +656,12 @@ bool Convolver::runFft( const StepFft &f, FftRun &r, float *re, float *im, bool 
         while ( r.m_pos < n )
         {
             if ( budget <= 0 ) return false;
-            const int end = std::min( n, r.m_pos + 4096 );
-            for ( int i = r.m_pos; i < end; ++i )
+            const int end = std::min( n, r.m_pos + StepFft::SwapRun ), run = r.m_pos / StepFft::SwapRun;
+            for ( int p = f.m_swapAt[static_cast<size_t>( run )]; p < f.m_swapAt[static_cast<size_t>( run ) + 1]; p += 2 )
             {
-                const int j = f.m_rev[static_cast<size_t>( i )];
-                if ( j > i )
-                {
-                    std::swap( re[i], re[j] );
-                    std::swap( im[i], im[j] );
-                }
+                const int i = f.m_swap[static_cast<size_t>( p )], j = f.m_swap[static_cast<size_t>( p ) + 1];
+                std::swap( re[i], re[j] );
+                std::swap( im[i], im[j] );
             }
             budget -= ( end - r.m_pos ) / 4 + 1;
             r.m_pos = end;
@@ -667,6 +670,9 @@ bool Convolver::runFft( const StepFft &f, FftRun &r, float *re, float *im, bool 
         r.m_pos = 0;
     }
     const float *sn = inverse ? f.m_snI.data() : f.m_snF.data();
+#if AMBIENT_HAS_AVX
+    const FftFirstThree first( n >= 8 ? f.m_cs.data() : FftFirstThree::Rest, n >= 8 ? sn : FftFirstThree::Rest, 1.0f );
+#endif
     while ( r.m_half < n )
     {
         const int    h = r.m_half;
@@ -676,7 +682,20 @@ bool Convolver::runFft( const StepFft &f, FftRun &r, float *re, float *im, bool 
         {
             if ( budget <= 0 ) return false;
             const int end = std::min( n, r.m_pos + std::max( 2 * h, 1024 ) );
-            for ( int start = r.m_pos; start < end; start += 2 * h )
+            int       from = r.m_pos;
+#if AMBIENT_HAS_AVX
+            if ( h < 8 && n >= 8 )
+            {   // spans shorter than a register, inside it
+                if ( h == 1 )
+                    first.pass<1>( re, im, from, end );
+                else if ( h == 2 )
+                    first.pass<2>( re, im, from, end );
+                else
+                    first.pass<4>( re, im, from, end );
+                from = end;
+            }
+#endif
+            for ( int start = from; start < end; start += 2 * h )
             {
                 float *ra = re + start;
                 float *ia = im + start;

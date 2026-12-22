@@ -28,6 +28,12 @@ kinds of sound -- strings, organs, guitars, winds, flutes, glass and those three
 a clean one of its own kind: 6962 of 19428 places, 54 % of them clean now instead of 18 %. Gongs, choirs, water, wires and
 hulls keep theirs: more than one note is what they are.
 
+**A third less work for the processor** (22.12.2026). Over 36 presets the same sound costs 32 % less time (28 % in the
+Intel build that ships): the Fourier transform, the spectral source, the stretched clips and the meters of the balance,
+image and floor stages go eight numbers at a time (AVX2), and the sine table no longer asks at every read whether it
+exists. The samples are the same to the bit with Microsoft's compiler, and within -96 dB of the sound with Intel's.
+Loading a clip is faster too.
+
 **No more pile of notes** (22.12.2026). Where onsets came as fast as the Release Gap let notes go, a conductor set to
 four notes stood at eleven to fifteen (about one preset in seventy); the gap shortens while more than two wait.
 

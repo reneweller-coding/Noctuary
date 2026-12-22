@@ -4,6 +4,7 @@
  * @author Rene Weller
  */
 #include "ambient/Balance.h"
+#include "ambient/MeterLanes.h"
 
 #include <algorithm>
 #include <cmath>
@@ -13,7 +14,7 @@ namespace ambient
 
 namespace
 {
-constexpr double Pi = 3.14159265358979323846;   ///< pi
+constexpr double PiD = 3.14159265358979323846;   ///< pi, in double precision (Dsp.h's is single)
 /** @brief The bands' edges, Hz: the lower (0: none) and the upper (0: none) -- the references' third octaves folded. */
 constexpr float Edges[BalanceMatch::Bands][2] = { { 0.0f, 56.0f },      { 56.0f, 141.0f },   { 141.0f, 449.0f },
                                                   { 449.0f, 1425.0f }, { 1425.0f, 5700.0f }, { 5700.0f, 0.0f } };
@@ -40,7 +41,7 @@ void BandMeter::prepare( float lowHz, float highHz, double sampleRate )
     {
         const float  hz = s < 2 ? lowHz : highHz;
         const double f = std::min( static_cast<double>( hz ), 0.45 * sampleRate );
-        m_g[s] = hz > 0.0f ? static_cast<float>( std::tan( Pi * f / sampleRate ) ) : 0.0f;
+        m_g[s] = hz > 0.0f ? static_cast<float>( std::tan( PiD * f / sampleRate ) ) : 0.0f;
         m_a1[s] = 1.0f / ( 1.0f + m_g[s] * ( m_g[s] + m_k ) );
         m_a2[s] = m_g[s] * m_a1[s];
         m_a3[s] = m_g[s] * m_a2[s];
@@ -260,18 +261,25 @@ void BalanceMatch::block()
 void BalanceMatch::process( float *L, float *R, int n )
 {
     if ( m_amount <= 0.0f && m_eq.flat() ) return;   // off, and every trim back at 0 dB
+    MeterLanes lanes;
+    for ( int b = 0; b < Bands; ++b )
+    {
+        lanes.take( b, m_left[static_cast<size_t>( b )] );
+        lanes.take( MeterLanes::Half + b, m_right[static_cast<size_t>( b )] );
+    }
+    lanes.ready();
+    alignas( 32 ) double sq[MeterLanes::Lanes];
     for ( int done = 0; done < n; )
     {
         // Split at every block's end, so the trims change at the same sample whatever the host's block size.
         const int len = std::min( n - done, m_blockLength - m_count );
         for ( int i = 0; i < len; ++i )
         {
-            const float l = L[done + i], r = R[done + i];
+            lanes.step( L[done + i], R[done + i], sq );
             for ( int b = 0; b < Bands; ++b )
             {
                 const size_t k = static_cast<size_t>( b );
-                const float  bl = m_left[k].run( l ), br = m_right[k].run( r );
-                m_block[k] += static_cast<double>( bl ) * bl + static_cast<double>( br ) * br;
+                m_block[k] += sq[k] + sq[k + MeterLanes::Half];
             }
         }
         for ( int s = 0; s < len; )
@@ -302,6 +310,11 @@ void BalanceMatch::process( float *L, float *R, int n )
             m_count = 0;
             block();
         }
+    }
+    for ( int b = 0; b < Bands; ++b )
+    {
+        lanes.give( b, m_left[static_cast<size_t>( b )] );
+        lanes.give( MeterLanes::Half + b, m_right[static_cast<size_t>( b )] );
     }
 }
 
@@ -480,6 +493,16 @@ void FloorMatch::process( const float *restL, const float *restR, const float *a
     const float *vl[Voices] = { aL, bL };
     const float *vr[Voices] = { aR, bR };
     const float  inv = 1.0f / static_cast<float>( m_blockLength );
+    MeterLanes   lanes;   // [rest, first voice, second voice][sub, bass], the left side's and then the right's
+    static_assert( Voices == 2, "three inputs a side" );
+    for ( int s = 0; s < 2; ++s )
+        for ( int c = 0; c < 2; ++c )
+        {
+            lanes.take( c * MeterLanes::Half + s, m_restMeter[s][c] );
+            for ( int v = 0; v < Voices; ++v ) lanes.take( c * MeterLanes::Half + 2 + 2 * v + s, m_voiceMeter[v][s][c] );
+        }
+    lanes.ready();
+    alignas( 32 ) double sq[MeterLanes::Lanes];
     for ( int done = 0; done < n; )
     {
         // Split at every block's end: the levels ramp over a block, the same samples whatever the host's blocks.
@@ -489,21 +512,17 @@ void FloorMatch::process( const float *restL, const float *restR, const float *a
             const int   i = done + j;
             const float t = static_cast<float>( m_count + j + 1 ) * inv;
             const float l = restL[i], r = restR[i];
-            float       sl = m_restMeter[0][0].run( l ), sr = m_restMeter[0][1].run( r );
-            m_blockRest[0] += static_cast<double>( sl ) * sl + static_cast<double>( sr ) * sr;
-            sl = m_restMeter[1][0].run( l );
-            sr = m_restMeter[1][1].run( r );
-            m_blockRest[1] += static_cast<double>( sl ) * sl + static_cast<double>( sr ) * sr;
+            const float in[6] = { l, vl[0][i], vl[1][i], r, vr[0][i], vr[1][i] };
+            lanes.stepThree( in, sq );
+            m_blockRest[0] += sq[0] + sq[MeterLanes::Half];
+            m_blockRest[1] += sq[1] + sq[MeterLanes::Half + 1];
             m_blockRest[2] += static_cast<double>( l ) * l + static_cast<double>( r ) * r;
             float oL = 0.0f, oR = 0.0f;
             for ( int v = 0; v < Voices; ++v )
             {
                 const float x = vl[v][i], y = vr[v][i];
-                float       ml = m_voiceMeter[v][0][0].run( x ), mr = m_voiceMeter[v][0][1].run( y );
-                m_blockVoice[v][0] += static_cast<double>( ml ) * ml + static_cast<double>( mr ) * mr;
-                ml = m_voiceMeter[v][1][0].run( x );
-                mr = m_voiceMeter[v][1][1].run( y );
-                m_blockVoice[v][1] += static_cast<double>( ml ) * ml + static_cast<double>( mr ) * mr;
+                for ( int s = 0; s < 2; ++s )
+                    m_blockVoice[v][s] += sq[2 + 2 * v + s] + sq[MeterLanes::Half + 2 + 2 * v + s];
                 m_blockVoice[v][2] += static_cast<double>( x ) * x + static_cast<double>( y ) * y;
                 const size_t k = static_cast<size_t>( v );
                 const float  g = m_from[k] + ( m_to[k] - m_from[k] ) * t;
@@ -521,6 +540,12 @@ void FloorMatch::process( const float *restL, const float *restR, const float *a
             block();
         }
     }
+    for ( int s = 0; s < 2; ++s )
+        for ( int c = 0; c < 2; ++c )
+        {
+            lanes.give( c * MeterLanes::Half + s, m_restMeter[s][c] );
+            for ( int v = 0; v < Voices; ++v ) lanes.give( c * MeterLanes::Half + 2 + 2 * v + s, m_voiceMeter[v][s][c] );
+        }
 }
 
 }   // namespace ambient

@@ -81,6 +81,105 @@ namespace ambient
 
 #if AMBIENT_HAS_AVX
 /**
+ * @brief The first three stages of a radix-2 transform -- lengths 2, 4 and 8 -- inside a register of eight.
+ *
+ * Shared by the instrument's Fft and the convolver's (22.12.2026): their spans are shorter than a register, so the
+ * loops over whole registers cannot take them. Every lane holds a + t or a - t of its butterfly, computed as the plain
+ * loop does it, without fused operations.
+ */
+struct FftFirstThree
+{
+    static constexpr float Rest[8] = {};   ///< turns for a transform too short to use this
+    __m256 m_c[3],   ///< each stage's cosines, a lane each
+        m_s[3];      ///< its sines, with the direction's sign
+    /**
+     * @brief Spreads the first stages' turns over the lanes.
+     * @param[in] c    the cosines, the stage of half length h at h .. 2h - 1
+     * @param[in] s    the sines, laid out the same way
+     * @param[in] dir  what the sines are multiplied by: 1, or -1 to turn the other way
+     */
+    FftFirstThree( const float *c, const float *s, float dir )
+    {
+        const __m256 d = _mm256_set1_ps( dir );
+        m_c[0] = _mm256_set1_ps( c[1] );
+        m_s[0] = _mm256_mul_ps( d, _mm256_set1_ps( s[1] ) );
+        m_c[1] = _mm256_setr_ps( c[2], c[3], c[2], c[3], c[2], c[3], c[2], c[3] );
+        m_s[1] = _mm256_mul_ps( d, _mm256_setr_ps( s[2], s[3], s[2], s[3], s[2], s[3], s[2], s[3] ) );
+        m_c[2] = _mm256_setr_ps( c[4], c[5], c[6], c[7], c[4], c[5], c[6], c[7] );
+        m_s[2] = _mm256_mul_ps( d, _mm256_setr_ps( s[4], s[5], s[6], s[7], s[4], s[5], s[6], s[7] ) );
+    }
+    /**
+     * @brief The three stages over eight neighbouring points.
+     * @param[in,out] re  their real parts
+     * @param[in,out] im  their imaginary parts
+     */
+    void run( float *re, float *im ) const
+    {
+        __m256 r = _mm256_loadu_ps( re ), i = _mm256_loadu_ps( im );
+        stage<1>( r, i );
+        stage<2>( r, i );
+        stage<4>( r, i );
+        _mm256_storeu_ps( re, r );
+        _mm256_storeu_ps( im, i );
+    }
+    /**
+     * @brief One stage over a run of points.
+     * @param[in,out] re    the real parts
+     * @param[in,out] im    the imaginary parts
+     * @param[in]     from  the first point, a multiple of eight
+     * @param[in]     to    one past the last, likewise
+     * @tparam H  half the stage's length: 1, 2 or 4
+     */
+    template <int H>
+    void pass( float *re, float *im, int from, int to ) const
+    {
+        for ( int p = from; p < to; p += 8 )
+        {
+            __m256 r = _mm256_loadu_ps( re + p ), i = _mm256_loadu_ps( im + p );
+            stage<H>( r, i );
+            _mm256_storeu_ps( re + p, r );
+            _mm256_storeu_ps( im + p, i );
+        }
+    }
+
+private:
+    /**
+     * @brief Every lane of one of the two operands of a stage's butterflies.
+     * @param[in] v  eight points
+     * @return the first operand (B false) or the second (B true) of the butterfly each lane belongs to
+     * @tparam H  half the stage's length
+     * @tparam B  which operand
+     */
+    template <int H, bool B>
+    static __m256 operand( __m256 v )
+    {
+        if constexpr ( H == 1 )
+            return B ? _mm256_movehdup_ps( v ) : _mm256_moveldup_ps( v );
+        else if constexpr ( H == 2 )
+            return _mm256_permute_ps( v, B ? 0xee : 0x44 );
+        else
+            return _mm256_permute2f128_ps( v, v, B ? 0x11 : 0x00 );
+    }
+    /**
+     * @brief One stage inside the register.
+     * @param[in,out] r  eight real parts
+     * @param[in,out] i  eight imaginary parts
+     * @tparam H  half the stage's length
+     */
+    template <int H>
+    void stage( __m256 &r, __m256 &i ) const
+    {
+        constexpr int K = H == 1 ? 0 : ( H == 2 ? 1 : 2 ), Lower = H == 1 ? 0xaa : ( H == 2 ? 0xcc : 0xf0 );
+        const __m256  sign = _mm256_blend_ps( _mm256_setzero_ps(), _mm256_set1_ps( -0.0f ), Lower );
+        const __m256  br = operand<H, true>( r ), bi = operand<H, true>( i );
+        const __m256  tr = _mm256_sub_ps( _mm256_mul_ps( br, m_c[K] ), _mm256_mul_ps( bi, m_s[K] ) );
+        const __m256  ti = _mm256_add_ps( _mm256_mul_ps( br, m_s[K] ), _mm256_mul_ps( bi, m_c[K] ) );
+        r = _mm256_add_ps( operand<H, false>( r ), _mm256_xor_ps( tr, sign ) );
+        i = _mm256_add_ps( operand<H, false>( i ), _mm256_xor_ps( ti, sign ) );
+    }
+};
+
+/**
  * @brief The eight lanes added up. Written once: three loops end with it.
  * @param[in] acc  the accumulator
  * @return     the sum of its eight lanes

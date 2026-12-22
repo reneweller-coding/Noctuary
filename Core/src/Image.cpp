@@ -5,6 +5,7 @@
  * @author Rene Weller
  */
 #include "ambient/Image.h"
+#include "ambient/MeterLanes.h"
 
 #include <algorithm>
 #include <cmath>
@@ -14,7 +15,7 @@ namespace ambient
 
 namespace
 {
-constexpr double Pi = 3.14159265358979323846;   ///< pi
+constexpr double PiD = 3.14159265358979323846;   ///< pi, in double precision (Dsp.h's is single)
 /** @brief The bands' edges, Hz: the lower (0: none) and the upper (0: none). */
 constexpr float Edges[ImageMatch::Bands][2] = { { 0.0f, 180.0f },
                                                 { 180.0f, 500.0f },
@@ -34,23 +35,6 @@ constexpr float FloorDb = -40.0f;    ///< a side further under its mid is not ra
 constexpr float GateDb = 8.0f;       ///< blocks within this of the loudest count
 }   // namespace
 
-float ImageMatch::run( Meter &m, float x )
-{
-    // Two high passes and two low passes, each Simper's trapezoidal SVF with Butterworth damping.
-    for ( int s = 0; s < 4; ++s )
-    {
-        if ( ( s < 2 && !m.m_high ) || ( s >= 2 && !m.m_low ) ) continue;
-        const float a1 = m.m_a1[s], a2 = m.m_a2[s], a3 = m.m_a3[s];
-        const float v3 = x - m.m_s2[s];
-        const float v1 = a1 * m.m_s1[s] + a2 * v3;
-        const float v2 = m.m_s2[s] + a2 * m.m_s1[s] + a3 * v3;
-        m.m_s1[s] = 2.0f * v1 - m.m_s1[s];
-        m.m_s2[s] = 2.0f * v2 - m.m_s2[s];
-        x = s < 2 ? x - m.m_k * v1 - v2 : v2;
-    }
-    return x;
-}
-
 void ImageMatch::prepare( double sampleRate )
 {
     m_rate = sampleRate;
@@ -65,7 +49,7 @@ void ImageMatch::prepare( double sampleRate )
             {
                 const float hz = s < 2 ? Edges[b][0] : Edges[b][1];
                 const double f = std::min( static_cast<double>( hz ), 0.45 * sampleRate );
-                m.m_g[s] = hz > 0.0f ? static_cast<float>( std::tan( Pi * f / sampleRate ) ) : 0.0f;
+                m.m_g[s] = hz > 0.0f ? static_cast<float>( std::tan( PiD * f / sampleRate ) ) : 0.0f;
                 m.m_a1[s] = 1.0f / ( 1.0f + m.m_g[s] * ( m.m_g[s] + m.m_k ) );
                 m.m_a2[s] = m.m_g[s] * m.m_a1[s];
                 m.m_a3[s] = m.m_g[s] * m.m_a2[s];
@@ -173,7 +157,15 @@ void ImageMatch::block()
 void ImageMatch::process( float *L, float *R, int n )
 {
     if ( m_amount <= 0.0f && m_eq.flat() ) return;   // off, and every trim back at 0 dB
-    float mid[256], side[256];
+    float      mid[256], side[256];
+    MeterLanes lanes;
+    for ( int b = 0; b < Bands; ++b )
+    {
+        lanes.take( b, m_mid[static_cast<size_t>( b )] );
+        lanes.take( MeterLanes::Half + b, m_side[static_cast<size_t>( b )] );
+    }
+    lanes.ready();
+    alignas( 32 ) double sq[MeterLanes::Lanes];
     for ( int done = 0; done < n; )
     {
         // Split at every block's end, so the trims change at the same sample whatever the host's block size.
@@ -183,12 +175,12 @@ void ImageMatch::process( float *L, float *R, int n )
             const float m = 0.5f * ( L[done + i] + R[done + i] ), s = 0.5f * ( L[done + i] - R[done + i] );
             mid[i] = m;
             side[i] = s;
+            lanes.step( m, s, sq );
             for ( int b = 0; b < Bands; ++b )
             {
                 const size_t k = static_cast<size_t>( b );
-                const float  bm = run( m_mid[k], m ), bs = run( m_side[k], s );
-                m_blockMid[k] += static_cast<double>( bm ) * bm;
-                m_blockSide[k] += static_cast<double>( bs ) * bs;
+                m_blockMid[k] += sq[k];
+                m_blockSide[k] += sq[k + MeterLanes::Half];
             }
         }
         m_eq.process( m_state, side, nullptr, len );
@@ -204,6 +196,11 @@ void ImageMatch::process( float *L, float *R, int n )
             m_count = 0;
             block();
         }
+    }
+    for ( int b = 0; b < Bands; ++b )
+    {
+        lanes.give( b, m_mid[static_cast<size_t>( b )] );
+        lanes.give( MeterLanes::Half + b, m_side[static_cast<size_t>( b )] );
     }
 }
 

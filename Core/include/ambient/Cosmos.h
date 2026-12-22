@@ -234,6 +234,10 @@ private:
  * Stateless after construction, so one instance may be shared by any number of callers and
  * threads. The forward transform turns by e^-i, the inverse by e^+i and divides by n, so the round
  * trip returns what went in. For a real signal use RealFft, which does the same for half the work.
+ *
+ * On x86-64 eight butterflies go at a time and two stages in one pass over the array (22.12.2026: it was a sixth of a
+ * preset's render). The arithmetic of each butterfly and their order are the plain loop's, without fused operations,
+ * so the result is the plain loop's to the bit.
  */
 class Fft
 {
@@ -258,9 +262,9 @@ public:
 
 private:
     int                m_n;     ///< the transform length
-    std::vector<float> m_cos,   ///< cos(2 pi k / n), k = 0 .. n/2 - 1
-        m_sin;                  ///< sin(2 pi k / n), the same range
-    std::vector<int> m_rev;     ///< the bit-reversal permutation of 0 .. n - 1
+    std::vector<float> m_cos,   ///< cos(pi k / h) at h + k, k = 0 .. h - 1, for every half length h: one run a stage
+        m_sin;                  ///< the sines, laid out the same way
+    std::vector<int> m_swap;    ///< the bit reversal: the pairs (i, j) that change places, one after the other
 };
 
 /**
@@ -344,6 +348,18 @@ private:
         m_ts;                            ///< e^(-2 pi i k / n), k = 0 .. n/2 -- its sine
     mutable std::vector<float> m_work;   ///< n/2, the inverse's imaginary half; sized in the constructor
 };
+
+/**
+ * @brief Gives every bin of a magnitude spectrum a phase drawn at random: re + i im = mag e^(i phi).
+ *
+ * What the Nebula and the stretched clip make their continuum with. One draw a bin, in the bins' order.
+ * @param[in]     mag    the magnitudes; may be the same array as re
+ * @param[out]    re     receives the real parts
+ * @param[out]    im     receives the imaginary parts
+ * @param[in]     count  the bins
+ * @param[in,out] rng    the generator the phases are drawn from
+ */
+void scatterPhases( const float *mag, float *re, float *im, int count, Rng &rng );
 
 /**
  * @brief STFT magnitude smearing with random phases: a Paulstretch-like texture of the input.
