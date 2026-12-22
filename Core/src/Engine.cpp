@@ -667,6 +667,7 @@ void Engine::setTexture( int slot, const float *L, const float *R, int n, double
     t.m_baseHz = baseHz > 0.0 ? baseHz : 261.6256;
     t.m_pitched = baseHz > 0.0;   // named with its pitch (29.11.2026): callers pass 0 for a clip without one
     t.m_seamless = seamless;
+    t.tuneToNote();
     t.measure();
     m_textureActive[slot].store( target, std::memory_order_release );
 }
@@ -696,6 +697,7 @@ void Engine::setTexture( int slot, const float *mono, int n, double sampleRate, 
     t.m_baseHz = baseHz > 0.0 ? baseHz : 261.6256;
     t.m_pitched = baseHz > 0.0;   // named with its pitch (29.11.2026): callers pass 0 for a clip without one
     t.m_seamless = seamless;
+    t.tuneToNote();
     t.measure();
     m_textureActive[slot].store( target, std::memory_order_release );
 }
@@ -739,6 +741,7 @@ Texture Engine::makeTexture( const float *L, const float *R, int n, double sampl
     t.m_baseHz = baseHz > 0.0 ? baseHz : 261.6256;
     t.m_pitched = baseHz > 0.0;   // named with its pitch (29.11.2026): callers pass 0 for a clip without one
     t.m_seamless = seamless;
+    t.tuneToNote();
     t.measure();
     return t;
 }
@@ -825,7 +828,13 @@ double Engine::frequencyOf( int note ) const
     double       f = pure;
     if ( p < 0.9999 )
     {
-        const double et = m_refPitch * std::pow( 2.0, ( note - 69 ) / 12.0 );
+        // Tempered towards the semitone the degree stands at, not the key that was pressed (22.12.2026). A key that is
+        // no degree of the scale snaps to one, and drawn back towards itself it stood (1 - Purity) semitones beside
+        // it: at the library's usual 0.9 a B flat over an A minor scale gave 110.68 Hz and the A 110.00, five keys of
+        // twelve were ten cents off and two of them up to twenty apart -- 10768 of the 15360 presets, out of tune with
+        // themselves (Coma Threshold: 327.9 against 330.0, 164.0 against 165.0). Every key of a degree sounds it alike now.
+        const double key = pure > 0.0 ? std::round( 12.0 * std::log2( pure / m_refPitch ) ) : note - 69.0;
+        const double et = m_refPitch * std::pow( 2.0, key / 12.0 );
         f = std::exp( std::log( et ) + ( std::log( pure ) - std::log( et ) ) * clampv( p, 0.0, 1.0 ) );
     }
     // Adaptive intonation: the note's own offset and the shared comma offset, both in cents,
@@ -1101,10 +1110,20 @@ void Engine::startNote( int note, float velocity, int owner, float distance, flo
     // sounding then; a note already sounding in another voice keeps the offset it has.
     if ( m_adaptAmt > 0.0f )
     {
-        bool already = false;
+        // One pitch, one offset: another key of the same degree, or its octave, sounds with the offset that one has
+        // (22.12.2026) -- two offsets drawn against two chords made a unison beat.
+        const double mine = scaleFrequency( *m_scale, note, m_rootNote, m_refPitch, m_snapKeys );
+        bool         already = false;
+        int          like = -1;
         for ( const auto &x : m_voices )
-            if ( &x != v && x.isActive() && x.note() == note ) already = true;
-        if ( !already ) m_adaptCents[note] = adaptiveOffset( note );
+        {
+            if ( &x == v || !x.isActive() || x.note() < 0 ) continue;
+            if ( x.note() == note ) already = true;
+            const double other = scaleFrequency( *m_scale, x.note(), m_rootNote, m_refPitch, m_snapKeys );
+            const double octaves = mine > 0.0 && other > 0.0 ? std::log2( mine / other ) : 0.5;
+            if ( std::fabs( octaves - std::round( octaves ) ) < 1.0e-4 ) like = x.note();
+        }
+        if ( !already ) m_adaptCents[note] = like >= 0 ? m_adaptCents[like] : adaptiveOffset( note );
     }
     else
         m_adaptCents[note] = 0.0f;

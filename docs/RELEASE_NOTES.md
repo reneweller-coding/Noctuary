@@ -1,5 +1,26 @@
 # Noctuary release notes
 
+## 2.10.0 (not released)
+
+**In tune with itself** (22.12.2026). Purity under 1 tempers the scale's degrees towards 12-TET. It had tempered the key
+pressed: a key that is no degree of the scale snaps to its neighbour, and drawn back towards itself it stood a share of
+a semitone beside it -- ten cents at the library's usual 0.9. So the same degree sounded at two pitches at once, up to
+twenty cents apart, in 10,768 of the 15,360 presets: over 120 presets of the journeys a held unison or octave was
+mistuned 31.7 % of the time, now 0.8 %. At Purity 0 the scale stays (tempered); for all twelve keys choose 12-TET. The
+Adaptive tuning gives one pitch one offset, whichever key and octave it is played on.
+
+**Old notes give way** (22.12.2026). The conductors choose a note against the notes they hold; the ones let go sounded
+on for their release, half a minute in the median preset, against whatever came next. A note sounding out that stands a
+semitone, a minor ninth or a mistuned unison from a held one is damped in six seconds now, a low whole tone in sixteen;
+one in harmony rings on as before.
+
+**Samples on their note** (22.12.2026). A clip named with its pitch is followed along its length and every grain and
+stretch window brought onto that note; where it holds other notes beside it, or a high harmonic louder than the note
+itself, those are turned down. (Library/clip_pitch.json, Tools/library/clip_pitch.py: what each clip holds.)
+
+**No more pile of notes** (22.12.2026). Where onsets came as fast as the Release Gap let notes go, a conductor set to
+four notes stood at eleven to fifteen (about one preset in seventy); the gap shortens while more than two wait.
+
 ## 2.9.0 (18.12.2026): patches from a player
 
 **A mixer for the four sources** (18.12.2026, after a submitted patch). Mix in the header opens a small window:

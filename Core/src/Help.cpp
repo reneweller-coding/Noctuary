@@ -642,7 +642,7 @@ const HelpEntry Help[] = {
     { "seed", "Seed of the brain's randomness: the same seed replays the same decisions." },
     { "hold", "Keys latch: a played key stays until Hold is switched off." },
     { "purity",
-      "Blends every note between 12-TET (0) and the chosen scale (1) in the log domain -- the beating locks in as you turn it up." },
+      "How pure the chosen scale is tuned: at 1 every degree on its ratio, at 0 on the nearest semitone of 12-TET -- the beating locks in as you turn it up. Which notes there are is Scale's; for all twelve choose 12-TET." },
     { "purity_drift", "Lets the purity wander, so the tuning locks in and loosens over minutes." },
     { "purity_rate", "How fast the purity wanders." },
     { "tide",

@@ -617,6 +617,7 @@ void Engine::renderChunk( float *L, float *R, int n )
                 m_brain2.update( dt, m_bp2, -1, freqOf, emit2 );
             }
             stepNear( dt, [this]( const NearNote &e ) { nearEmit( e ); } );
+            dampRubbingTails();   // a tail against a note now held (22.12.2026)
         }
         const float *fm = ( fbOn && m_fbFm > 0.0f ) ? fbm + p : nullptr;
         const float *couple = m_sympathy > 0.0f ? m_coupleBuf.data() + p : nullptr;

@@ -1665,6 +1665,26 @@ public:
     }
 
     /**
+     * @brief The seconds two note-offs are kept apart now: the Release Gap, shorter while more than two voices wait.
+     *
+     * One voice left per gap, whatever came in: where the onsets came as fast as the gap (3.8 s against 3.8 s) the
+     * voices due piled up behind it, and a conductor set to four notes stood at eleven to fifteen for good -- a
+     * cluster of everything the scale has (Envelope Passage, 22.12.2026; about one preset in seventy). With three
+     * waiting the gap is halved, with four a third, so the queue empties; one or two still wait their turn in full.
+     * @param[in] p  the knobs
+     * @return seconds
+     */
+    double releaseGap( const BrainParams &p ) const
+    {
+        int waiting = 0;
+        for ( const auto &s : m_slots )
+            if ( s.m_note >= 0 && s.m_remaining < 0.0 ) ++waiting;
+        for ( const auto &l : m_leaving )
+            if ( l.m_note >= 0 && l.m_in <= 0.0 ) ++waiting;
+        return static_cast<double>( p.m_releaseGap ) / std::max( 1, waiting - 1 );
+    }
+
+    /**
      * @brief The notes the engine fading out still sounds, while a preset change crossfades (27.11.2026): no close
      *        second against them, under the frame, as against this instrument's own (ruleWeight()). Nothing else weighs
      *        them -- the conductor takes the leaving chord over (adopt()) and goes on from it, and a jam's yielding or
@@ -2450,7 +2470,7 @@ public:
                                         : static_cast<double>( p.m_overlap );
                 if ( m_sinceOn < wait ) continue;
             }
-            if ( p.m_releaseGap > 0.0f && m_sinceOff < static_cast<double>( p.m_releaseGap ) && s.m_why != HeardWhy )
+            if ( p.m_releaseGap > 0.0f && m_sinceOff < releaseGap( p ) && s.m_why != HeardWhy )
                 continue;
             if ( p.m_memory > 0.0f ) rememberChord( chordKey( -1, freqOf ) );   // the constellation that ends here
             traceOff( s.m_note, s.m_why, -1.0 );
@@ -2613,7 +2633,7 @@ public:
             {
                 // A note retired because the room is full is a note-off like any other, and the two
                 // clocks that guard note-offs apply to it: it waits its turn rather than slipping past.
-                if ( p.m_releaseGap > 0.0f && m_sinceOff < static_cast<double>( p.m_releaseGap ) ) return;
+                if ( p.m_releaseGap > 0.0f && m_sinceOff < releaseGap( p ) ) return;
                 if ( p.m_memory > 0.0f ) rememberChord( chordKey( -1, freqOf ) );
                 if ( M_OffWhy )   // a voice already due goes for its own reason
                     traceOff( m_slots[best].m_note,
@@ -2893,7 +2913,7 @@ private:
             if ( l.m_note < 0 ) continue;
             l.m_in -= dt;
             if ( l.m_in > 0.0 ) continue;
-            if ( p.m_releaseGap > 0.0f && m_sinceOff < static_cast<double>( p.m_releaseGap ) && l.m_why != HeardWhy )
+            if ( p.m_releaseGap > 0.0f && m_sinceOff < releaseGap( p ) && l.m_why != HeardWhy )
                 continue;
             if ( p.m_memory > 0.0f ) rememberChord( chordKey( -1, freqOf ) );   // the constellation that ends here
             traceOff( l.m_note, l.m_why, l.m_age );

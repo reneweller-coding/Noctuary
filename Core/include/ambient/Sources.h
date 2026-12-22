@@ -314,6 +314,53 @@ struct Texture
     /// render()). A clip too short to analyse simply has none, and a Spectral slot on it is silent.
     SpectralModel m_spectral;   ///< the band model, empty for a clip under two windows long
     /**
+     * @brief Puts a clip named with its pitch on that pitch, and turns its other notes down (22.12.2026).
+     *
+     * A clip that follows the note is one voice of the chord; one that holds a chord itself puts that chord over every
+     * note the conductor plays, and one that stands at its own pitch holds it against every chord to come. Measured
+     * over the library's 5748 tonal clips: the names are right to a few cents, but in the median clip only 0.61 of the
+     * loudness stands on the named note's harmonics, in every fourth one under 0.44 -- the rest is thirds, seconds and
+     * tones between the keys -- and with one held note a quarter of the presets had over 0.3 of their sound on tones
+     * that rub with it.
+     *
+     * From sixteen windows of 1.5 s the tonal peaks are found (14 dB over the floor around them, 45 Hz .. 5 kHz).
+     * The clip's note is the named one at the fine tuning that fits its harmonics best, or another semitone if that
+     * one's harmonics hold 0.15 more of the weight; m_baseHz moves there. Each strong peak over a quarter of the note that
+     * is none of its octaves, fifths or thirds is turned down by a peaking filter: a note of the keyboard by ForeignDb,
+     * a tone between the keys -- a bell's or a gong's own partial -- by BetweenDb. A harmonic that would be another
+     * note of the keyboard -- the 7th, the 9th and on, or a third louder than the note itself -- only colours it while
+     * it is quiet, and is brought down to HarmonicDb under the note's strongest octave: electrical-hum-01698_G2's 9th
+     * is its loudest partial, and the clip plays an A over every G (Relay Window). The gain measured afterwards keeps
+     * the clip's level.
+     *
+     * And a clip need not stay on its note: a third of them spend more than a fifth of their length on another one --
+     * a phrase, a glide, a voice that sinks -- and Stretch holds exactly one place of the clip still. So the pitch is
+     * followed along the clip (m_tune), and each grain, each stretch window and each spectral frame is brought from
+     * where it is read onto the note (tuneAt()). Such a clip keeps its other tones: they are its note elsewhere.
+     *
+     * Loader thread, before measure(); a clip without a pitch stays as it is. AMBIENT_TUNE_CLIPS=0 in the environment
+     * leaves every clip alone (to compare).
+     */
+    void tuneToNote();
+    std::vector<float> m_tune;           ///< tuneToNote(): the factor on the reading rate along the clip, or empty
+    double             m_tuneHop = 1.0;  ///< samples of the clip between two entries of m_tune
+    /**
+     * @brief The factor that brings the clip, read at a place, onto its note.
+     * @param[in] at  the place, in samples of the clip
+     * @return the factor on the reading rate; 1 for a clip that stands on its note throughout
+     */
+    double tuneAt( double at ) const
+    {
+        if ( m_tune.empty() ) return 1.0;
+        const double k = at / m_tuneHop + 0.5;
+        return static_cast<double>( m_tune[k <= 0.0 ? 0 : std::min( m_tune.size() - 1, static_cast<size_t>( k ) )] );
+    }
+    static constexpr float ForeignDb = -20.0f;   ///< tuneToNote(): another note of the keyboard
+    static constexpr float BetweenDb = -12.0f;   ///< tuneToNote(): a partial between the keys
+    static constexpr float HarmonicDb = -18.0f;  ///< tuneToNote(): the 7th, 9th .. harmonic against the note, at most
+    static constexpr float ThirdDb = -9.0f;      ///< tuneToNote(): the 5th harmonic and its octaves, at most
+    static constexpr int   MaxNotches = 24;      ///< tuneToNote(): the strongest foreign peaks, at most
+    /**
      * @brief sets gain from mono, and builds the spectral model
      *
      * The RMS is taken from what actually plays -- the pair for a stereo clip, the fold for a mono

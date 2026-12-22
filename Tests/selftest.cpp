@@ -4770,7 +4770,8 @@ void testVoicingRules()
         CHECK( onsets > 10 && between == 0, "Onset Guard: no onset falls between 30 ms and its far side" );
     }
 
-    // R8.3 -- Release Gap: two note-offs never arrive together.
+    // R8.3 -- Release Gap: two note-offs never arrive together. The onsets here come as fast as the gap, which piled the
+    // voices up until 22.12.2026: with three or more waiting the gap is shared among them, so what is kept is a third.
     {
         BrainParams q = p;
         q.m_releaseGap = 2.0f;
@@ -4784,7 +4785,7 @@ void testVoicingRules()
         {
             if ( e.m_on ) continue;
             ++offs;
-            if ( e.m_t - last < 2.0 - 1e-6 ) ++tooClose;
+            if ( e.m_t - last < 2.0 / 3.0 - 0.051 ) ++tooClose;   // (the run's ticks are 50 ms)
             last = e.m_t;
         }
         CHECK( offs > 10 && tooClose == 0, "Release Gap: two note-offs stay apart" );
@@ -5945,12 +5946,13 @@ void testBeatSource()
         neutralMaster( e );
         e.prepare( 48000.0, 256 );
         e.setParam( ParamIdE::BRAIN_ON, 0.0f );
-        e.setParam( ParamIdE::TUNE_PURITY, 0.0f );   // equal temperament, so the octave is exact
+        e.setParam( ParamIdE::SCALE, 0.0f );         // 12-TET, every key a note of its own, so the octave is exact
         e.setParam( ParamIdE::DRIFT, 0.0f );         // and no per-voice pitch drift on top of it
         e.setParam( ParamIdE::ROOT_NOTE, 48.0f );
+        std::vector<float> l( 256 ), r( 256 );
+        e.process( l.data(), r.data(), 256 );   // the scale is read there, before a note takes its pitch from it
         e.noteOn( 48, 0.8f );
         e.noteOn( high, 0.8f );
-        std::vector<float> l( 256 ), r( 256 );
         for ( int i = 0; i < 48000 * 6 / 256; ++i ) e.process( l.data(), r.data(), 256 );   // six seconds
         return e.beatRate();
     };
@@ -15158,6 +15160,110 @@ void testNoteTension()
 }
 
 /**
+ * @brief In tune with itself (22.12.2026): what a round over the library found when Rene heard presets out of tune.
+ *
+ * The keys of one degree sound alike whatever the Purity (they had stood up to twenty cents apart at the library's
+ * 0.9); a tail that rubs with a held note is told from one that does not; a clip is brought onto the note in its name
+ * along its length and its foreign tone turned down; and the Release Gap lets a backlog of voices go.
+ */
+void testInTune()
+{
+    std::printf( "\n--- in tune with itself ---\n" );
+    const double sr = 48000.0;
+    {   // Purity: two keys that snap to one degree are one pitch, and an octave is an octave
+        Engine e;
+        neutralMaster( e );
+        e.setParam( ParamIdE::BRAIN_ON, 0.0f );
+        e.setParam( ParamIdE::TUNE_PURITY, 0.9f );
+        e.setParam( ParamIdE::TUNE_DRIFT, 0.0f );
+        e.setParam( ParamIdE::ROOT_NOTE, 9.0f );   // A
+        double worst = 0.0;
+        e.prepare( sr, 256 );
+        for ( int scale = 1; scale <= 7; ++scale )
+        {
+            e.setParam( ParamIdE::SCALE, static_cast<float>( scale ) );
+            render( e, 0.05 );
+            for ( int a = 40; a < 90; ++a )
+                for ( int b = a + 1; b < std::min( 90, a + 14 ); ++b )
+                {
+                    const double c = std::fmod( std::fabs( 1200.0 * std::log2( e.frequencyOf( b ) / e.frequencyOf( a ) ) ), 1200.0 );
+                    const double off = std::min( c, 1200.0 - c );
+                    if ( off < 30.0 ) worst = std::max( worst, off );
+                }
+        }
+        std::printf( "  the widest mistuned unison or octave at Purity 0.9: %.3f cents\n", worst );
+        CHECK( worst < 0.01, "keys of one degree are one pitch at any purity" );
+    }
+    const auto yields = []( double a, double b ) { return Engine::tailYield( a, b ); };
+    CHECK( yields( 110.0, 112.0 ) == Engine::YieldHard && yields( 440.0, 466.2 ) == Engine::YieldHard &&
+               yields( 220.0, 466.2 ) == Engine::YieldHard && yields( 440.0, 493.9 ) == Engine::YieldSoft,
+           "a mistuned unison, a semitone and a minor ninth are damped at once, a whole tone slowly" );
+    CHECK( yields( 440.0, 440.0 ) == 0.0f && yields( 440.0, 660.0 ) == 0.0f && yields( 440.0, 550.0 ) == 0.0f &&
+               yields( 220.0, 440.0 ) == 0.0f,
+           "a unison, a fifth, a third and an octave do not" );
+    {   // A clip named A3 that stands a semitone sharp in its second half, with a foreign F sharp in another clip
+        const int n = static_cast<int>( 12.0 * sr );
+        auto      clip = [&]( double secondHalf, double foreign )
+        {
+            Texture t;
+            t.m_mono.resize( static_cast<size_t>( n ) );
+            double ph = 0.0, pf = 0.0;
+            for ( int i = 0; i < n; ++i )
+            {
+                ph += 220.0 * ( i < n / 2 ? 1.0 : std::exp2( secondHalf / 1200.0 ) ) / sr;
+                pf += 370.0 / sr;
+                t.m_mono[static_cast<size_t>( i )] = static_cast<float>(
+                    0.2 * std::sin( 6.283185307 * ph ) + 0.1 * std::sin( 6.283185307 * 2.0 * ph ) + foreign * std::sin( 6.283185307 * pf ) );
+            }
+            t.m_sampleRate = sr;
+            t.m_baseHz = 220.0;
+            t.m_pitched = true;
+            t.tuneToNote();
+            return t;
+        };
+        const Texture glide = clip( 100.0, 0.0 );
+        CHECK( std::fabs( 1200.0 * std::log2( glide.tuneAt( 0.2 * n ) ) ) < 12.0 &&
+                   std::fabs( 1200.0 * std::log2( glide.tuneAt( 0.8 * n ) ) + 100.0 ) < 12.0,
+               "a clip that moves off its note is brought back where it stands beside it" );
+        const Texture two = clip( 0.0, 0.2 );
+        auto          at = [&]( const Texture &t, double hz )
+        {
+            double re = 0.0, im = 0.0;
+            for ( int i = n / 2; i < n / 2 + 48000; ++i )
+            {
+                re += t.m_mono[static_cast<size_t>( i )] * std::cos( 6.283185307 * hz * i / sr );
+                im += t.m_mono[static_cast<size_t>( i )] * std::sin( 6.283185307 * hz * i / sr );
+            }
+            return 20.0 * std::log10( std::sqrt( re * re + im * im ) / 24000.0 + 1.0e-9 );
+        };
+        std::printf( "  a foreign tone in a clip: %.1f dB, the note %.1f dB\n", at( two, 370.0 ), at( two, 220.0 ) );
+        CHECK( at( two, 370.0 ) < -14.0 - 14.0 && at( two, 220.0 ) > -14.0 - 1.5, "the foreign tone goes down, the note stays" );
+    }
+    {   // The backlog: onsets as fast as the Release Gap
+        ClusterBrain b;
+        BrainParams  p;
+        p.m_on = true;
+        p.m_density = 4;
+        p.m_rateSeconds = 2.0f;
+        p.m_holdMin = 5.0f;
+        p.m_holdMax = 8.0f;
+        p.m_overlap = 2.5f;
+        p.m_releaseGap = 3.8f;
+        b.reset( 7, 45 );
+        const auto freqOf = []( int k ) { return 440.0 * std::exp2( ( k - 69 ) / 12.0 ); };
+        int        held = 0, most = 0;
+        for ( int i = 0; i < 60 * 1200; ++i )
+        {
+            b.update( 1.0 / 60.0, p, -1, freqOf,
+                      [&]( const BrainEvent &ev ) { held += ev.m_type == BrainEvent::TypeE::NOTE_ON ? 1 : -1; } );
+            if ( i > 60 * 300 ) most = std::max( most, held );
+        }
+        std::printf( "  density 4, a gap as long as the onsets: at most %d notes\n", most );
+        CHECK( most <= 8, "the Release Gap lets a backlog go" );
+    }
+}
+
+/**
  * @brief The sources' mixer (18.12.2026, after a submitted patch): Mute and Solo beside the Role (Engine::setSourceMix).
  *
  * Source 1 a sine on the note, Source 2 a sine a fifth above it (3/2), so each is heard at its own frequency. Muting
@@ -15444,6 +15550,7 @@ int main( int argc, char **argv )
         { "testNightDirector", testNightDirector },
         { "testNeverAgain", testNeverAgain },
         { "testNoteTension", testNoteTension },
+        { "testInTune", testInTune },
         { "testSourceMixer", testSourceMixer },
     };
     const int count = static_cast<int>( sizeof( tests ) / sizeof( tests[0] ) );

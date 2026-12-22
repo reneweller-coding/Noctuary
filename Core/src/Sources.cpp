@@ -30,6 +30,7 @@
 #include "ambient/Voice.h"    // ControlBlock
 #include "ambient/Cosmos.h"   // Fft for wavetable analysis
 #include <cmath>
+#include <cstdlib>       // getenv: AMBIENT_TUNE_CLIPS
 #include <cstring>
 #include <algorithm>
 #include <type_traits>   // the interpolation is a tag, not a branch in the sample loop
@@ -1035,6 +1036,307 @@ void SourceSlot::renderFm( float *out, int n, double hz, const SlotParams &p, fl
     }
 }
 
+namespace
+{
+/** @brief A tonal peak of a clip's averaged spectrum. */
+struct ClipPeak
+{
+    double m_hz = 0.0;       ///< its frequency
+    double m_weight = 0.0;   ///< its loudness against the loudest peak's: A-weighted power to the 0.3
+};
+
+/**
+ * @brief The nearest harmonic a frequency ratio could be: whole numbers from 1 up, octaves under it.
+ * @param[in] r  the frequency over the note's
+ * @return the harmonic's ratio
+ */
+double nearestHarmonic( double r )
+{
+    return r < 0.75 ? std::exp2( std::round( std::log2( r ) ) ) : std::max( 1.0, std::round( r ) );
+}
+
+/**
+ * @brief The share of the peaks' weight on a harmonic of a note, within 30 cents, of the peaks up to a multiple of it.
+ * @param[in] peaks  the clip's peaks
+ * @param[in] f0     the note, Hz
+ * @param[in] most   the highest multiple counted
+ * @return 0 .. 1
+ */
+double combFit( const std::vector<ClipPeak> &peaks, double f0, double most )
+{
+    double on = 0.0, all = 0.0;
+    for ( const ClipPeak &p : peaks )
+    {
+        const double r = p.m_hz / f0;
+        if ( r > most * 1.02 ) continue;
+        all += p.m_weight;
+        if ( std::fabs( 1200.0 * std::log2( r / nearestHarmonic( r ) ) ) <= 30.0 ) on += p.m_weight;
+    }
+    return all > 0.0 ? on / all : 0.0;
+}
+
+/**
+ * @brief How much of a clip's loudness a note accounts for: its peaks on the note's harmonics, the first four counted
+ *        whole, the higher less -- so the note is the one heard, not one a loud ninth harmonic would allow.
+ * @param[in] peaks  the peaks
+ * @param[in] f0     the note, Hz
+ * @return 0 .. 1
+ */
+double salience( const std::vector<ClipPeak> &peaks, double f0 )
+{
+    static const double Part[9] = { 1.0, 1.0, 1.0, 0.8, 0.8, 0.4, 0.6, 0.1, 0.5 };
+    double              on = 0.0, all = 1.0e-12;
+    for ( const ClipPeak &p : peaks )
+    {
+        all += p.m_weight;
+        const double r = p.m_hz / f0;
+        if ( r < 0.23 || r > 8.5 ) continue;
+        const double h = nearestHarmonic( r ), e = 1200.0 * std::log2( r / h ) / 18.0;
+        on += ( h < 1.0 ? 1.0 : Part[static_cast<int>( h )] ) * p.m_weight * std::exp( -e * e );
+    }
+    return on / all;
+}
+
+/**
+ * @brief The tonal peaks of a stretch of a clip between 45 Hz and 5 kHz, the loudest first, one per 25 cents.
+ * @param[in] x        the clip in one channel
+ * @param[in] sr       its rate, Hz
+ * @param[in] fft      the transform; its size is the window's
+ * @param[in] first    the first sample
+ * @param[in] span     samples from there, at least one window
+ * @param[in] windows  how many windows are spread over it and averaged; even
+ * @param[in] most     the most peaks returned
+ * @return the peaks; none without a tone
+ */
+std::vector<ClipPeak> clipPeaks( const std::vector<float> &x, double sr, const Fft &fft, int first, int span, int windows,
+                                 size_t most )
+{
+    const int             N = fft.size();
+    std::vector<ClipPeak> out;
+    std::vector<float>  re( N ), im( N ), win( N );
+    std::vector<double> db( N / 2 + 1, 0.0 );
+    for ( int i = 0; i < N; ++i ) win[static_cast<size_t>( i )] = 0.5f - 0.5f * std::cos( TwoPi * static_cast<float>( i ) / N );
+    for ( int w = 0; w < windows; w += 2 )
+    {   // two windows to a transform, the real and the imaginary part
+        const int a = first + static_cast<int>( static_cast<long long>( span - N ) * w / ( windows - 1 ) ),
+                  b = first + static_cast<int>( static_cast<long long>( span - N ) * ( w + 1 ) / ( windows - 1 ) );
+        for ( int i = 0; i < N; ++i )
+        {
+            re[static_cast<size_t>( i )] = win[static_cast<size_t>( i )] * x[static_cast<size_t>( a + i )];
+            im[static_cast<size_t>( i )] = win[static_cast<size_t>( i )] * x[static_cast<size_t>( b + i )];
+        }
+        fft.transform( re.data(), im.data(), false );
+        for ( int k = 1; k < N / 2; ++k )
+        {
+            const auto   u = static_cast<size_t>( k ), v = static_cast<size_t>( N - k );
+            const double pa = static_cast<double>( re[u] ) * re[u] + static_cast<double>( im[u] ) * im[u];
+            const double pb = static_cast<double>( re[v] ) * re[v] + static_cast<double>( im[v] ) * im[v];
+            db[u] += pa + pb;
+        }
+    }
+    for ( double &v : db ) v = 10.0 * std::log10( v + 1.0e-20 );
+    const double hz = sr / N;
+    const int    lo = static_cast<int>( 45.0 / hz ), hi = std::min( N / 2 - 2, static_cast<int>( 5000.0 / hz ) );
+    const auto   aWeight = []( double f )
+    {
+        const double f2 = f * f;
+        return 2.0 + 20.0 * std::log10( std::max( 1.0e-9, 148693636.0 * f2 * f2 /
+                                                              ( ( f2 + 424.36 ) * std::sqrt( ( f2 + 11599.29 ) * ( f2 + 544496.41 ) ) *
+                                                                ( f2 + 148693636.0 ) ) ) );
+    };
+    // the floor around each place: the median over a sixth of an octave each side, once per 3 %
+    std::vector<double> part;
+    std::vector<ClipPeak> all;
+    double top = -1.0e9;
+    for ( double at = lo; at < hi; at *= 1.03 )
+    {
+        const int a = std::max( 1, static_cast<int>( at / 1.12 ) ), b = std::min( N / 2, static_cast<int>( at * 1.12 ) + 4 );
+        part.assign( db.begin() + a, db.begin() + b );
+        std::nth_element( part.begin(), part.begin() + static_cast<long>( part.size() / 2 ), part.end() );
+        const double floorDb = part[part.size() / 2];
+        const int    end = std::min( hi, std::max( static_cast<int>( at * 1.03 ), static_cast<int>( at ) + 1 ) );
+        for ( int k = static_cast<int>( at ); k < end; ++k )
+        {
+            const double l = db[static_cast<size_t>( k - 1 )], m = db[static_cast<size_t>( k )], r = db[static_cast<size_t>( k + 1 )];
+            if ( m < l || m <= r || m < floorDb + 14.0 ) continue;
+            const double f = ( k + 0.5 * ( l - r ) / ( l - 2.0 * m + r - 1.0e-12 ) ) * hz;
+            const double level = m + aWeight( f );
+            top = std::max( top, level );
+            all.push_back( { f, level } );
+        }
+    }
+    std::sort( all.begin(), all.end(), []( const ClipPeak &a, const ClipPeak &b ) { return a.m_weight > b.m_weight; } );
+    for ( const ClipPeak &p : all )
+    {   // the skirts of a wavering partial are no notes of their own
+        if ( p.m_weight < top - 45.0 || out.size() >= most ) break;
+        bool near = false;
+        for ( const ClipPeak &q : out ) near = near || std::fabs( 1200.0 * std::log2( p.m_hz / q.m_hz ) ) < 25.0;
+        if ( !near ) out.push_back( { p.m_hz, std::pow( 10.0, 0.03 * ( p.m_weight - top ) ) } );
+    }
+    return out;
+}
+}   // namespace
+
+void Texture::tuneToNote()
+{
+    static const bool off = []
+    {
+        const char *e = std::getenv( "AMBIENT_TUNE_CLIPS" );
+        return e != nullptr && e[0] == '0';
+    }();
+    if ( off || !m_pitched || m_mono.empty() ) return;
+    m_tune.clear();
+    constexpr int               N = 65536;
+    const int                   total = static_cast<int>( m_mono.size() );
+    if ( total < N || m_sampleRate <= 0.0 ) return;
+    const int                   span = std::min( total, static_cast<int>( 30.0 * m_sampleRate ) + N );
+    const std::vector<ClipPeak> peaks = clipPeaks( m_mono, m_sampleRate, Fft( N ), ( total - span ) / 2, span, 16, 64 );
+    if ( peaks.empty() ) return;
+    // The fine tuning, on the lower harmonics, where a cent is a cent and not a neighbour.
+    const auto tuned = [&peaks]( double f0 )
+    {
+        double best = -1.0, cents = 0.0;
+        for ( int c = -50; c <= 50; c += 2 )
+        {
+            double       sum = 0.0;
+            const double f = f0 * std::exp2( c / 1200.0 );
+            for ( const ClipPeak &p : peaks )
+            {
+                const double r = p.m_hz / f;
+                if ( r > 8.5 ) continue;
+                const double e = 1200.0 * std::log2( r / nearestHarmonic( r ) ) / 14.0;
+                sum += p.m_weight * std::exp( -e * e );
+            }
+            if ( sum > best + 1.0e-9 )
+            {
+                best = sum;
+                cents = c;
+            }
+        }
+        return f0 * std::exp2( cents / 1200.0 );
+    };
+    double       note = tuned( m_baseHz );
+    const double named = combFit( peaks, note, 16.0 );
+    double       held = named;
+    for ( int semi = -6; semi <= 5; ++semi )
+    {
+        if ( semi == 0 ) continue;
+        const double f = tuned( m_baseHz * std::exp2( semi / 12.0 ) );
+        const double fit = combFit( peaks, f, 16.0 );
+        if ( fit > named + 0.15 && fit > held + 1.0e-6 )
+        {
+            held = fit;
+            note = f;
+        }
+    }
+    if ( held >= 0.3 ) m_baseHz = note;   // under that no note is there to tune by
+    else note = m_baseHz;
+    // The note along the clip: every half second (at most 192 places), over a good second.
+    {
+        const Fft          fft( N / 2 );
+        const int          wide = N / 2 + N / 4;
+        const int          points = clampv( static_cast<int>( ( total - wide ) / ( 0.5 * m_sampleRate ) ) + 1, 2, 192 );
+        std::vector<float> cents( static_cast<size_t>( points ), 0.0f );
+        int                away = 0;
+        bool               any = false;
+        m_tuneHop = static_cast<double>( total ) / ( points - 1 );
+        for ( int i = 0; i < points; ++i )
+        {
+            const int  first = static_cast<int>( static_cast<long long>( total - wide ) * i / ( points - 1 ) );
+            const auto here = clipPeaks( m_mono, m_sampleRate, fft, first, wide, 2, 20 );
+            float      c = i > 0 ? cents[static_cast<size_t>( i - 1 )] : 0.0f;   // no tone here: as before
+            if ( !here.empty() )
+            {
+                double own = -1.0, best = -1.0;
+                int    ownAt = 0, bestAt = 0;
+                for ( int k = -600; k < 600; k += 10 )
+                {
+                    const double s = salience( here, m_baseHz * std::exp2( k / 1200.0 ) );
+                    if ( s > best )
+                    {
+                        best = s;
+                        bestAt = k;
+                    }
+                    if ( std::abs( k ) <= 50 && s > own )
+                    {
+                        own = s;
+                        ownAt = k;
+                    }
+                }
+                // the note it is named for unless another one is clearly what is heard
+                c = static_cast<float>( best > own + 0.15 ? bestAt : ( own > 0.1 ? ownAt : 0 ) );
+            }
+            cents[static_cast<size_t>( i )] = c;
+        }
+        m_tune.resize( static_cast<size_t>( points ) );
+        for ( int i = 0; i < points; ++i )
+        {   // a single place that differs from both neighbours is a slip of the measure
+            const float a = cents[static_cast<size_t>( std::max( 0, i - 1 ) )], b = cents[static_cast<size_t>( i )],
+                        d = cents[static_cast<size_t>( std::min( points - 1, i + 1 ) )];
+            const float mid = std::max( std::min( a, b ), std::min( std::max( a, b ), d ) );
+            m_tune[static_cast<size_t>( i )] = static_cast<float>( std::exp2( -mid / 1200.0 ) );
+            any = any || std::fabs( mid ) > 5.0f;
+            away += std::fabs( mid ) > 60.0f ? 1 : 0;
+        }
+        if ( !any ) m_tune.clear();
+        if ( away * 10 > points ) return;   // its other tones are its note elsewhere
+    }
+    // The other tones. The peaks come loudest first; a peak 33 dB under the loudest is not heard as a note.
+    double note0 = 0.0;   // the note itself, and its fifth: the loudest of its first harmonics
+    for ( const ClipPeak &p : peaks )
+    {
+        const double r = p.m_hz / note, h = nearestHarmonic( r );
+        if ( h <= 8.0 && h != 5.0 && h != 7.0 && std::fabs( 1200.0 * std::log2( r / h ) ) <= 30.0 )
+            note0 = std::max( note0, p.m_weight );
+    }
+    const double noteDb = note0 > 0.0 ? std::log10( note0 ) / 0.03 : 0.0;
+    int          count = 0;
+    const size_t channels = stereo() ? 2 : 1;
+    std::vector<float> &data = channels == 2 ? m_lr : m_mono;
+    const size_t frames = m_mono.size();
+    for ( const ClipPeak &p : peaks )
+    {
+        if ( count >= MaxNotches || p.m_weight < 0.1 ) break;
+        const double r = p.m_hz / note, st = 12.0 * std::log2( r ), level = std::log10( p.m_weight ) / 0.03;
+        if ( r > 40.0 ) continue;   // over 4 kHz for most clips: air, not a note
+        const double key = std::round( st );
+        const int    pc = ( ( static_cast<int>( key ) % 12 ) + 12 ) % 12;
+        if ( std::fabs( st - key ) < 0.3 && ( pc == 0 || pc == 7 ) ) continue;   // its octaves and fifths
+        double db = std::fabs( st - key ) < 0.3 ? ForeignDb : BetweenDb;
+        if ( r >= 0.9 && r < 16.4 && std::fabs( 1200.0 * std::log2( r / nearestHarmonic( r ) ) ) <= 30.0 )
+        {   // a harmonic, though: as loud as a harmonic may be, no louder
+            db = std::max( static_cast<double>( ForeignDb ), noteDb + ( pc == 4 ? ThirdDb : HarmonicDb ) - level );
+            if ( db > -1.0 ) continue;
+        }
+        ++count;
+        // A peaking filter (RBJ) seven tenths of a semitone wide: causal, so a struck clip gets no echo before its
+        // stroke, as narrow at 60 Hz as at 4 kHz, and a clip that loops runs in from its own end.
+        const double w = 2.0 * 3.14159265358979323846 * p.m_hz / m_sampleRate, sn = std::sin( w ), cs = std::cos( w );
+        const double alpha = sn * std::sinh( 0.5 * std::log( 2.0 ) * ( 0.7 / 12.0 ) * w / sn ), amp = std::pow( 10.0, db / 40.0 );
+        const double a0 = 1.0 + alpha / amp, b0 = ( 1.0 + alpha * amp ) / a0, b1 = -2.0 * cs / a0,
+                     b2 = ( 1.0 - alpha * amp ) / a0, a2 = ( 1.0 - alpha / amp ) / a0;
+        double       z1[2] = {}, z2[2] = {};
+        const size_t warm = std::min( frames, static_cast<size_t>( 2.0 * m_sampleRate ) );
+        for ( size_t i = m_seamless ? frames - warm : frames; i < frames; ++i )
+            for ( size_t c = 0; c < channels; ++c )
+            {
+                const double x = data[channels * i + c], y = b0 * x + z1[c];
+                z1[c] = b1 * x - b1 * y + z2[c];
+                z2[c] = b2 * x - a2 * y;
+            }
+        for ( size_t i = 0; i < frames; ++i )
+            for ( size_t c = 0; c < channels; ++c )
+            {
+                const double x = data[channels * i + c], y = b0 * x + z1[c];
+                z1[c] = b1 * x - b1 * y + z2[c];
+                z2[c] = b2 * x - a2 * y;
+                data[channels * i + c] = static_cast<float>( y );
+            }
+    }
+    if ( count > 0 && channels == 2 )
+        for ( size_t i = 0; i < frames; ++i ) m_mono[i] = 0.5f * ( m_lr[2 * i] + m_lr[2 * i + 1] );
+}
+
 void Texture::measure()
 {
     // The wavetable and FM slots normalise themselves to unity, so a Texture slot has to be
@@ -1177,7 +1479,7 @@ void Texture::analyse()
             }
             const size_t idx = static_cast<size_t>( f ) * SpectralModel::Bands + static_cast<size_t>( b );
             m.m_amp[idx] = static_cast<float>( std::sqrt( power ) );
-            m.m_freq[idx] = static_cast<float>( refined * binHz );
+            m.m_freq[idx] = static_cast<float>( refined * binHz * tuneAt( f * static_cast<double>( hop ) + 0.5 * N ) );
             m.m_tone[idx] = power > 1e-18 ? static_cast<float>( toneSum / power ) : 0.0f;
         }
     }
@@ -1285,10 +1587,14 @@ void SourceSlot::renderTexture( float *outL, int n, double hz, double speed, con
         // constant that returns the source's own level is 1/0.612 = 1.63, not the 0.7 that stood
         // here -- which is where the missing 7.4 dB were.
         const float norm = 1.63f / std::sqrt( overlap );
+        // From here the clip is brought onto its note (Texture::tuneAt), as far as the clip reaches.
+        double tuned = rate * tex->tuneAt( start + 0.5 * glen * rate );
+        if ( glen * tuned > len - 2.0 ) tuned = rate;
+        start = std::max( 0.0, std::min( start, len - 2.0 - glen * tuned ) );
         const float pan = clampv( p.m_pan + 0.3f * m_rng.bipolar(), -1.0f, 1.0f );
         const float angle = ( pan + 1.0f ) * 0.25f * Pi;
         g->m_pos = start;
-        g->m_rate = rate;
+        g->m_rate = tuned;
         g->m_len = glen;
         g->m_age = 0;
         g->m_on = true;
@@ -1661,9 +1967,10 @@ void SourceSlot::stretchFrame( const SlotParams &p, const Texture *tex, double r
     };
     // The window, read around the analysis position at the pitch's rate.
     const double centre = clampv( static_cast<double>( p.m_position ), 0.0, 1.0 ) * loopLen + zone + m_st.m_advance;
-    const double start = centre - 0.5 * N * rate;
+    const double tuned = rate * tex->tuneAt( wrap( centre ) );   // onto the clip's note from here
+    const double start = centre - 0.5 * N * tuned;
     for ( int i = 0; i < N; ++i )
-        m_st.m_re[static_cast<size_t>( i )] = read( start + i * rate ) * m_st.m_win[static_cast<size_t>( i )];
+        m_st.m_re[static_cast<size_t>( i )] = read( start + i * tuned ) * m_st.m_win[static_cast<size_t>( i )];
     const RealFft &fft = stretchFft( N );
     fft.forward( m_st.m_re.data(), m_st.m_re.data(), m_st.m_im.data() );
     // Keep the magnitudes, draw the phases: what makes it a continuum rather than a loop.

@@ -272,6 +272,7 @@ void Voice::noteOn( int note, double freqHz, float velocity, int owner, float di
                                    : note < 60 ? 0.25f
                                    : note < 84 ? 0.5f
                                                : 0.75f );
+    m_yield = 1.0e9f;
     // A near event's shape was set just before this; any other note starts with none of it, or a
     // voice that played an event a minute ago would keep its gate and its lift.
     if ( owner != 3 )
@@ -483,7 +484,8 @@ void Voice::control( int blockLen, const VoiceParams &p )
     // Freeze: the movement clock stops (spectrum, pitch drift, breath, bloom hold still); the
     // envelope, filter and effects keep their own time.
     const float dt = p.m_freeze ? 0.0f : dtReal;
-    m_env.setTimes( p.m_attack * m_attackMul, p.m_decay, p.m_sustain, p.m_release * m_releaseMul );
+    const float release = p.m_release * m_releaseMul;
+    m_env.setTimes( p.m_attack * m_attackMul, p.m_decay, p.m_sustain, std::min( release, m_yield ) );
     // The note's slow swell (NoteShape): a sine of its level from the note's start, so it begins at its written level.
     // A step per block of 1.3 ms is far below a thousandth of a decibel.
     if ( m_shape.m_swellDb > 0.0f )
