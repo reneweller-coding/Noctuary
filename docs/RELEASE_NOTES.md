@@ -9,10 +9,14 @@ twenty cents apart, in 10,768 of the 15,360 presets: over 120 presets of the jou
 mistuned 31.7 % of the time, now 0.8 %. At Purity 0 the scale stays (tempered); for all twelve keys choose 12-TET. The
 Adaptive tuning gives one pitch one offset, whichever key and octave it is played on.
 
-**Old notes give way** (22.12.2026). The conductors choose a note against the notes they hold; the ones let go sounded
-on for their release, half a minute in the median preset, against whatever came next. A note sounding out that stands a
-semitone, a minor ninth or a mistuned unison from a held one is damped in six seconds now, a low whole tone in sixteen;
-one in harmony rings on as before.
+**The conductors hear their notes sound out** (22.12.2026). They chose a note against the notes they hold; the ones let
+go sounded on for their release, half a minute in the median preset, against whatever came next. Those count now, each by
+how loud it still is: a tone a semitone, a minor ninth or a mistuned unison from one waits, up to sixteen seconds, and a
+low second or third or a major seventh is less likely. No release is shortened. Over 100 presets a semitone or minor ninth
+stood between two audible notes 19 % of the time, and stands 7 % now, at the same pace.
+
+**A fifth or a fourth, not both** (22.12.2026). 678 presets had one source a fifth and another a fourth over every note,
+a whole tone against each other whatever the conductor played; the quieter of the two plays the note itself now.
 
 **Samples on their note** (22.12.2026). A clip named with its pitch is followed along its length and every grain and
 stretch window brought onto that note; where it holds other notes beside it, or a high harmonic louder than the note

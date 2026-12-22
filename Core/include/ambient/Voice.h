@@ -280,13 +280,6 @@ public:
     bool isStriking() const { return m_ksOn; }
     /** @return whether the envelope is in its release stage */
     bool isReleasing() const { return m_env.isReleasing(); }
-    /**
-     * @brief Damps a note that is sounding out its release (22.12.2026): from here it falls as with a release of
-     *        @p seconds, or its own if that is shorter. The level goes on from where it stands. A new note clears it,
-     *        and a second call only ever shortens it.
-     * @param[in] seconds  -43 dB in this time
-     */
-    void yieldRelease( float seconds ) { m_yield = std::min( m_yield, seconds ); }
     /** @return the amplitude envelope's current level, 0 .. 1 */
     float level() const { return m_env.level(); }
     /** @return the MIDI note sounding, or -1 once the envelope is done */
@@ -758,7 +751,6 @@ private:
     }
     /// A near event's shape (see setNearShape), the low lift's one-pole per ear, its place in the
     /// field as an equal-power pair, and the plane it is travelling to.
-    float m_yield = 1.0e9f;      ///< the longest release allowed now, s (yieldRelease)
     float m_releaseMul = 1.0f,   ///< @brief factor on the release time
         m_cutoffMul = 1.0f,      ///< @brief factor on the cutoff
         m_proxDb = 0.0f,         ///< @brief the near field's lift in dB

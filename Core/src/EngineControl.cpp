@@ -1165,6 +1165,12 @@ void Engine::readParams()
     m_bp2.m_onsetGuard = m_bp.m_onsetGuard;
     m_bp.m_releaseGap = g( ParamIdE::BRAIN_RELEASE_GAP );
     m_bp2.m_releaseGap = m_bp.m_releaseGap;
+    static const bool deaf = []
+    {
+        const char *e = std::getenv( "AMBIENT_HEAR_TAILS" );   // =0: the notes held alone, to compare
+        return e != nullptr && e[0] == '0';
+    }();
+    m_bp.m_tailSeconds = m_bp2.m_tailSeconds = deaf ? 0.0f : g( ParamIdE::RELEASE );
     m_bp.m_retrigger = g( ParamIdE::BRAIN_RETRIGGER );
     m_bp2.m_retrigger = m_bp.m_retrigger;
     m_bp.m_densitySlew = g( ParamIdE::BRAIN_DENSITY_SLEW );
@@ -2237,40 +2243,6 @@ void Engine::keyFreeClips( VoiceParams &vp ) const
                 }
             }
         s.m_keyShift = best;
-    }
-}
-
-float Engine::tailYield( double a, double b )
-{
-    if ( !( a > 0.0 ) || !( b > 0.0 ) ) return 0.0f;
-    const double lower = std::min( a, b ), cents = 1200.0 * std::log2( std::max( a, b ) / lower );
-    if ( cents < 15.0 ) return 0.0f;
-    if ( cents <= 150.0 || ( cents >= 1225.0 && cents <= 1350.0 ) ) return YieldHard;
-    if ( cents <= 250.0 && lower < 1046.5 ) return YieldSoft;
-    return cents <= 450.0 && lower < 200.0 ? YieldSoft : 0.0f;
-}
-
-void Engine::dampRubbingTails()
-{
-    static const bool off = []
-    {
-        const char *e = std::getenv( "AMBIENT_DAMP_TAILS" );
-        return e != nullptr && e[0] == '0';
-    }();
-    if ( off ) return;
-    const auto conducted = []( const Voice &v )
-    { return v.isActive() && ( v.owner() == OWNER_BRAIN || v.owner() == OWNER_BRAIN2 ); };
-    double held[MaxVoices];
-    int    count = 0;
-    for ( const auto &v : m_voices )
-        if ( conducted( v ) && !v.isReleasing() ) held[count++] = frequencyOf( v.note() );
-    if ( count == 0 ) return;
-    for ( auto &v : m_voices )
-    {
-        if ( !conducted( v ) || !v.isReleasing() ) continue;
-        const double f = frequencyOf( v.note() );
-        for ( int i = 0; i < count; ++i )
-            if ( const float s = tailYield( f, held[i] ); s > 0.0f ) v.yieldRelease( s );
     }
 }
 

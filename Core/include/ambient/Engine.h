@@ -815,29 +815,6 @@ public:
      */
     void keyFreeClips( VoiceParams &vp ) const;
     /**
-     * @brief Damps the conductors' notes that sound out their release against a note they hold (22.12.2026).
-     *
-     * The conductors choose a note against the notes they hold; the ones let go went on for their whole release -- 35 s
-     * in the median preset, over 69 s in every tenth -- and were weighed by nobody. Counted over the notes held, two
-     * of them stood a semitone, a major seventh or a minor ninth apart 2 % of the time in the median preset; with the
-     * tails, as they are heard, 20 %, and in every tenth preset 65 %. So a tail a second or a minor ninth from a held
-     * note (tailYield()) is damped as a pianist's pedal is changed: Voice::yieldRelease(). A tail in harmony rings on, and
-     * so do played notes and the near layer's. Called once per control block; AMBIENT_DAMP_TAILS=0 switches it off.
-     */
-    void dampRubbingTails();
-    /**
-     * @brief The release a note sounding out may keep beside a held one: YieldHard for a mistuned unison (from 15
-     *        cents), a semitone or a minor ninth; YieldSoft for a whole tone whose lower note is under C6 and for a third
-     *        or less under 200 Hz (the conductors' own rules, ClusterBrain::ruleWeight) -- colour rather than a rub, but
-     *        not for a minute; 0 for an interval that may ring on.
-     * @param[in] a  one note, Hz
-     * @param[in] b  the other, Hz
-     * @return seconds, 0 for none
-     */
-    static float tailYield( double a, double b );
-    static constexpr float YieldHard = 6.0f;    ///< tailYield(): a rub is gone (-43 dB) in six seconds
-    static constexpr float YieldSoft = 16.0f;   ///< tailYield(): a low second in sixteen
-    /**
      * @brief The pitches a note's sources add (29.11.2026): every loud slot that follows the note at a multiple
      *        other than one -- its octave times its ratio -- for both conductors' BrainParams::m_srcMul, from home's
      *        sound and the guests'.

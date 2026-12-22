@@ -1071,6 +1071,9 @@ struct BrainParams
     float m_overlap = 0.0f;         ///< seconds a voice keeps sounding after the one replacing it began
     bool  m_onsetGuard = false;     ///< two onsets are either inside 30 ms or at least 3 s apart
     float m_releaseGap = 0.0f;      ///< seconds between two note-offs
+    /// The sound's release, s (-43 dB after it): how long a note let go is still heard, and weighed against the
+    /// candidates (ClusterBrain::tailWeight, 22.12.2026). 0: only the notes held are, as it was.
+    float m_tailSeconds = 0.0f;
     float m_retrigger = 0.0f;       ///< seconds a pitch must rest before it may be chosen again
     float m_densitySlew = 0.0f;     ///< minutes a change of density is spread over, one voice at a time
     float m_silence = 0.0f;         ///< chance of an empty pause at a root change
@@ -1368,6 +1371,9 @@ public:
         m_sinceOn = m_sinceOff = 1.0e9;
         m_now = 1.0e6;
         for ( double &t : m_pitchOffAt ) t = 0.0;
+        m_tailCount = m_otherTailCount = m_wasCount = 0;
+        m_tailWaited = 0.0;
+        m_tailAsked = false;
         for ( float &b : m_degreeBias ) b = 1.0f;
         for ( auto &m : m_memo )
         {
@@ -1649,7 +1655,9 @@ public:
     {
         m_otherCount = 0;
         m_heardCount = 0;
+        m_otherTailCount = 0;
         if ( !other ) return;
+        for ( int k = 0; k < other->m_tailCount; ++k ) m_otherTails[m_otherTailCount++] = other->m_tails[k];
         for ( const auto &s : other->m_slots )
             if ( s.m_note >= 0 && m_otherCount < 2 * Slots )   // one chosen and about to begin counts: it will sound
                 m_otherHz[m_otherCount++] = freqOf( s.m_note );
@@ -2197,6 +2205,7 @@ public:
         BrainParams        guarded;
         const BrainParams &p = guard( pIn, guarded );
         refreshProfile( p );
+        trackTails( dt, p, freqOf );
         if ( !p.m_on )
         {
             if ( m_wasOn )
@@ -2554,6 +2563,8 @@ public:
         const int density = clampv( static_cast<int>( std::lround( m_densityNow ) ), 1, Slots );
         if ( m_filling && activeCount() >= density ) m_filling = false;
         const KeyEstimate key = p.m_key > 0.0f ? findKey( m_pcWeight, modalProfile() ) : KeyEstimate{};
+        int    retired = -1;        // the voice this exchange lets go, and the seconds it had left: given back where the
+        double retiredHold = 0.0;   // newcomer has to wait for a tail (tailForbids())
 
         if ( activeCount() >= density )
         {
@@ -2620,6 +2631,8 @@ public:
                 // other way round, note-off and note-on on one tick, so every change landed on a
                 // chord one voice thinner than the one the listener had been hearing.
                 if ( m_slots[best].m_remaining > -1.0e-9 ) m_slots[best].m_why = why;
+                retired = best;
+                retiredHold = m_slots[best].m_remaining;
                 m_slots[best].m_remaining = -1.0e-9;   // due, and already "on its way out" to chordKey()
             }
             else
@@ -2657,11 +2670,12 @@ public:
         const float  lean = m_lastLean;
         float        weights[128] = {};
         float        total = 0.0f;
-        bool         wandered = false;
+        bool         wandered = false, waits = false;
         int          top = high;   // the field's top; under the frame an octave over the register when it held nothing
     weigh:
         std::fill( std::begin( weights ), std::end( weights ), 0.0f );
         total = 0.0f;
+        waits = false;
         const double rootFreq = freqOf( m_root );
         bool         rootSounding = false;
         for ( auto &s : m_slots )
@@ -2676,6 +2690,11 @@ public:
             if ( againstOther( fc, p ) ) continue;      // the other conductor's notes (listenTo())
             if ( rubsOwn( fc, p, freqOf ) ) continue;   // its own, a minor second or ninth
             if ( holdsPitch( fc, freqOf ) ) continue;   // its own pitch under another key, which snapped keys give
+            if ( tailForbids( fc, p ) )                 // a neighbour of what still sounds out
+            {
+                waits = true;
+                continue;
+            }
             const float w = freeWeight( c, fc, rootFreq, rootSounding, mid, half, lean, key, low, high, p, freqOf );
             if ( w < 0.0f ) continue;   // a veto: the candidate is out, and weights[c] stays at nought
             weights[c] = w;
@@ -2683,6 +2702,12 @@ public:
         }
         if ( total <= 0.0f )
         {
+            if ( waits )
+            {   // The chord stands a while longer: the voice that was to go stays, and the draw is made again in a second.
+                if ( retired >= 0 ) m_slots[retired].m_remaining = std::max( retiredHold, 2.0 );
+                m_timer = 1.0;
+                return;
+            }
             // The frame (26.11.2026, Rene: the conductors sounded thin): what the bass may not hold goes over it. A second
             // conductor low in the register found its bass vetoed by the rule of thumb and its upper notes taken by the
             // first conductor, drew nothing and stayed a voice short -- 0.93 voices sounding became 0.69. It looks an
@@ -3714,7 +3739,116 @@ private:
         // The one degree a root change may have exchanged (Degree Swap). Nothing at all until a
         // change has actually swapped one, and then only that pair.
         w *= m_degreeBias[static_cast<size_t>( icOf( c, m_root, p, freqOf ) )];
-        return w;
+        return w * tailWeight( freqOf( c ), p );
+    }
+
+    /** @brief A note let go that still sounds: its pitch and the seconds since. */
+    struct Tail
+    {
+        double m_hz = 0.0;    ///< the pitch it had, Hz
+        double m_age = 0.0;   ///< seconds since it was let go
+    };
+
+    /**
+     * @brief Keeps the notes let go while they are heard (22.12.2026): a note held at the last tick and not at this one
+     *        begins to sound out, and is dropped once it has fallen TailDb -- at the sound's release, which is what
+     *        BrainParams::m_tailSeconds says. A note taken up again is no tail.
+     * @param[in] dt      seconds since the last tick
+     * @param[in] p       the knobs
+     * @param[in] freqOf  frequency of a MIDI note in the engine's current scale
+     * @tparam FreqFnT  callable `double(int note)`
+     */
+    template <class FreqFnT>
+    void trackTails( double dt, const BrainParams &p, FreqFnT &&freqOf )
+    {
+        if ( m_sinceOn <= 0.0 )
+        {   // a note has begun: the next exchange waits anew
+            m_tailWaited = 0.0;
+            m_tailAsked = false;
+        }
+        else if ( m_tailAsked )
+            m_tailWaited += dt;
+        const double heard = p.m_tailSeconds * TailDb / 43.0;
+        int          n = 0;
+        for ( int k = 0; k < m_tailCount; ++k )
+        {
+            m_tails[k].m_age += dt;
+            if ( m_tails[k].m_age < heard ) m_tails[n++] = m_tails[k];
+        }
+        m_tailCount = n;
+        int now[2 * Slots], count = 0;
+        for ( const auto &s : m_slots )
+            if ( s.m_note >= 0 ) now[count++] = s.m_note;
+        for ( const auto &l : m_leaving )
+            if ( l.m_note >= 0 && count < 2 * Slots ) now[count++] = l.m_note;
+        for ( int k = 0; k < m_wasCount && heard > 0.0; ++k )
+        {
+            bool still = false;
+            for ( int i = 0; i < count; ++i ) still = still || now[i] == m_was[k].m_note;
+            if ( still ) continue;
+            if ( m_tailCount == MaxTails )
+            {   // the oldest is the quietest
+                for ( int i = 1; i < MaxTails; ++i ) m_tails[i - 1] = m_tails[i];
+                --m_tailCount;
+            }
+            m_tails[m_tailCount++] = Tail{ m_was[k].m_hz, 0.0 };
+        }
+        m_wasCount = count;
+        for ( int i = 0; i < count; ++i ) m_was[i] = Was{ now[i], freqOf( now[i] ) };
+    }
+
+    /**
+     * @brief A candidate against the notes that sound out, both conductors' (22.12.2026).
+     *
+     * The choice was made against the notes held; the ones let go went on for their release, half a minute in
+     * Noctuary's median preset, and a semitone, a major seventh or a minor ninth stood between two notes 20 % of the
+     * time where the held ones alone said 2 %. The tail is half of this music, so it is not the tail that gives way: the
+     * next note is chosen to suit it. A rub -- a mistuned unison, a semitone, a minor ninth -- takes nearly all of the
+     * candidate's weight while the tail is fresh, a second under C6, a third under 200 Hz or a major seventh about
+     * two thirds, and both give it back as the tail fades. Never a veto: a chord whose every tone rubs with
+     * something old must still be able to arrive. But it may wait: a pitch let go rests (Retrigger), and what is left
+     * of a narrow register is then often its neighbours alone. So such a candidate is out (tailForbids()) until the
+     * chord has waited TailWait seconds for a better one, half of that while a voice is missing; then it is the weight
+     * alone that speaks.
+     * @param[in] fc  the candidate, Hz
+     * @param[in] p   the knobs
+     * @return a factor on its weight, over 0, 1 when no tail minds
+     */
+    float tailWeight( double fc, const BrainParams &p ) const
+    {
+        if ( !( p.m_tailSeconds > 0.0f ) || !( fc > 0.0 ) ) return 1.0f;
+        float w = 1.0f;
+        const auto against = [&]( const Tail &t )
+        {
+            const double gone = t.m_age * 43.0 / ( p.m_tailSeconds * TailDb );   // 0 just let go .. 1 not heard
+            if ( gone >= 1.0 || !( t.m_hz > 0.0 ) ) return;
+            const double lower = std::min( fc, t.m_hz ), cents = 1200.0 * std::log2( std::max( fc, t.m_hz ) / lower );
+            const bool   hard = ( cents >= 15.0 && cents <= 150.0 ) || ( cents >= 1225.0 && cents <= 1350.0 );
+            const bool   soft = !hard && cents >= 15.0 &&
+                              ( ( cents <= 250.0 && lower < FrameSecondHz ) || ( cents <= 450.0 && lower < FrameBassHz ) ||
+                                ( cents >= 1050.0 && cents <= 1175.0 ) );
+            if ( hard ) w *= static_cast<float>( 0.001 + 0.999 * gone * gone * gone );
+            if ( soft ) w *= static_cast<float>( 0.3 + 0.7 * gone );
+        };
+        for ( int k = 0; k < m_tailCount; ++k ) against( m_tails[k] );
+        for ( int k = 0; k < m_otherTailCount; ++k ) against( m_otherTails[k] );
+        return std::max( w, 1.0e-6f );
+    }
+
+    /**
+     * @brief Whether a candidate rubs with a tail still fresh and the chord can wait for a better one (tailWeight()).
+     *        Every path that sets a note asks it: the draws, the fills and the ring of Deja Vu.
+     * @param[in] fc  the candidate, Hz
+     * @param[in] p   the knobs
+     * @return true while it is not to be played
+     */
+    bool tailForbids( double fc, const BrainParams &p ) const
+    {
+        if ( m_tailWaited >= ( activeCount() >= formDensity( p ) ? TailWait : 0.5 * TailWait ) ||
+             tailWeight( fc, p ) >= 0.12f )
+            return false;
+        m_tailAsked = true;   // the wait runs from the first candidate refused, not from the last onset
+        return true;
     }
 
     /**
@@ -4301,6 +4435,7 @@ private:
             // straight back -- Empyrean's audit 79 % of the onsets a restrike within 30 s, Zodiacal's selftest red.
             if ( resting( c, p, freqOf ) ) continue;
             if ( m_relax < 1 && constellationHeard( c, p, freqOf ) ) continue;   // (m_relax: found nothing, 29.11.2026)
+            if ( tailForbids( freqOf( c ), p ) ) continue;   // a neighbour of what still sounds out
             const float rule = ruleWeight( c, low, high, rootSounding, p, freqOf );
             if ( rule <= 0.0f ) continue;
             const double fc = freqOf( c );
@@ -4992,7 +5127,7 @@ private:
                 e.m_struck |= EarFromPitch;
             if ( constellationHeard( c, p, freqOf ) ) e.m_struck |= EarHeard;
             const float rule = ruleWeight( c, low, high, rootSounding, p, freqOf );
-            if ( rule <= 0.0f )
+            if ( rule <= 0.0f || tailForbids( freqOf( c ), p ) )
                 e.m_struck |= EarRules;
             else
             {
@@ -5217,6 +5352,7 @@ private:
         if ( c < std::min( low, high ) || c > std::max( low, high ) || c < 0 || c > 127 ) return false;
         if ( resting( c, p, freqOf ) ) return false;
         if ( constellationHeard( c, p, freqOf ) ) return false;
+        if ( tailForbids( freqOf( c ), p ) ) return false;
         // Whether the root sounds, as the draws ask it: by the pitch class the tuning plays, not by key (20.11.2026).
         bool         rootSounding = false;
         const double rootFreq = freqOf( m_root );
@@ -6101,6 +6237,23 @@ private:
            m_sinceOff =
                1.0e9;   ///< seconds since the last onset and since the last release; huge until something has happened
     double m_now = 1.0e6;            ///< the running clock in seconds, from a million at reset()
+    static constexpr double TailWait = 16.0;   ///< seconds a full chord stands for want of a tone no tail rubs with
+    double       m_tailWaited = 0.0;           ///< of them spent since the first candidate refused after an onset
+    mutable bool m_tailAsked = false;          ///< whether one was refused since the last onset
+    static constexpr double TailDb = 26.0;   ///< a note let go counts until it has fallen this far
+    static constexpr int    MaxTails = 24;   ///< the notes let go that are kept, at most
+    /** @brief A note held at the last tick, to see it go. */
+    struct Was
+    {
+        int    m_note = -1;    ///< the key
+        double m_hz = 0.0;     ///< its pitch then, Hz
+    };
+    Tail m_tails[MaxTails];             ///< this conductor's notes that sound out, the oldest first
+    int  m_tailCount = 0;               ///< how many
+    Tail m_otherTails[MaxTails];        ///< the other conductor's (listenTo())
+    int  m_otherTailCount = 0;          ///< how many
+    Was  m_was[2 * Slots];              ///< the notes held at the last tick
+    int  m_wasCount = 0;                ///< how many
     double m_pitchOffAt[128] = {};   ///< m_now at the moment each MIDI pitch was last let go, 0 for never
     /** @} */
     /**

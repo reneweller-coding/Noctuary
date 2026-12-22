@@ -14156,8 +14156,9 @@ void testConductorArrives()
     // to four voices (28.11.2026); the sources' pitches (29.11.2026) change nothing here, the test sets none; the
     // onset guard moving in with the pace (29.11.2026, Rich's pace) does, and so do the notes under 200 Hz holding as
     // the bass (29.11.2026), and M32 (30.11.2026: the frame a veto at every step, no interval more than 40 cents off),
-    // and M35 (30.11.2026: half the rest under C5, the register opening upward only after 20 silent seconds).
-    CHECK( hash == 0xd186bb29c1d51c0eull, "arrival: with the mask at 0 the conductor plays exactly as before the repairs" );
+    // and M35 (30.11.2026: half the rest under C5, the register opening upward only after 20 silent seconds),
+    // and the notes that sound out (22.12.2026; with AMBIENT_HEAR_TAILS=0 it is d186bb29c1d51c0e still).
+    CHECK( hash == 0xa14943c492c8217cull, "arrival: with the mask at 0 the conductor plays exactly as before the repairs" );
 }
 
 /**
@@ -15163,7 +15164,7 @@ void testNoteTension()
  * @brief In tune with itself (22.12.2026): what a round over the library found when Rene heard presets out of tune.
  *
  * The keys of one degree sound alike whatever the Purity (they had stood up to twenty cents apart at the library's
- * 0.9); a tail that rubs with a held note is told from one that does not; a clip is brought onto the note in its name
+ * 0.9); the conductor chooses against the notes that sound out; a clip is brought onto the note in its name
  * along its length and its foreign tone turned down; and the Release Gap lets a backlog of voices go.
  */
 void testInTune()
@@ -15194,13 +15195,44 @@ void testInTune()
         std::printf( "  the widest mistuned unison or octave at Purity 0.9: %.3f cents\n", worst );
         CHECK( worst < 0.01, "keys of one degree are one pitch at any purity" );
     }
-    const auto yields = []( double a, double b ) { return Engine::tailYield( a, b ); };
-    CHECK( yields( 110.0, 112.0 ) == Engine::YieldHard && yields( 440.0, 466.2 ) == Engine::YieldHard &&
-               yields( 220.0, 466.2 ) == Engine::YieldHard && yields( 440.0, 493.9 ) == Engine::YieldSoft,
-           "a mistuned unison, a semitone and a minor ninth are damped at once, a whole tone slowly" );
-    CHECK( yields( 440.0, 440.0 ) == 0.0f && yields( 440.0, 660.0 ) == 0.0f && yields( 440.0, 550.0 ) == 0.0f &&
-               yields( 220.0, 440.0 ) == 0.0f,
-           "a unison, a fifth, a third and an octave do not" );
+    {   // The conductor hears its notes sound out: few onsets a semitone or a minor ninth from one let go lately, and it
+        // keeps its pace -- the wait for a better tone must not freeze a chord
+        int on[2] = {}, rub[2] = {};
+        for ( int hears = 0; hears < 2; ++hears )
+            for ( int root : { 0, 5, 9 } )
+            {
+                Engine e;
+                neutralMaster( e );
+                e.setParam( ParamIdE::BRAIN_ON, 1.0f );
+                e.setParam( ParamIdE::ROOT_NOTE, static_cast<float>( root ) );
+                e.setParam( ParamIdE::BRAIN_LOW, 45.0f );
+                e.setParam( ParamIdE::BRAIN_HIGH, 81.0f );
+                e.setParam( ParamIdE::RELEASE, hears ? 40.0f : 0.05f );   // the conductor alone: the release is only heard
+                e.prepare( sr, 256 );
+                std::vector<std::pair<double, double>> gone;
+                e.auditConductor(
+                    1800.0, 0.01,
+                    [&]( double t, int, const BrainEvent &ev )
+                    {
+                        const double f = e.frequencyOf( ev.m_note );
+                        if ( ev.m_type == BrainEvent::TypeE::NOTE_OFF ) gone.emplace_back( t, f );
+                        if ( ev.m_type != BrainEvent::TypeE::NOTE_ON ) return;
+                        ++on[hears];
+                        bool r = false;
+                        for ( const auto &g : gone )
+                        {
+                            const double ct = std::fabs( 1200.0 * std::log2( f / g.second ) );
+                            r = r || ( t - g.first < 8.0 && ( ( ct >= 15.0 && ct <= 150.0 ) || ( ct >= 1225.0 && ct <= 1350.0 ) ) );
+                        }
+                        rub[hears] += r;
+                    },
+                    nullptr );
+            }
+        std::printf( "  onsets rubbing with a note let go within 8 s: %d of %d deaf to the tails, %d of %d hearing them\n",
+                     rub[0], on[0], rub[1], on[1] );
+        CHECK( rub[1] * 3 <= rub[0], "the conductor chooses its notes against those that sound out" );
+        CHECK( on[1] * 10 >= on[0] * 8, "and keeps its pace" );
+    }
     {   // A clip named A3 that stands a semitone sharp in its second half, with a foreign F sharp in another clip
         const int n = static_cast<int>( 12.0 * sr );
         auto      clip = [&]( double secondHalf, double foreign )

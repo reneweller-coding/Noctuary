@@ -15,6 +15,9 @@ clusters (under 0.5) keeps its ratios: it asks for the rub.
     python Tools/library/consonant_ratios.py            # rewrite Library/Packs/*.ambientpack and Core/src/Presets.cpp
     python Tools/library/consonant_ratios.py --check    # count only
 
+And no fifth beside a fourth (22.12.2026): with one sounding source on 3/2 and another on 4/3 every note of the conductor
+carried a whole tone of its own, whatever was chosen. The quieter of the two moves to 1/1 (one_interval()).
+
 make_library.write_pack() runs every preset through consonant() as it writes it.
 """
 import argparse
@@ -51,7 +54,33 @@ def consonant(settings):
         moved[0] += 1
         return "%s=%s" % (m.group(1), new)
 
-    return RATIO.sub(sub, settings), moved[0]
+    settings = RATIO.sub(sub, settings)
+    for key in one_interval(settings):
+        settings = re.sub(r"(?<![a-z0-9_])%s=[0-9]+/[0-9]+" % key, key + "=1/1", settings)
+        moved[0] += 1
+    return settings, moved[0]
+
+
+def one_interval(settings):
+    """
+    The ratio keys to set to 1/1 so that no fifth sounds beside a fourth: those of the quieter of the two groups.
+    @param[in] settings  a preset's "key=value;..." text
+    @return the keys ("src3_ratio", ...), empty when the preset has not both
+    """
+    d = dict(x.split("=", 1) for x in settings.split(";") if "=" in x)
+    level = {"3/2": 0.0, "4/3": 0.0}
+    keys = {"3/2": [], "4/3": []}
+    for i in "1234":   # what is not set stands at the parameter's default (Core/src/Params.cpp)
+        kind = d.get("src%s_type" % i, "Additive" if i == "1" else "Off")
+        loud = float(d.get("osc_level", 1.0) if i == "1" else d.get("src%s_level" % i, 0.5))
+        ratio = d.get("src%s_ratio" % i, "1/1")
+        free = kind in ("Texture", "Clip", "Stretch", "Spectral") and d.get("src%s_follow" % i, "Free") != "Note"
+        if ratio in keys and kind not in ("Off", "Noise") and not free and loud >= 0.15:
+            level[ratio] += loud
+            keys[ratio].append("src%s_ratio" % i)
+    if not keys["3/2"] or not keys["4/3"]:
+        return []
+    return keys["4/3"] if level["4/3"] <= level["3/2"] else keys["3/2"]
 
 
 def main():
@@ -86,9 +115,11 @@ def main():
         flat = re.sub(r'"\s*"', "", block)
         if consonance_of(flat) < 0.5:
             return block
-        new, n = RATIO.subn(lambda r: "%s=%s" % (r.group(1), MOVE.get(r.group(2), r.group(2))), block)
-        if any(r.group(2) in MOVE for r in RATIO.finditer(block)):
-            built += 1
+        moved = RATIO.sub(lambda r: "%s=%s" % (r.group(1), MOVE.get(r.group(2), r.group(2))), flat)
+        ones = one_interval(re.sub(r'^.*?,\s*"|"\s*$', "", moved, flags=re.S))
+        new = RATIO.sub(lambda r: "%s=%s" % (r.group(1), "1/1" if r.group(1) in ones else MOVE.get(r.group(2), r.group(2))),
+                        block)
+        built += new != block
         return new
 
     text2 = re.sub(r'\{\s*"[^"]+",\s*(?:"[^"]*"\s*)+', fix_block, text)
