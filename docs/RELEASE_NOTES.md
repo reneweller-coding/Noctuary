@@ -1,6 +1,6 @@
 # Noctuary release notes
 
-## 2.10.0 (not released)
+## 2.10.0 (23.12.2026): in tune, and no preset too quiet
 
 **In tune with itself** (22.12.2026). Purity under 1 tempers the scale's degrees towards 12-TET. It had tempered the key
 pressed: a key that is no degree of the scale snaps to its neighbour, and drawn back towards itself it stood a share of
@@ -13,9 +13,10 @@ Adaptive tuning gives one pitch one offset, whichever key and octave it is playe
 go sounded on for their release, half a minute in the median preset, against whatever came next. Those count now, each by
 how loud it still is: a tone a semitone, a minor ninth or a mistuned unison from one waits, up to sixteen seconds, and a
 low second or third or a major seventh is less likely. No release is shortened. Over 100 presets a semitone or minor ninth
-stood between two audible notes 19 % of the time, and stands 1.4 % now, at the same pace. (Since 23.12.2026 the note an
+stood between two audible notes 19 % of the time, and stands 0.8 % now, at the same pace; in 72 of them none is left. (Since 23.12.2026 the note an
 exchange lets go counts too, from the moment its successor is chosen: a step from it was free, and most of the rubs left
-were it sounding out beside the new note.)
+were it sounding out beside the new note. And a chord that has waited in vain halves the rest of its pitches -- Retrigger --
+for that choice: better the note just gone, which fits its own tail, than its neighbour.)
 
 **A fifth or a fourth, not both** (22.12.2026). 678 presets had one source a fifth and another a fourth over every note,
 a whole tone against each other whatever the conductor played; the quieter of the two plays the note itself now.
