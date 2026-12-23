@@ -3,15 +3,15 @@
 # group: Space: Moons & Planets
 journey Gravity Assist: Journey
 cyclic on
-Probe Bed | 1:30-3:00 | 0:20-0:45
-Payload Expanse | 3:00-6:00 | 0:30-1:15
-Titan Drift | 6:00-10:00 | 0:45-1:30
-Transit Window | 1:30-3:00 | 0:20-0:45
-Ozone Span | 3:00-6:00 | 0:30-1:15
+Probe Bed | 3:00-6:00 | 0:30-1:15
+Skywave Reach | 3:00-6:00 | 0:30-1:15
+Cavity Basin | 6:00-10:00 | 0:45-1:30
+Harmonic Gate | 3:00-6:00 | 0:30-1:15
 Resonance Band | 1:30-3:00 | 0:20-0:45
-Harmonic Gate | 6:00-10:00 | 0:45-1:30
-Cavity Basin | 3:00-6:00 | 0:30-1:15
-Meteor Field | 3:00-6:00 | 0:30-1:15
-Firmament Span | 3:00-6:00 | 0:30-1:15
+Ozone Span | 3:00-6:00 | 0:30-1:15
+Transit Window | 1:30-3:00 | 0:20-0:45
+Meteor Reach | 3:00-6:00 | 0:30-1:15
+Titan Storm | 1:30-3:00 | 0:20-0:45
 Stormcell Hollow | 6:00-10:00 | 0:45-1:30
-Precession Reach | 3:00-6:00 | 0:30-1:15
+Wormhole Interval | 1:30-3:00 | 0:20-0:45
+Titan Drift | 6:00-10:00 | 0:45-1:30

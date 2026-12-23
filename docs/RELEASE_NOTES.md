@@ -13,7 +13,9 @@ Adaptive tuning gives one pitch one offset, whichever key and octave it is playe
 go sounded on for their release, half a minute in the median preset, against whatever came next. Those count now, each by
 how loud it still is: a tone a semitone, a minor ninth or a mistuned unison from one waits, up to sixteen seconds, and a
 low second or third or a major seventh is less likely. No release is shortened. Over 100 presets a semitone or minor ninth
-stood between two audible notes 19 % of the time, and stands 7 % now, at the same pace.
+stood between two audible notes 19 % of the time, and stands under 4 % now, at the same pace. (Since 23.12.2026 the note
+an exchange lets go counts too, from the moment it is chosen to leave: a step from it was free, and two in three of the
+rubs left were it sounding out beside its successor.)
 
 **A fifth or a fourth, not both** (22.12.2026). 678 presets had one source a fifth and another a fourth over every note,
 a whole tone against each other whatever the conductor played; the quieter of the two plays the note itself now.
@@ -28,6 +30,13 @@ kinds of sound -- strings, organs, guitars, winds, flutes, glass and those three
 a clean one of its own kind: 6962 of 19428 places, 54 % of them clean now instead of 18 %. Gongs, choirs, water, wires and
 hulls keep theirs: more than one note is what they are. Levels, map, journeys and the night director's
 table are measured anew after it. The new clips are the library's 58th archive (1.3 GB); an installation from before needs it.
+
+**No preset too quiet, none that falls silent** (23.12.2026). 576 presets stood under the loudness window with their gain
+at its end, or fell silent for part of the minute: a band pass, a formant or a resonator let next to nothing of their
+sources through, or their clip died away too soon. In 538 of them the levels, the filter, the resonator or the clip
+changed, as little as it took; 38 that nothing helped gave their place to new presets of the same pack, under new names.
+All 15,360 packed presets measure -23 LUFS or more over a minute now, and so do the built-ins: eight of them were
+opened the same way.
 
 **A third less work for the processor** (22.12.2026). Over 36 presets the same sound costs 32 % less time (28 % in the
 Intel build that ships): the Fourier transform, the spectral source, the stretched clips and the meters of the balance,

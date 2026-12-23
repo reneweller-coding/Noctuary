@@ -3798,6 +3798,20 @@ private:
     }
 
     /**
+     * @brief Whether a sounding note is on its way out: due and waiting for the overlap or the Release Gap.
+     * @param[in] note  the note, MIDI
+     * @return true when no voice that stays plays it
+     */
+    bool leaves( int note ) const
+    {
+        for ( const auto &s : m_slots )
+            if ( s.m_note == note ) return s.m_remaining < 0.0;
+        for ( const auto &l : m_leaving )
+            if ( l.m_note == note ) return true;
+        return false;
+    }
+
+    /**
      * @brief A candidate against the notes that sound out, both conductors' (22.12.2026).
      *
      * The choice was made against the notes held; the ones let go went on for their release, half a minute in
@@ -3832,6 +3846,11 @@ private:
         };
         for ( int k = 0; k < m_tailCount; ++k ) against( m_tails[k] );
         for ( int k = 0; k < m_otherTailCount; ++k ) against( m_otherTails[k] );
+        // The voice on its way out is the freshest tail of all (23.12.2026). rubsOwn() lets a step from it pass, for
+        // stepRubs() cuts the overlap -- but then it sounds out for its whole release beside the newcomer: of the
+        // semitones and minor ninths left, two in three were these.
+        for ( int i = 0; i < m_wasCount; ++i )
+            if ( leaves( m_was[i].m_note ) ) against( Tail{ m_was[i].m_hz, 0.0 } );
         return std::max( w, 1.0e-6f );
     }
 

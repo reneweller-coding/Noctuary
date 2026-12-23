@@ -3,15 +3,15 @@
 # group: Albion
 journey Vegetal Drone: Journey
 cyclic on
-Sap Descent | 1:30-3:00 | 0:20-0:45
-Mulch Chord | 3:00-6:00 | 0:30-1:15
-Leafmould Tangle | 3:00-6:00 | 0:30-1:15
-Tuber Vigil | 1:30-3:00 | 0:20-0:45
-Rhizome Signal | 6:00-10:00 | 0:45-1:30
-Root Ground | 3:00-6:00 | 0:30-1:15
-Frond Span | 3:00-6:00 | 0:30-1:15
-Mycelium Passage | 3:00-6:00 | 0:30-1:15
-Rhizome Passage | 1:30-3:00 | 0:20-0:45
-Pith Veil | 6:00-10:00 | 0:45-1:30
-Mulch Drift | 3:00-6:00 | 0:30-1:15
+Sap Descent | 3:00-6:00 | 0:30-1:15
+Rhizome Threshold | 3:00-6:00 | 0:30-1:15
 Bark Threshold | 3:00-6:00 | 0:30-1:15
+Rhizome Passage | 1:30-3:00 | 0:20-0:45
+Mycelium Passage | 3:00-6:00 | 0:30-1:15
+Frond Span | 3:00-6:00 | 0:30-1:15
+Root Ground | 6:00-10:00 | 0:45-1:30
+Mulch Drift | 3:00-6:00 | 0:30-1:15
+Seedpod Veil | 6:00-10:00 | 0:45-1:30
+Rhizome Signal | 3:00-6:00 | 0:30-1:15
+Humus Tangle | 3:00-6:00 | 0:30-1:15
+Mulch Chord | 1:30-3:00 | 0:20-0:45

@@ -180,7 +180,8 @@ BANDS = re.compile(r"^bands:\s*(.*)$", re.M)
 
 # Renders run below normal priority. Five of them at full speed on a 24-thread machine still
 # made the desktop stutter, and a batch that takes twenty minutes must not cost the machine.
-LOW_PRIORITY = {"creationflags": subprocess.BELOW_NORMAL_PRIORITY_CLASS} if os.name == "nt" else {}
+# And without a console window of their own: started from a process without one, each render opened one in front.
+LOW_PRIORITY = {"creationflags": subprocess.BELOW_NORMAL_PRIORITY_CLASS | subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
 
 
 # The engine loads its default pack folders unless AMBIENT_PACKS says otherwise, and a stale copy

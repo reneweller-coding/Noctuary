@@ -3,15 +3,15 @@
 # group: Space: Stations & Ships
 journey Orbital City Dawn: Night
 cyclic on
-Seawall Bloom | 3:00-6:00 | 0:45-1:30
-Fog Signal | 6:00-10:00 | 1:00-2:00
-Warehouse Ward | 10:00-15:00 | 1:30-2:30
-Fog Haze | 6:00-10:00 | 1:00-2:00
+Seawall Bloom | 6:00-10:00 | 1:00-2:00
+Warehouse City | 6:00-10:00 | 1:00-2:00
 Foghorn Bloom | 6:00-10:00 | 1:00-2:00
-Warehouse City | 3:00-6:00 | 0:45-1:30
-Overcast Channel | 6:00-10:00 | 1:00-2:00
-Streetlamp Bloom | 3:00-6:00 | 0:45-1:30
+Fog Haze | 10:00-15:00 | 1:30-2:30
+Warehouse Ward | 6:00-10:00 | 1:00-2:00
+Streetlamp Bloom | 6:00-10:00 | 1:00-2:00
 Container Waterfront | 10:00-15:00 | 1:30-2:30
 Refinery Signal | 6:00-10:00 | 1:00-2:00
 Foghorn Interval | 6:00-10:00 | 1:00-2:00
+Grey Ward | 3:00-6:00 | 0:45-1:30
 Wharfside Interval | 6:00-10:00 | 1:00-2:00
+Overcast Channel | 3:00-6:00 | 0:45-1:30

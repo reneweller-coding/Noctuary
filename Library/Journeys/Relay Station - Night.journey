@@ -4,14 +4,14 @@
 journey Relay Station: Night
 cyclic on
 Corona Threshold | 6:00-10:00 | 1:00-2:00
-Vela Descent | 3:00-6:00 | 0:45-1:30
-Hyades Signal | 6:00-10:00 | 1:00-2:00
+Orbit Veil | 3:00-6:00 | 0:45-1:30
 Nadir Field | 6:00-10:00 | 1:00-2:00
-Carina Band | 3:00-6:00 | 0:45-1:30
-Vela Array | 6:00-10:00 | 1:00-2:00
-Deneb Descent | 10:00-15:00 | 1:30-2:30
-Lyra Bed | 6:00-10:00 | 1:00-2:00
-Zenith Dock | 10:00-15:00 | 1:30-2:30
+Hyades Signal | 6:00-10:00 | 1:00-2:00
+Vela Descent | 3:00-6:00 | 0:45-1:30
 Cepheid Beacon | 6:00-10:00 | 1:00-2:00
+Lyra Bed | 10:00-15:00 | 1:30-2:30
 Zenith Reach | 3:00-6:00 | 0:45-1:30
+Carina Band | 6:00-10:00 | 1:00-2:00
+Altair Band | 10:00-15:00 | 1:30-2:30
+Deneb Descent | 6:00-10:00 | 1:00-2:00
 Lyra Signal | 10:00-15:00 | 1:30-2:30

@@ -3,15 +3,15 @@
 # group: Space: Stations & Ships
 journey Station Alarm: Night
 cyclic on
-Smokestack Veil | 6:00-10:00 | 1:00-2:00
-Refinery Descent | 10:00-15:00 | 1:30-2:30
-Tugboat Field | 3:00-6:00 | 0:45-1:30
-Container Drift | 6:00-10:00 | 1:00-2:00
-Tugboat Span | 3:00-6:00 | 0:45-1:30
-Streetlamp Interval | 10:00-15:00 | 1:30-2:30
+Foghorn Drift | 10:00-15:00 | 1:30-2:30
+Streetlamp Interval | 6:00-10:00 | 1:00-2:00
 Overcast Drift | 6:00-10:00 | 1:00-2:00
-Smokestack Vigil | 3:00-6:00 | 0:45-1:30
+Tugboat Field | 3:00-6:00 | 0:45-1:30
 Fog City | 6:00-10:00 | 1:00-2:00
+Smokestack Vigil | 3:00-6:00 | 0:45-1:30
+Refinery Descent | 10:00-15:00 | 1:30-2:30
 Warehouse Dusk | 6:00-10:00 | 1:00-2:00
+Tugboat Span | 3:00-6:00 | 0:45-1:30
+Container Drift | 6:00-10:00 | 1:00-2:00
 Breakwater Dusk | 10:00-15:00 | 1:30-2:30
-Wharfside City | 6:00-10:00 | 1:00-2:00
+Wharfside Expanse | 6:00-10:00 | 1:00-2:00

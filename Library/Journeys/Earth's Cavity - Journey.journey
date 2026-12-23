@@ -3,15 +3,15 @@
 # group: Space: Earth's Sky
 journey Earth's Cavity: Journey
 cyclic on
-Cavity Veil | 1:30-3:00 | 0:20-0:45
-Thunderhead Signal | 3:00-6:00 | 0:30-1:15
-Ozone Cavity | 6:00-10:00 | 0:45-1:30
-Waveguide Bloom | 1:30-3:00 | 0:20-0:45
-Stormcell Bloom | 3:00-6:00 | 0:30-1:15
-Waveguide Hollow | 6:00-10:00 | 0:45-1:30
-Discharge Passage | 1:30-3:00 | 0:20-0:45
-Ozone Span | 3:00-6:00 | 0:30-1:15
+Waveguide Veil | 3:00-6:00 | 0:30-1:15
+Stormcell Bloom | 1:30-3:00 | 0:20-0:45
+Stormcell Vigil | 3:00-6:00 | 0:30-1:15
+Discharge Passage | 3:00-6:00 | 0:30-1:15
+Tweek Field | 1:30-3:00 | 0:20-0:45
+Resonance Field | 3:00-6:00 | 0:30-1:15
+Ozone Passage | 6:00-10:00 | 0:45-1:30
 Groundwave Bloom | 3:00-6:00 | 0:30-1:15
 Ionosphere Threshold | 3:00-6:00 | 0:30-1:15
 Cavity Basin | 6:00-10:00 | 0:45-1:30
-Ionosphere Bed | 3:00-6:00 | 0:30-1:15
+Stormcell Hollow | 3:00-6:00 | 0:30-1:15
+Waveguide Bloom | 3:00-6:00 | 0:30-1:15

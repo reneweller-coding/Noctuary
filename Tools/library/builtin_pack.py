@@ -103,7 +103,8 @@ def parse(settings):
     return out
 
 
-def import_(pack):
+def import_(pack, every=False):
+    """Writes the pack's settings back into Presets.cpp: MOVED, or all of them after a repair (fix_quiet.py)."""
     moved = {}
     for line in open(pack, encoding="utf-8"):
         line = line.rstrip("\n")
@@ -112,7 +113,7 @@ def import_(pack):
         name, settings = line.split("|", 2)[:2]
         if name.startswith(PREFIX):
             p = parse(settings)
-            moved[name[len(PREFIX):]] = {k: p[k] for k in MOVED if k in p}
+            moved[name[len(PREFIX):]] = p if every else {k: p[k] for k in MOVED if k in p}
     with open(BUILTINS, encoding="utf-8", newline="") as f:
         text = f.read()
     crlf = "\r\n" in text
@@ -150,11 +151,12 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     e = sub.add_parser("export"); e.add_argument("--out", required=True)
     i = sub.add_parser("import"); i.add_argument("--pack", required=True)
+    i.add_argument("--all", action="store_true", help="every setting, not only what a measurement moves")
     a = ap.parse_args()
     if a.cmd == "export":
         export(a.out)
     else:
-        import_(a.pack)
+        import_(a.pack, a.all)
 
 
 if __name__ == "__main__":

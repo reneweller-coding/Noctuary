@@ -4,9 +4,8 @@
 journey Shortwave Dark: Night
 cyclic on
 Skip Threshold | 6:00-10:00 | 1:00-2:00
-Antenna Burst | 6:00-10:00 | 1:00-2:00
-Numbers Signal | 10:00-15:00 | 1:30-2:30
-Callsign Drift | 6:00-10:00 | 1:00-2:00
+Numbers Signal | 6:00-10:00 | 1:00-2:00
+Callsign Drift | 10:00-15:00 | 1:30-2:30
 Wavetrap Reach | 3:00-6:00 | 0:45-1:30
 Jammer Drift | 6:00-10:00 | 1:00-2:00
 Shortwave Drift | 10:00-15:00 | 1:30-2:30
@@ -15,3 +14,4 @@ Crystal Station | 6:00-10:00 | 1:00-2:00
 Longwave Station | 6:00-10:00 | 1:00-2:00
 Heterodyne Interval | 10:00-15:00 | 1:30-2:30
 Shortwave Span | 3:00-6:00 | 0:45-1:30
+Morse Station | 10:00-15:00 | 1:30-2:30

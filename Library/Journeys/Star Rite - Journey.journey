@@ -3,15 +3,15 @@
 # group: Abyss
 journey Star Rite: Journey
 cyclic on
-Orrery Interval | 1:30-3:00 | 0:20-0:45
-Ziggurat Basin | 3:00-6:00 | 0:30-1:15
-Hierophant Signal | 3:00-6:00 | 0:30-1:15
-Arcanum Bed | 6:00-10:00 | 0:45-1:30
-Cygnus Order | 3:00-6:00 | 0:30-1:15
-Umbra Signal | 1:30-3:00 | 0:20-0:45
-Sigil Reach | 6:00-10:00 | 0:45-1:30
-Occult Basin | 3:00-6:00 | 0:30-1:15
-Ziggurat Wall | 3:00-6:00 | 0:30-1:15
+Orrery Interval | 3:00-6:00 | 0:30-1:15
+Arcanum Descent | 3:00-6:00 | 0:30-1:15
 Orrery Descent | 1:30-3:00 | 0:20-0:45
-Pyramid Vigil | 3:00-6:00 | 0:30-1:15
-Astrolabe Reach | 6:00-10:00 | 0:45-1:30
+Sirius Drift | 3:00-6:00 | 0:30-1:15
+Occult Field | 6:00-10:00 | 0:45-1:30
+Hierophant Signal | 3:00-6:00 | 0:30-1:15
+Cygnus Order | 6:00-10:00 | 0:45-1:30
+Pleiades Threshold | 3:00-6:00 | 0:30-1:15
+Pyramid Vigil | 6:00-10:00 | 0:45-1:30
+Sigil Reach | 3:00-6:00 | 0:30-1:15
+Occult Basin | 3:00-6:00 | 0:30-1:15
+Umbra Signal | 1:30-3:00 | 0:20-0:45

@@ -4,14 +4,14 @@
 journey Void Station: Journey
 cyclic on
 Pneumatic Signal | 1:30-3:00 | 0:20-0:45
+Pneumatic District | 6:00-10:00 | 0:45-1:30
+Sodium City | 3:00-6:00 | 0:30-1:15
+Skyline Hollow | 6:00-10:00 | 0:45-1:30
+Megastructure City | 3:00-6:00 | 0:30-1:15
 Substation Expanse | 3:00-6:00 | 0:30-1:15
 Grid Expanse | 6:00-10:00 | 0:45-1:30
-Megastructure Veil | 3:00-6:00 | 0:30-1:15
-Sodium City | 3:00-6:00 | 0:30-1:15
+Overpass Level | 1:30-3:00 | 0:20-0:45
+Tower Passage | 3:00-6:00 | 0:30-1:15
 Neon Signal | 3:00-6:00 | 0:30-1:15
-Tower Passage | 1:30-3:00 | 0:20-0:45
-Overpass Level | 3:00-6:00 | 0:30-1:15
-Megastructure Bed | 3:00-6:00 | 0:30-1:15
 Conduit Hollow | 1:30-3:00 | 0:20-0:45
-Neon Basin | 6:00-10:00 | 0:45-1:30
-Pneumatic City | 3:00-6:00 | 0:30-1:15
+Megastructure Bed | 6:00-10:00 | 0:45-1:30

@@ -3,15 +3,15 @@
 # group: Space: Moons & Planets
 journey Moonquake Season: Journey
 cyclic on
-Lunation Drift | 3:00-6:00 | 0:30-1:15
-Lunation Ringing | 3:00-6:00 | 0:30-1:15
-Crater Bell | 1:30-3:00 | 0:20-0:45
-Libration Descent | 6:00-10:00 | 0:45-1:30
-Rille Span | 3:00-6:00 | 0:30-1:15
-Apennine Interval | 6:00-10:00 | 0:45-1:30
-Rille Vigil | 3:00-6:00 | 0:30-1:15
-Lunation Basin | 1:30-3:00 | 0:20-0:45
-Basalt Night | 3:00-6:00 | 0:30-1:15
-Highland Bell | 1:30-3:00 | 0:20-0:45
+Apennine Bloom | 1:30-3:00 | 0:20-0:45
+Mare Span | 3:00-6:00 | 0:30-1:15
+Highland Bloom | 3:00-6:00 | 0:30-1:15
+Tycho Bell | 1:30-3:00 | 0:20-0:45
+Rille Vigil | 6:00-10:00 | 0:45-1:30
+Regolith Reach | 3:00-6:00 | 0:30-1:15
+Tycho Expanse | 6:00-10:00 | 0:45-1:30
+Regolith Interval | 3:00-6:00 | 0:30-1:15
+Rille Field | 3:00-6:00 | 0:30-1:15
 Mare Echo | 3:00-6:00 | 0:30-1:15
-Regolith Reach | 6:00-10:00 | 0:45-1:30
+Basalt Night | 1:30-3:00 | 0:20-0:45
+Apennine Silence | 3:00-6:00 | 0:30-1:15

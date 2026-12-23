@@ -3,15 +3,15 @@
 # group: Space: Earth's Sky
 journey Lightning Belt: Journey
 cyclic on
-Ionosphere Band | 1:30-3:00 | 0:20-0:45
-Stormcell Threshold | 3:00-6:00 | 0:30-1:15
+Waveguide Veil | 3:00-6:00 | 0:30-1:15
+Groundwave Night | 3:00-6:00 | 0:30-1:15
+Resonance Basin | 6:00-10:00 | 0:45-1:30
+Stormcell Night | 3:00-6:00 | 0:30-1:15
+Ionosphere Threshold | 3:00-6:00 | 0:30-1:15
+Ozone Hum | 1:30-3:00 | 0:20-0:45
+Sferic Signal | 3:00-6:00 | 0:30-1:15
+Ionosphere Veil | 3:00-6:00 | 0:30-1:15
+Resonance Hum | 6:00-10:00 | 0:45-1:30
+Groundwave Band | 3:00-6:00 | 0:30-1:15
 Resonance Signal | 1:30-3:00 | 0:20-0:45
 Cavity Threshold | 3:00-6:00 | 0:30-1:15
-Stormcell Basin | 3:00-6:00 | 0:30-1:15
-Resonance Basin | 3:00-6:00 | 0:30-1:15
-Tweek Span | 6:00-10:00 | 0:45-1:30
-Cavity Bloom | 3:00-6:00 | 0:30-1:15
-Groundwave Band | 6:00-10:00 | 0:45-1:30
-Earthglow Bloom | 3:00-6:00 | 0:30-1:15
-Sferic Threshold | 6:00-10:00 | 0:45-1:30
-Waveguide Signal | 3:00-6:00 | 0:30-1:15

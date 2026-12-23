@@ -3,15 +3,15 @@
 # group: Space: The Packs
 journey Long Transit: Journey
 cyclic on
-Voyager Reach | 1:30-3:00 | 0:20-0:45
+Ecliptic Bloom | 3:00-6:00 | 0:30-1:15
 Telemetry Passage | 6:00-10:00 | 0:45-1:30
-Tether Veil | 3:00-6:00 | 0:30-1:15
-Telemetry Signal | 1:30-3:00 | 0:20-0:45
-Module Sleep | 3:00-6:00 | 0:30-1:15
+Payload Passage | 3:00-6:00 | 0:30-1:15
+Sextant Sleep | 3:00-6:00 | 0:30-1:15
 Ecliptic Log | 6:00-10:00 | 0:45-1:30
-Transit Silence | 3:00-6:00 | 0:30-1:15
-Ecliptic Sleep | 3:00-6:00 | 0:30-1:15
-Sextant Passage | 1:30-3:00 | 0:20-0:45
-Voyager Cycle | 6:00-10:00 | 0:45-1:30
+Hibernation Cycle | 3:00-6:00 | 0:30-1:15
+Lagrange Descent | 1:30-3:00 | 0:20-0:45
+Sextant Veil | 3:00-6:00 | 0:30-1:15
+Ecliptic Sleep | 6:00-10:00 | 0:45-1:30
 Wormhole Interval | 3:00-6:00 | 0:30-1:15
-Payload Transit | 3:00-6:00 | 0:30-1:15
+Voyager Cycle | 6:00-10:00 | 0:45-1:30
+Sextant Passage | 1:30-3:00 | 0:20-0:45

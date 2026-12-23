@@ -1816,9 +1816,10 @@ void testPresetMap()
         // another on purpose -- that is what "dense where the library repeats itself" means -- so
         // a preset with a twin a thousandth of the plane away legitimately blends with it. The
         // guarantee under test is the mechanism, so it is tested where the mechanism can show:
-        // on the first preset that stands clear of its neighbours by several radii.
+        // on the first preset that stands clear of its neighbours by six radii. (At four, until 23.12.2026, a neighbour
+        // still weighed exp(-8), 0.03 %: of a cutoff in the thousands that is more than the tolerance below.)
         const float radius = 0.005f;
-        int         p = 1;
+        int         p = -1;
         const int   nn = std::min( numPresetMeta(), numPresets() );
         for ( int i = 0; i < nn; ++i )
         {
@@ -1830,12 +1831,14 @@ void testPresetMap()
                              dy = presetMeta( i ).m_y - presetMeta( j ).m_y;
                 best = std::min( best, dx * dx + dy * dy );
             }
-            if ( std::sqrt( best ) > 4.0 * radius )
+            if ( std::sqrt( best ) > 6.0 * radius )
             {
                 p = i;
                 break;
             }
         }
+        CHECK( p >= 0, "one preset of the map stands clear of its neighbours" );
+        p = std::max( p, 0 );
         std::printf( "  [probe] blend tested on preset %d (%s)\n", p, preset( p ).m_name );
         const PresetMeta      &m = presetMeta( p );
         const PresetMap::Blend b = PresetMap::neighbours( m.m_x, m.m_y, 0.005f );
@@ -14157,8 +14160,9 @@ void testConductorArrives()
     // onset guard moving in with the pace (29.11.2026, Rich's pace) does, and so do the notes under 200 Hz holding as
     // the bass (29.11.2026), and M32 (30.11.2026: the frame a veto at every step, no interval more than 40 cents off),
     // and M35 (30.11.2026: half the rest under C5, the register opening upward only after 20 silent seconds),
-    // and the notes that sound out (22.12.2026; with AMBIENT_HEAR_TAILS=0 it is d186bb29c1d51c0e still).
-    CHECK( hash == 0xa14943c492c8217cull, "arrival: with the mask at 0 the conductor plays exactly as before the repairs" );
+    // and the notes that sound out (22.12.2026; with AMBIENT_HEAR_TAILS=0 it is d186bb29c1d51c0e still), the one on its
+    // way out among them (23.12.2026).
+    CHECK( hash == 0x615b93889ed3ad74ull, "arrival: with the mask at 0 the conductor plays exactly as before the repairs" );
 }
 
 /**
@@ -14492,6 +14496,8 @@ void testNightDirector()
     for ( int s = 1; s <= 3; ++s ) cases.push_back( { 8.0, 1, s } );
     double familyStep = 0.0, familyMost = 0.0;   // the family's nights together: the sums of their mean steps and worst points
     int    familyNights = 0;
+    double libraryBright = 0.0;   // the whole library's long nights together: the sum of their brightness Spearman
+    int    libraryNights = 0;
     for ( const CaseS &c : cases )
     {
         NightRequest r;
@@ -14559,8 +14565,15 @@ void testNightDirector()
         // A family's night (04.12.2026, the user's choice): its presets lie closer in brightness and further apart in
         // sound than the library's, and the director keeps the crossfades smooth rather than the brightness exact --
         // after the re-measure of 04.12. the Sleep nights follow it at 0.41 .. 0.58 (eight seeds; a heavier
-        // BrightWeight bought 0.68 with steps over half a random pair). The whole library's nights stay at 0.6.
-        CHECK( spearB >= ( family ? 0.4 : 0.6 ), "night director: the brightness follows the curve (Spearman)" );
+        // BrightWeight bought 0.68 with steps over half a random pair). The whole library's nights over forty seeds
+        // (23.12.2026): 0.73 +- 0.05, the same with the table before and after, one night in eighty under 0.6 -- so one
+        // night alone is held to 0.5 and the long nights together, below, to more than 0.6.
+        CHECK( spearB >= ( family ? 0.4 : 0.5 ), "night director: the brightness follows the curve (Spearman)" );
+        if ( !family && c.m_hours >= 8.0 )
+        {
+            libraryBright += spearB;
+            ++libraryNights;
+        }
         CHECK( shuf <= 0.2, "night director: the yardstick bites (the same presets shuffled do not follow)" );
         CHECK( step <= ( family ? 0.55 : 0.5 ) * pairs, "night director: neighbours measure alike (under half a random pair)" );
         CHECK( rough <= 0.6, "night director: nothing rough while falling asleep" );
@@ -14584,8 +14597,12 @@ void testNightDirector()
              p.m_steps.back().m_bright > p.m_steps[p.m_steps.size() / 2].m_bright )
             ++monotone;
     }
-    CHECK( familyStep <= 0.5 * pairs * familyNights,
-           "night director: a family's neighbours measure alike (under half a random pair over its nights)" );
+    CHECK( libraryBright >= 0.65 * libraryNights,
+           "night director: the brightness follows the curve over the library's long nights (Spearman)" );
+    // Forty seeds of the Sleep family (23.12.2026): 0.489 +- 0.017 of a random pair with the table before, 0.500 +- 0.016
+    // with this one, whose presets were opened and stand a little further apart. The limit was 0.5, on the mean itself.
+    CHECK( familyStep <= 0.53 * pairs * familyNights,
+           "night director: a family's neighbours measure alike (about half a random pair over its nights)" );
     CHECK( familyMost <= 0.15 * familyNights,
            "night director: a family's nights stay near the curve at their worst steps (over its nights)" );
     std::printf( "  [probe] %d nights, %d steps: Spearman at least %.2f (brightness %.2f, shuffled at most %.2f), "

@@ -5,13 +5,13 @@ journey Machine Sleep: Journey
 cyclic on
 Multiple Pulse | 1:30-3:00 | 0:20-0:45
 Sequencer Bloom | 6:00-10:00 | 0:45-1:30
-Envelope Basin | 1:30-3:00 | 0:20-0:45
-Gate Expanse | 3:00-6:00 | 0:30-1:15
+Attenuator Pattern | 1:30-3:00 | 0:20-0:45
 Gate Basin | 3:00-6:00 | 0:30-1:15
+Envelope Basin | 3:00-6:00 | 0:30-1:15
+Gate Expanse | 1:30-3:00 | 0:20-0:45
+Multiple Loop | 3:00-6:00 | 0:30-1:15
 Envelope Nocturne | 6:00-10:00 | 0:45-1:30
-Gate Scan | 3:00-6:00 | 0:30-1:15
-Envelope Descent | 6:00-10:00 | 0:45-1:30
 Phase Veil | 3:00-6:00 | 0:30-1:15
+Gate Scan | 6:00-10:00 | 0:45-1:30
+Envelope Descent | 3:00-6:00 | 0:30-1:15
 Patch Signal | 3:00-6:00 | 0:30-1:15
-Multiple Loop | 1:30-3:00 | 0:20-0:45
-Jack Nocturne | 6:00-10:00 | 0:45-1:30

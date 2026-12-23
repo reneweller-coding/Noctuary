@@ -3,15 +3,15 @@
 # group: Abyss
 journey Shortwave Dark: Journey
 cyclic on
-Heterodyne Veil | 3:00-6:00 | 0:30-1:15
-Longwave Station | 1:30-3:00 | 0:20-0:45
-Squelch Station | 3:00-6:00 | 0:30-1:15
-Dial Expanse | 3:00-6:00 | 0:30-1:15
+Frequency Expanse | 1:30-3:00 | 0:20-0:45
+Callsign Veil | 6:00-10:00 | 0:45-1:30
+Ionospheric Expanse | 3:00-6:00 | 0:30-1:15
+Wavetrap Descent | 3:00-6:00 | 0:30-1:15
+Sideband Night | 3:00-6:00 | 0:30-1:15
+Ionospheric Reach | 6:00-10:00 | 0:45-1:30
 Heterodyne Bloom | 3:00-6:00 | 0:30-1:15
-Ionospheric Expanse | 6:00-10:00 | 0:45-1:30
-Jammer Reach | 3:00-6:00 | 0:30-1:15
-Wavetrap Descent | 6:00-10:00 | 0:45-1:30
-Shortwave Interval | 1:30-3:00 | 0:20-0:45
-Shortwave Bed | 3:00-6:00 | 0:30-1:15
-Sideband Night | 6:00-10:00 | 0:45-1:30
-Ionospheric Reach | 3:00-6:00 | 0:30-1:15
+Numbers Burst | 1:30-3:00 | 0:20-0:45
+Dial Expanse | 3:00-6:00 | 0:30-1:15
+Morse Expanse | 1:30-3:00 | 0:20-0:45
+Numbers Vigil | 3:00-6:00 | 0:30-1:15
+Jammer Hollow | 6:00-10:00 | 0:45-1:30
