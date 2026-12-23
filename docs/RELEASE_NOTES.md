@@ -26,7 +26,8 @@ itself, those are turned down. (Library/clip_pitch.json, Tools/library/clip_pitc
 a glide, and a preset plays that on every note. 326 new clips of ice, bells and singing bowls, one note each, and in 31
 kinds of sound -- strings, organs, guitars, winds, flutes, glass and those three -- a clip that is not one note gave way to
 a clean one of its own kind: 6962 of 19428 places, 54 % of them clean now instead of 18 %. Gongs, choirs, water, wires and
-hulls keep theirs: more than one note is what they are.
+hulls keep theirs: more than one note is what they are. Levels, map, journeys and the night director's
+table are measured anew after it. The new clips are the library's 58th archive (1.3 GB); an installation from before needs it.
 
 **A third less work for the processor** (22.12.2026). Over 36 presets the same sound costs 32 % less time (28 % in the
 Intel build that ships): the Fourier transform, the spectral source, the stretched clips and the meters of the balance,
