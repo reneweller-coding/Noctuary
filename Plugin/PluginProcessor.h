@@ -1198,10 +1198,11 @@ private:
     /** @brief The loaded Scala file's text, kept for the state and for a new engine (carryUserData). */
     juce::String m_scalaText, m_userScaleName;   ///< the name the tuning box shows for the loaded scale (in the state)
     /** @brief The recording behind each source slot; the paths travel in the state and the files are read again on load. */
-    juce::File m_textureFile[ambient::Slots], m_slotTableFile[ambient::Slots], m_wavetableFile, m_impulseFile,
-        m_impulseBFile;   ///< room B's file, empty when there is none
+    juce::File m_textureFile[ambient::Slots], m_wavetableFile, m_impulseFile,
+        m_impulseBFile;                           ///< room B's file, empty when there is none
+    juce::File m_slotTableFile[ambient::Slots];   ///< each source's own wavetable's file, empty when it has none
     /** @var juce::File NoctuaryProcessor::m_wavetableFile
-     *  @brief the shared user wavetable's file, empty when there is none; m_slotTableFile the sources' own */
+     *  @brief the shared user wavetable's file, empty when there is none */
     /** @var juce::File NoctuaryProcessor::m_impulseFile
      *  @brief room A's file, empty when the room is generated */
     /** @brief Level matching is on (setLevelMatch); in the state. */

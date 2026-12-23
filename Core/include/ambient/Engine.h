@@ -2584,8 +2584,8 @@ private:
      */
     static constexpr int SharedTable =
         Slots;   ///< the table every source without one of its own plays; 0 .. Slots - 1 are theirs
-    Wavetable m_userTable[Slots + 1],
-        m_userTablePending[Slots + 1];                  ///< the tables as set, waiting to be copied
+    Wavetable         m_userTable[Slots + 1];           ///< the tables the audio thread reads
+    Wavetable         m_userTablePending[Slots + 1];    ///< the tables as set, waiting to be copied
     std::atomic<int>  m_tableVersion[Slots + 1] = {};   ///< bumped by setUserWavetable()
     std::atomic<bool> m_tableBusy{ false };             ///< the audio thread is copying the pending table
     int               m_tableSeen[Slots + 1] = {};      ///< the m_tableVersion last copied

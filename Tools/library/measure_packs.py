@@ -114,11 +114,13 @@ def window_delta(m):
 def moved(m, g):
     """A measurement as it reads after its gain moved by g dB: every level, not the RMS alone (with only rms_db
     following the gain, a --resume run read the LUFS of before the correction and applied it a second time,
-    25.09.2026)."""
+    25.09.2026). A cache from before 23.12.2026 holds bands that stayed behind: compare them with each other only."""
     out = dict(m, rms_db=m["rms_db"] + g)
     for k in ("lufs_i", "lufs_s", "lufs_m", "truepeak"):
         if k in out and out[k] > -100.0:
             out[k] = out[k] + g
+    if out.get("bands"):   # since 23.12.2026: before, a band against the loudness was off by the gain of every correction
+        out["bands"] = [b + g for b in out["bands"]]
     return out
 
 
