@@ -280,6 +280,7 @@ void Engine::prepare( double sampleRate, int maxBlockSize )
     m_subHpHz = -1.0f;   // the Subsonic's stages set again for this rate (readParams)
     m_pdcXL = m_pdcXR = m_pdcYL = m_pdcYR = 0.0f;
     m_lastRootPc = -1;
+    m_lastPeriodKeys = 12;
     readParams();
     m_brain.reset( m_rng.fork(), m_rootNote - 12 );   // the brain's root lives an octave below the key root
     m_brain2.reset( 0x2B2A1Full, m_rootNote - 12 );   // its own stream, so switching it on never moves the first one
@@ -536,36 +537,59 @@ void Engine::setUserScale( const FixedScale &s )
     m_userVersion.fetch_add( 1, std::memory_order_release );
 }
 
-void Engine::setUserWavetable( const Wavetable &t )
+void Engine::setUserWavetable( const Wavetable &t, int slot )
 {
+    const int k = slot >= 0 && slot < Slots ? slot : SharedTable;
     while ( m_tableBusy.load( std::memory_order_acquire ) )
     { /* audio thread copying, microseconds */
     }
-    m_userTablePending = t;
-    m_userTableFrames.store( t.m_frames, std::memory_order_relaxed );
-    m_tableVersion.fetch_add( 1, std::memory_order_release );
+    m_userTablePending[k] = t;
+    if ( k == SharedTable ) m_userTableFrames.store( t.m_frames, std::memory_order_relaxed );
+    m_tableVersion[k].fetch_add( 1, std::memory_order_release );
 }
 
-bool Engine::loadUserWavetable( const float *mono, int n, int frameLen )
+bool Engine::loadUserWavetable( const float *mono, int n, int frameLen, int slot )
 {
     Wavetable t;
     if ( !t.analyse( mono, n, frameLen ) ) return false;
     CycleTable c;
     if ( !c.build( mono, n, frameLen ) ) return false;   // silence: nothing either type could play
-    setUserWavetable( t );
-    setUserCycles( c );
+    setUserWavetable( t, slot );
+    setUserCycles( c, slot );
+    if ( slot < 0 || slot >= Slots )
+        for ( int k = 0; k < Slots; ++k ) clearUserWavetable( k );
     return true;
 }
 
-void Engine::setUserCycles( const CycleTable &t )
+void Engine::clearUserWavetable( int slot )
 {
+    if ( slot < 0 || slot >= Slots ) return;
+    if ( m_userTablePending[slot].m_frames > 0 ) setUserWavetable( Wavetable{}, slot );
+    const int a = m_cyclesActive[slot].load( std::memory_order_acquire );
+    if ( a >= 0 && !m_userCycles[slot][a].empty() ) setUserCycles( CycleTable{}, slot );
+}
+
+void Engine::copyUserTables( const Engine &from )
+{
+    for ( int k = 0; k <= SharedTable; ++k )
+    {   // the pending copies: they are the message thread's, and the last that was set
+        const int slot = k == SharedTable ? -1 : k;
+        if ( from.m_userTablePending[k].m_frames > 0 ) setUserWavetable( from.m_userTablePending[k], slot );
+        const int a = from.m_cyclesActive[k].load( std::memory_order_acquire );
+        if ( a >= 0 && !from.m_userCycles[k][a].empty() ) setUserCycles( from.m_userCycles[k][a], slot );
+    }
+}
+
+void Engine::setUserCycles( const CycleTable &t, int slot )
+{
+    const int k = slot >= 0 && slot < Slots ? slot : SharedTable;
     // A texture's double buffer: once no block that may still hold the other copy is running, that
     // copy is written and published. The megabytes are copied here, on the message thread.
     waitForQuiet();
-    const int active = m_cyclesActive.load( std::memory_order_acquire );
+    const int active = m_cyclesActive[k].load( std::memory_order_acquire );
     const int target = active < 0 ? 0 : 1 - active;
-    m_userCycles[target] = t;
-    m_cyclesActive.store( target, std::memory_order_release );
+    m_userCycles[k][target] = t;
+    m_cyclesActive[k].store( target, std::memory_order_release );
 }
 
 /**
@@ -1369,9 +1393,8 @@ void Engine::setHeadYaw( float degrees )
 
 void Engine::setSourceMix( unsigned muteMask, unsigned soloMask )
 {
-    constexpr unsigned all = ( 1u << Slots ) - 1u;
-    m_srcMute.store( muteMask & all, std::memory_order_relaxed );
-    m_srcSolo.store( soloMask & all, std::memory_order_relaxed );
+    m_srcMute.store( muteMask & ( ( 1u << MIX_PARTS ) - 1u ), std::memory_order_relaxed );
+    m_srcSolo.store( soloMask & ( ( 1u << MIX_CLOUD ) - 1u ), std::memory_order_relaxed );   // the spaces have no Solo
 }
 
 void Engine::setWheel( float v )

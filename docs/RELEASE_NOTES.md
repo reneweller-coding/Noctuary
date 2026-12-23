@@ -1,5 +1,25 @@
 # Noctuary release notes
 
+## 2.11.0 (not released yet)
+
+**A mixer for everything that sounds** (23.12.2026, suggested by Barry at Maximum Movement Theatre). Mix in the header
+had the four sources; behind them now stand the Strike, the Foundation and the near layer, then the spaces -- Cloud,
+Delay, Cosmos, Room, Far Reverb -- and the Master. Each fader is the knob of its own section. Everything but the Master
+has a Mute, and what sounds by itself a Solo: a source soloed also silences the Strike, the Foundation and the near
+layer (until now only the other sources), and is still heard in its room, for the spaces stay. In a narrow window the
+strips wrap.
+
+**A wavetable of its own for each source** (23.12.2026). The instrument had one table of yours, which every source set
+to User played. Wavetable... in a source now loads one for that source alone; the others keep theirs. The first one
+loaded, and the one a preset brings, is shared: a source without a table of its own plays it. Projects save them all.
+
+**Bohlen-Pierce by pitch** (23.12.2026). In a scale the keys walk degree by degree, a key is no semitone (146 cents in
+Bohlen-Pierce), but Lowest, Highest and the interval between the conductors' roots were counted in keys: Lowest 35
+was 26 Hz, and a second conductor's notes at 14 Hz were notes nobody hears. They are pitches now, in every scale. And
+in 26 of the 132 Bohlen-Pierce presets a conductor was set to a Consonance under a half, which allows clusters: in a scale whose
+smallest step is a semitone and a half that was a rub at most changes. It is raised above a half. Over 60 of these presets
+two notes rub 0.8 % of the time, before 4.4 %.
+
 ## 2.10.0 (23.12.2026): in tune, and no preset too quiet
 
 **In tune with itself** (22.12.2026). Purity under 1 tempers the scale's degrees towards 12-TET. It had tempered the key

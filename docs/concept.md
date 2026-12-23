@@ -3884,6 +3884,17 @@ the latency; `testFilterModels` holds the small-signal curves the display draws.
    instrument is not short of time. If a future feature changes that (many more
    sources per voice, say), this is the note that says what to do and what it
    would cost.
+
+   **Two voices in one filter register: measured and left (23.12.2026).** A
+   circuit filter uses two of the four lanes, left and right. Put into the
+   State Variable model the same presets run a fifth to a quarter faster
+   (Icicle Expanse 4.7 to 3.8 ms, Bell Veil 3.4 to 2.5 ms per block of 2048,
+   of 46.4 available), so filtering voices in pairs could save a tenth at
+   most -- less, for a pair iterates until both have settled. It would mean
+   splitting the voice's loop before and after the filter. The dearest
+   built-ins peak at 7 ms of 46. A voice already ends at -80 dB; ending it
+   sooner would shorten the tail, which is heard by the conductor and by the
+   listener.
 3. **Quest** — CMake toolchain for the Android NDK (arm64-v8a), Oboe for
    low-latency audio, OpenXR for hands and head; the visual layer is a
    separate concern and can reuse the Kaleidoscope engine's ideas (calm

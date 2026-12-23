@@ -345,7 +345,8 @@ void Engine::stepModulation( float dt )
         // cannot be honoured here and the help says so: this modulation is computed once a block
         // for the whole instrument, not once per voice, so there is no per-voice copy to give it.
         if ( m_phraseStart && sp.m_mode == LfoModeE::RETRIGGER ) m_lfo[i].setPhase( sp.m_phase );
-        const Wavetable *table = m_userTable.m_frames > 0 ? &m_userTable : nullptr;
+        const Wavetable *table = userWavetable();   // the shared one, or the first a source has of its own
+        for ( int k = 0; k < Slots && table == nullptr; ++k ) table = userWavetable( k );
         m_modSrc[static_cast<int>( ModSourceE::LFO1 ) + i] = m_lfo[i].step( dt, sp, table );
     }
     m_phraseStart = false;
@@ -850,6 +851,21 @@ void Engine::readSound( VoiceParams &vp, GetT &&g, RawT &&raw )
     vp.m_strikeBrain = std::lround( g( ParamIdE::STRIKE_WHO ) ) == 1;
 }
 
+void Engine::stepMixParts()
+{
+    const unsigned mute = m_srcMute.load( std::memory_order_relaxed ),
+                   solo = m_srcSolo.load( std::memory_order_relaxed );
+    const float    step = m_lastBlockSeconds / Voice::MixFadeSec;
+    for ( int k = MIX_STRIKE; k < MIX_PARTS; ++k )
+    {
+        const bool muted = ( ( mute >> k ) & 1u ) != 0u, soloed = ( ( solo >> k ) & 1u ) != 0u;
+        if ( muted || ( k < MIX_CLOUD && solo != 0u && !soloed ) )
+            m_partGain[k] = std::max( 0.0f, m_partGain[k] - step );
+        else
+            m_partGain[k] = std::min( 1.0f, m_partGain[k] + step );
+    }
+}
+
 void Engine::readParams()
 {
     // Inertia: every float parameter glides to its effective value with the Inertia time
@@ -893,6 +909,8 @@ void Engine::readParams()
     }
     // Everything one note's timbre is made of (readSound): the same code fills a guest's from its own values.
     readSound( m_vp, g, [this]( ParamIdE id ) { return getParam( id ); } );
+    stepMixParts();
+    m_vp.m_strikeLevel *= m_partGain[MIX_STRIKE];
     // Match: the partials placed on the current scale instead of on the harmonic series. Sethares'
     // other direction -- the timbre scale takes a spectrum and finds its scale; this takes a scale
     // and bends the spectrum until that scale is the smooth one. Milne, Sethares and Plamondon
@@ -983,21 +1001,18 @@ void Engine::readParams()
                 m_vp.m_level = m_vp.m_slot[0].m_level;
             }
         }
-        m_vp.m_userTable = m_userTable.m_frames > 0 ? &m_userTable : nullptr;
-        {
-            const int a = m_cyclesActive.load( std::memory_order_acquire );
-            m_vp.m_userCycles = ( a >= 0 && !m_userCycles[a].empty() ) ? &m_userCycles[a] : nullptr;
-        }
         for ( int k = 0; k < Slots; ++k )
         {
+            m_vp.m_userTable[k] = userWavetable( k );   // its own, or the shared one
+            m_vp.m_userCycles[k] = userCycles( k );
             const int a = m_textureActive[k].load( std::memory_order_acquire );
             m_vp.m_texture[k] = ( a >= 0 && !m_textures[k][a].empty() ) ? &m_textures[k][a] : nullptr;
         }
         keyFreeClips( m_vp );   // a pitched clip at Pitch = Free in the key (29.11.2026)
     }
     m_masterGain = g( ParamIdE::MASTER_GAIN );   // through g(), so the matrix can reach it
-    m_subLevel = g( ParamIdE::SUB_LEVEL );
-    m_floor = g( ParamIdE::FLOOR );
+    m_subLevel = g( ParamIdE::SUB_LEVEL ) * m_partGain[MIX_FOUNDATION];
+    m_floor = g( ParamIdE::FLOOR ) * m_partGain[MIX_FOUNDATION];
     m_floorSpread = g( ParamIdE::FLOOR_SPREAD );   // 27.11.2026: a floor of more than one tone (plan M15)
     m_subOctave = std::lround( g( ParamIdE::SUB_OCTAVE ) ) == 0 ? 1 : 2;
     m_subGlide = g( ParamIdE::SUB_GLIDE );
@@ -1029,7 +1044,7 @@ void Engine::readParams()
         // wins. The guests of the cast take it over with the rest of home's VoiceParams, the near layer does not.
         const unsigned mute = m_srcMute.load( std::memory_order_relaxed ),
                        solo = m_srcSolo.load( std::memory_order_relaxed );
-        for ( int k = 0; k < Slots; ++k )
+        for ( int k = 0; k < Slots; ++k )   // (the parts behind the slots: stepMixParts)
         {
             const bool muted = ( ( mute >> k ) & 1u ) != 0u, soloed = ( ( solo >> k ) & 1u ) != 0u;
             m_vp.m_mix[k] = muted || ( solo != 0u && !soloed ) ? 0.0f : 1.0f;
@@ -1362,20 +1377,21 @@ void Engine::readParams()
                  syncedSeconds( ParamIdE::DELAY_SYNC_R, g( ParamIdE::DELAY_TIME_R ) ), g( ParamIdE::DELAY_FEEDBACK ),
                  g( ParamIdE::DELAY_CROSS ), g( ParamIdE::DELAY_DAMP ), g( ParamIdE::DELAY_ABSORB ) );
     m_delay.setDuck( g( ParamIdE::DELAY_DUCK ) );
-    m_delayMix = g( ParamIdE::DELAY_MIX );
-    m_delayToFar = g( ParamIdE::DELAY_TO_FAR );
+    m_delayMix = g( ParamIdE::DELAY_MIX ) * m_partGain[MIX_DELAY];
+    m_delayToFar = g( ParamIdE::DELAY_TO_FAR ) * m_partGain[MIX_DELAY];
     m_delay2.set( syncedSeconds( ParamIdE::DELAY2_SYNC_L, g( ParamIdE::DELAY2_TIME_L ) ),
                   syncedSeconds( ParamIdE::DELAY2_SYNC_R, g( ParamIdE::DELAY2_TIME_R ) ),
                   g( ParamIdE::DELAY2_FEEDBACK ), g( ParamIdE::DELAY2_CROSS ), g( ParamIdE::DELAY2_DAMP ),
                   g( ParamIdE::DELAY2_ABSORB ) );
-    m_delay2Mix = g( ParamIdE::DELAY2_MIX );
-    m_delay2ToFar = g( ParamIdE::DELAY2_TO_FAR );
+    m_delay2Mix = g( ParamIdE::DELAY2_MIX ) * m_partGain[MIX_DELAY];
+    m_delay2ToFar = g( ParamIdE::DELAY2_TO_FAR ) * m_partGain[MIX_DELAY];
     m_loop.set( g( ParamIdE::LOOP_TIME ), g( ParamIdE::LOOP_FEEDBACK ), g( ParamIdE::LOOP_TONE ),
                 g( ParamIdE::LOOP_DRIVE ) );
     m_loopMix = g( ParamIdE::LOOP_MIX );
     m_loopToFar = g( ParamIdE::LOOP_TO_FAR );
     m_cloud.set( syncedHz( ParamIdE::CLOUD_SYNC, g( ParamIdE::CLOUD_DENSITY ) ), g( ParamIdE::CLOUD_SIZE ),
-                 g( ParamIdE::CLOUD_PITCH ), g( ParamIdE::CLOUD_SPRAY ), g( ParamIdE::CLOUD_LEVEL ) );
+                 g( ParamIdE::CLOUD_PITCH ), g( ParamIdE::CLOUD_SPRAY ),
+                 g( ParamIdE::CLOUD_LEVEL ) * m_partGain[MIX_CLOUD] );
     m_cloud.setLoop( g( ParamIdE::CLOUD_FEEDBACK ), g( ParamIdE::CLOUD_TONE ) );
     m_cloud.setScatter( g( ParamIdE::CLOUD_TRANSPOSE ), g( ParamIdE::CLOUD_SCATTER ) );
     m_cloud.setSwarm( g( ParamIdE::CLOUD_SWARM ) );
@@ -1418,7 +1434,7 @@ void Engine::readParams()
     m_farReverb.setSpace( g( ParamIdE::FAR_ASYM ), g( ParamIdE::FAR_HIGHCUT ), g( ParamIdE::FAR_LOWCUT ) );
     m_farReverb.set( g( ParamIdE::FAR_SIZE ), g( ParamIdE::FAR_DECAY ), g( ParamIdE::FAR_DAMP ),
                      g( ParamIdE::FAR_PRE_DELAY ), g( ParamIdE::FAR_FREEZE ) >= 0.5f, 1.0f );
-    m_farLevel = g( ParamIdE::FAR_LEVEL );
+    m_farLevel = g( ParamIdE::FAR_LEVEL ) * m_partGain[MIX_FAR];
     m_midSide.set( g( ParamIdE::BASS_MONO ), g( ParamIdE::SIDE_AIR ), g( ParamIdE::WIDTH ) );
     m_midSide.setMonoGuard( g( ParamIdE::MONO_GUARD ) >= 0.5f );
     m_image.set( g( ParamIdE::BINAURAL ) >= 0.5f ? 0.0f : g( ParamIdE::IMAGE ) );   // the head's cues left alone
@@ -1437,7 +1453,7 @@ void Engine::readParams()
     m_farDiffuse = g( ParamIdE::FAR_DIFFUSE );   // also drives the air saturation ahead of the reverb
     m_sympathy = g( ParamIdE::SYMPATHY );
     m_vp.m_sympathy = m_sympathy;
-    m_roomLevel = g( ParamIdE::ROOM_LEVEL );
+    m_roomLevel = g( ParamIdE::ROOM_LEVEL ) * m_partGain[MIX_ROOM];
     m_roomSource = static_cast<int>( std::lround( g( ParamIdE::ROOM_SOURCE ) ) );
     m_roomPreDelay = static_cast<int>( g( ParamIdE::ROOM_PRE_DELAY ) * 0.001f * static_cast<float>( m_sr ) );
     m_roomHighcut = g( ParamIdE::ROOM_HIGHCUT );
@@ -1464,8 +1480,8 @@ void Engine::readParams()
 
     // Cosmos
     m_cosmosSend = g( ParamIdE::COSMOS_SEND );
-    m_cosmosReturn = g( ParamIdE::COSMOS_RETURN );
-    m_cosmosToFar = g( ParamIdE::COSMOS_TO_FAR );
+    m_cosmosReturn = g( ParamIdE::COSMOS_RETURN ) * m_partGain[MIX_COSMOS];
+    m_cosmosToFar = g( ParamIdE::COSMOS_TO_FAR ) * m_partGain[MIX_COSMOS];
     m_cosmosNebula = g( ParamIdE::COSMOS_NEBULA );
     const float shiftHz =
         g( ParamIdE::COSMOS_SHIFT ) * ( 1.0f + 0.5f * g( ParamIdE::COSMOS_SHIFT_DRIFT ) * m_shiftDrift.value() );
@@ -1584,6 +1600,26 @@ void Engine::readParams()
                 !m_snapKeys || !octave;   // a non-octave scale is walked degree by degree whatever Key Map says
             b->m_scaleRootHz = firstHz;
         }
+        // Where the keys walk the scale degree by degree a key is no semitone, and what the panel counts in semitones --
+        // the conductors' registers, the interval between their roots -- is brought to keys (23.12.2026). In
+        // Bohlen-Pierce, 146 cents a key, Lowest 35 had been 26 Hz and Lowest 27 fourteen: notes nobody hears, a voice
+        // of the chord each. And the conductor's root goes a period under the tuning's, the thirteenth key down there;
+        // the twelfth, an octave where twelve keys make one, was the degree beside it.
+        m_periodKeys = m_bp.m_consecutive ? std::max( 1, m_scale->m_count ) : 12;
+        if ( m_bp.m_consecutive )
+        {
+            const double perKey = 12.0 * std::log2( m_scale->m_period ) / m_periodKeys;   // semitones
+            const auto   key = [&]( int note )
+            {
+                return clampv( m_rootNote + static_cast<int>( std::lround( ( note - m_rootNote ) / perKey ) ), 0, 127 );
+            };
+            for ( BrainParams *b : { &m_bp, &m_bp2 } )
+            {
+                b->m_low = key( b->m_low );
+                b->m_high = key( b->m_high );
+            }
+            m_brain2Interval = static_cast<int>( std::lround( m_brain2Interval / perKey ) );
+        }
     }
     {
         const float purity = g( ParamIdE::TUNE_PURITY ), drift = g( ParamIdE::TUNE_DRIFT );
@@ -1636,10 +1672,11 @@ void Engine::readParams()
         m_vp.m_cohPan = 0.4f * depth * std::sin( m_kuraPhase[2] );
         m_vp.m_cohZ = 0.25f * depth * std::sin( m_kuraPhase[3] );
     }
-    if ( rootPc != m_lastRootPc )
+    if ( rootPc != m_lastRootPc || m_periodKeys != m_lastPeriodKeys )
     {
         m_lastRootPc = rootPc;
-        m_brain.setRoot( 48 + rootPc );
+        m_lastPeriodKeys = m_periodKeys;
+        m_brain.setRoot( 60 + rootPc - m_periodKeys );
     }
     // ---- the near layer (13.09.2026)
     m_rolesUsed = false;
@@ -1693,7 +1730,7 @@ void Engine::readParams()
         s = SlotParams{};
         s.m_type = static_cast<SourceTypeE>(
             clampv( static_cast<int>( std::lround( g( ParamIdE::FORE_TYPE ) ) ), 0, NumSourceTypes - 1 ) );
-        s.m_level = m_np.m_level;
+        s.m_level = m_np.m_level * m_partGain[MIX_NEAR];   // the events go on under a Mute, unheard
         s.m_octave = static_cast<int>( std::lround( g( ParamIdE::FORE_OCTAVE ) ) );
         s.m_ratio = static_cast<int>( std::lround( g( ParamIdE::FORE_RATIO ) ) );
         s.m_position = g( ParamIdE::FORE_POSITION );
@@ -1729,7 +1766,7 @@ void Engine::readParams()
         m_vpNear.m_fold = 0.0f;
         m_vpNear.m_zMode = 0;
         m_vpNear.m_air = 0.0f;
-        m_vpNear.m_strikeLevel = g( ParamIdE::FORE_STRIKE );
+        m_vpNear.m_strikeLevel = g( ParamIdE::FORE_STRIKE ) * m_partGain[MIX_NEAR];
         m_vpNear.m_strikeType = static_cast<int>( std::lround( g( ParamIdE::FORE_STRIKE_TYPE ) ) );
         m_vpNear.m_strikeDecay = g( ParamIdE::FORE_STRIKE_DECAY );
         m_vpNear.m_strikeDamp = g( ParamIdE::FORE_STRIKE_DAMP );
@@ -1743,6 +1780,9 @@ void Engine::readParams()
         m_vpNear.m_partialSpread = 0.0f;
         m_vpNear.m_lowCut = 0.0f;
         {   // The near source's own clip in its slot -- the event's pick of the pool -- or Source 4's where it has none.
+            // And the shared wavetable, which a preset brings for it too; Source 4's own where there is no other.
+            if ( const Wavetable *shared = userWavetable() ) m_vpNear.m_userTable[Slots - 1] = shared;
+            if ( const CycleTable *shared = userCycles() ) m_vpNear.m_userCycles[Slots - 1] = shared;
             const int a = m_nearPoolActive.load( std::memory_order_acquire );
             if ( a >= 0 && !m_nearPools[a].empty() )
             {
@@ -1757,8 +1797,8 @@ void Engine::readParams()
     {
         m_seed = seed;
         m_rng.seed( static_cast<uint64_t>( m_seed ) + 1 );
-        m_brain.reset( m_rng.fork(), 48 + rootPc );
-        m_brain2.reset( 0x2B2A1Full + static_cast<uint64_t>( m_seed ), 48 + rootPc );
+        m_brain.reset( m_rng.fork(), std::max( 0, 60 + rootPc - m_periodKeys ) );
+        m_brain2.reset( 0x2B2A1Full + static_cast<uint64_t>( m_seed ), std::max( 0, 60 + rootPc - m_periodKeys ) );
         m_arc.init( m_rng );
     }
     readCast();   // the guests, built on home (the cast, 27.11.2026)
@@ -1860,10 +1900,11 @@ void Engine::readCast()
             vp.m_srcEnvShape[k] = &cg.m_srcEnv[k];
             vp.m_srcEnvSpec[k] = &m_castSrcSpec[gi][k];
             vp.m_texture[k] = cg.m_tex[k].empty() ? nullptr : &cg.m_tex[k];   // the guest's own clips
+            vp.m_userTable[k] = cg.m_hasTable ? &cg.m_table : nullptr;        // and its own wavetable
+            vp.m_userCycles[k] = cg.m_hasTable && !cg.m_cycles.empty() ? &cg.m_cycles : nullptr;
         }
+        vp.m_strikeLevel *= m_partGain[MIX_STRIKE];
         keyFreeClips( vp );   // its pitched clips at Pitch = Free in the key (29.11.2026)
-        vp.m_userTable = cg.m_hasTable ? &cg.m_table : nullptr;   // and its own wavetable
-        vp.m_userCycles = cg.m_hasTable && !cg.m_cycles.empty() ? &cg.m_cycles : nullptr;
         m_castReady[gi] = true;
     }
     m_castLive = any;

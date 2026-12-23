@@ -494,12 +494,30 @@ public:
      * A muted slot falls silent; while any slot is soloed, every slot that is not falls silent too, and Mute wins over
      * Solo. Underneath, each slot's Role still decides which notes it sounds in: a soloed slot on Highest plays the
      * highest notes only. Every voice fades a slot to its new gain in a straight line over a tenth of a second
-     * (Voice::MixFadeSec), Source 1's strand bank included; the near layer is not touched. Nothing of it is a
-     * parameter, so presets, projects and the undo history never see it. Any thread; read once per block.
-     * @param[in] muteMask  bit k set: slot k muted (bits past the fourth are ignored)
-     * @param[in] soloMask  bit k set: slot k soloed
+     * (Voice::MixFadeSec), Source 1's strand bank included. Nothing of it is a parameter, so presets, projects and
+     * the undo history never see it. Any thread; read once per block.
+     *
+     * The other parts that sound have a bit of their own behind the four slots (23.12.2026, MixPartE): the Strike, the
+     * Foundation with the Floor, and the near layer are muted and soloed like the slots, one row of seven. The
+     * spaces -- Cloud, the delays, the Cosmos, the Room, the Far Reverb -- can be muted, but no Solo silences them, as
+     * a desk keeps its returns: a source alone is heard in its room. They fade over the same tenth of a second.
+     * @param[in] muteMask  bit k set: slot k, or the part MixPartE k, muted
+     * @param[in] soloMask  bit k set: soloed (bits from MixPartE::CLOUD on are ignored)
      */
     void setSourceMix( unsigned muteMask, unsigned soloMask );
+    /** @brief The mixer's strips behind the four sources: the bits of setSourceMix(). */
+    enum MixPartE
+    {
+        MIX_STRIKE = Slots,   ///< the Strike
+        MIX_FOUNDATION,       ///< the Foundation and the Floor
+        MIX_NEAR,             ///< the near layer's events
+        MIX_CLOUD,            ///< the Cloud: from here on spaces, which no Solo silences
+        MIX_DELAY,            ///< Delay and Delay 2
+        MIX_COSMOS,           ///< the Cosmos
+        MIX_ROOM,             ///< the Room
+        MIX_FAR,              ///< the Far Reverb
+        MIX_PARTS             ///< how many strips there are
+    };
     /** @return the mute mask setSourceMix() was last given (bit k: slot k muted) */
     unsigned sourceMuteMask() const { return m_srcMute.load( std::memory_order_relaxed ); }
     /** @return the solo mask setSourceMix() was last given (bit k: slot k soloed) */
@@ -559,18 +577,23 @@ public:
      * audio thread has left the buffer it is about to overwrite, then swaps. The wavetable itself
      * travels as a pending copy with a version (8 KB the audio thread copies at the top of a
      * block); this call waits only while that copy is in progress.
-     * @param[in] t  the analysed table (Wavetable::analyse)
+     *
+     * A source can have a table of its own (23.12.2026); one that has none plays the shared table, which is what a
+     * preset's wavetable is and what the instrument had alone until then.
+     * @param[in] t     the analysed table (Wavetable::analyse); one without frames takes the slot's away
+     * @param[in] slot  the source it is for, 0 .. Slots - 1, or -1 for the shared one
      */
-    void setUserWavetable( const Wavetable &t );
+    void setUserWavetable( const Wavetable &t, int slot = -1 );
     /**
      * @brief The same file as single cycles, for the Wavetable type.
      *
      * Double-buffered like a texture rather
      * than copied on the audio thread: 256 frames at ten resolutions are megabytes. Message
      * thread; waits for every block begun before the call to end (waitForQuiet()).
-     * @param[in] t  the built cycle table (CycleTable::build)
+     * @param[in] t     the built cycle table (CycleTable::build); an empty one takes the slot's away
+     * @param[in] slot  the source it is for, 0 .. Slots - 1, or -1 for the shared one
      */
-    void setUserCycles( const CycleTable &t );
+    void setUserCycles( const CycleTable &t, int slot = -1 );
     /**
      * @brief Reads the frames both ways -- spectra for the Harmonic type, cycles for the Wavetable type --
      *        and sets both.
@@ -579,10 +602,22 @@ public:
      * @param[in] mono      the file's samples, frames end to end
      * @param[in] n         how many samples
      * @param[in] frameLen  samples per frame (one cycle)
+     * @param[in] slot      the source that gets it, or -1 for all of them: the shared table, and no source keeps one
+     *                      of its own
      * @return false when the analysis or the cycle build fails (silence, or nothing either type could play)
      * @pre called on the message thread
      */
-    bool loadUserWavetable( const float *mono, int n, int frameLen = 2048 );
+    bool loadUserWavetable( const float *mono, int n, int frameLen = 2048, int slot = -1 );
+    /**
+     * @brief Takes a source's own table away: it plays the shared one again. Message thread.
+     * @param[in] slot  0 .. Slots - 1
+     */
+    void clearUserWavetable( int slot );
+    /**
+     * @brief The shared table and every source's own from another engine, as they were last set there. Message thread.
+     * @param[in] from  the engine that is playing
+     */
+    void copyUserTables( const Engine &from );
     /**
      * @brief One clip per source slot, so four slots typed Texture (or Stretch) can play four different
      *        recordings -- which is what makes the Vector's four corners four landscapes.
@@ -803,7 +838,7 @@ public:
     void setRoomMaxSeconds( float s ) { m_roomMaxSeconds = clampv( s, 0.5f, 60.0f ); }
     /** @brief The room's longest impulse. @return seconds, as setRoomMaxSeconds() left it */
     float roomMaxSeconds() const { return m_roomMaxSeconds; }
-    /** @brief How many frames the user wavetable has. @return the count, 0 when none is loaded */
+    /** @brief How many frames the shared user wavetable has. @return the count, 0 when none is loaded */
     int userWavetableFrames() const { return m_userTableFrames.load( std::memory_order_relaxed ); }
     /**
      * @brief Pitch = Free in the key (29.11.2026): for each slot that plays a pitched clip at its own speed
@@ -824,13 +859,30 @@ public:
      * @name For the displays
      * For the displays (message thread, no synchronisation -- a torn read costs a pixel).
      * @{ */
-    /** @brief The user wavetable the audio thread reads. @return the table, or null when none is loaded */
-    const Wavetable *userWavetable() const { return m_userTable.m_frames > 0 ? &m_userTable : nullptr; }
-    /** @brief The user cycles the audio thread reads. @return the active buffer, or null when none is loaded */
-    const CycleTable *userCycles() const
+    /**
+     * @brief The user wavetable the audio thread reads.
+     * @param[in] slot  a source: its own table, or the shared one where it has none; -1 the shared one
+     * @return the table, or null when none is loaded
+     */
+    const Wavetable *userWavetable( int slot = -1 ) const
     {
-        const int a = m_cyclesActive.load( std::memory_order_relaxed );
-        return ( a >= 0 && !m_userCycles[a].empty() ) ? &m_userCycles[a] : nullptr;
+        if ( slot >= 0 && slot < Slots && m_userTable[slot].m_frames > 0 ) return &m_userTable[slot];
+        return m_userTable[SharedTable].m_frames > 0 ? &m_userTable[SharedTable] : nullptr;
+    }
+    /**
+     * @brief The user cycles the audio thread reads.
+     * @param[in] slot  a source: its own, or the shared ones where it has none; -1 the shared ones
+     * @return the active buffer, or null when none is loaded
+     */
+    const CycleTable *userCycles( int slot = -1 ) const
+    {
+        for ( int k : { slot, static_cast<int>( SharedTable ) } )
+        {
+            if ( k < 0 || k > SharedTable ) continue;
+            const int a = m_cyclesActive[k].load( std::memory_order_acquire );
+            if ( a >= 0 && !m_userCycles[k][a].empty() ) return &m_userCycles[k][a];
+        }
+        return nullptr;
     }
     /**
      * @brief The clip a slot plays.
@@ -1782,7 +1834,7 @@ private:
     float             m_brain2Depth = 0.9f;       ///< the background conductor's plane as a share of Depth
     float             m_layerDepth = 0.0f;        ///< how much of a note's plane comes from its role, not the draw
     float             m_cloudToNear = 0.0f;       ///< how much of the cloud comes back in front rather than behind
-    int               m_brain2Interval = 0;       ///< semitones between the two conductors' roots
+    int               m_brain2Interval = 0;       ///< keys between the two conductors' roots (Interval, in semitones)
     bool              m_brain2On = false;         ///< the background conductor runs
     int               m_brainQuant = 0;           ///< SyncDiv: the conductor's decisions land on the grid
     std::atomic<bool> m_autoStepAsked{ false };   ///< the Step trigger, from the panel or a controller
@@ -1975,6 +2027,11 @@ private:
      *  @brief The sources' mixer (setSourceMix): the muted slots as bits; m_srcSolo the soloed ones. Written from any
      *         thread, turned into VoiceParams::m_mix once per block (readParams). */
     std::atomic<unsigned> m_srcMute{ 0u }, m_srcSolo{ 0u };   ///< m_srcSolo: the soloed slots as bits
+    /// The parts' gains from Mute and Solo (MixPartE), one step a block towards 0 or 1; the slots' entries stay 1,
+    /// their fade is the voices' (VoiceParams::m_mix).
+    float m_partGain[MIX_PARTS] = { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
+    /** @brief Moves m_partGain towards what Mute and Solo ask for; once per block, before the levels are read. */
+    void stepMixParts();
     /**
      * @brief One step of every modulator, then the matrix summed into m_modOut.
      *
@@ -2525,14 +2582,17 @@ private:
      *
      * m_userTable is the copy the audio thread reads.
      */
-    Wavetable         m_userTable, m_userTablePending;   ///< m_userTablePending: the table as set, waiting to be copied
-    std::atomic<int>  m_tableVersion{ 0 };               ///< bumped by setUserWavetable()
-    std::atomic<bool> m_tableBusy{ false };              ///< the audio thread is copying the pending table
-    int               m_tableSeen = 0;                   ///< the m_tableVersion last copied
-    std::atomic<int>  m_userTableFrames{ 0 };            ///< the pending table's frame count, for userWavetableFrames()
-    /** @brief User cycles: two buffers, the audio thread reads the active one (see setUserCycles). */
-    CycleTable       m_userCycles[2];
-    std::atomic<int> m_cyclesActive{ -1 };   ///< which of the two is active, -1 for none
+    static constexpr int SharedTable =
+        Slots;   ///< the table every source without one of its own plays; 0 .. Slots - 1 are theirs
+    Wavetable m_userTable[Slots + 1],
+        m_userTablePending[Slots + 1];                  ///< the tables as set, waiting to be copied
+    std::atomic<int>  m_tableVersion[Slots + 1] = {};   ///< bumped by setUserWavetable()
+    std::atomic<bool> m_tableBusy{ false };             ///< the audio thread is copying the pending table
+    int               m_tableSeen[Slots + 1] = {};      ///< the m_tableVersion last copied
+    std::atomic<int>  m_userTableFrames{ 0 };   ///< the shared pending table's frame count, for userWavetableFrames()
+    /** @brief User cycles: two buffers per table, the audio thread reads the active one (see setUserCycles). */
+    CycleTable       m_userCycles[Slots + 1][2];
+    std::atomic<int> m_cyclesActive[Slots + 1] = { -1, -1, -1, -1, -1 };   ///< which of the two is active, -1 for none
     /** @brief Texture: two buffers per slot, the audio thread reads the active one and publishes which. */
     Texture          m_textures[Slots][2];
     std::atomic<int> m_textureActive[Slots] = { -1, -1, -1, -1 };   ///< per slot, which buffer is active; -1 for none
@@ -2778,13 +2838,15 @@ private:
      */
     static int tapChannel( int owner ) { return owner == 1 ? 1 : owner == 2 ? 2 : owner == 3 ? 3 : 0; }
     double   m_sr = DefaultSampleRate;   ///< the sample rate
-    int      m_maxBlock = 512;       ///< the chunk size renderChunk() is given at most; the buffers' length
-    uint64_t m_order = 0;            ///< a running count of note starts, so allocate() can find the oldest voice
-    Rng      m_rng;                  ///< the engine's main stream, seeded from Seed: voices, conductor, depth draws
-    int      m_seed = -1;            ///< the Seed parameter as last read; a change reseeds
-    int      m_lastRootPc = -1;      ///< the Root Note pitch class last handed to the conductor
-    bool     m_midiHeld[128] = {};   ///< which keys are down (or latched under Hold)
-    Smoother m_masterSmooth;         ///< per-sample smoothing of the master gain
+    int      m_maxBlock = 512;           ///< the chunk size renderChunk() is given at most; the buffers' length
+    uint64_t m_order = 0;                ///< a running count of note starts, so allocate() can find the oldest voice
+    Rng      m_rng;                      ///< the engine's main stream, seeded from Seed: voices, conductor, depth draws
+    int      m_seed = -1;                ///< the Seed parameter as last read; a change reseeds
+    int      m_lastRootPc = -1;          ///< the Root Note pitch class last handed to the conductor
+    int      m_periodKeys = 12;          ///< keys to a period of the scale: 12, or its degrees where the keys walk them
+    int      m_lastPeriodKeys = 12;      ///< m_periodKeys when the conductor was last handed its root
+    bool     m_midiHeld[128] = {};       ///< which keys are down (or latched under Hold)
+    Smoother m_masterSmooth;             ///< per-sample smoothing of the master gain
     /** @var float m_dcXL
      *  @brief output DC blocker, previous input, left */
     /** @var float m_dcXR

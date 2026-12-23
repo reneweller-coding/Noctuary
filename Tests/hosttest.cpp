@@ -1373,6 +1373,59 @@ int main()
         p->releaseResources();
     }
 
+    // ---------------------------------------------------------------- a wavetable of its own for each source (23.12.2026)
+    {   // loaded, named, saved in the state and read back; one that a state does not hold does not stay
+        const juce::File dir =
+            juce::File::getSpecialLocation( juce::File::tempDirectory ).getChildFile( "noctuary_tables" );
+        dir.createDirectory();
+        juce::File files[2] = { dir.getChildFile( "first.wav" ), dir.getChildFile( "second.wav" ) };
+        for ( int k = 0; k < 2; ++k )
+        {
+            juce::AudioBuffer<float> table( 1, 2048 );
+            for ( int i = 0; i < 2048; ++i )
+                table.setSample( 0, i,
+                                 0.8f * std::sin( 6.2831853f * static_cast<float>( ( 1 + 2 * k ) * i ) / 2048.0f ) );
+            files[k].deleteFile();
+            juce::WavAudioFormat wav;
+            if ( auto out = files[k].createOutputStream() )
+                if ( auto *w = wav.createWriterFor( out.get(), 48000.0, 1, 24, {}, 0 ) )
+                {
+                    out.release();
+                    w->writeFromAudioSampleBuffer( table, 0, 2048 );
+                    delete w;
+                }
+        }
+        auto p = std::make_unique<NoctuaryProcessor>();
+        p->setPlayConfigDetails( 0, 2, 48000.0, 512 );
+        p->prepareToPlay( 48000.0, 512 );
+        juce::AudioBuffer<float> buf( 2, 512 );
+        check( p->loadWavetableFile( files[0], 0 ) && p->wavetableName( 3 ) == "first",
+               "the first table loaded is every source's" );
+        juce::MemoryBlock shared, own;
+        p->getStateInformation( shared );
+        check( p->loadWavetableFile( files[1], 1 ), "a second one loads for Source 2" );
+        check( p->wavetableName( 1 ) == "second" && p->wavetableName( 0 ) == "first" && p->wavetableName() == "first",
+               "and is its own: the other sources keep the first" );
+        feed( *p, buf, 4, true );
+        p->getStateInformation( own );
+        auto q = std::make_unique<NoctuaryProcessor>();
+        q->setPlayConfigDetails( 0, 2, 48000.0, 512 );
+        q->prepareToPlay( 48000.0, 512 );
+        q->setStateInformation( own.getData(), static_cast<int>( own.getSize() ) );
+        feed( *q, buf, 4, true );
+        check( q->wavetableName( 1 ) == "second" && q->wavetableName( 2 ) == "first", "a project brings both back" );
+        check( q->engine().userWavetable( 1 ) != nullptr &&
+                   q->engine().userWavetable( 1 ) != q->engine().userWavetable( 0 ),
+               "and the engine has the source's own" );
+        q->setStateInformation( shared.getData(), static_cast<int>( shared.getSize() ) );
+        feed( *q, buf, 4, true );
+        check( q->wavetableName( 1 ) == "first" && q->engine().userWavetable( 1 ) == q->engine().userWavetable( 0 ),
+               "a project without one takes the source's own away" );
+        p->releaseResources();
+        q->releaseResources();
+        dir.deleteRecursively();
+    }
+
     if ( failures == 0 )
         std::printf( "hosttest: all checks passed\n" );
     else

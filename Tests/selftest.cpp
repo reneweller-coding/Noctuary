@@ -12651,6 +12651,37 @@ void testReviewRound()
         CHECK( brain.estimatedKey().m_key < 0, "and finds no key on a scale that does not repeat at the octave" );
         CHECK( close == 0, "its register rules read cents, not keys: nothing closer than a minor third below MIDI 60" );
     }
+    {   // and the engine's registers are pitches there, not keys (23.12.2026): Lowest 35 had been 26 Hz.
+        Engine e;
+        e.prepare( 48000.0, 256 );
+        e.setParam( ParamIdE::SCALE, 9.0f );
+        e.setParam( ParamIdE::BRAIN_ON, 1.0f );
+        e.setParam( ParamIdE::BRAIN_LOW, 40.0f );
+        e.setParam( ParamIdE::BRAIN_HIGH, 76.0f );
+        e.setParam( ParamIdE::BRAIN_RATE, 3.0f );
+        e.setParam( ParamIdE::BRAIN2_ON, 1.0f );
+        e.setParam( ParamIdE::BRAIN2_LOW, 40.0f );
+        e.setParam( ParamIdE::BRAIN2_HIGH, 64.0f );
+        e.reset();
+        double lo = 1.0e9, hi = 0.0;
+        int    count = 0;
+        e.auditConductor(
+            900.0, 0.02,
+            [&]( double, int, const BrainEvent &ev )
+            {
+                if ( ev.m_type != BrainEvent::TypeE::NOTE_ON ) return;
+                const double f = e.frequencyOf( ev.m_note );
+                lo = std::min( lo, f );
+                hi = std::max( hi, f );
+                ++count;
+            },
+            []( double, int ) {} );
+        const double low = 440.0 * std::pow( 2.0, ( 40 - 69 - 0.8 ) / 12.0 ),
+                     high = 440.0 * std::pow( 2.0, ( 76 - 69 + 0.8 ) / 12.0 );
+        std::printf( "  [probe] Bohlen-Pierce registers: %d onsets between %.1f and %.1f Hz (asked for %.1f .. %.1f)\n",
+                     count, lo, hi, low, high );
+        CHECK( count > 50 && lo >= low && hi <= high, "Lowest and Highest are pitches on a scale walked by degrees" );
+    }
     {   // F8: the root's targets.
         FixedScale et;
         makeBuiltinScale( 0, et );
@@ -15509,6 +15540,89 @@ void testSourceMixer()
         b.noteOn( 57, 0.9f );
         const std::vector<float> wa = play( a, 0, 300 ), wb = play( b, 0, 300 );
         CHECK( wa == wb, "a mixer set and let go leaves the output the same to the bit" );
+    }
+    {   // the parts behind the sources (23.12.2026): the Foundation muted, silenced by a source's Solo, and soloed
+        Engine e;
+        setup( e, 2.0f, 0.0f );
+        e.setParam( ParamIdE::SUB_LEVEL, 0.6f );
+        const double fA = e.frequencyOf( 57 );
+        const double fSub =
+            e.frequencyOf( e.brainRoot() ) / ( std::lround( e.getParam( ParamIdE::SUB_OCTAVE ) ) == 1 ? 2.0 : 4.0 );
+        e.noteOn( 57, 0.9f );
+        const std::vector<float> w0 = play( e, 2400, 400 );   // the Foundation takes its time to come in
+        e.setSourceMix( 1u << Engine::MIX_FOUNDATION, 0u );
+        const std::vector<float> w1 = play( e, 1600, 400 );
+        e.setSourceMix( 0u, 0u );
+        play( e, 2400, 0 );
+        e.setSourceMix( 0u, 0x1u );   // Solo on Source 1
+        const std::vector<float> w2 = play( e, 1600, 400 );
+        e.setSourceMix( 0u, 1u << Engine::MIX_FOUNDATION );   // Solo on the Foundation
+        const std::vector<float> w3 = play( e, 2400, 400 );
+        const double             s0 = power( w0, fSub ), a0 = power( w0, fA );
+        std::printf( "  [probe] mixer, the Foundation at %.1f Hz: Mute %+.1f dB (S1 %+.2f dB), Solo S1 %+.1f dB, "
+                     "its own Solo %+.2f dB (S1 %+.1f dB)\n",
+                     fSub, db( power( w1, fSub ), s0 ), db( power( w1, fA ), a0 ), db( power( w2, fSub ), s0 ),
+                     db( power( w3, fSub ), s0 ), db( power( w3, fA ), a0 ) );
+        CHECK( db( power( w1, fSub ), s0 ) < -30.0, "Mute silences the Foundation" );
+        CHECK( std::fabs( db( power( w1, fA ), a0 ) ) < 0.5, "and leaves the source alone" );
+        CHECK( db( power( w2, fSub ), s0 ) < -30.0, "a source's Solo silences the Foundation" );
+        CHECK( std::fabs( db( power( w3, fSub ), s0 ) ) < 1.0 && db( power( w3, fA ), a0 ) < -60.0,
+               "the Foundation soloed sounds alone" );
+        e.setSourceMix( ~0u, ~0u );
+        CHECK( e.sourceMuteMask() == ( 1u << Engine::MIX_PARTS ) - 1u &&
+                   e.sourceSoloMask() == ( 1u << Engine::MIX_CLOUD ) - 1u,
+               "every part has a Mute, the spaces have no Solo" );
+    }
+    {   // a wavetable of its own for a source (23.12.2026): Source 1 a sine, Source 2 the third harmonic
+        constexpr int      Len = 2048;
+        std::vector<float> one( Len ), three( Len ), five( Len );
+        for ( int n = 0; n < Len; ++n )
+        {
+            const double x = TwoPi * n / Len;
+            one[static_cast<size_t>( n )] = static_cast<float>( 0.8 * std::sin( x ) );
+            three[static_cast<size_t>( n )] = static_cast<float>( 0.8 * std::sin( 3.0 * x ) );
+            five[static_cast<size_t>( n )] = static_cast<float>( 0.8 * std::sin( 5.0 * x ) );
+        }
+        Engine e;
+        setup( e, 1.0f, 0.0f );
+        const float user = static_cast<float>( NumTables - 1 ),
+                    wave = paramValueFromText( paramDesc( ParamIdE::SRC1_TYPE ), "Wavetable" );
+        e.setParam( ParamIdE::SRC1_TYPE, wave );
+        e.setParam( ParamIdE::SRC2_TYPE, wave );
+        e.setParam( ParamIdE::SRC1_TABLE, user );
+        e.setParam( ParamIdE::SRC2_TABLE, user );
+        e.setParam( ParamIdE::SRC2_RATIO, paramDesc( ParamIdE::SRC2_RATIO ).m_def );
+        const double f = e.frequencyOf( 57 );
+        CHECK( e.loadUserWavetable( one.data(), Len, Len ), "the shared table loads" );
+        CHECK( e.loadUserWavetable( three.data(), Len, Len, 1 ), "and one for Source 2 alone" );
+        e.noteOn( 57, 0.9f );
+        const std::vector<float> w0 = play( e, 200, 200 );
+        e.setSourceMix( 0u, 0x1u );
+        const std::vector<float> w1 = play( e, 100, 200 );   // Source 1 alone
+        e.setSourceMix( 0u, 0x2u );
+        const std::vector<float> w2 = play( e, 100, 200 );   // Source 2 alone
+        Engine                   next;
+        next.copyUserTables( e );   // what a preset's crossfade does
+        e.clearUserWavetable( 1 );
+        const std::vector<float> w3 = play( e, 100, 200 );   // Source 2 on the shared table again
+        CHECK( e.loadUserWavetable( three.data(), Len, Len, 1 ) && e.loadUserWavetable( five.data(), Len, Len ),
+               "a shared table loads over a source's own" );
+        const std::vector<float> w4 = play( e, 100, 200 );
+        std::printf( "  [probe] own tables: together f %+.1f dB over 3f; S1 alone 3f %+.1f dB, S2 alone 3f %+.1f dB, "
+                     "S2 cleared %+.1f dB, shared again 5f over 3f %+.1f dB\n",
+                     db( power( w0, f ), power( w0, 3.0 * f ) ), db( power( w1, 3.0 * f ), power( w1, f ) ),
+                     db( power( w2, 3.0 * f ), power( w2, f ) ), db( power( w3, 3.0 * f ), power( w3, f ) ),
+                     db( power( w4, 5.0 * f ), power( w4, 3.0 * f ) ) );
+        CHECK( db( power( w1, 3.0 * f ), power( w1, f ) ) < -40.0, "Source 1 plays the shared table" );
+        CHECK( db( power( w2, 3.0 * f ), power( w2, f ) ) > 40.0, "Source 2 plays its own" );
+        CHECK( db( power( w3, 3.0 * f ), power( w3, f ) ) < -40.0, "its own taken away, it plays the shared one" );
+        CHECK( db( power( w4, 5.0 * f ), power( w4, 3.0 * f ) ) > 40.0, "a shared table loaded is every source's" );
+        std::vector<float> l( block ), r( block );
+        next.prepare( sr, block );
+        next.process( l.data(), r.data(), block );
+        CHECK( next.userWavetable( 1 ) != nullptr && next.userWavetable( 1 ) != next.userWavetable( 0 ) &&
+                   next.userWavetable( 0 ) == next.userWavetable(),
+               "another engine takes over the shared table and the source's own" );
     }
 }
 

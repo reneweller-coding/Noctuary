@@ -499,8 +499,7 @@ private:
         for ( int k = 0; k < ambient::Slots; ++k )
             if ( const ambient::Texture *t = out.displayTexture( k ) )
                 if ( !t->empty() ) in.setTexture( k, *t );
-        if ( const ambient::Wavetable *wt = out.userWavetable() ) in.setUserWavetable( *wt );
-        if ( const ambient::CycleTable *ct = out.userCycles() ) in.setUserCycles( *ct );
+        in.copyUserTables( out );
         if ( const std::vector<ambient::Texture> *pool = out.displayNearPool() ) in.setNearTextures( *pool );
         setRooms( in );
         applyStep( in, idx, near );

@@ -215,13 +215,14 @@ void Engine::process( float *L, float *R, int n )
         m_userBusy.store( false, std::memory_order_release );
         m_userSeen = uv;
     }
-    const int tv = m_tableVersion.load( std::memory_order_acquire );
-    if ( tv != m_tableSeen )
+    for ( int k = 0; k <= SharedTable; ++k )
     {
+        const int tv = m_tableVersion[k].load( std::memory_order_acquire );
+        if ( tv == m_tableSeen[k] ) continue;
         m_tableBusy.store( true, std::memory_order_release );
-        m_userTable = m_userTablePending;
+        m_userTable[k] = m_userTablePending[k];
         m_tableBusy.store( false, std::memory_order_release );
-        m_tableSeen = tv;
+        m_tableSeen[k] = tv;
     }
     m_arc.update( static_cast<float>( n / m_sr ), 1.0f / ( 60.0f * std::max( m_arcPeriodMin, 0.5f ) ), m_rng );
     // The arc, as the engine reads it. Off, it is the drifter's own value, assigned rather than

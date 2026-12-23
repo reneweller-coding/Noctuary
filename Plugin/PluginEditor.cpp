@@ -286,7 +286,7 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
     // whichever page is showing.
     m_mixButton = std::make_unique<juce::TextButton>( "Mix" );
     m_mixButton->setTooltip(
-        "The sources' mixer: each of the four sources' Level, with Mute and Solo to listen to one source alone. Mute and Solo are not part of the sound: the Role stays as it is, and presets, projects and Undo never see them." );
+        "The mixer: the levels of the four sources, the Strike, the Foundation, the near layer, the spaces and the Master in one window, with Mute and Solo to listen to one part alone. Mute and Solo are not part of the sound: presets, projects and Undo never see them." );
     m_mixButton->onClick = [this] { toggleMixer(); };
     addAndMakeVisible( *m_mixButton );
     // Main: the panel, from wherever you are. It is the one page that had no button of its own --
@@ -1004,67 +1004,104 @@ NoctuaryEditor::~NoctuaryEditor()
 namespace
 {
 /**
- * @brief The sources' mixer (18.12.2026, after a submitted patch): a strip for each of the four sources -- its name,
- *        its type and role, its Level as a fader, Mute and Solo.
+ * @brief The mixer (18.12.2026, after a submitted patch; the parts behind the sources 23.12.2026): a strip for each
+ *        of the four sources, for the Strike, the Foundation and the near layer, for the five spaces, and the
+ *        Master -- its name, what it plays, its level as a fader, Mute and, for what sounds by itself, Solo.
  *
- * The fader is the source's own Level parameter, so it is the panel's knob moving, and automation, presets and Undo
- * see it. Mute and Solo are not parameters: they are the processor's (NoctuaryProcessor::setSourceMute), so they
- * leave the Role alone, outlast the window and the editor, and are never saved. The buttons read the processor eight
- * times a second, so they show what the engine is doing whoever set it.
+ * A fader is the part's own parameter, so it is the panel's knob moving, and automation, presets and Undo see it.
+ * Mute and Solo are not parameters: they are the processor's (NoctuaryProcessor::setSourceMute), so they leave the
+ * Role alone, outlast the window and the editor, and are never saved. The buttons read the processor eight times a
+ * second, so they show what the engine is doing whoever set it. In a window too narrow for a row the strips wrap.
  */
 class MixerPanel : public juce::Component, private juce::Timer
 {
 public:
+    /** @brief What one strip is made of. */
+    struct PartS
+    {
+        const char *m_name;    ///< over the fader
+        ParamIdE    m_level;   ///< the fader's parameter
+        ParamIdE    m_type;    ///< what the line under the name reads; the level itself for none
+        ParamIdE    m_role;    ///< a source's Role, added to that line; the level itself for none
+        const char *m_what;    ///< that line where there is no type
+        int         m_bit;     ///< its number for Mute and Solo (Engine::MixPartE), -1 for the Master
+    };
+    /** @brief The strips, left to right. @return the table; Count entries */
+    static const std::array<PartS, 13> &parts()
+    {
+        using E = ambient::Engine;
+        using P = ParamIdE;
+        static const std::array<PartS, 13> table = { {
+            { "Source 1", P::OSC_LEVEL, P::SRC1_TYPE, P::SRC1_ROLE, "", 0 },
+            { "Source 2", P::SRC2_LEVEL, P::SRC2_TYPE, P::SRC2_ROLE, "", 1 },
+            { "Source 3", P::SRC3_LEVEL, P::SRC3_TYPE, P::SRC3_ROLE, "", 2 },
+            { "Source 4", P::SRC4_LEVEL, P::SRC4_TYPE, P::SRC4_ROLE, "", 3 },
+            { "Strike", P::STRIKE_LEVEL, P::STRIKE_TYPE, P::STRIKE_LEVEL, "", E::MIX_STRIKE },
+            { "Foundation", P::SUB_LEVEL, P::SUB_LEVEL, P::SUB_LEVEL, "sub", E::MIX_FOUNDATION },
+            { "Near", P::FORE_LEVEL, P::FORE_TYPE, P::FORE_LEVEL, "", E::MIX_NEAR },
+            { "Cloud", P::CLOUD_SEND, P::CLOUD_SEND, P::CLOUD_SEND, "send", E::MIX_CLOUD },
+            { "Delay", P::DELAY_MIX, P::DELAY_MIX, P::DELAY_MIX, "mix", E::MIX_DELAY },
+            { "Cosmos", P::COSMOS_SEND, P::COSMOS_SEND, P::COSMOS_SEND, "send", E::MIX_COSMOS },
+            { "Room", P::ROOM_LEVEL, P::ROOM_LEVEL, P::ROOM_LEVEL, "level", E::MIX_ROOM },
+            { "Far", P::FAR_LEVEL, P::FAR_LEVEL, P::FAR_LEVEL, "reverb", E::MIX_FAR },
+            { "Master", P::MASTER_GAIN, P::MASTER_GAIN, P::MASTER_GAIN, "dB", -1 },
+        } };
+        return table;
+    }
+    static constexpr int Count = 13;   ///< the strips
+
     /**
-     * @brief Builds the four strips on the processor.
+     * @brief Builds the strips on the processor.
      * @param[in] proc  the processor: the parameters, and Mute and Solo
      * @param[in] laf   the editor's look and feel
      */
     MixerPanel( NoctuaryProcessor &proc, juce::LookAndFeel &laf ) : m_proc( proc )
     {
-        static const ParamIdE levels[Count] = { ParamIdE::OSC_LEVEL, ParamIdE::SRC2_LEVEL, ParamIdE::SRC3_LEVEL,
-                                                ParamIdE::SRC4_LEVEL };
-        static const ParamIdE roles[Count] = { ParamIdE::SRC1_ROLE, ParamIdE::SRC2_ROLE, ParamIdE::SRC3_ROLE,
-                                               ParamIdE::SRC4_ROLE };
-        static const ParamIdE types[Count] = { ParamIdE::SRC1_TYPE, ParamIdE::SRC2_TYPE, ParamIdE::SRC3_TYPE,
-                                               ParamIdE::SRC4_TYPE };
         setLookAndFeel( &laf );
         for ( int k = 0; k < Count; ++k )
         {
-            Strip &s = m_strips[static_cast<size_t>( k )];
-            s.m_name.setText( "Source " + juce::String( k + 1 ), juce::dontSendNotification );
+            Strip       &s = m_strips[static_cast<size_t>( k )];
+            const PartS &p = parts()[static_cast<size_t>( k )];
+            s.m_name.setText( p.m_name, juce::dontSendNotification );
             s.m_name.setJustificationType( juce::Justification::centred );
             s.m_name.setFont( juce::FontOptions( 13.0f, juce::Font::bold ) );
+            s.m_name.setMinimumHorizontalScale( 0.7f );
             s.m_type.setJustificationType( juce::Justification::centred );
             s.m_type.setFont( juce::FontOptions( 11.0f ) );
             s.m_type.setColour( juce::Label::textColourId, Dim );
             s.m_level.setSliderStyle( juce::Slider::LinearVertical );
             s.m_level.setTextBoxStyle( juce::Slider::TextBoxBelow, false, 56, 18 );
             s.m_attach = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(
-                proc.m_apvts, paramDesc( levels[k] ).m_key, s.m_level );
-            s.m_role = proc.m_apvts.getParameter( paramDesc( roles[k] ).m_key );
-            s.m_typeParam = proc.m_apvts.getParameter( paramDesc( types[k] ).m_key );
-            s.m_mute.setColour( juce::TextButton::buttonOnColourId, juce::Colour( 0xffa8483c ) );
-            s.m_solo.setColour( juce::TextButton::buttonOnColourId, juce::Colour( 0xffc9a227 ) );
-            s.m_mute.setTooltip( "Mute: this source falls silent (a tenth of a second); again and it sounds. Its Role "
-                                 "stays as it is, and nothing of it is saved." );
-            s.m_solo.setTooltip( "Solo: every source that is not soloed falls silent; this one keeps its Role, so on "
-                                 "Highest it still plays the highest notes only. Again and the others come back." );
-            s.m_mute.onClick = [this, k]
-            {
-                m_proc.setSourceMute( k, !m_proc.sourceMuted( k ) );
-                refresh();
-            };
-            s.m_solo.onClick = [this, k]
-            {
-                m_proc.setSourceSolo( k, !m_proc.sourceSoloed( k ) );
-                refresh();
-            };
+                proc.m_apvts, paramDesc( p.m_level ).m_key, s.m_level );
+            if ( p.m_role != p.m_level ) s.m_role = proc.m_apvts.getParameter( paramDesc( p.m_role ).m_key );
+            if ( p.m_type != p.m_level ) s.m_typeParam = proc.m_apvts.getParameter( paramDesc( p.m_type ).m_key );
             for ( juce::Component *c :
                   { static_cast<juce::Component *>( &s.m_name ), static_cast<juce::Component *>( &s.m_type ),
-                    static_cast<juce::Component *>( &s.m_level ), static_cast<juce::Component *>( &s.m_mute ),
-                    static_cast<juce::Component *>( &s.m_solo ) } )
+                    static_cast<juce::Component *>( &s.m_level ) } )
                 addAndMakeVisible( c );
+            if ( p.m_bit < 0 ) continue;
+            const int bit = p.m_bit;
+            s.m_mute.setColour( juce::TextButton::buttonOnColourId, juce::Colour( 0xffa8483c ) );
+            s.m_mute.setTooltip( "Mute: " + juce::String( p.m_name ) +
+                                 " falls silent (a tenth of a second); again and it sounds. A source's Role stays as "
+                                 "it is, and nothing of it is saved." );
+            s.m_mute.onClick = [this, bit]
+            {
+                m_proc.setSourceMute( bit, !m_proc.sourceMuted( bit ) );
+                refresh();
+            };
+            addAndMakeVisible( s.m_mute );
+            if ( bit >= ambient::Engine::MIX_CLOUD ) continue;   // a space has no Solo, and stays when another has
+            s.m_solo.setColour( juce::TextButton::buttonOnColourId, juce::Colour( 0xffc9a227 ) );
+            s.m_solo.setTooltip( "Solo: the other sources, the Strike, the Foundation and the near layer fall silent "
+                                 "unless they are soloed too; the spaces stay. A source keeps its Role, so on Highest "
+                                 "it still plays the highest notes only. Again and the others come back." );
+            s.m_solo.onClick = [this, bit]
+            {
+                m_proc.setSourceSolo( bit, !m_proc.sourceSoloed( bit ) );
+                refresh();
+            };
+            addAndMakeVisible( s.m_solo );
         }
         refresh();
         startTimerHz( 8 );
@@ -1076,63 +1113,86 @@ public:
         setLookAndFeel( nullptr );
     }
     /**
-     * @brief A source's fader, for the editor's undo hook.
-     * @param[in] k  the source, 0 .. 3
-     * @return its Level fader
+     * @brief A strip's fader, for the editor's undo hook.
+     * @param[in] k  the strip, 0 .. Count - 1
+     * @return its fader
      */
     juce::Slider &fader( int k ) { return m_strips[static_cast<size_t>( k )].m_level; }
     /**
-     * @brief The window's fill.
+     * @brief The window's fill, and a line before each group: the sources, what else sounds, the spaces, the Master.
      * @param[in,out] g  the graphics
      */
-    void paint( juce::Graphics &g ) override { g.fillAll( ui::Bg0 ); }
-    /** @brief Four strips side by side; the fader takes what the labels and the buttons leave. */
+    void paint( juce::Graphics &g ) override
+    {
+        g.fillAll( ui::Bg0 );
+        g.setColour( ui::Dim.withAlpha( 0.35f ) );
+        for ( int k : { 4, 7, 12 } )
+        {
+            const auto r = m_strips[static_cast<size_t>( k )].m_bounds;
+            if ( r.getX() > 20 ) g.fillRect( r.getX(), r.getY(), 1, r.getHeight() );
+        }
+    }
+    /** @brief The strips in rows of as many as fit; the fader takes what the labels and the buttons leave. */
     void resized() override
     {
-        const int pad = 8, w = ( getWidth() - 2 * pad ) / Count, h = getHeight() - 2 * pad;
+        const int pad = 8, cols = juce::jlimit( 1, static_cast<int>( Count ), ( getWidth() - 2 * pad ) / 66 );
+        const int rows = ( Count + cols - 1 ) / cols;
+        const int w = ( getWidth() - 2 * pad ) / cols, h = ( getHeight() - 2 * pad ) / rows;
         for ( int k = 0; k < Count; ++k )
         {
             Strip &s = m_strips[static_cast<size_t>( k )];
-            auto   r = juce::Rectangle<int>( pad + k * w, pad, w, h ).reduced( 4, 0 );
+            s.m_bounds = juce::Rectangle<int>( pad + ( k % cols ) * w, pad + ( k / cols ) * h, w, h );
+            auto r = s.m_bounds.reduced( 4, 0 );
             s.m_name.setBounds( r.removeFromTop( 20 ) );
             s.m_type.setBounds( r.removeFromTop( 16 ) );
             auto buttons = r.removeFromBottom( 30 ).reduced( 0, 2 );
-            s.m_mute.setBounds( buttons.removeFromLeft( buttons.getWidth() / 2 ).reduced( 2, 0 ) );
-            s.m_solo.setBounds( buttons.reduced( 2, 0 ) );
-            s.m_level.setBounds( r.reduced( 6, 4 ) );
+            if ( s.m_solo.isVisible() )
+            {
+                s.m_mute.setBounds( buttons.removeFromLeft( buttons.getWidth() / 2 ).reduced( 2, 0 ) );
+                s.m_solo.setBounds( buttons.reduced( 2, 0 ) );
+            }
+            else
+                s.m_mute.setBounds( buttons.reduced( buttons.getWidth() / 4 + 1, 0 ) );
+            s.m_level.setBounds( r.reduced( 2, 4 ) );
         }
     }
 
 private:
-    static constexpr int Count = ambient::Slots;   ///< the sources
-    /** @brief One source's controls. */
+    /** @brief One part's controls. */
     struct Strip
     {
-        juce::Label      m_name;           ///< "Source 1" ...
-        juce::Label      m_type;           ///< its type, and its role when that is not All
-        juce::Slider     m_level;          ///< its Level
-        juce::TextButton m_mute{ "M" };    ///< Mute
-        juce::TextButton m_solo{ "S" };    ///< Solo
-        std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> m_attach;   ///< Level's link
-        juce::RangedAudioParameter *m_role = nullptr;                                    ///< its Role, for the label
-        juce::RangedAudioParameter *m_typeParam = nullptr;                               ///< its Type, for the label
+        juce::Rectangle<int> m_bounds;        ///< the strip in the panel
+        juce::Label          m_name;          ///< "Source 1" ...
+        juce::Label          m_type;          ///< its type, and its role when that is not All
+        juce::Slider         m_level;         ///< its level
+        juce::TextButton     m_mute{ "M" };   ///< Mute
+        juce::TextButton     m_solo{ "S" };   ///< Solo; not shown for a space
+        std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> m_attach;   ///< the level's link
+        juce::RangedAudioParameter *m_role = nullptr;                                     ///< its Role, for the label
+        juce::RangedAudioParameter *m_typeParam = nullptr;                                ///< its Type, for the label
     };
     /** @brief Brings the buttons and the labels up to date: Mute and Solo may have been set elsewhere, a type or a
-     *         role changed on the panel. A source that Mute or another's Solo silences has its fader dimmed. */
+     *         role changed on the panel. A part that Mute or another's Solo silences has its fader dimmed. */
     void refresh()
     {
         bool anySolo = false;
-        for ( int k = 0; k < Count; ++k ) anySolo = anySolo || m_proc.sourceSoloed( k );
+        for ( int b = 0; b < ambient::Engine::MIX_CLOUD; ++b ) anySolo = anySolo || m_proc.sourceSoloed( b );
         for ( int k = 0; k < Count; ++k )
         {
-            Strip     &s = m_strips[static_cast<size_t>( k )];
-            const bool muted = m_proc.sourceMuted( k ), soloed = m_proc.sourceSoloed( k );
-            s.m_mute.setToggleState( muted, juce::dontSendNotification );
-            s.m_solo.setToggleState( soloed, juce::dontSendNotification );
-            s.m_level.setAlpha( muted || ( anySolo && !soloed ) ? 0.45f : 1.0f );
-            juce::String text = s.m_typeParam != nullptr ? s.m_typeParam->getCurrentValueAsText() : juce::String();
-            if ( s.m_role != nullptr && s.m_role->getValue() > 0.0f )
-                text << ", " << s.m_role->getCurrentValueAsText();
+            Strip       &s = m_strips[static_cast<size_t>( k )];
+            const PartS &p = parts()[static_cast<size_t>( k )];
+            if ( p.m_bit >= 0 )
+            {
+                const bool muted = m_proc.sourceMuted( p.m_bit );
+                const bool soloed = p.m_bit < ambient::Engine::MIX_CLOUD && m_proc.sourceSoloed( p.m_bit );
+                s.m_mute.setToggleState( muted, juce::dontSendNotification );
+                s.m_solo.setToggleState( soloed, juce::dontSendNotification );
+                s.m_level.setAlpha( muted || ( anySolo && !soloed && p.m_bit < ambient::Engine::MIX_CLOUD ) ? 0.45f
+                                                                                                            : 1.0f );
+            }
+            juce::String text =
+                s.m_typeParam != nullptr ? s.m_typeParam->getCurrentValueAsText() : juce::String( p.m_what );
+            if ( s.m_role != nullptr && s.m_role->getValue() > 0.0f ) text << ", " << s.m_role->getCurrentValueAsText();
             if ( text != s.m_type.getText() ) s.m_type.setText( text, juce::dontSendNotification );
         }
     }
@@ -1140,7 +1200,7 @@ private:
     void timerCallback() override { refresh(); }
 
     NoctuaryProcessor       &m_proc;     ///< the parameters, and Mute and Solo
-    std::array<Strip, Count> m_strips;   ///< the four strips
+    std::array<Strip, Count> m_strips;   ///< the strips, in the order of parts()
 };
 
 /** @brief The mixer's window: closing it hides it, so it keeps its place for the next time; the editor owns it. */
@@ -1153,14 +1213,14 @@ public:
      * @param[in] laf   the editor's look and feel
      */
     MixerWindow( NoctuaryProcessor &proc, juce::LookAndFeel &laf )
-        : juce::DocumentWindow( "Noctuary: sources", ui::Bg0, juce::DocumentWindow::closeButton )
+        : juce::DocumentWindow( "Noctuary: mixer", ui::Bg0, juce::DocumentWindow::closeButton )
     {
         setUsingNativeTitleBar( true );
         m_panel = new MixerPanel( proc, laf );
         setContentOwned( m_panel, false );
         setResizable( true, false );
-        setResizeLimits( 280, 240, 900, 900 );
-        centreWithSize( 360, 380 );
+        setResizeLimits( 300, 240, 1600, 1000 );
+        centreWithSize( 960, 380 );
     }
     /** @brief Hides the window; the editor keeps it. */
     void closeButtonPressed() override { setVisible( false ); }
@@ -1173,10 +1233,10 @@ void NoctuaryEditor::toggleMixer()
     if ( m_mixer == nullptr )
     {
         auto w = std::make_unique<MixerWindow>( m_proc, getLookAndFeel() );
-        for ( int k = 0; k < ambient::Slots; ++k )
+        for ( int k = 0; k < MixerPanel::Count; ++k )
         {   // the faders are undone as the panel's knobs are: a snapshot on the press
             juce::Slider &f = w->m_panel->fader( k );
-            m_undoHook.m_names[&f] = "Source " + juce::String( k + 1 ) + " Level";
+            m_undoHook.m_names[&f] = juce::String( MixerPanel::parts()[static_cast<size_t>( k )].m_name ) + " Level";
             f.addMouseListener( &m_undoHook, false );
         }
         m_mixer = std::move( w );
@@ -1329,8 +1389,8 @@ void NoctuaryEditor::buildCells()
     auto scala = std::make_unique<juce::TextButton>( "Load Scala..." );
     scala->onClick = [this] { chooseScalaFile(); };
     addExtraCell( "Tuning", std::move( scala ), "User scale", 2 );
-    // The table loader in every source section (23.12.2026, after a submitted patch; until then Source 2's alone). The
-    // instrument has one table of the player's own; each button loads it and sets its own source to it.
+    // The table loader in every source section (23.12.2026, after a submitted patch; until then Source 2's alone). Each
+    // source can have a table of its own: the button loads it there and sets the source to it.
     for ( int k = 0; k < ambient::Slots; ++k )
     {
         auto table = std::make_unique<juce::TextButton>( "Wavetable..." );
@@ -5064,7 +5124,7 @@ void NoctuaryEditor::updateSourceCells()
         const juce::String text = file.isNotEmpty() ? file : base;
         if ( c.m_label->getText() != text ) c.m_label->setText( text, juce::dontSendNotification );
     };
-    for ( int k = 0; k < ambient::Slots; ++k ) nameCell( m_tableCell[k], "User table", m_proc.wavetableName() );
+    for ( int k = 0; k < ambient::Slots; ++k ) nameCell( m_tableCell[k], "User table", m_proc.wavetableName( k ) );
     for ( int k = 0; k < ambient::Slots; ++k ) nameCell( m_textureCell[k], "Texture file", m_proc.textureName( k ) );
     nameCell( m_impulseCell, "Dark Hall (built in)", m_proc.impulseName() );
     nameCell( m_impulseBCell, "no second room", m_proc.impulseBName() );
@@ -5111,9 +5171,8 @@ void NoctuaryEditor::showMappingEditor()
 void NoctuaryEditor::chooseSourceFile( bool wavetable, int slot )
 {
     const juce::String what =
-        wavetable && slot >= 0
-            ? "Load the user wavetable and play it in Source " + juce::String( slot + 1 ) +
-                  " (Serum, Vital, Hive, Surge .wt, WaveEdit, a single cycle)"
+        wavetable && slot >= 0 ? "Load a wavetable for Source " + juce::String( slot + 1 ) +
+                                     " (Serum, Vital, Hive, Surge .wt, WaveEdit, a single cycle)"
         : wavetable ? juce::String( "Load a wavetable (Serum, Vital, Hive, Surge .wt, WaveEdit, a single cycle)" )
         : slot >= 0 ? "Load a clip for Source " + juce::String( slot + 1 )
                     : juce::String( "Load a texture sample" );
@@ -5125,7 +5184,7 @@ void NoctuaryEditor::chooseSourceFile( bool wavetable, int slot )
         {
             const auto file = fc.getResult();
             if ( !file.existsAsFile() ) return;
-            const bool ok = wavetable   ? m_proc.loadWavetableFile( file )
+            const bool ok = wavetable   ? m_proc.loadWavetableFile( file, slot )
                             : slot >= 0 ? m_proc.loadTextureFile( slot, file )
                                         : m_proc.loadTextureFile( file );
             if ( !ok )
@@ -5663,7 +5722,7 @@ std::vector<frame::CommandPalette::Command> NoctuaryEditor::paletteCommands()
     if ( m_recButton ) action( "Record the output", "a WAV", [this] { m_recButton->triggerClick(); } );
     action( "Panic", "everything silent at once, and it stays silent (Shift+Esc)", [this] { m_proc.panic(); } );
     action( "Play again", "after a panic", [this] { m_proc.resume(); } );
-    action( "Mixer: show or hide", "the four sources' levels, Mute and Solo", [this] { toggleMixer(); } );
+    action( "Mixer: show or hide", "the levels of everything that sounds, Mute and Solo", [this] { toggleMixer(); } );
     action( "Night mode", "the window dim and warm", [this] { setNight( !m_night ); } );
     action( "Journeys over time", "the timeline",
             [this]

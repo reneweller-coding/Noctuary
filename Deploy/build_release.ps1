@@ -35,6 +35,7 @@ param(
     [switch]$SkipBuild,       # reuse whatever is in build\release already
     [switch]$NoSetup,         # stage and zip, but do not call the Inno compiler
     [switch]$SkipManual,      # reuse the manual already in docs/manual
+    [switch]$TestsOnly,       # build the tests in the release configuration, run them, and stop: the quick check
     # Which compiler builds the thing people get. "msvc" is the one every release so far was made
     # with. "intel" is oneAPI's icx, which on the same source and the same flags renders about a
     # fifth to a quarter faster -- 29 % on a bare offline render, 20 % through the plugin under
@@ -82,6 +83,7 @@ $out = Join-Path $root "dist"
 # Where the test binaries land. The Visual Studio generator is multi-configuration and puts them
 # under the configuration's name; Ninja, which is what the Intel build uses, does not.
 $testDir = Join-Path $buildDir ($(if ($intel) { "Tests" } else { "Tests\Release" }))
+$testTargets = @("ambient_selftest", "ambient_filtertest", "ambient_hosttest", "ambient_racetest")
 
 # Runs a batch file for its environment and keeps what it set. Visual Studio and oneAPI both ship
 # their setup as batch files, and a batch file cannot change the environment of the PowerShell
@@ -117,6 +119,32 @@ function Enable-IntelToolchain {
     return $icx.FullName
 }
 
+function Invoke-ReleaseTests {
+    # The tests are built in the same configuration that ships, and have to pass in it: a static
+    # runtime and a missing AVX2 are exactly the kind of change that is fine until it is not.
+    # The host test measures levels -- a transition has to stay audible -- and AMBIENT_MUTE, set
+    # in the shell for every standalone that is started by hand, clears the buffer and makes every
+    # level -180 dBFS. A release build failed its own tests that way once. The tests run unmuted;
+    # they open no audio device.
+    # And they come BEFORE the plugin is built (23.12.2026): a test that only the Intel build failed
+    # stopped the 2.10.0 release after everything else had been compiled. Four processes, a test each.
+    Remove-Item env:AMBIENT_MUTE -ErrorAction SilentlyContinue
+    $env:AMBIENT_PACKS = Join-Path $root "Library\Packs"
+    & $python (Join-Path $root "Tools\run_selftest.py") (Join-Path $testDir "ambient_selftest.exe") --jobs 4
+    if ($LASTEXITCODE -ne 0) { throw "self test failed in the release configuration" }
+    $filter = Join-Path $testDir "ambient_filtertest.exe"
+    if (Test-Path $filter) {
+        & $filter
+        if ($LASTEXITCODE -ne 0) { throw "filter test failed in the release configuration" }
+    }
+    & (Join-Path $testDir "ambient_hosttest.exe")
+    if ($LASTEXITCODE -ne 0) { throw "host test failed in the release configuration" }
+    # The two threads against each other, in the configuration that ships. Every serious fault
+    # this instrument has had was a handover between them, so it is worth the four seconds.
+    & (Join-Path $testDir "ambient_racetest.exe") 4
+    if ($LASTEXITCODE -ne 0) { throw "race test failed in the release configuration" }
+}
+
 if (-not $SkipBuild) {
     # JUCE writes the Windows version resource once and does not notice afterwards that the
     # project's version has changed. Version 1.1.0 was therefore built, packaged, installed and
@@ -143,33 +171,25 @@ if (-not $SkipBuild) {
             "-DCMAKE_EXE_LINKER_FLAGS=$lld" "-DCMAKE_SHARED_LINKER_FLAGS=$lld" "-DCMAKE_MODULE_LINKER_FLAGS=$lld" `
             @common
         if ($LASTEXITCODE -ne 0) { throw "configure failed" }
-        # Four jobs: the machine usually has other work on it.
+        # Four jobs: the machine usually has other work on it. The tests first, and run.
+        cmake --build $buildDir --target $testTargets -- -j 4
+        if ($LASTEXITCODE -ne 0) { throw "building the tests failed" }
+        Invoke-ReleaseTests
+        if ($TestsOnly) { Write-Host "tests passed; nothing packaged (-TestsOnly)" -ForegroundColor Green; exit 0 }
         cmake --build $buildDir -- -j 4
         if ($LASTEXITCODE -ne 0) { throw "build failed" }
     } else {
         # A build for other people is not worth having in a hurry: -j 2 leaves the machine usable.
         cmake -S . -B $buildDir -G "Visual Studio 18 2026" -A x64 @common
         if ($LASTEXITCODE -ne 0) { throw "configure failed" }
+        cmake --build $buildDir --config Release --parallel 2 --target $testTargets
+        if ($LASTEXITCODE -ne 0) { throw "building the tests failed" }
+        Invoke-ReleaseTests
+        if ($TestsOnly) { Write-Host "tests passed; nothing packaged (-TestsOnly)" -ForegroundColor Green; exit 0 }
         cmake --build $buildDir --config Release --parallel 2
         if ($LASTEXITCODE -ne 0) { throw "build failed" }
     }
 
-    # The tests are built in the same configuration that ships, and have to pass in it: a static
-    # runtime and a missing AVX2 are exactly the kind of change that is fine until it is not.
-    # The host test measures levels -- a transition has to stay audible -- and AMBIENT_MUTE, set
-    # in the shell for every standalone that is started by hand, clears the buffer and makes every
-    # level -180 dBFS. A release build failed its own tests that way once. The tests run unmuted;
-    # they open no audio device.
-    Remove-Item env:AMBIENT_MUTE -ErrorAction SilentlyContinue
-    $env:AMBIENT_PACKS = Join-Path $root "Library\Packs"
-    & (Join-Path $testDir "ambient_selftest.exe")
-    if ($LASTEXITCODE -ne 0) { throw "self test failed in the release configuration" }
-    & (Join-Path $testDir "ambient_hosttest.exe")
-    if ($LASTEXITCODE -ne 0) { throw "host test failed in the release configuration" }
-    # The two threads against each other, in the configuration that ships. Every serious fault
-    # this instrument has had was a handover between them, so it is worth the four seconds.
-    & (Join-Path $testDir "ambient_racetest.exe") 4
-    if ($LASTEXITCODE -ne 0) { throw "race test failed in the release configuration" }
 }
 
 $art = Join-Path $buildDir "Plugin\Noctuary_artefacts\Release"
@@ -225,33 +245,8 @@ $manualDir = Join-Path $root "docs\manual"
 # copy, so it can always be cleared; the copy into docs\manual is best effort, and the
 # installer stages the PDF from the work folder either way.
 $manualWork = Join-Path $root "work\manual"
-if (-not $SkipManual) {
-    if (Test-Path $manualWork) { Remove-Item $manualWork -Recurse -Force }
-    New-Item -ItemType Directory -Force $manualWork | Out-Null
-    $env:AMBIENT_PRESET = "Tidal Expanse"   # four sources (FM, Bow, Harmonic, Wavetable), the Cosmos, a delay and a strike in use
-    $env:AMBIENT_MANUAL = $manualWork
-    # A clip for the manual's gallery of source types: the Texture and Stretch pictures show it
-    # loaded and playing. Any seamless field recording will do; the first one alphabetically is
-    # the same one every time.
-    $clip = Get-ChildItem (Join-Path $root "Library\FieldRecordings") -Filter "*_loop.flac" -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -First 1
-    if ($clip) { $env:AMBIENT_MANUAL_CLIP = $clip.FullName }
-    # And the library: the browser and the map are photographed too, and without the packs they
-    # show the 256 built-in presets of an instrument that ships with 14592.
-    $env:AMBIENT_PACKS = Join-Path $root "Library\Packs"
-    $mp = Start-Process $exe -PassThru
-    if (-not $mp.WaitForExit(90000)) { $mp.Kill() ; throw "the manual export did not finish" }
-    Remove-Item env:AMBIENT_MANUAL, env:AMBIENT_PRESET, env:AMBIENT_MANUAL_CLIP, env:AMBIENT_PACKS -ErrorAction SilentlyContinue
-    & $python (Join-Path $root "Tools\make_manual.py") --dir $manualWork
-    if ($LASTEXITCODE -ne 0) { throw "the manual did not print" }
-    # Into docs\manual, as far as a reader lets us.
-    New-Item -ItemType Directory -Force $manualDir | Out-Null
-    $copyFailed = $false
-    Get-ChildItem $manualWork -File | ForEach-Object {
-        try { Copy-Item $_.FullName (Join-Path $manualDir $_.Name) -Force -ErrorAction Stop }
-        catch { $copyFailed = $true }
-    }
-    if ($copyFailed) { Write-Warning "docs\manual could not be fully updated (a file is open there); the installer takes the manual from $manualWork" }
-}
+# The export is a script of its own: muted, and with the player's settings put back afterwards.
+if (-not $SkipManual) { & (Join-Path $root "Deploy\export_manual.ps1") -Toolchain $Toolchain }
 $manualPdf = if ($SkipManual) { Join-Path $manualDir "Noctuary-Manual.pdf" } else { Join-Path $manualWork "Noctuary-Manual.pdf" }
 
 # ---------------------------------------------------------------- stage

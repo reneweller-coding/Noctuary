@@ -1245,9 +1245,9 @@ void Voice::render( float *nearL, float *nearR, float *farL, float *farR, int n,
                 std::memset( slotR, 0, sizeof( float ) * static_cast<size_t>( len ) );
                 anySlot = true;
             }
-            const Wavetable  *table = sp.m_table >= NumTables - 1 ? p.m_userTable : &builtinTable( sp.m_table );
+            const Wavetable  *table = sp.m_table >= NumTables - 1 ? p.m_userTable[k] : &builtinTable( sp.m_table );
             const CycleTable *cycles = sp.m_type != SourceTypeE::WAVETABLE ? nullptr
-                                       : sp.m_table >= NumTables - 1       ? p.m_userCycles
+                                       : sp.m_table >= NumTables - 1       ? p.m_userCycles[k]
                                                                            : &builtinCycleTable( sp.m_table );
             // The slot's own entrance scales its level. A copy rather than a gain on the output,
             // because a grain that has already been given its gain keeps it until it dies: fading

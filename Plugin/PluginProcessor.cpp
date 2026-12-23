@@ -594,7 +594,7 @@ void NoctuaryProcessor::servePanic()
 
 void NoctuaryProcessor::setSourceMute( int slot, bool on )
 {
-    if ( slot < 0 || slot >= ambient::Slots ) return;
+    if ( slot < 0 || slot >= ambient::Engine::MIX_PARTS ) return;
     const unsigned bit = 1u << slot;
     if ( on )
         m_srcMute.fetch_or( bit, std::memory_order_relaxed );
@@ -604,7 +604,7 @@ void NoctuaryProcessor::setSourceMute( int slot, bool on )
 
 void NoctuaryProcessor::setSourceSolo( int slot, bool on )
 {
-    if ( slot < 0 || slot >= ambient::Slots ) return;
+    if ( slot < 0 || slot >= ambient::Engine::MIX_CLOUD ) return;
     const unsigned bit = 1u << slot;
     if ( on )
         m_srcSolo.fetch_or( bit, std::memory_order_relaxed );
@@ -1641,7 +1641,7 @@ void NoctuaryProcessor::clearImpulseB()
     m_impulseBFile = juce::File();
 }
 
-bool NoctuaryProcessor::loadWavetableFile( const juce::File &file )
+bool NoctuaryProcessor::loadWavetableFile( const juce::File &file, int slot )
 {
     // The core's reader first: it knows the chunk in which Serum and Vital name their frame length,
     // and Surge's .wt, and JUCE's readers know neither. What it cannot open (an AIFF, say) comes in
@@ -1654,8 +1654,15 @@ bool NoctuaryProcessor::loadWavetableFile( const juce::File &file )
         if ( !readMono( file, mono, rate ) ) return false;
         cycle = ambient::detectCycleLength( mono.data(), static_cast<int>( mono.size() ) );
     }
-    if ( !target().loadUserWavetable( mono.data(), static_cast<int>( mono.size() ), cycle ) ) return false;
-    m_wavetableFile = file;
+    if ( slot >= ambient::Slots || m_wavetableFile == juce::File() ) slot = -1;
+    if ( !target().loadUserWavetable( mono.data(), static_cast<int>( mono.size() ), cycle, slot ) ) return false;
+    if ( slot >= 0 )
+        m_slotTableFile[slot] = file;
+    else
+    {
+        m_wavetableFile = file;
+        for ( juce::File &own : m_slotTableFile ) own = juce::File();
+    }
     return true;
 }
 
@@ -2157,8 +2164,7 @@ void NoctuaryProcessor::carryUserData( ambient::Engine &e )
         FixedScale sc;
         if ( parseScala( m_scalaText.toRawUTF8(), sc ) ) e.setUserScale( sc );
     }
-    if ( const ambient::Wavetable *wt = from.userWavetable() ) e.setUserWavetable( *wt );
-    if ( const ambient::CycleTable *ct = from.userCycles() ) e.setUserCycles( *ct );
+    e.copyUserTables( from );   // the shared wavetable and the sources' own
     for ( int k = 0; k < ambient::Slots; ++k )
         if ( const ambient::Texture *t = from.displayTexture( k ) )
             if ( !t->empty() ) e.setTexture( k, *t );
@@ -2399,6 +2405,9 @@ void NoctuaryProcessor::getStateInformation( juce::MemoryBlock &destData )
             state.setProperty( "textureFile" + juce::String( k + 1 ), m_textureFile[k].getFullPathName(), nullptr );
     if ( m_wavetableFile.existsAsFile() )
         state.setProperty( "wavetableFile", m_wavetableFile.getFullPathName(), nullptr );
+    for ( int k = 0; k < ambient::Slots; ++k )   // the sources' own (23.12.2026)
+        if ( m_slotTableFile[k].existsAsFile() )
+            state.setProperty( "wavetableFile" + juce::String( k + 1 ), m_slotTableFile[k].getFullPathName(), nullptr );
     if ( m_impulseFile.existsAsFile() ) state.setProperty( "impulseFile", m_impulseFile.getFullPathName(), nullptr );
     if ( m_impulseBFile.existsAsFile() ) state.setProperty( "impulseBFile", m_impulseBFile.getFullPathName(), nullptr );
     // The names of the two loaded presets, so the boxes still say what is loaded after a restart.
@@ -2499,6 +2508,9 @@ void NoctuaryProcessor::setStateInformation( const void *data, int sizeInBytes )
             for ( int k = 0; k < ambient::Slots; ++k )
                 texPaths[k] = tree.getProperty( "textureFile" + juce::String( k + 1 ) ).toString();
             const juce::String tabPath = tree.getProperty( "wavetableFile" ).toString();
+            juce::String       tabPaths[ambient::Slots];
+            for ( int k = 0; k < ambient::Slots; ++k )
+                tabPaths[k] = tree.getProperty( "wavetableFile" + juce::String( k + 1 ) ).toString();
             const juce::String irPath = tree.getProperty( "impulseFile" ).toString();
             const juce::String irBPath = tree.getProperty( "impulseBFile" ).toString();
             // Which presets the two boxes should say are loaded. Looked up by name, and simply
@@ -2577,6 +2589,8 @@ void NoctuaryProcessor::setStateInformation( const void *data, int sizeInBytes )
             for ( int k = 0; k < ambient::Slots; ++k )
                 tree.removeProperty( "textureFile" + juce::String( k + 1 ), nullptr );
             tree.removeProperty( "wavetableFile", nullptr );
+            for ( int k = 0; k < ambient::Slots; ++k )
+                tree.removeProperty( "wavetableFile" + juce::String( k + 1 ), nullptr );
             tree.removeProperty( "impulseFile", nullptr );
             tree.removeProperty( "favourites", nullptr );
             tree.removeProperty( "soundPreset", nullptr );
@@ -2661,6 +2675,13 @@ void NoctuaryProcessor::setStateInformation( const void *data, int sizeInBytes )
             {
                 const juce::File f = onDisk( tabPath );
                 if ( f != juce::File() ) loadWavetableFile( f );
+            }
+            for ( int k = 0; k < ambient::Slots; ++k )
+            {   // a source's own, or none: one left from before this state would play in its place
+                const juce::File f = tabPaths[k].isNotEmpty() ? onDisk( tabPaths[k] ) : juce::File();
+                if ( f != juce::File() && loadWavetableFile( f, k ) ) continue;
+                target().clearUserWavetable( k );
+                m_slotTableFile[k] = juce::File();
             }
             if ( irPath.isNotEmpty() )
             {

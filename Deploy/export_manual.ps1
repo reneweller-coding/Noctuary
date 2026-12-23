@@ -3,11 +3,12 @@
 #
 #   powershell -File Deploy\export_manual.ps1 [-Toolchain intel|msvc]
 #
-# build_release.ps1 does the same as part of a release, but it clears AMBIENT_MUTE for the tests
-# and then starts the standalone for the pictures unmuted -- ninety seconds of the instrument
-# playing out of the speakers, which at six in the morning is not what anybody asked for. So the
-# release is built in two passes (-SkipManual -NoSetup, then -SkipBuild -SkipManual) with this in
-# between: the same export, the same work folder, the same copy into docs\manual, and silence.
+# build_release.ps1 calls it as part of a release (23.12.2026; it had a copy of its own, unmuted).
+#
+# The standalone writes its state into the player's settings when it closes, as after any session, so
+# the picture's preset replaced what the player had left open (23.12.2026). The settings are copied
+# aside first and put back at the end, whatever happens in between. Not while the instrument is open:
+# it would write over them itself.
 param(
     [ValidateSet("msvc", "intel")]
     [string]$Toolchain = "intel"
@@ -30,9 +31,25 @@ $env:AMBIENT_MANUAL = $manualWork
 $clip = Get-ChildItem (Join-Path $root "Library\FieldRecordings") -Filter "*_loop.flac" -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -First 1
 if ($clip) { $env:AMBIENT_MANUAL_CLIP = $clip.FullName }
 $env:AMBIENT_PACKS = Join-Path $root "Library\Packs"
-$mp = Start-Process $exe -PassThru
-if (-not $mp.WaitForExit(120000)) { $mp.Kill(); throw "the manual export did not finish" }
-Remove-Item env:AMBIENT_MANUAL, env:AMBIENT_PRESET, env:AMBIENT_MANUAL_CLIP, env:AMBIENT_PACKS, env:AMBIENT_MUTE -ErrorAction SilentlyContinue
+if (Get-Process Noctuary -ErrorAction SilentlyContinue) { throw "Noctuary is open: close it first, its settings would get mixed up with the export's" }
+$settingsDir = Join-Path $env:APPDATA "Noctuary"
+$kept = Join-Path $root "work\settings-before-manual"
+New-Item -ItemType Directory -Force $kept | Out-Null
+$names = @("Noctuary.settings", "Noctuary.frame")
+foreach ($n in $names) {
+    Remove-Item (Join-Path $kept $n) -Force -ErrorAction SilentlyContinue
+    if (Test-Path (Join-Path $settingsDir $n)) { Copy-Item (Join-Path $settingsDir $n) (Join-Path $kept $n) }
+}
+try {
+    $mp = Start-Process $exe -PassThru
+    if (-not $mp.WaitForExit(120000)) { $mp.Kill(); $mp.WaitForExit(); throw "the manual export did not finish" }
+} finally {
+    foreach ($n in $names) {
+        if (Test-Path (Join-Path $kept $n)) { Copy-Item (Join-Path $kept $n) (Join-Path $settingsDir $n) -Force }
+        else { Remove-Item (Join-Path $settingsDir $n) -Force -ErrorAction SilentlyContinue }   # there was none
+    }
+    Remove-Item env:AMBIENT_MANUAL, env:AMBIENT_PRESET, env:AMBIENT_MANUAL_CLIP, env:AMBIENT_PACKS, env:AMBIENT_MUTE -ErrorAction SilentlyContinue
+}
 & $python (Join-Path $root "Tools\make_manual.py") --dir $manualWork
 if ($LASTEXITCODE -ne 0) { throw "the manual did not print" }
 New-Item -ItemType Directory -Force $manualDir | Out-Null

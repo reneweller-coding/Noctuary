@@ -50,7 +50,8 @@ void NoctuaryEditor::BrainView::timerCallback()
     const ambient::Engine::CastPicture pic = m_proc.engine().castPicture();
     for ( int i = 0; i < pic.m_count; ++i )
         if ( ( m_who == 0 || pic.m_source[i] == m_who ) && pic.m_note[i] >= 0 && pic.m_note[i] < 128 )
-            col[static_cast<size_t>( pic.m_note[i] )] = static_cast<std::uint8_t>( 1 + juce::jlimit( 0, 3, pic.m_sound[i] ) );
+            col[static_cast<size_t>( pic.m_note[i] )] =
+                static_cast<std::uint8_t>( 1 + juce::jlimit( 0, 3, pic.m_sound[i] ) );
     for ( int n = 0; n < 128; ++n )
         if ( col[static_cast<size_t>( n )] != 0 )
         {
@@ -72,15 +73,16 @@ void NoctuaryEditor::BrainView::paint( juce::Graphics &g )
     static const juce::Colour Sound[5] = { ui::CondCol, ui::CondCol, ui::VoiceCol, ui::ForeCol, ui::BackCol };
     {   // the colours' key: home and the three guests (who they are: the Cast page)
         g.setFont( ui::body( 9.5f ) );
-        float       kx = r.getX() + 70.0f;
-        const float ky = r.getY() + 4.0f;
+        float                    kx = r.getX() + 70.0f;
+        const float              ky = r.getY() + 4.0f;
         static const char *const Key[4] = { "home", "guest 1", "guest 2", "guest 3" };
         for ( int k = 0; k < 4; ++k )
         {
             g.setColour( Sound[k + 1] );
             g.fillRect( kx, ky + 4.0f, 8.0f, 5.0f );
             g.setColour( ui::Dim );
-            g.drawText( Key[k], juce::roundToInt( kx + 11.0f ), juce::roundToInt( ky ), 44, 12, juce::Justification::left );
+            g.drawText( Key[k], juce::roundToInt( kx + 11.0f ), juce::roundToInt( ky ), 44, 12,
+                        juce::Justification::left );
             kx += 56.0f;
         }
     }
@@ -122,7 +124,7 @@ void NoctuaryEditor::BrainView::paint( juce::Graphics &g )
         const juce::Font font = ui::body( 9.0f );
         g.setFont( font );
         std::vector<juce::Rectangle<float>> taken;
-        auto place = [&]( juce::Rectangle<float> box )
+        auto                                place = [&]( juce::Rectangle<float> box )
         {
             for ( const auto &t : taken )
                 if ( t.intersects( box ) ) return false;
@@ -141,15 +143,16 @@ void NoctuaryEditor::BrainView::paint( juce::Graphics &g )
                 const juce::Rectangle<float> box( plot.getRight() + 4.0f, y - 5.0f, 30.0f, 10.0f );
                 taken.push_back( box );
                 g.setColour( Sound[juce::jlimit( 1, 4, s )] );
-                g.drawText( juce::MidiMessage::getMidiNoteName( n, true, true, 4 ), box, juce::Justification::centredLeft,
-                            false );
+                g.drawText( juce::MidiMessage::getMidiNoteName( n, true, true, 4 ), box,
+                            juce::Justification::centredLeft, false );
             }
         for ( int n = juce::jmax( 0, m_lo ); n < juce::jmin( 128, m_lo + span ); ++n )
         {
             int start = -1;
             for ( int k = 0; k <= Cols; ++k )
             {
-                const int s = k < Cols ? m_hist[static_cast<size_t>( ( m_head + k ) % Cols )][static_cast<size_t>( n )] : 0;
+                const int s =
+                    k < Cols ? m_hist[static_cast<size_t>( ( m_head + k ) % Cols )][static_cast<size_t>( n )] : 0;
                 if ( s != 0 && start < 0 ) start = k;
                 if ( s == 0 && start >= 0 )
                 {
@@ -157,15 +160,18 @@ void NoctuaryEditor::BrainView::paint( juce::Graphics &g )
                     if ( static_cast<float>( k - start ) * colW >= 22.0f )
                     {
                         const juce::String name = juce::MidiMessage::getMidiNoteName( n, true, true, 4 );
-                        const float        tw = static_cast<float>( juce::GlyphArrangement::getStringWidthInt( font, name ) ) + 6.0f;
+                        const float        tw =
+                            static_cast<float>( juce::GlyphArrangement::getStringWidthInt( font, name ) ) + 6.0f;
                         const juce::Rectangle<float> box( x0 + 2.0f, rowY( n ) - 5.5f, tw, 11.0f );
                         if ( box.getRight() < plot.getRight() && place( box ) )
                         {
                             const float age = static_cast<float>( start ) / static_cast<float>( Cols );
                             g.setColour( ui::CardColour.withAlpha( 0.8f ) );
                             g.fillRoundedRectangle( box, 2.5f );
-                            const int was = m_hist[static_cast<size_t>( ( m_head + start ) % Cols )][static_cast<size_t>( n )];
-                            g.setColour( Sound[juce::jlimit( 1, 4, was )].brighter( 0.3f ).withAlpha( 0.45f + 0.55f * age ) );
+                            const int was =
+                                m_hist[static_cast<size_t>( ( m_head + start ) % Cols )][static_cast<size_t>( n )];
+                            g.setColour(
+                                Sound[juce::jlimit( 1, 4, was )].brighter( 0.3f ).withAlpha( 0.45f + 0.55f * age ) );
                             g.drawText( name, box, juce::Justification::centred, false );
                         }
                     }
@@ -236,8 +242,11 @@ void NoctuaryEditor::BrainView::paint( juce::Graphics &g )
 juce::Rectangle<float> NoctuaryEditor::StageView::plotRect() const
 {
     const float tw = tickerWidth();
-    return getLocalBounds().toFloat().reduced( 12.0f, 8.0f ).withTrimmedTop( 14.0f ).withTrimmedRight(
-        tw > 0.0f ? tw + 8.0f : 0.0f );
+    return getLocalBounds()
+        .toFloat()
+        .reduced( 12.0f, 8.0f )
+        .withTrimmedTop( 14.0f )
+        .withTrimmedRight( tw > 0.0f ? tw + 8.0f : 0.0f );
 }
 
 float NoctuaryEditor::StageView::tickerWidth() const
@@ -260,7 +269,7 @@ juce::Colour NoctuaryEditor::StageView::ownerColour( int owner )
 void NoctuaryEditor::StageView::paintTicker( juce::Graphics &g, juce::Rectangle<float> box, int most )
 {
     using TickerNote = ambient::Engine::TickerNote;
-    auto name = []( int n ) { return juce::MidiMessage::getMidiNoteName( n, true, true, 4 ); };
+    auto               name = []( int n ) { return juce::MidiMessage::getMidiNoteName( n, true, true, 4 ); };
     const juce::String arrow( juce::CharPointer_UTF8( " \xe2\x86\x92 " ) );
     const juce::String dot( juce::CharPointer_UTF8( " \xc2\xb7 " ) );
     g.setColour( ui::CardColour.darker( 0.25f ).withAlpha( 0.85f ) );
@@ -293,12 +302,11 @@ void NoctuaryEditor::StageView::paintTicker( juce::Graphics &g, juce::Rectangle<
                 }
             }
         static const char *Kinds[4] = { "note", "phrase", "sequence", "ghost" };
-        const juce::String who = e.m_owner == 1   ? juce::String( "Conductor" )
-                                 : e.m_owner == 2 ? juce::String( "Brain 2" )
-                                 : e.m_owner == 3 ? "Near" + ( e.m_kind >= 0 && e.m_kind < 4
-                                                                   ? dot + Kinds[e.m_kind]
-                                                                   : juce::String() )
-                                                  : juce::String( "Keys" );
+        const juce::String who =
+            e.m_owner == 1   ? juce::String( "Conductor" )
+            : e.m_owner == 2 ? juce::String( "Brain 2" )
+            : e.m_owner == 3 ? "Near" + ( e.m_kind >= 0 && e.m_kind < 4 ? dot + Kinds[e.m_kind] : juce::String() )
+                             : juce::String( "Keys" );
         const int  s = static_cast<int>( e.m_seconds );
         const auto row = juce::Rectangle<float>( box.getX() + 6.0f, y, box.getWidth() - 10.0f, lineH );
         g.setColour( ui::Dim );
@@ -481,11 +489,12 @@ void NoctuaryEditor::StageView::paint( juce::Graphics &g )
         if ( !d.m_on ) d.m_note = -1;
     // The legend, right to left along the top: each source's dot in its colour, then the voices.
     {
-        const auto  top = r.toFloat().reduced( 9.0f, 5.0f );
-        const auto  font = ui::body( 9.5f );
-        float       x = top.getRight();
+        const auto                                top = r.toFloat().reduced( 9.0f, 5.0f );
+        const auto                                font = ui::body( 9.5f );
+        float                                     x = top.getRight();
         static const std::pair<int, const char *> Items[] = {
-            { 3, "near" }, { 2, "brain 2" }, { 1, "conductor" }, { 0, "keys" } };
+            { 3, "near" }, { 2, "brain 2" }, { 1, "conductor" }, { 0, "keys" }
+        };
         g.setFont( font );
         for ( const auto &[owner, label] : Items )
         {
@@ -658,7 +667,7 @@ void NoctuaryEditor::CastView::paint( juce::Graphics &g )
     displayFrame( g, r, "CAST", ui::CondCol );
     static const juce::Colour Seat[4] = { ui::CondCol, ui::VoiceCol, ui::ForeCol, ui::BackCol };
     static const char *const  Grades[4] = { "still", "field", "pendulum", "loop" };
-    auto seatName = []( int k ) { return k <= 0 ? juce::String( "Home" ) : "Guest " + juce::String( k ); };
+    auto         seatName = []( int k ) { return k <= 0 ? juce::String( "Home" ) : "Guest " + juce::String( k ); };
     juce::String names[4];
     names[0] = m_proc.getProgramName( m_proc.getCurrentProgram() );
     for ( int k = 1; k < 4; ++k )
@@ -691,7 +700,7 @@ void NoctuaryEditor::CastView::paint( juce::Graphics &g )
         g.setColour( filled ? ui::Text : ui::Dim );
         g.drawText( filled ? names[k] : juce::String( "empty" ), t.removeFromTop( 16.0f ),
                     juce::Justification::centredLeft, true );
-        juce::String role = !m_pic.m_on ? ( k == 0 ? "every note" : "" )
+        juce::String role = !m_pic.m_on  ? ( k == 0 ? "every note" : "" )
                             : isA && isB ? "both conductors"
                             : isA        ? "conductor 1, low notes"
                             : isB        ? "conductor 2, high notes"
@@ -1151,7 +1160,8 @@ bool NoctuaryEditor::SourceView::paintTable3D( juce::Graphics &g, juce::Rectangl
     double                     sig = type * 7919.0 + table * 104729.0;
     if ( type == 9 )
     {
-        ct = table >= ambient::NumTables - 1 ? m_proc.engine().userCycles() : &ambient::builtinCycleTable( table );
+        ct = table >= ambient::NumTables - 1 ? m_proc.engine().userCycles( m_slot - 1 )
+                                             : &ambient::builtinCycleTable( table );
         if ( ct != nullptr && !ct->empty() )
         {
             frames = ct->m_frames;
@@ -1164,7 +1174,8 @@ bool NoctuaryEditor::SourceView::paintTable3D( juce::Graphics &g, juce::Rectangl
     }
     else
     {
-        wt = table >= ambient::NumTables - 1 ? m_proc.engine().userWavetable() : &ambient::builtinTable( table );
+        wt = table >= ambient::NumTables - 1 ? m_proc.engine().userWavetable( m_slot - 1 )
+                                             : &ambient::builtinTable( table );
         if ( wt != nullptr && wt->m_frames > 0 )
         {
             frames = wt->m_frames;
@@ -1460,9 +1471,9 @@ void NoctuaryEditor::SourceView::paintSource( juce::Graphics &g )
         const int   table = static_cast<int>( std::lround( rawParam( m_proc, ( pre + "table" ).toRawUTF8() ) ) );
         const float pos = livePosition();
         m_shownPos = pos;
-        const ambient::Wavetable *wt =
-            table >= ambient::NumTables - 1 ? m_proc.engine().userWavetable() : &ambient::builtinTable( table );
-        float spec[ambient::TablePartials] = {};
+        const ambient::Wavetable *wt = table >= ambient::NumTables - 1 ? m_proc.engine().userWavetable( m_slot - 1 )
+                                                                       : &ambient::builtinTable( table );
+        float                     spec[ambient::TablePartials] = {};
         // With the slot's Transport, as the engine reads the table: between two frames the
         // partials walk along the axis rather than fade, and the picture has to show the same.
         if ( wt != nullptr && wt->m_frames > 0 )
@@ -1489,8 +1500,8 @@ void NoctuaryEditor::SourceView::paintSource( juce::Graphics &g )
         const int   table = static_cast<int>( std::lround( rawParam( m_proc, ( pre + "table" ).toRawUTF8() ) ) );
         const float pos = livePosition();
         m_shownPos = pos;
-        const ambient::CycleTable *ct =
-            table >= ambient::NumTables - 1 ? m_proc.engine().userCycles() : &ambient::builtinCycleTable( table );
+        const ambient::CycleTable *ct = table >= ambient::NumTables - 1 ? m_proc.engine().userCycles( m_slot - 1 )
+                                                                        : &ambient::builtinCycleTable( table );
         if ( ct == nullptr || ct->empty() )
         {
             g.setColour( ui::Faint );

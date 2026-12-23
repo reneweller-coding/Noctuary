@@ -126,18 +126,19 @@ public:
      * engines every block, so a preset's crossfade keeps them. They are not parameters: no preset, project, undo step
      * or automation lane holds them, and the dice cannot throw them. A project does not remember them either -- like a
      * desk's solo button they are for listening now, and a session that opened with a source silenced, and nothing on
-     * the panel saying why, would be a fault to hunt for.
+     * the panel saying why, would be a fault to hunt for. Behind the four sources come the other parts of the sound
+     * (23.12.2026, ambient::Engine::MixPartE): the same functions take their numbers.
      * @{ */
     /**
-     * @brief Mutes or unmutes a source. Any thread.
-     * @param[in] slot  the source, 0 .. 3 (others are ignored)
+     * @brief Mutes or unmutes a source or another part. Any thread.
+     * @param[in] slot  the source, 0 .. 3, or an Engine::MixPartE (others are ignored)
      * @param[in] on    true: silent
      */
     void setSourceMute( int slot, bool on );
     /**
-     * @brief Solos a source or lets it go. Any thread.
-     * @param[in] slot  the source, 0 .. 3 (others are ignored)
-     * @param[in] on    true: while any source is soloed, the ones that are not fall silent
+     * @brief Solos a source or another part that sounds, or lets it go. Any thread.
+     * @param[in] slot  the source, 0 .. 3, or an Engine::MixPartE before MIX_CLOUD (others are ignored)
+     * @param[in] on    true: while any is soloed, the ones that are not fall silent; the spaces stay
      */
     void setSourceSolo( int slot, bool on );
     /** @brief Whether a source is muted. Any thread. @param[in] slot 0 .. 3 @return true when muted */
@@ -241,9 +242,12 @@ public:
      * @brief Loads a user wavetable: the core's reader first (Serum, Vital, Surge frame lengths),
      *        then JUCE's with the cycle length worked out from the samples.
      * @param[in] file  the wavetable file
+     * @param[in] slot  the source that gets it as a table of its own (23.12.2026), or -1 for the shared table, which
+     *                  every source plays and none then keeps one of its own; the first table loaded into an
+     *                  instrument without a shared one becomes that
      * @return false if neither reader could open it or the engine refused it
      */
-    bool loadWavetableFile( const juce::File &file );
+    bool loadWavetableFile( const juce::File &file, int slot = -1 );
     /**
      * @brief convolution room, mono or stereo
      * @param[in] file    the impulse response; as much as the Room keeps is read
@@ -318,9 +322,15 @@ public:
         const int k = juce::jlimit( 0, ambient::Slots - 1, slot );
         return m_textureFile[k].existsAsFile() ? m_textureFile[k].getFileNameWithoutExtension() : juce::String();
     }
-    /** @return the name of the user wavetable's file without extension, or empty */
-    juce::String wavetableName() const
+    /**
+     * @brief The name of the table a source plays on User.
+     * @param[in] slot  the source, or -1 for the shared table
+     * @return the file's name without extension -- the source's own, else the shared one --, or empty
+     */
+    juce::String wavetableName( int slot = -1 ) const
     {
+        if ( slot >= 0 && slot < ambient::Slots && m_slotTableFile[slot].existsAsFile() )
+            return m_slotTableFile[slot].getFileNameWithoutExtension();
         return m_wavetableFile.existsAsFile() ? m_wavetableFile.getFileNameWithoutExtension() : juce::String();
     }
     /**
@@ -1188,10 +1198,10 @@ private:
     /** @brief The loaded Scala file's text, kept for the state and for a new engine (carryUserData). */
     juce::String m_scalaText, m_userScaleName;   ///< the name the tuning box shows for the loaded scale (in the state)
     /** @brief The recording behind each source slot; the paths travel in the state and the files are read again on load. */
-    juce::File m_textureFile[ambient::Slots], m_wavetableFile, m_impulseFile,
+    juce::File m_textureFile[ambient::Slots], m_slotTableFile[ambient::Slots], m_wavetableFile, m_impulseFile,
         m_impulseBFile;   ///< room B's file, empty when there is none
     /** @var juce::File NoctuaryProcessor::m_wavetableFile
-     *  @brief the user wavetable's file, empty when the built-in table plays */
+     *  @brief the shared user wavetable's file, empty when there is none; m_slotTableFile the sources' own */
     /** @var juce::File NoctuaryProcessor::m_impulseFile
      *  @brief room A's file, empty when the room is generated */
     /** @brief Level matching is on (setLevelMatch); in the state. */
