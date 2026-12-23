@@ -774,6 +774,9 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
         if ( shot.isNotEmpty() && man.isEmpty() )
         {
             for ( int n : { 45, 52, 57, 64, 69 } ) m_proc.engine().noteOn( n, 0.7f );
+            // AMBIENT_SHOT_MIXER=1: the mixer's window as well, as \<shot\>_mixer.png
+            if ( juce::SystemStats::getEnvironmentVariable( "AMBIENT_SHOT_MIXER", "" ).isNotEmpty() )
+                juce::MessageManager::callAsync( [this] { toggleMixer(); } );
             juce::Timer::callAfterDelay(
                 10000,
                 [this, shot]
@@ -813,6 +816,15 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
                     {
                         const juce::Image mi = m_mod->createComponentSnapshot( m_mod->getLocalBounds(), true, scale );
                         const juce::File  mf = f.getSiblingFile( f.getFileNameWithoutExtension() + "_popout_strip.png" );
+                        mf.deleteFile();
+                        if ( auto out = std::unique_ptr<juce::FileOutputStream>( mf.createOutputStream() ) )
+                            png.writeImageToStream( mi, *out );
+                    }
+                    if ( auto *mw = dynamic_cast<juce::DocumentWindow *>( m_mixer.get() ); mw && mw->isVisible() )
+                    {
+                        juce::Component  *mp = mw->getContentComponent();
+                        const juce::Image mi = mp->createComponentSnapshot( mp->getLocalBounds(), true, scale );
+                        const juce::File  mf = f.getSiblingFile( f.getFileNameWithoutExtension() + "_mixer.png" );
                         mf.deleteFile();
                         if ( auto out = std::unique_ptr<juce::FileOutputStream>( mf.createOutputStream() ) )
                             png.writeImageToStream( mi, *out );
@@ -1064,13 +1076,13 @@ public:
             const PartS &p = parts()[static_cast<size_t>( k )];
             s.m_name.setText( p.m_name, juce::dontSendNotification );
             s.m_name.setJustificationType( juce::Justification::centred );
-            s.m_name.setFont( juce::FontOptions( 13.0f, juce::Font::bold ) );
-            s.m_name.setMinimumHorizontalScale( 0.7f );
+            s.m_name.setFont( juce::FontOptions( 12.0f, juce::Font::bold ) );
             s.m_type.setJustificationType( juce::Justification::centred );
             s.m_type.setFont( juce::FontOptions( 11.0f ) );
             s.m_type.setColour( juce::Label::textColourId, Dim );
             s.m_level.setSliderStyle( juce::Slider::LinearVertical );
-            s.m_level.setTextBoxStyle( juce::Slider::TextBoxBelow, false, 56, 18 );
+            s.m_level.setTextBoxStyle( juce::Slider::NoTextBox, true, 0, 0 );
+            s.m_level.setPopupDisplayEnabled( true, true, this );   // the value beside the thumb while it moves
             s.m_attach = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(
                 proc.m_apvts, paramDesc( p.m_level ).m_key, s.m_level );
             if ( p.m_role != p.m_level ) s.m_role = proc.m_apvts.getParameter( paramDesc( p.m_role ).m_key );
@@ -1142,8 +1154,8 @@ public:
         {
             Strip &s = m_strips[static_cast<size_t>( k )];
             s.m_bounds = juce::Rectangle<int>( pad + ( k % cols ) * w, pad + ( k / cols ) * h, w, h );
-            auto r = s.m_bounds.reduced( 4, 0 );
-            s.m_name.setBounds( r.removeFromTop( 20 ) );
+            s.m_name.setBounds( s.m_bounds.withHeight( 20 ).reduced( 1, 0 ) );
+            auto r = s.m_bounds.reduced( 4, 0 ).withTrimmedTop( 20 );
             s.m_type.setBounds( r.removeFromTop( 16 ) );
             auto buttons = r.removeFromBottom( 30 ).reduced( 0, 2 );
             if ( s.m_solo.isVisible() )

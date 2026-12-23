@@ -266,6 +266,8 @@ juce::Slider::SliderLayout NoctuaryLookAndFeel::getSliderLayout( juce::Slider &s
 {
     juce::Slider::SliderLayout layout;
     layout.sliderBounds = s.getLocalBounds();
+    if ( s.getSliderStyle() == juce::Slider::LinearVertical )
+        layout.sliderBounds.reduce( 0, 6 );   // a fader's thumb stays whole at both ends
     layout.textBoxBounds = {};
     return layout;
 }
