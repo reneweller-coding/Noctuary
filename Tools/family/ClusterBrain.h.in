@@ -1954,7 +1954,12 @@ public:
         // pitches up to C5, and at twenty onsets a minute with thirty seconds of rest they were soon all resting -- the
         // conductor then went up an octave or stood. With half the rest there the notes stay low and keep coming
         // (Empyrean's sample: middle note G sharp 4 -> E4, onsets 19.7 -> 15.6 a minute, none over C6).
-        const double fc = freqOf( c ), rest = static_cast<double>( p.m_retrigger ) * ( fc < FrameHighHz ? 0.5 : 1.0 );
+        // And half of it once more when the chord has waited half its time for a tone no tail rubs with (23.12.2026, the
+        // user's choice): of 400 notes that still rubbed with a tail, 301 had a tone of the chord free of any rub that
+        // only rested. Come back early it stands on its own tail, which is a unison; its neighbour is a semitone. Halved
+        // the rubs of 100 presets go from 1.4 to 0.7 % of the time, the pitches back within 30 s from 27 to 31 %.
+        const double fc = freqOf( c ), rest = static_cast<double>( p.m_retrigger ) * ( fc < FrameHighHz ? 0.5 : 1.0 ) *
+                                              ( m_tailWaited >= 0.5 * tailWaitMost( p ) ? 0.5 : 1.0 );
         for ( int k = std::max( 0, c - 6 ); k <= std::min( 127, c + 6 ); ++k )
             if ( m_now - m_pitchOffAt[static_cast<size_t>( k )] < rest &&
                  ( k == c || std::fabs( 1200.0 * std::log2( freqOf( k ) / fc ) ) < 25.0 ) )
@@ -3864,6 +3869,16 @@ private:
     }
 
     /**
+     * @brief How long the chord waits at most for a tone no tail rubs with (tailForbids()).
+     * @param[in] p  the knobs
+     * @return seconds: TailWait for a full chord, half of it while a voice is missing
+     */
+    double tailWaitMost( const BrainParams &p ) const
+    {
+        return activeCount() >= formDensity( p ) ? TailWait : 0.5 * TailWait;
+    }
+
+    /**
      * @brief Whether a candidate rubs with a tail still fresh and the chord can wait for a better one (tailWeight()).
      *        Every path that sets a note asks it: the draws, the fills and the ring of Deja Vu.
      * @param[in] fc  the candidate, Hz
@@ -3872,9 +3887,7 @@ private:
      */
     bool tailForbids( double fc, const BrainParams &p ) const
     {
-        if ( m_tailWaited >= ( activeCount() >= formDensity( p ) ? TailWait : 0.5 * TailWait ) ||
-             tailWeight( fc, p ) >= 0.12f )
-            return false;
+        if ( m_tailWaited >= tailWaitMost( p ) || tailWeight( fc, p ) >= 0.12f ) return false;
         m_tailAsked = true;   // the wait runs from the first candidate refused, not from the last onset
         return true;
     }

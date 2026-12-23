@@ -857,7 +857,7 @@ const HelpEntry Help[] = {
     { "brain_release_gap",
       "The smallest time between two note-offs. Without it a cluster whose voices were started together can collapse together, which is the one ending this music must not have." },
     { "brain_retrigger",
-      "How long a pitch must rest after it ends before it may be chosen again. A pitch that has only just been let go is not a new note, it is the same note again -- the one repetition this music notices. Thirty seconds is the rule." },
+      "How long a pitch must rest after it ends before it may be chosen again. A pitch that has only just been let go is not a new note, it is the same note again -- the one repetition this music notices. Thirty seconds is the rule. Below C5 a pitch rests half as long, and half of that again while the conductor has waited in vain for a note that does not rub against one still sounding out." },
     { "brain_density_slew",
       "How long a change of Density takes. A change -- by hand, by a macro, by the Arc -- is then carried out one voice at a time over these minutes instead of at once: five voices appearing together is an edit, not a piece of music. 0 changes immediately, as it always did." },
     { "brain_silence",

@@ -13665,6 +13665,7 @@ struct PitchTallyS
     int m_ons = 0;          ///< onsets of both conductors
     int m_selfUnison = 0;   ///< onsets within 25 cents of a pitch the same conductor holds (overlap voices included)
     int m_restrike = 0;     ///< onsets within 25 cents of a pitch the same conductor let go inside its Retrigger rest
+    int m_tooEarly = 0;     ///< of them those inside half that rest, which no wait shortens further
     int m_replaced = 0;     ///< onsets within 25 cents of a note the same conductor let go at that very instant
     int m_doubled = 0;      ///< onsets within 25 cents of a pitch the other conductor holds
     int m_pitches = 0;      ///< distinct pitches (to the cent) the first conductor played
@@ -13734,7 +13735,7 @@ static PitchTallyS pitchTally( int scale, int root, bool chords, float overlap, 
             }
             ++out.m_ons;
             if ( which == 1 ) pitches.insert( std::lround( 1200.0 * std::log2( hz / 440.0 ) ) );
-            bool unison = false, rest = false, replaced = false, doubled = false;
+            bool unison = false, rest = false, early = false, replaced = false, doubled = false;
             for ( const auto &h : held[which] ) unison = unison || same( hz, h.second );
             for ( const auto &o : offs[which] )
             {
@@ -13743,10 +13744,12 @@ static PitchTallyS pitchTally( int scale, int root, bool chords, float overlap, 
                 // under C5 half the rest since M35 (30.11.2026)
                 const double r = static_cast<double>( retrigger ) * ( hz < 523.25 ? 0.5 : 1.0 );
                 if ( retrigger > 0.0f && t - o.first < r - 2.0 * dt ) rest = true;
+                if ( retrigger > 0.0f && t - o.first < 0.5 * r - 2.0 * dt ) early = true;
             }
             for ( const auto &h : held[3 - which] ) doubled = doubled || same( hz, h.second );
             out.m_selfUnison += unison ? 1 : 0;
             out.m_restrike += rest ? 1 : 0;
+            out.m_tooEarly += early ? 1 : 0;
             out.m_replaced += replaced ? 1 : 0;
             out.m_doubled += doubled ? 1 : 0;
             held[which][ev.m_note] = hz;
@@ -14172,14 +14175,14 @@ void testConductorArrives()
  * asks what is heard, for all thirteen scales, Free and Chords, two conductors on one root, Blend, Deja Vu, Overlap and
  * a Retrigger rest of twenty seconds, ten minutes each: no onset within 25 cents of a pitch the same conductor sounds
  * (the voice an exchange lets go included, while it sounds out its Overlap), none within 25 cents of a pitch it let go
- * inside its rest, none on the note an exchange let go at that instant (Overlap at nought, where the two fall on one
+ * inside half its rest and few inside the whole (a conductor that has waited in vain halves it, 23.12.2026), none on the note an exchange let go at that instant (Overlap at nought, where the two fall on one
  * tick), none on a pitch the other conductor sounds -- and every conductor still moves through more than three
  * pitches.
  */
 void testPitchInvariants()
 {
     std::printf( "\n--- the conductors' pitch invariants over every tuning ---\n" );
-    int ons = 0, unison = 0, rest = 0, replaced = 0, doubled = 0, still = 0;
+    int ons = 0, unison = 0, rest = 0, early = 0, replaced = 0, doubled = 0, still = 0;
     for ( int scale = 0; scale < NumScaleChoices; ++scale )
     {
         const int   r = ( scale * 5 ) % 12;
@@ -14194,6 +14197,7 @@ void testPitchInvariants()
             ons += k.m_ons;
             u += k.m_selfUnison;
             s += k.m_restrike;
+            early += k.m_tooEarly;
             x += k.m_replaced;
             d += k.m_doubled;
             if ( k.m_pitches <= 3 ) ++still;
@@ -14206,12 +14210,13 @@ void testPitchInvariants()
         replaced += x;
         doubled += d;
     }
-    std::printf( "  [probe] %d onsets: %d beside a pitch held, %d inside the rest, %d on the note let go, %d on the "
+    std::printf( "  [probe] %d onsets: %d beside a pitch held, %d inside the rest (%d inside half of it), %d on the note let go, %d on the "
                  "other's pitch; %d conductors on three pitches or fewer\n",
-                 ons, unison, rest, replaced, doubled, still );
+                 ons, unison, rest, early, replaced, doubled, still );
     CHECK( ons > 39 * 40, "pitch invariants: every case keeps playing" );
     CHECK( unison == 0, "pitch invariants: no second voice on a pitch the conductor sounds" );
-    CHECK( rest == 0, "pitch invariants: no pitch back inside its rest" );
+    CHECK( early == 0, "pitch invariants: no pitch back inside half its rest" );
+    CHECK( rest * 20 < ons, "pitch invariants: one onset in twenty at most back inside its whole rest" );
     CHECK( replaced == 0, "pitch invariants: no exchange onto the note it lets go" );
     CHECK( doubled == 0, "pitch invariants: neither conductor on the other's pitch" );
     CHECK( still == 0, "pitch invariants: no conductor kept to three pitches or fewer" );
