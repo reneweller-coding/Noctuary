@@ -61,6 +61,11 @@ image and floor stages go eight numbers at a time (AVX2), and the sine table no 
 exists. The samples are the same to the bit with Microsoft's compiler, and within -96 dB of the sound with Intel's.
 Loading a clip is faster too.
 
+**The circuit filters at half the cost** (23.12.2026). Moog, SEM, Prophet, Juno and Diode solve their circuit anew at
+every sample; they start nearer to the solution now and stop when they have it, instead of taking three steps every time.
+A preset that leans on them, like Bell Veil, takes a quarter less time; 3,500 of the packed presets use one. The
+difference to the sound before is under -110 dB.
+
 **No more pile of notes** (22.12.2026). Where onsets came as fast as the Release Gap let notes go, a conductor set to
 four notes stood at eleven to fifteen (about one preset in seventy); the gap shortens while more than two wait.
 

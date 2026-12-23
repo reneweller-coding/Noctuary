@@ -202,7 +202,7 @@ private:
      * @name circuit models (CircuitFilter.h), at twice the rate, left in lane 0 and right in lane 1
      * @{ */
     bool        m_circuit = false;     ///< m_model is one of the circuit models
-    circuit::F4 m_cv[4] = {},          ///< their node voltages, the next sample's Newton start
+    circuit::F4 m_cv[4] = {},          ///< their node voltages; with the states, the next sample's Newton start
         m_cs[4] = {};                  ///< their trapezoidal states
     StereoOversampler2 m_os2;          ///< the round trip to twice the rate and back, both channels
     float              m_cg = 0.01f,   ///< tan(pi fc / 2 sr); for the diode ladder divided by sqrt 2

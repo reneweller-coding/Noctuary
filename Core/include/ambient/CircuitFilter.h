@@ -15,13 +15,13 @@
  * integrated by the trapezoidal rule in the form of the topology-preserving transform (Zavalishin,
  * "The Art of VA Filter Design"): with g = tan(pi fc / fs) each state obeys v = s + g f(v), and after
  * the step s <- 2 v - s. The implicit equation is solved every sample with Newton-Raphson on the
- * analytic Jacobian, warm-started from the last sample -- the loop through the resonance resolved
+ * analytic Jacobian, started from the states' own prediction (predict()) -- the loop through the resonance resolved
  * exactly rather than broken by a sample of delay, which is what the voice's old Ladder does and
  * why its resonance drifts off its cutoff (D'Angelo and Välimäki 2014 for the Moog ladder). The
  * Jacobians are solved by their structure: a cascade is bidiagonal with the feedback in one corner
  * (forward substitution and one division), the diode ladder tridiagonal with that corner (Thomas
- * and Sherman-Morrison). A fixed number of iterations keeps the sound independent of the host's
- * blocks.
+ * and Sherman-Morrison). The steps end when a correction is under Settled, four at the most; that depends on the
+ * signal alone, so the sound stays independent of the host's blocks.
  *
  * **Cost** (measured 26.09.2026). As first ported -- scalar, one channel after the other, at four
  * times the rate through two Oversampler4 -- a circuit model cost 2500 to 3000 cycles a stereo sample
@@ -35,16 +35,23 @@
  *     divisions, so the second lane rides along for free;
  *   - the Jacobian's diagonal inverted as soon as it is known, off the chain of the substitution;
  *   - and the oversampler's sums vectorised (Oversample.h).
- * Three Newton steps stay, as in Ephemeris: warm-started at twice the rate, two leave an error under
- * -128 dB of the signal for a quiet or a pushed input, but only -33 to -52 dB with the cutoff swept
- * up to 21 kHz at a resonance of 0.8, where three leave -72 to -103.
+ * **As many steps as it takes** (23.12.2026, after a player's report of Bell Veil, half of whose time was the SEM's).
+ * Until then three Newton steps a sample, started from the last sample's solution. The trapezoidal state holds the
+ * slope already: v - s is the half step just made, and 2 s - v lands beside the next solution for nothing. From there
+ * one step is enough for most of what a voice plays, and since the error falls with the square, a correction under
+ * Settled leaves less than the rounding does. Measured against the same circuits in double precision with fourteen
+ * steps, all four models, 24 harmonics quiet to pushed, sweeps to 21 kHz, noise, impulses, Resonance to 1: 1.0 to 1.3
+ * steps for a pad, 2.7 for white noise; a pad takes 0.4 of the time, and the error is what it was (-112 to -145 dB of
+ * the signal, float's own), but for loud noise with Cutoff swept to 19.8 kHz at full Resonance: -124 to -136 dB,
+ * where three steps from the last sample had left -51 to -91. Bell Veil's own signal, louder and brighter, took two;
+ * the SEM, which two of three presets with a circuit filter use, now carries its curves' bend along (Bent): one.
  * The models are templates, as in Ephemeris, on `float` and on F4.
  * @author Rene Weller
  *
  * @par Compile Flags:
  *   @arg @c AMBIENT_SCALAR_LANES - the four lanes as plain floats even where SSE is there (the scalar reference of the
  *                                  filter tests)
- *   @arg @c AMBIENT_CIRCUIT_NEWTON - Newton steps per sample of the circuit filters (3 unless the build sets another
+ *   @arg @c AMBIENT_CIRCUIT_NEWTON - the most Newton steps a sample of the circuit filters takes (4 unless the build sets another
  *                                    number)
  */
 #pragma once
@@ -61,11 +68,13 @@ namespace circuit
 {
 
 #ifndef AMBIENT_CIRCUIT_NEWTON
-  /** @brief Newton steps per sample, unless the build sets another number (see Newton). */
-  #define AMBIENT_CIRCUIT_NEWTON 3
+  /** @brief The most Newton steps a sample takes, unless the build sets another number (see Newton). */
+  #define AMBIENT_CIRCUIT_NEWTON 4
 #endif
 constexpr int Newton =
-    AMBIENT_CIRCUIT_NEWTON;   ///< Newton steps per sample: fixed, so the sound does not depend on convergence tests
+    AMBIENT_CIRCUIT_NEWTON;          ///< the most Newton steps a sample takes; settled() mostly ends them after one
+constexpr float Settled = 5.0e-4f;   ///< a correction under this ends the steps: the next were its square
+constexpr float Bent = 3.0e-2f;      ///< the SEM: under this the curves' bend, added once, stands for the next step
 
 /**
  * @brief Four lanes of floats for the circuits: the left channel in lane 0, the right in lane 1.
@@ -130,6 +139,12 @@ inline void unpack( F4 x, float &l, float &r )
     l = t[0];
     r = t[1];
 }
+inline bool settled( F4 a, F4 b, float most = Settled )
+{
+    float l, r;
+    unpack( vmax( vmax( a, -a ), vmax( b, -b ) ), l, r );
+    return l < most && r < most;
+}
 #elif ( defined( _M_X64 ) || defined( __SSE2__ ) ) && !defined( AMBIENT_SCALAR_LANES )
 constexpr const char *LanePath = "sse";   ///< the path F4 was compiled with
 struct F4
@@ -188,6 +203,18 @@ inline void unpack( F4 x, float &l, float &r )
 {
     l = _mm_cvtss_f32( x.m_v );
     r = _mm_cvtss_f32( _mm_shuffle_ps( x.m_v, x.m_v, 1 ) );
+}
+/**
+ * @brief Whether both of a step's corrections are under a bound in every lane.
+ * @param[in] a     one correction
+ * @param[in] b     the other
+ * @param[in] most  the bound: Settled, or Bent
+ * @return true when they are
+ */
+inline bool settled( F4 a, F4 b, float most = Settled )
+{
+    const F4 m = vmax( vmax( a, -a ), vmax( b, -b ) );
+    return _mm_movemask_ps( _mm_cmplt_ps( m.m_v, _mm_set1_ps( most ) ) ) == 15;
 }
 #else
 constexpr const char *LanePath = "scalar";   ///< the path F4 was compiled with
@@ -322,6 +349,19 @@ inline void unpack( F4 x, float &l, float &r )
     l = x.m_v[0];
     r = x.m_v[1];
 }
+/**
+ * @brief Whether both of a step's corrections are under a bound in every lane.
+ * @param[in] a     one correction
+ * @param[in] b     the other
+ * @param[in] most  the bound: Settled, or Bent
+ * @return true when they are
+ */
+inline bool settled( F4 a, F4 b, float most = Settled )
+{
+    for ( int i = 0; i < 4; ++i )
+        if ( !( std::fabs( a.m_v[i] ) < most && std::fabs( b.m_v[i] ) < most ) ) return false;
+    return true;
+}
 #endif
 
 // The same few operations on a plain float, so every model also compiles for one lane.
@@ -357,6 +397,17 @@ inline float mad( float a, float b, float c )
     return a * b + c;
 }
 /**
+ * @brief Whether both of a step's corrections are under a bound.
+ * @param[in] a     one correction
+ * @param[in] b     the other
+ * @param[in] most  the bound: Settled, or Bent
+ * @return true when they are
+ */
+inline bool settled( float a, float b, float most = Settled )
+{
+    return std::fabs( a ) < most && std::fabs( b ) < most;
+}
+/**
  * @brief The value itself: one lane (tagged by the pointer's type).
  * @param[in] x  the value
  * @return the value
@@ -378,6 +429,22 @@ inline VT lanes( float x )
 }
 
 /**
+ * @brief Where Newton starts: the node voltages one sample on, as their trapezoidal states foretell them.
+ *
+ * s - v is the half step w f(v) / 2 of the sample just solved, so 2 s - v is that solution with the same slope once
+ * more: right but for the slope's change.
+ * @param[in,out] v  the last sample's solution (in), the start for this one (out)
+ * @param[in]     s  the states
+ * @param[in]     n  how many there are
+ * @tparam VT float or F4
+ */
+template <class VT>
+inline void predict( VT *v, const VT *s, int n )
+{
+    for ( int i = 0; i < n; ++i ) v[i] = s[i] + s[i] - v[i];
+}
+
+/**
  * @brief tanh by Lambert's continued fraction (7th order), exact to 1e-7 inside +-4.97 and held there.
  * @param[in] x  the argument
  * @return tanh(x)
@@ -396,7 +463,7 @@ inline VT ftanh( VT x )
 /**
  * @brief The Moog transistor ladder (Huovilainen 2004; solved implicitly as D'Angelo and Välimäki 2014):
  *        v0' = w (tanh(x - k v3) - tanh v0), vi' = w (tanh v(i-1) - tanh vi).
- * @param[in,out] v  the four stage voltages (in: the last sample's, the Newton start; out: this sample's)
+ * @param[in,out] v  the four stage voltages (in: the last sample's; out: this sample's)
  * @param[in,out] s  the four trapezoidal states
  * @param[in]     x  the input
  * @param[in]     g  tan(pi fc / fs)
@@ -407,6 +474,7 @@ template <class VT>
 inline VT ladderMoog( VT *v, VT *s, VT x, VT g, VT k )
 {
     const VT one = lanes<VT>( 1.0f );
+    predict( v, s, 4 );
     for ( int it = 0; it < Newton; ++it )
     {
         const VT tx = ftanh( x - k * v[3] );
@@ -420,10 +488,12 @@ inline VT ladderMoog( VT *v, VT *s, VT x, VT g, VT k )
         const VT a3 = mad( g * d2, a2, -F3 ) * i3, b3 = g * d2 * b2 * i3;
         const VT J00 = mad( g, d0, one ), J03 = g * dx * k;
         const VT D0 = ( -F0 - J03 * a3 ) / mad( J03, b3, J00 );
+        const VT D1 = mad( b1, D0, a1 ), D2 = mad( b2, D0, a2 ), D3 = mad( b3, D0, a3 );
         v[0] = v[0] + D0;
-        v[1] = v[1] + mad( b1, D0, a1 );
-        v[2] = v[2] + mad( b2, D0, a2 );
-        v[3] = v[3] + mad( b3, D0, a3 );
+        v[1] = v[1] + D1;
+        v[2] = v[2] + D2;
+        v[3] = v[3] + D3;
+        if ( settled( D0, D1 ) && settled( D2, D3 ) ) break;
     }
     for ( int i = 0; i < 4; ++i ) s[i] = v[i] + v[i] - s[i];
     return v[3];
@@ -432,7 +502,7 @@ inline VT ladderMoog( VT *v, VT *s, VT x, VT g, VT k )
 /**
  * @brief An OTA cascade (the Prophet's SSM2040 / CEM3320, the Juno's IR3109): four buffered OTA stages,
  *        vi' = w tanh(d (ai - vi)) / d with a0 = x - k tanh(r v3) / r and ai = v(i-1).
- * @param[in,out] v  the four stage voltages (the Newton start in, this sample's out)
+ * @param[in,out] v  the four stage voltages (the last sample's in, this sample's out)
  * @param[in,out] s  the four trapezoidal states
  * @param[in]     x  the input
  * @param[in]     g  tan(pi fc / fs)
@@ -446,6 +516,7 @@ inline VT otaCascade( VT *v, VT *s, VT x, VT g, VT k, float d, float r )
 {
     const VT one = lanes<VT>( 1.0f ), D = lanes<VT>( d ), Di = lanes<VT>( 1.0f / d ), R = lanes<VT>( r ),
              Ri = lanes<VT>( 1.0f / r );
+    predict( v, s, 4 );
     for ( int it = 0; it < Newton; ++it )
     {
         const VT tr = ftanh( R * v[3] );
@@ -462,10 +533,12 @@ inline VT otaCascade( VT *v, VT *s, VT x, VT g, VT k, float d, float r )
         const VT a3 = mad( q3, a2, -F3 ) * i3, b3 = q3 * b2 * i3;
         const VT J00 = one + q0, J03 = q0 * k * ( one - tr * tr );
         const VT D0 = ( -F0 - J03 * a3 ) / mad( J03, b3, J00 );
+        const VT D1 = mad( b1, D0, a1 ), D2 = mad( b2, D0, a2 ), D3 = mad( b3, D0, a3 );
         v[0] = v[0] + D0;
-        v[1] = v[1] + mad( b1, D0, a1 );
-        v[2] = v[2] + mad( b2, D0, a2 );
-        v[3] = v[3] + mad( b3, D0, a3 );
+        v[1] = v[1] + D1;
+        v[2] = v[2] + D2;
+        v[3] = v[3] + D3;
+        if ( settled( D0, D1 ) && settled( D2, D3 ) ) break;
     }
     for ( int i = 0; i < 4; ++i ) s[i] = v[i] + v[i] - s[i];
     return v[3];
@@ -479,7 +552,7 @@ inline VT otaCascade( VT *v, VT *s, VT x, VT g, VT k, float d, float r )
  * N(e) = L tanh(e / L), L = 1.5. The damping grows with the band pass's swing, as the circuit's
  * resonance path saturates (h takes - (v0 - 1.5 tanh(v0 / 1.5)) more): nothing changes in the small-
  * signal range, and a loud input at full resonance stays within a few times itself.
- * @param[in,out] v      band pass and low pass (the Newton start in, this sample's out)
+ * @param[in,out] v      band pass and low pass (the last sample's in, this sample's out)
  * @param[in,out] s      their trapezoidal states
  * @param[in]     x      the input
  * @param[in]     g      tan(pi fc / fs)
@@ -491,8 +564,9 @@ template <class VT>
 inline VT svfSem( VT *v, VT *s, VT x, VT g, VT R, float morph )
 {
     const VT one = lanes<VT>( 1.0f ), two = lanes<VT>( 2.0f ), L = lanes<VT>( 1.5f ), Li = lanes<VT>( 1.0f / 1.5f );
-    const VT R2 = two * R;
+    const VT R2 = two * R, third = lanes<VT>( 1.0f / 3.0f );
     auto     damp = [&]( VT b ) { return mad( R2, b, b ) - L * ftanh( b * Li ); };
+    predict( v, s, 2 );
     for ( int it = 0; it < Newton; ++it )
     {
         const VT tq = ftanh( v[0] * Li );
@@ -500,15 +574,32 @@ inline VT svfSem( VT *v, VT *s, VT x, VT g, VT R, float morph )
         const VT th = ftanh( h * Li );
         const VT tb = tq;   // N(v0) and the damping's saturation are the same curve
         const VT F0 = v[0] - s[0] - g * L * th, F1 = v[1] - s[1] - g * L * tb;
-        const VT nh = g * ( one - th * th ), nb = g * ( one - tb * tb );
-        const VT dh = mad( tq, tq, R2 );          // -dh/dv0: 2R + tanh^2(v0 / 1.5)
-        const VT det = mad( nh, dh + nb, one );   // 1 + g N'(h) (2R + ...) + g^2 N'(h) N'(v0)
-        const VT D0 = mad( F1, nh, -F0 ) / det;
+        const VT ch = one - th * th, cb = one - tb * tb;
+        const VT nh = g * ch, nb = g * cb;
+        const VT dh = mad( tq, tq, R2 );                // -dh/dv0: 2R + tanh^2(v0 / 1.5)
+        const VT det = one / mad( nh, dh + nb, one );   // 1 / (1 + g N'(h) (2R + ...) + g^2 N'(h) N'(v0))
+        const VT D0 = mad( F1, nh, -F0 ) * det;
+        const VT D1 = mad( nb, D0, -F1 );
         v[0] = v[0] + D0;
-        v[1] = v[1] + mad( nb, D0, -F1 );
+        v[1] = v[1] + D1;
+        if ( settled( D0, D1 ) ) break;
+        if ( settled( D0, D1, Bent ) )
+        {   // What the two curves bend away from their tangents over this step, by their second and third derivatives,
+            // which the tanh at hand gives for nothing; one more correction with the same Jacobian for it. The error
+            // then falls with the cube and more, and a loud, bright note needs no second pair of tanh (23.12.2026).
+            const VT a = D0 * Li;
+            const VT bq = -( L * cb * a * a ) * ( tb + ( third - tb * tb ) * a );
+            const VT b = ( bq - dh * D0 - D1 ) * Li;
+            const VT G0 = g * ( ( L * ch * b * b ) * ( th + ( third - th * th ) * b ) - ch * bq ), G1 = -( g * bq );
+            const VT E0 = mad( G1, nh, -G0 ) * det;
+            v[0] = v[0] + E0;
+            v[1] = v[1] + mad( nb, E0, -G1 );
+            break;
+        }
     }
     s[0] = v[0] + v[0] - s[0];
     s[1] = v[1] + v[1] - s[1];
+    if ( morph <= 0.0f ) return v[1];   // the low pass alone, and one tanh less
     const VT    hp = x - damp( v[0] ) - v[1];
     const float m2 = morph + morph;
     return morph < 0.5f ? mad( lanes<VT>( m2 ), hp, v[1] ) : mad( lanes<VT>( 2.0f - m2 ), v[1], hp );
@@ -520,7 +611,7 @@ inline VT svfSem( VT *v, VT *s, VT x, VT g, VT R, float morph )
  *        v0' = w (T(u - v0) - T(v0 - v1)), v1' = w (T(v0 - v1) - T(v1 - v2)),
  *        v2' = w (T(v1 - v2) - T(v2 - v3)), v3' = 2 w T(v2 - v3).
  *        Linear, it oscillates at k = 17 and sqrt 2 times w: the caller passes g / sqrt 2.
- * @param[in,out] v  the four node voltages (the Newton start in, this sample's out)
+ * @param[in,out] v  the four node voltages (the last sample's in, this sample's out)
  * @param[in,out] s  the four trapezoidal states
  * @param[in]     x  the input
  * @param[in]     g  tan(pi fc / fs) / sqrt 2
@@ -531,6 +622,7 @@ template <class VT>
 inline VT diodeLadder( VT *v, VT *s, VT x, VT g, VT k )
 {
     const VT one = lanes<VT>( 1.0f ), g2 = g + g;
+    predict( v, s, 4 );
     for ( int it = 0; it < Newton; ++it )
     {
         const VT u = x - k * v[3];
@@ -559,10 +651,12 @@ inline VT diodeLadder( VT *v, VT *s, VT x, VT g, VT k )
         const VT X0 = x0 - c0 * X1, Z0 = z0 - c0 * Z1;
         // Sherman-Morrison: J = T + J03 e0 e3^T.
         const VT f = J03 * X3 / mad( J03, Z3, one );
-        v[0] = v[0] + ( X0 - f * Z0 );
-        v[1] = v[1] + ( X1 - f * Z1 );
-        v[2] = v[2] + ( X2 - f * Z2 );
-        v[3] = v[3] + ( X3 - f * Z3 );
+        const VT D0 = X0 - f * Z0, D1 = X1 - f * Z1, D2 = X2 - f * Z2, D3 = X3 - f * Z3;
+        v[0] = v[0] + D0;
+        v[1] = v[1] + D1;
+        v[2] = v[2] + D2;
+        v[3] = v[3] + D3;
+        if ( settled( D0, D1 ) && settled( D2, D3 ) ) break;
     }
     for ( int i = 0; i < 4; ++i ) s[i] = v[i] + v[i] - s[i];
     return v[3];

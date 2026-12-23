@@ -4088,10 +4088,16 @@ void testModulation()
             // little vibrato go in; what must come out is sound (not silence), at the clip's own
             // pitch when Free, at the played note when Note, and different for a different
             // stretch factor -- the factor moves the read, so a render must not be blind to it.
+            // The vibrato is 1 % at 2.3 Hz, and in the phase. Until 23.12.2026 it multiplied the time, so it grew
+            // along the clip to nearly 30 %: a clip with no pitch, whose tuning (tuneToNote) hung on the last bit,
+            // 110 Hz with one compiler and 127 with another. 240 clips of the library come out the same with both.
             std::vector<float> clip( 96000 );
             for ( size_t i = 0; i < clip.size(); ++i )
-                clip[i] = 0.3f * std::sin( 2.0f * 3.14159265f * 110.0f * static_cast<float>( i ) / 48000.0f *
-                                           ( 1.0f + 0.01f * std::sin( static_cast<float>( i ) * 0.0003f ) ) );
+            {
+                const double t = static_cast<double>( i ) / 48000.0;
+                clip[i] = static_cast<float>(
+                    0.3 * std::sin( 6.283185307 * 110.0 * t - 0.01 * ( 110.0 / 2.3 ) * std::cos( 6.283185307 * 2.3 * t ) ) );
+            }
             auto render = [&]( const char *type, bool follow, float stretch, int note )
             {
                 Engine e;

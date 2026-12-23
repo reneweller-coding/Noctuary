@@ -3766,7 +3766,7 @@ Stinchcombe). `Core/include/ambient/CircuitFilter.h` holds them, as templates li
 What makes them different from the old Ladder is not the curve but the loop. The old one breaks the
 path through its resonance with a sample of delay, and that sample detunes it: its corner has to sit
 1.55 times over Cutoff and its resonance drifts with the cutoff. The circuit models solve the loop
-exactly every sample, three Newton-Raphson steps on the circuit's own Jacobian, so their resonance
+exactly every sample, Newton-Raphson steps on the circuit's own Jacobian, so their resonance
 rings on Cutoff -- after an impulse at 440 Hz and full Resonance all four ladders and cascades ring
 within 1.4 per cent of it, and Prophet, Juno and Diode go on singing by themselves, within 2.3 per
 cent (the Moog is voiced a hair under the threshold, as in Ephemeris, and rings out). With Key Track 1 the ringing
@@ -3786,7 +3786,16 @@ realtime to 2.4. Measured one by one:
   `StereoOversampler2` is the first half-band stage of Oversampler4 alone, 25 samples late.
 * **Three Newton steps.** Warm-started from the last sample, two leave an error under -128 dB of the
   signal for quiet and pushed inputs, but -33 to -52 dB with the cutoff swept to 21 kHz at a
-  resonance of 0.8; three leave -72 to -103 dB there.
+  resonance of 0.8; three leave -72 to -103 dB there. *Since 23.12.2026: as many as it takes.* The
+  profile of "Bell Veil", which a player had named as costly, showed 45 per cent of its time in the
+  SEM's three steps. The trapezoidal state already holds the slope at the last solution, so 2 s - v is
+  the start for the next one at no cost; from there the steps end when a correction is under 5e-4
+  (four at the most), which is after one or two. The SEM also adds what its two curves bend away from
+  their tangents, from the tanh it has at hand, and then needs one step for loud and bright notes too.
+  Against the circuits in double precision with fourteen steps the error is what it was, float's own
+  rounding, and smaller where three steps had not been enough (full Resonance at 19.8 kHz under loud
+  noise: -122 dB or better for -51 to -91). On Bell Veil's own signal the SEM went from 82 to 41 ns a
+  step of its clock; the preset takes 26 per cent less time as a whole, in the Intel build.
 * **Both channels in one register.** The Newton steps are chains of dependent divisions: a second
   lane rides along for nothing. The Jacobian's diagonal is inverted as soon as it is known, off the
   chain of the substitution.
