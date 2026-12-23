@@ -108,7 +108,7 @@ const Preset Presets[] = {
       "0:0:0.24/1.56:-0.117:-0.46/3.34:-0.743:0.4/4.25:0.839:-0.53/6.08:0.758:0/7.06:-0.37:-0.44/7.82:0:0.33!l0-5~"
       "0:0:0.07/2:-0.821:0.46/4.09:0.109:-0.35/5.09:0:0.02" },
     { "Somnus Field",
-      "master_gain=1.32;partials=8;tilt=0.7728;brightness=0.891;odd_even=0.01909;inharmonic=0.1007;"
+      "master_gain=1.6;partials=8;tilt=0.7728;brightness=0.891;odd_even=0.01909;inharmonic=0.1007;"
       "shimmer=0.5105;shimmer_rate=0.07144;strands=5;detune=4;drift=4.413;drift_rate=0.06555;spread=0.8734;"
       "bloom=0.3151;bloom_time=94.62;rate_wander=0.2752;attack=8.407;decay=11.16;sustain=0.8064;"
       "release=18.06;cutoff=1461;resonance=0.5858;filter_env=0.1992;filter_drift=0.8779;keytrack=0.6749;"
@@ -541,7 +541,7 @@ const Preset Presets[] = {
       "0:0:-0.43/1.46:-0.534:-0.6/3.39:0:0.51~"
       "0:0:0.31/2.19:0.45:-0.27/4.06:0.066:0.56/6.73:0.288:-0.47/8.76:0:0.49" },
     { "Harmonic Hours",
-      "master_gain=-0.372;partials=24;tilt=1.792;brightness=0.7881;odd_even=-0.1493;inharmonic=0.1038;"
+      "master_gain=-0.012;partials=24;tilt=1.792;brightness=0.7881;odd_even=-0.1493;inharmonic=0.1038;"
       "shimmer=0.4214;shimmer_rate=0.02971;detune=4;drift=5.885;drift_rate=0.03063;spread=0.5233;"
       "bloom=0.3881;bloom_time=128.7;rate_wander=0.2616;attack=28.8;decay=2.259;sustain=0.7427;"
       "release=35.77;cutoff=1765;resonance=0.06473;filter_env=0.08928;filter_drift=0.2469;keytrack=0.5904;"
@@ -585,7 +585,7 @@ const Preset Presets[] = {
       "lfo1>brain_cascade:0.175;env1>body_tone:0.172;slide>tilt:0.173:u;wheel>dly_mix:0.262:u",
       "0:0:0.12/1.31:-0.544:0.07/4.04:-0.166:-0.48/6.57:0.142:0.54/8.67:-0.176:0.17/10.8:-0.31:0.56/12.9:0:-0.31!l0-5" },
     { "Warm Chord",
-      "master_gain=-1.74;partials=23;tilt=1.07;brightness=0.6785;odd_even=0.1467;inharmonic=0.1286;"
+      "master_gain=-1.45;partials=23;tilt=1.07;brightness=0.6785;odd_even=0.1467;inharmonic=0.1286;"
       "shimmer=0.4922;shimmer_rate=0.8308;strands=6;detune=4;drift=7.296;drift_rate=0.08661;spread=0.7605;"
       "bloom=0.4007;bloom_time=106.7;rate_wander=0.4549;attack=15.53;decay=14.34;sustain=0.8644;"
       "release=31.17;cutoff=2353;resonance=0.5442;filter_env=0.05944;filter_drift=0.382;keytrack=0.399;"
@@ -736,7 +736,7 @@ const Preset Presets[] = {
       "lfo1>src3_bright:-0.189;lfo2>body_tone:-0.173;lfo3>src2_level:0.242:none:u;cascade>brain_cascade:0.207;"
       "pressure>resonance:0.123:u" },
     { "Harmonic Stack",
-      "master_gain=4.06;partials=23;tilt=1.278;brightness=0.5485;odd_even=0.1447;inharmonic=0.3105;"
+      "master_gain=5.03;partials=23;tilt=1.278;brightness=0.5485;odd_even=0.1447;inharmonic=0.3105;"
       "shimmer=0.3689;shimmer_rate=0.3908;strands=5;detune=4;drift=5.616;drift_rate=0.1425;spread=0.5169;"
       "bloom=0.4518;bloom_time=166.2;rate_wander=0.1272;attack=11.18;decay=2.832;sustain=0.7928;"
       "release=30.23;cutoff=955.4;resonance=0.6274;filter_env=0.1291;filter_drift=0.6983;keytrack=0.553;"
@@ -874,7 +874,7 @@ const Preset Presets[] = {
       "env2>src4_level:-0.091;pressure>cutoff:0.233:u",
       "0:0:0.37/1.63:0.226:0.14/3.71:0:-0.05~0:0:-0.56/1.8:-0.078:0.4/2.6:0.197:-0.16/4.58:-0.504:0.32/6.9:0:0.15" },
     { "Silver Descent",
-      "master_gain=-4.232;partials=20;tilt=1.542;brightness=0.9238;odd_even=0.2366;inharmonic=0.1393;"
+      "master_gain=-3.882;partials=20;tilt=1.542;brightness=0.9238;odd_even=0.2366;inharmonic=0.1393;"
       "shimmer=0.5374;shimmer_rate=0.01334;detune=4;drift=5.963;drift_rate=0.01828;spread=0.8971;"
       "bloom=0.3583;bloom_time=149.5;rate_wander=0.1678;attack=11.7;decay=2.232;sustain=0.9243;"
       "release=35.58;cutoff=2220;resonance=0.2685;filter_env=0.231;filter_drift=0.1979;keytrack=0.4524;"
@@ -1003,7 +1003,7 @@ const Preset Presets[] = {
       "0:0:0.12/2.83:-0.433:0.14/5.77:0.016:-0/8.24:-0.01:-0.59/9.74:-0.637:0.46/11.3:0.112:-0.09/13.1:0:-0.26!l0-5~"
       "0:0:0.31/1.63:0.986:-0.13/2.67:0:-0.54" },
     { "Glass Descent",
-      "master_gain=6.009;partials=23;tilt=1.071;brightness=0.8213;odd_even=-0.02745;inharmonic=0.1094;"
+      "master_gain=6.299;partials=23;tilt=1.071;brightness=0.8213;odd_even=-0.02745;inharmonic=0.1094;"
       "shimmer=0.32;shimmer_rate=0.08287;strands=4;detune=4;drift=2.48;drift_rate=0.03046;spread=0.5666;"
       "bloom=0.1137;bloom_time=168.3;rate_wander=0.4444;attack=13.06;decay=2.09;sustain=0.9093;"
       "release=14.57;cutoff=3045;resonance=0.1756;filter_env=0.03431;filter_drift=0.2901;keytrack=0.5854;"
@@ -1256,7 +1256,7 @@ const Preset Presets[] = {
       "0:0:0.45/0.707:0.545:0.23/1.67:0.641:0.38/2.59:-0.812:0.38/3.29:0.852:0.45/5.57:0:-0.55~"
       "0:0:-0.1/0.877:0.701:0.3/2.23:-0.786:-0.46/5.05:-0.448:-0.51/7.57:0.74:-0.39/9.03:-0.899:0.02/10.5:0:-0.12" },
     { "Porcelain Vigil",
-      "master_gain=-5.29;partials=19;tilt=1.619;brightness=0.8029;odd_even=-0.3317;inharmonic=0.06564;"
+      "master_gain=-4.85;partials=19;tilt=1.619;brightness=0.8029;odd_even=-0.3317;inharmonic=0.06564;"
       "shimmer=0.2156;shimmer_rate=0.02791;strands=4;detune=4;drift=6.343;drift_rate=0.05549;spread=0.8223;"
       "bloom=0.3245;bloom_time=42.42;rate_wander=0.3924;attack=12.16;decay=4.68;sustain=0.8916;"
       "release=22.88;cutoff=4343;resonance=0;filter_env=0.2385;filter_drift=0.09702;keytrack=0.4667;"
@@ -1556,7 +1556,7 @@ const Preset Presets[] = {
 
     // ---------------------------------------------------------------- 32..47 Choirs and Vowels
     { "Whispered Passage",
-      "master_gain=7.12;partials=8;tilt=1.805;brightness=0.6181;odd_even=0.275;inharmonic=0.04883;"
+      "master_gain=7.73;partials=8;tilt=1.805;brightness=0.6181;odd_even=0.275;inharmonic=0.04883;"
       "shimmer=0.2296;shimmer_rate=0.2068;strands=4;detune=4;drift=7.144;drift_rate=0.02979;spread=0.8228;"
       "bloom=0.2467;bloom_time=98.78;rate_wander=0.2446;attack=27.66;decay=3.793;sustain=0.8816;"
       "release=44.23;cutoff=1880;resonance=0.3923;filter_env=0.09588;filter_drift=0.58;keytrack=0.6094;"
@@ -1700,7 +1700,7 @@ const Preset Presets[] = {
       "brain_utonal=0.4141;brain_series=0.08316",
       nullptr, nullptr, nullptr, "lenia4>cosmos_shimmer:-0.130;lfo2>cosmos_swell:0.126", "~~~~~~~0:0/6.98:1:-0.43" },
     { "Formant Bed",
-      "master_gain=-1.39;partials=15;tilt=1.175;brightness=0.655;odd_even=0.3628;inharmonic=0.08401;"
+      "master_gain=0.22;partials=15;tilt=1.175;brightness=0.655;odd_even=0.3628;inharmonic=0.08401;"
       "shimmer=0.3597;shimmer_rate=0.08496;strands=5;detune=4;drift=8.191;drift_rate=0.1439;spread=0.6697;"
       "bloom=0.4301;bloom_time=64.54;rate_wander=0.4897;attack=20.98;decay=2.926;sustain=0.9198;"
       "release=21.07;cutoff=910;resonance=0.2792;filter_env=0.09099;filter_drift=0.5609;keytrack=0.5062;"
@@ -1843,7 +1843,7 @@ const Preset Presets[] = {
       "env1>dly_feedback:-0.139;pressure>z_x:0.163:u;wheel>z_y:0.416:u",
       "0:0:-0.3/2.83:0.736:0.14/3.64:0.783:0.46/5.75:-0.537:0.02/8.16:-0.093:0.05/10.5:0:0.16" },
     { "Throat Morph",
-      "master_gain=-5.862;partials=13;tilt=1.451;brightness=0.4644;odd_even=-0.3747;inharmonic=0.2346;"
+      "master_gain=-5.452;partials=13;tilt=1.451;brightness=0.4644;odd_even=-0.3747;inharmonic=0.2346;"
       "shimmer=0.5602;shimmer_rate=0.03275;detune=3.688;drift=5.979;drift_rate=0.02364;spread=0.8864;"
       "bloom=0.01449;bloom_time=167.8;rate_wander=0.3483;attack=29.6;decay=8.507;sustain=0.9063;"
       "release=42.12;cutoff=1417;resonance=0.1085;filter_env=0.03088;filter_drift=0.3066;keytrack=0.5588;"
@@ -2228,7 +2228,7 @@ const Preset Presets[] = {
       "0:0:-0.06/1.05:0.711:0.58/2.91:-0.574:0.14/4.92:0.106:-0.36/6.46:0:0.1!s1~"
       "0:0:0.41/2.67:0.003:0.22/4.04:0.57:-0.23/4.93:-0.992:0.56/6.9:0.194:0.02/7.86:0:-0.02" },
     { "Hymn Signal",
-      "master_gain=0.24;partials=13;tilt=1.657;brightness=0.595;odd_even=-0.3009;inharmonic=0.3504;"
+      "master_gain=0.6;partials=13;tilt=1.657;brightness=0.595;odd_even=-0.3009;inharmonic=0.3504;"
       "shimmer=0.4271;shimmer_rate=0.08953;strands=2;detune=4;drift=2.566;drift_rate=0.1285;spread=0.548;"
       "bloom=0.3147;bloom_time=88.46;rate_wander=0.4259;attack=9.388;decay=6.696;sustain=0.9398;"
       "release=26.49;cutoff=2661;resonance=0.317;filter_env=0.2382;filter_drift=0.2388;keytrack=0.3302;"
@@ -2274,7 +2274,7 @@ const Preset Presets[] = {
       "lfo5>dly_mix:0.167;lfo6>depth:0.166;env1>depth:0.184;pressure>shimmer:0.388:u;wheel>z_y:0.280:u",
       "0:0:-0.33/2.03:-0.916:0.44/4.76:-0.458:0.15/7.49:-0.211:0.17/9.48:0.731:0.55/12.3:0.936:0.55/13.4:-0.799:-0.55/14.9:-0.838:-0.33/17.1:0:0.39!l0-7" },
     { "Sung Field",
-      "master_gain=2.5;partials=9;tilt=1.088;brightness=0.5379;odd_even=-0.2267;shimmer=0.5771;"
+      "master_gain=3.27;partials=9;tilt=1.088;brightness=0.5379;odd_even=-0.2267;shimmer=0.5771;"
       "shimmer_rate=0.06656;strands=5;detune=4;drift=5.536;drift_rate=0.05547;spread=0.754;bloom=0.1297;"
       "bloom_time=88.76;rate_wander=0.179;attack=0.7177;decay=12.61;sustain=0.7393;release=19.17;"
       "cutoff=3727;resonance=0.2967;filter_env=0.2371;filter_drift=0.3615;keytrack=0.3383;depth=0.8897;"
@@ -2501,7 +2501,7 @@ const Preset Presets[] = {
       "pressure>cutoff:0.326:u",
       "0:0:0.23/0.648:0.811:0.33/3.61:-0.675:0.08/4.65:0:0.39" },
     { "Trench Floor",
-      "master_gain=-7.76;partials=4;tilt=2.791;brightness=0.3182;odd_even=0.116;inharmonic=0.07026;"
+      "master_gain=-6.19;partials=4;tilt=2.791;brightness=0.3182;odd_even=0.116;inharmonic=0.07026;"
       "shimmer=0.2412;shimmer_rate=0.07352;strands=1;detune=3.806;drift=2.711;drift_rate=0.04484;"
       "spread=0.831;bloom=0.05452;bloom_time=40.85;rate_wander=0.1651;attack=38.53;decay=2.389;"
       "sustain=0.7377;release=41.69;cutoff=323.9;resonance=0.2705;filter_env=0.1697;filter_drift=0.3042;"
@@ -2786,7 +2786,7 @@ const Preset Presets[] = {
       "0:0:0.5/1.31:0.887:-0.21/3.17:-0.695:0.41/4.84:0:-0.24~"
       "0:0:-0.05/2.03:-0.188:0.27/4.7:-0.204:-0.05/5.52:0.476:-0.13/8.06:-0.588:0.39/9.23:0.607:-0.53/10.4:0:0.25!s4" },
     { "Abyss Floor",
-      "master_gain=3.18;partials=23;tilt=2.606;brightness=0.1977;odd_even=0.1829;inharmonic=0.07124;"
+      "master_gain=3.47;partials=23;tilt=2.606;brightness=0.1977;odd_even=0.1829;inharmonic=0.07124;"
       "shimmer=0.4737;shimmer_rate=0.04448;strands=5;detune=4;drift=4.603;drift_rate=0.01047;spread=0.8364;"
       "bloom=0.1833;bloom_time=31.98;rate_wander=0.4743;attack=25.78;decay=12.76;sustain=0.8632;"
       "release=41.03;cutoff=545.5;resonance=0.0536;filter_env=0.05358;filter_drift=0.1517;keytrack=0.5185;"
@@ -2880,7 +2880,7 @@ const Preset Presets[] = {
       "0:0:-0.39/2.94:0.678:-0.45/3.82:-0.612:-0.56/5.36:0.668:-0.41/7.3:0:0.1!s1~"
       "0:0:0.31/2.09:-0.914:0.39/4.69:0.214:-0.16/7.02:0:0.18" },
     { "Trench Pressure",
-      "master_gain=3.41;partials=3;tilt=2.533;brightness=0.1704;odd_even=-0.3057;inharmonic=0.02712;"
+      "master_gain=3.95;partials=3;tilt=2.533;brightness=0.1704;odd_even=-0.3057;inharmonic=0.02712;"
       "shimmer=0.4388;shimmer_rate=0.1471;strands=4;detune=4;drift=7.382;drift_rate=0.113;spread=0.5823;"
       "bloom=0.4067;bloom_time=31.15;rate_wander=0.1322;attack=13.05;decay=2.526;sustain=0.8567;"
       "release=62.42;cutoff=284;resonance=0.2603;filter_env=0.2609;filter_drift=0.2676;keytrack=0.5568;"
@@ -3021,7 +3021,7 @@ const Preset Presets[] = {
       "lfo1>purity_drift:0.088:macro_d;lfo2>src2_shimmer:-0.154;lfo3>cutoff:-0.083;slide>tilt:0.312:u",
       "~~~~~~~0:0/3.45:1:-0/5.08:0.775:-0.21/14.9:0:-0.09!s2" },
     { "Abyss Interval",
-      "master_gain=-2.298;partials=19;tilt=2.503;brightness=0.1199;odd_even=0.3639;inharmonic=0.001929;"
+      "master_gain=-1.848;partials=19;tilt=2.503;brightness=0.1199;odd_even=0.3639;inharmonic=0.001929;"
       "shimmer=0.2398;shimmer_rate=0.03039;strands=5;detune=3.44;drift=4.515;drift_rate=0.1052;"
       "spread=0.6392;bloom=0.04122;bloom_time=134.9;rate_wander=0.1305;attack=17.7;decay=5.939;"
       "sustain=0.7151;release=27.55;cutoff=819.1;resonance=0.06899;filter_env=0.1448;filter_drift=0.2778;"
@@ -3559,7 +3559,7 @@ const Preset Presets[] = {
       "0:0:0.34/0.882:-0.601:-0.06/2.01:0.604:-0.16/4.32:-0.59:-0.43/5.35:0.445:-0.37/8.26:0.69:0.48/10.7:0:0.09!s4~"
       "0:0:-0.15/2.46:-0.576:0.26/4.54:-0.979:0.21/5.29:-0.204:0.11/7.66:-0.632:-0.55/10.4:-0.367:0.47/11.4:0.3:0.17/12.8:-0.26:-0.48/14.3:0.447:0.34/17.2:0.629:-0.34/19.9:-0.419:-0.06/21.8:0.098:0.08/24.5:0:0.03!l0-11" },
     { "Soundpost Passage",
-      "master_gain=-0.51;partials=8;tilt=1.729;brightness=0.6755;odd_even=0.1905;inharmonic=0.142;"
+      "master_gain=0.47;partials=8;tilt=1.729;brightness=0.6755;odd_even=0.1905;inharmonic=0.142;"
       "shimmer=0.4825;shimmer_rate=0.06757;strands=4;detune=4;drift=7.824;drift_rate=0.03823;spread=0.8116;"
       "bloom=0.001371;bloom_time=109.5;rate_wander=0.3772;attack=12.68;decay=9.705;sustain=0.8951;"
       "release=21.54;cutoff=2216;resonance=0.3123;filter_env=0.2705;filter_drift=0.6568;keytrack=0.6484;"
@@ -3606,7 +3606,7 @@ const Preset Presets[] = {
       "slide>tilt:0.235:u",
       "0:0:-0.3/2.33:0.761:-0.51/4.9:-0.301:-0.46/5.76:0:-0.38" },
     { "Bow Interval",
-      "master_gain=0.76;partials=14;tilt=1.361;brightness=0.7871;odd_even=0.3776;inharmonic=0.01364;"
+      "master_gain=0.98;partials=14;tilt=1.361;brightness=0.7871;odd_even=0.3776;inharmonic=0.01364;"
       "shimmer=0.571;shimmer_rate=0.04012;strands=5;detune=4;drift=2.544;drift_rate=0.143;spread=0.8758;"
       "bloom=0.271;bloom_time=97.98;rate_wander=0.3126;attack=17.97;decay=12.78;sustain=0.8123;"
       "release=15.79;cutoff=1274;resonance=0.2766;filter_env=0.1921;filter_drift=0.1893;keytrack=0.3377;"
@@ -3784,7 +3784,7 @@ const Preset Presets[] = {
 
     // ---------------------------------------------------------------- 80..95 Organs and Reeds
     { "Stop Hollow",
-      "master_gain=6.149;partials=8;tilt=1.796;brightness=0.2341;odd_even=-0.1629;inharmonic=0.02268;"
+      "master_gain=6.449;partials=8;tilt=1.796;brightness=0.2341;odd_even=-0.1629;inharmonic=0.02268;"
       "shimmer=0.4422;shimmer_rate=0.1906;detune=4;drift=3.096;drift_rate=0.05115;spread=0.5393;"
       "bloom=0.3654;bloom_time=34.81;rate_wander=0.2835;attack=19.16;decay=8.851;sustain=0.8738;"
       "release=17.88;cutoff=406.4;resonance=0.1677;filter_env=0.2428;filter_drift=0.1963;keytrack=0.684;"
@@ -3833,7 +3833,7 @@ const Preset Presets[] = {
       nullptr, nullptr, nullptr, "lfo1>cosmos_shift:0.086;lenia2>detune:0.127;lfo3>z_x:-0.323;env1>tide:0.120",
       "0:0:-0.25/2.29:0.805:0.42/4.82:0:0.23~~~~~~~~0:0/2.24:1:-0.45" },
     { "Reed Threshold",
-      "master_gain=-3.684;partials=9;tilt=0.6434;brightness=0.7917;odd_even=0.2244;inharmonic=0.09305;"
+      "master_gain=-3.424;partials=9;tilt=0.6434;brightness=0.7917;odd_even=0.2244;inharmonic=0.09305;"
       "shimmer=0.6522;shimmer_rate=0.05854;strands=6;detune=4;drift=6.736;drift_rate=0.05032;spread=0.6658;"
       "bloom=0.2534;bloom_time=30.5;rate_wander=0.1373;attack=13.44;decay=8.528;sustain=0.7964;"
       "release=33.71;cutoff=7980;resonance=0.1609;filter_env=0.3016;filter_drift=0.2717;keytrack=0.5362;"
@@ -3874,7 +3874,7 @@ const Preset Presets[] = {
       "0:0:0.07/0.853:0.712:0.09/2.46:0.182:0.42/4.73:-0.648:-0.5/6.52:0:0.14!l0-3~~~~~~~"
       "0:0/3.99:1:-0.1/10.7:0.547:0.2" },
     { "Regal Veil",
-      "master_gain=3.379;partials=17;tilt=1.509;brightness=0.6283;odd_even=-0.2765;inharmonic=0.09777;"
+      "master_gain=2.399;partials=17;tilt=1.509;brightness=0.6283;odd_even=-0.2765;inharmonic=0.09777;"
       "shimmer=0.4711;shimmer_rate=0.1395;strands=6;detune=4;drift=5.77;drift_rate=0.06135;spread=0.7955;"
       "bloom=0.4632;bloom_time=30.31;rate_wander=0.1966;attack=31.91;decay=2.924;sustain=0.705;"
       "release=30.53;cutoff=125.5;resonance=0;filter_env=0.001784;filter_drift=0;keytrack=0.4974;"
@@ -4057,7 +4057,7 @@ const Preset Presets[] = {
       "0:0:0.08/2.26:0.243:-0.25/2.95:-0.468:0.17/4.92:0.974:0.18/7.19:0.411:0.43/8.81:0:-0.45!l0-4~"
       "0:0:0.4/0.985:-0.249:-0.32/1.62:0.034:0.1/2.72:-0.464:-0.5/5.32:0.454:-0.32/7.91:-0.655:-0.38/9.34:-0.088:0.32/10.1:0.541:0.49/12.4:-0.226:0.5/14.4:-0.355:0.3/16.7:-0.988:0.22/18.9:0.742:0.04/20.5:0:-0.52!s5" },
     { "Reed Field",
-      "master_gain=-6.26;partials=24;tilt=1.297;brightness=0.7141;odd_even=0.05491;inharmonic=0.3754;"
+      "master_gain=-5.94;partials=24;tilt=1.297;brightness=0.7141;odd_even=0.05491;inharmonic=0.3754;"
       "shimmer=0.4572;shimmer_rate=0.03353;strands=4;detune=4;drift=6.187;drift_rate=0.106;spread=0.767;"
       "bloom=0.001027;bloom_time=54.14;rate_wander=0.3146;attack=6.277;decay=8.202;sustain=0.8685;"
       "release=18.16;cutoff=356;resonance=0.4017;filter_env=0.0533;filter_drift=0.4223;keytrack=0.5045;"
@@ -4104,7 +4104,7 @@ const Preset Presets[] = {
       "0:0:-0.24/1.86:-0.729:-0.34/2.58:-0.091:0.38/3.22:0:-0.48~~~~~~~"
       "0:0/3.54:1:-0.05/7:0.557:0.05/12.6:0:-0.14!s2" },
     { "Organ Passage",
-      "master_gain=3.144;partials=14;tilt=0.8666;brightness=0.5146;odd_even=-0.08884;shimmer=0.5053;"
+      "master_gain=4.404;partials=14;tilt=0.8666;brightness=0.5146;odd_even=-0.08884;shimmer=0.5053;"
       "shimmer_rate=0.1117;strands=2;detune=2.779;drift=3.989;drift_rate=0.144;spread=0.8617;bloom=0.1383;"
       "bloom_time=59.51;rate_wander=0.4138;attack=14.8;decay=6.665;sustain=0.8652;release=22.81;"
       "cutoff=2711;resonance=0.6498;filter_env=0.3558;filter_drift=0.4169;keytrack=0.3181;depth=0.8826;"
@@ -4194,7 +4194,7 @@ const Preset Presets[] = {
       "env1>cutoff:0.045",
       "0:0:-0.2/1.89:-0.255:-0.5/3.77:0.669:0.2/6.06:0:-0.57!l0-2~~~~~~~~~0:0/4.21:1:-0.1" },
     { "Chapel Reach",
-      "master_gain=1.12;partials=9;tilt=1.33;brightness=0.9623;odd_even=0.2236;inharmonic=0.1931;"
+      "master_gain=2.24;partials=9;tilt=1.33;brightness=0.9623;odd_even=0.2236;inharmonic=0.1931;"
       "shimmer=0.3586;shimmer_rate=0.3713;strands=2;detune=4;drift=3.104;drift_rate=0.02983;spread=0.5988;"
       "bloom=0.2847;bloom_time=128.7;rate_wander=0.2485;attack=1.086;decay=11.66;sustain=0.8143;"
       "release=10.24;cutoff=2372;resonance=0.08871;filter_env=0.00552;filter_drift=0.2841;keytrack=0.3742;"
@@ -4389,7 +4389,7 @@ const Preset Presets[] = {
       "0:0:0.22/2.81:0.662:-0.59/3.65:-0.992:-0.17/4.3:0.782:-0.39/6.17:0.281:0.04/7.21:0:-0.33~"
       "0:0:-0.16/1.47:-0.684:0.23/3.17:-0.139:-0.14/3.87:0.2:0.02/5.41:0:0.21" },
     { "Chapel Veil",
-      "master_gain=4.428;partials=26;tilt=1.425;brightness=0.5302;odd_even=-0.08752;inharmonic=0.1753;"
+      "master_gain=6.838;partials=26;tilt=1.425;brightness=0.5302;odd_even=-0.08752;inharmonic=0.1753;"
       "shimmer=0.3295;shimmer_rate=0.26;strands=6;detune=4;drift=2.975;drift_rate=0.06848;spread=0.6592;"
       "bloom=0.3632;bloom_time=50.57;rate_wander=0.1016;attack=17.11;decay=6.979;sustain=0.8188;"
       "release=31.11;cutoff=4982;resonance=0.1794;filter_env=0.04943;filter_drift=0.2991;keytrack=0.4612;"
@@ -4475,7 +4475,7 @@ const Preset Presets[] = {
       "brain_series=0.0852;arc_harmony=0.3119",
       nullptr, nullptr, nullptr, "lfo1>src2_transport:-0.285;beat>dly_mix:0.150;lenia3>width:0.133" },
     { "Pipe Threshold",
-      "master_gain=-1.17;partials=11;tilt=1.722;brightness=0.5473;odd_even=-0.2424;shimmer=0.285;"
+      "master_gain=-0.5;partials=11;tilt=1.722;brightness=0.5473;odd_even=-0.2424;shimmer=0.285;"
       "shimmer_rate=0.2777;detune=2.203;drift=8.452;drift_rate=0.11;spread=0.8596;bloom=0.3224;"
       "bloom_time=62.31;rate_wander=0.1686;attack=8.819;decay=10.31;sustain=0.8864;release=12.36;"
       "cutoff=3529;resonance=0.2444;filter_env=0.236;filter_drift=0.2619;keytrack=0.5563;depth=0.9563;"
@@ -4491,8 +4491,8 @@ const Preset Presets[] = {
       "brain_smooth=0.65;brain_blend=0.08642;brain_cascade=0.2473;brain_surprise=0.3574;"
       "brain_homeostat=0.4511;brain_dejavu=0.4968;brain_spread=0.5351;brain_bias=0.2777;auto_mode=Chords;"
       "auto_rate=2;auto_sync=Free;auto_lead=2;auto_tension=0.596;auto_root_move=0.01482;brain2_on=on;"
-      "brain2_density=2;brain2_rate=15;brain2_hold_min=20;brain2_hold_max=40;brain2_low=29;"
-      "brain2_high=44;purity_drift=0.1496;brain_layers=0;brain_bass_hold=3.75;brain_top_soft=0.5333;"
+      "brain2_density=2;brain2_rate=15;brain2_hold_min=20;brain2_hold_max=40;brain2_low=29;brain2_high=44;"
+      "purity_drift=0.1496;brain_layers=0;brain_bass_hold=3.75;brain_top_soft=0.5333;"
       "brain_low_spacing=0.9517;brain_third_floor=59;brain_leading=0.7679;brain_thirds=-0.3061;"
       "brain_seconds=0.5557;brain_seventh=0.5155;brain_degree_swap=0.138;brain_rate_breath=0.4429;"
       "brain_overlap=2.5;brain_onset_guard=on;brain_retrigger=82.06;brain_silence=0.1085;"
@@ -4880,7 +4880,7 @@ const Preset Presets[] = {
       "0:0:0.03/1.31:-0.244:-0.19/2.58:-0.488:-0.56/3.88:0:-0.59~0:0:0.14/1.92:0.874:0.31/4.44:0:0.47~"
       "0:0:0.51/2.22:-0.536:-0.16/4.12:0:0.17" },
     { "Hand Span",
-      "master_gain=-1.42;partials=11;tilt=1.35;brightness=0.7285;odd_even=0.3895;shimmer=0.2972;"
+      "master_gain=1.99;partials=11;tilt=1.35;brightness=0.7285;odd_even=0.3895;shimmer=0.2972;"
       "shimmer_rate=0.03593;strands=5;detune=4;drift=8.925;drift_rate=0.119;spread=0.5919;bloom=0.09984;"
       "bloom_time=49.47;rate_wander=0.1325;attack=0.8039;decay=6.857;sustain=0.7836;release=7.023;"
       "cutoff=1327;resonance=0;filter_env=0.07137;filter_drift=0.4324;keytrack=0.603;depth=0.9357;"
@@ -5294,7 +5294,7 @@ const Preset Presets[] = {
 
     // ---------------------------------------------------------------- 112..127 Generative Chords
     { "Chord Turn",
-      "master_gain=-0.04;tilt=1.787;brightness=0.5191;odd_even=0.1716;inharmonic=0.1505;shimmer=0.2108;"
+      "master_gain=0.44;tilt=1.787;brightness=0.5191;odd_even=0.1716;inharmonic=0.1505;shimmer=0.2108;"
       "shimmer_rate=0.03649;strands=4;detune=3.499;drift=3.219;drift_rate=0.1376;spread=0.7542;"
       "bloom=0.1998;bloom_time=38.43;rate_wander=0.4339;attack=15.83;decay=13.18;sustain=0.8583;"
       "release=32.51;cutoff=1914;resonance=0.0912;filter_env=0.3547;filter_drift=0.2468;keytrack=0.5678;"
@@ -5345,7 +5345,7 @@ const Preset Presets[] = {
       "~~~~~~~0:0/4.69:0.809:0.01/10.3:0.375:0.02/12.5:0.661:0.02!l1-3~"
       "0:0/3.24:1:-0.5/6.29:0.771:-0.43/10.2:0:-0.06!s2" },
     { "Relative Signal",
-      "master_gain=-1.83;partials=15;tilt=0.7365;brightness=0.7836;odd_even=-0.3727;inharmonic=0.1257;"
+      "master_gain=-1.59;partials=15;tilt=0.7365;brightness=0.7836;odd_even=-0.3727;inharmonic=0.1257;"
       "shimmer=0.6508;shimmer_rate=0.03771;strands=4;detune=4;drift=8.01;drift_rate=0.07519;spread=0.7874;"
       "bloom=0.1694;bloom_time=32.66;rate_wander=0.3563;attack=20.8;decay=4.557;sustain=0.7939;"
       "release=28.96;cutoff=3783;resonance=0;filter_env=0.1439;filter_drift=0.297;keytrack=0.6424;"
@@ -5485,7 +5485,7 @@ const Preset Presets[] = {
       "slide>inharmonic:0.207:u",
       "0:0:-0.37/1.23:-0.559:-0.2/2.88:0.599:0.5/4.42:-0.362:-0.55/6.32:-0.927:0.39/8.52:0.224:0.03/10.2:0:-0.6!l0-5" },
     { "Turning Span",
-      "master_gain=-3.588;partials=4;tilt=1.46;brightness=0.7504;odd_even=0.2856;inharmonic=0.09482;"
+      "master_gain=-3.338;partials=4;tilt=1.46;brightness=0.7504;odd_even=0.2856;inharmonic=0.09482;"
       "shimmer=0.4736;shimmer_rate=0.2451;strands=2;detune=4;drift=2.874;drift_rate=0.03449;spread=0.6133;"
       "bloom=0.3846;bloom_time=62.91;rate_wander=0.4626;attack=13.41;decay=2.041;sustain=0.8501;"
       "release=19.1;cutoff=911.5;resonance=0.2662;filter_env=0.02774;filter_drift=0.2864;keytrack=0.6204;"
@@ -5621,7 +5621,7 @@ const Preset Presets[] = {
       "0:0:0.08/1.2:-0.311:-0.12/3.87:-0.8:-0.59/4.76:-0.033:-0.24/7.5:0:-0.59!l0-3~"
       "0:0:0.46/1.56:0.144:0.06/3.22:-0.777:-0.18/4.22:0:-0.42!l0-2" },
     { "Chord Expanse",
-      "master_gain=11.74;partials=23;tilt=1.374;brightness=0.6353;odd_even=0.1542;shimmer=0.4189;"
+      "master_gain=12;partials=23;tilt=1.374;brightness=0.6353;odd_even=0.1542;shimmer=0.4189;"
       "shimmer_rate=0.1276;detune=4;drift=4.71;drift_rate=0.05129;spread=0.7476;bloom=0.04894;"
       "bloom_time=41.13;rate_wander=0.385;attack=6.387;decay=13.53;sustain=0.9131;release=19.02;"
       "cutoff=3899;resonance=0;filter_env=0.1078;filter_drift=0.1693;keytrack=0.3933;depth=0.8945;"
@@ -5658,7 +5658,7 @@ const Preset Presets[] = {
       "brain_utonal=0.09586;brain_series=0.01924;arc_harmony=0.446;filter_morph=0;filter_model=SEM",
       nullptr, nullptr, nullptr, "lfo1>dly_feedback:0.060;lfo2>brain_bias:0.223;lfo3>doppler:0.084" },
     { "Pivot Bloom",
-      "master_gain=8.414;partials=21;tilt=1.81;brightness=0.5266;odd_even=-0.1039;inharmonic=0.1529;"
+      "master_gain=9.144;partials=21;tilt=1.81;brightness=0.5266;odd_even=-0.1039;inharmonic=0.1529;"
       "shimmer=0.2577;shimmer_rate=0.136;strands=2;detune=4;drift=4.871;drift_rate=0.07041;spread=0.6581;"
       "bloom=0.3284;bloom_time=145.9;rate_wander=0.2095;attack=6.661;decay=5.624;sustain=0.8949;"
       "release=23.29;cutoff=646.7;resonance=0.1588;filter_env=0.2664;filter_drift=0.1652;keytrack=0.5368;"
@@ -5851,7 +5851,7 @@ const Preset Presets[] = {
       "0:0:0.2/0.686:-0.763:-0.16/1.81:-0.911:0.44/2.71:-0.975:0.28/3.55:-0.676:0.47/5.09:0.056:-0.35/6.18:0:-0.3!l0-5~"
       "0:0:-0.49/2.4:-0.468:0.01/3.31:0:0.11~~~~~0:0/3.41:1:-0.34/5.22:0.785:0.02/10.9:0:-0.57!s2" },
     { "Circle Veil",
-      "master_gain=11.68;partials=12;tilt=1.692;brightness=0.7582;odd_even=0.2526;inharmonic=0.1493;"
+      "master_gain=12;partials=12;tilt=1.692;brightness=0.7582;odd_even=0.2526;inharmonic=0.1493;"
       "shimmer=0.547;shimmer_rate=0.05441;strands=1;detune=4;drift=7.891;drift_rate=0.1067;spread=0.8486;"
       "bloom=0.02617;bloom_time=58.12;rate_wander=0.3112;attack=10.56;decay=5.316;sustain=0.7998;"
       "release=27.6;cutoff=4613;resonance=0;filter_env=0.1652;filter_drift=0.4821;keytrack=0.5968;"
@@ -5944,7 +5944,7 @@ const Preset Presets[] = {
       "pressure>cutoff:0.206:u;slide>tilt:0.195:u",
       "0:0:0.53/0.782:-0.883:-0.44/2.17:0:0.58" },
     { "Pivot Descent",
-      "master_gain=-0.129;partials=20;tilt=1.558;brightness=0.7778;odd_even=-0.2302;inharmonic=0.3983;"
+      "master_gain=0.331;partials=20;tilt=1.558;brightness=0.7778;odd_even=-0.2302;inharmonic=0.3983;"
       "shimmer=0.3171;shimmer_rate=0.05047;strands=5;detune=4;drift=6.533;drift_rate=0.1424;spread=0.5006;"
       "bloom=0.4806;bloom_time=149;rate_wander=0.465;attack=23.8;decay=13.76;sustain=0.7107;release=37.85;"
       "cutoff=3621;resonance=0.3291;filter_env=0.02906;filter_drift=0.2427;keytrack=0.5055;depth=0.8826;"
@@ -6042,7 +6042,7 @@ const Preset Presets[] = {
 
     // ---------------------------------------------------------------- 128..143 Cosmos
     { "Corona Horizon",
-      "master_gain=6.87;partials=17;tilt=1.772;brightness=0.3403;odd_even=0.2209;inharmonic=0.05837;"
+      "master_gain=7.51;partials=17;tilt=1.772;brightness=0.3403;odd_even=0.2209;inharmonic=0.05837;"
       "shimmer=0.4498;shimmer_rate=0.03532;strands=2;detune=4;drift=3.559;drift_rate=0.07286;spread=0.5115;"
       "bloom=0.2367;bloom_time=47.57;rate_wander=0.3119;attack=14.13;decay=4.558;sustain=0.7512;"
       "release=47.17;cutoff=2262;resonance=0.5015;filter_env=0.1954;filter_drift=0.5237;keytrack=0.357;"
@@ -6139,7 +6139,7 @@ const Preset Presets[] = {
       "0:0:-0.01/0.685:-0.638:-0.2/3.11:0:-0.16~0:0:0.11/0.639:0.507:0.59/2.42:0:-0.5~"
       "0:0:-0.28/2.4:-0.68:-0.58/4.82:0:-0.27" },
     { "Stellar Field",
-      "master_gain=-2.67;partials=11;tilt=0.8808;brightness=0.7757;odd_even=-0.3737;inharmonic=0.01069;"
+      "master_gain=-2.28;partials=11;tilt=0.8808;brightness=0.7757;odd_even=-0.3737;inharmonic=0.01069;"
       "shimmer=0.2917;shimmer_rate=0.06241;strands=4;detune=4;drift=5.44;drift_rate=0.0127;spread=0.6651;"
       "bloom=0.275;bloom_time=35.66;rate_wander=0.2042;attack=33.49;decay=3.704;sustain=0.9049;"
       "release=87.68;cutoff=2604;resonance=0.2392;filter_env=0.0882;filter_drift=0.2715;keytrack=0.4088;"
@@ -6285,7 +6285,7 @@ const Preset Presets[] = {
       "0:0:-0.19/0.711:0.565:-0.03/2.32:-0.73:0.16/3.21:-0.13:-0.12/5.36:0:0.46!l0-3~"
       "0:0:-0.4/2.2:-0.96:-0.13/4.77:0.234:-0.28/7.74:-0.466:0.45/10.6:0.22:0.09/12.6:0:0.54!l0-4" },
     { "Comet Span",
-      "master_gain=-1.04;partials=18;tilt=1.294;brightness=0.5587;odd_even=-0.1729;inharmonic=0.1395;"
+      "master_gain=-0.8;partials=18;tilt=1.294;brightness=0.5587;odd_even=-0.1729;inharmonic=0.1395;"
       "shimmer=0.2797;shimmer_rate=0.04812;strands=4;detune=4;drift=3.064;drift_rate=0.06298;spread=0.6142;"
       "bloom=0.2514;bloom_time=129.9;rate_wander=0.3456;attack=9.592;decay=11.67;sustain=0.9162;"
       "release=34.51;cutoff=953.8;resonance=0.2003;filter_env=0.2745;filter_drift=0.2187;keytrack=0.5168;"
@@ -6873,7 +6873,7 @@ const Preset Presets[] = {
       "0:0:-0.08/1.65:-0.446:0.36/3.89:-0.66:-0.06/6.02:0.668:0/6.75:0.27:0.25/8.11:0.366:-0.02/9.42:0.122:-0.1/11:0.838:-0.44/12.3:-0.467:0.22/14.4:-0.199:-0.38/16:0.686:0.27/17.9:-0.568:-0.39/19.1:0.23:0.55/21.5:-0.697:0.53/22.9:-0.853:0.52/25.2:0:-0.24~"
       "0:0:-0.58/2.51:0.668:-0.53/4.31:-0.042:-0.57/5.72:-0.793:0.32/6.49:0:0.24!l0-3" },
     { "Haze Vigil",
-      "master_gain=-4.209;partials=22;tilt=0.9992;brightness=0.6879;odd_even=0.2811;inharmonic=0.1471;"
+      "master_gain=-3.319;partials=22;tilt=0.9992;brightness=0.6879;odd_even=0.2811;inharmonic=0.1471;"
       "shimmer=0.6335;shimmer_rate=0.3507;detune=4;drift=3.115;drift_rate=0.02763;spread=0.6237;"
       "bloom=0.4399;bloom_time=134.4;rate_wander=0.4302;attack=24.6;decay=3.004;sustain=0.7233;"
       "release=18.77;cutoff=9359;resonance=0.2934;filter_env=0.06857;filter_drift=0.3518;keytrack=0.6858;"
@@ -7363,7 +7363,7 @@ const Preset Presets[] = {
       "0:0:-0.18/1.21:-0.413:-0.53/3.45:0.559:0.46/6.03:0.813:-0.59/8.73:0.308:-0.47/9.48:0.397:-0.53/11.1:0:0.32~"
       "0:0:-0.09/2.67:0.306:-0.48/3.81:-0.424:-0.45/6.27:0.711:0.38/6.9:0:-0.27" },
     { "Memory Span",
-      "master_gain=-6.71;partials=8;tilt=0.9353;brightness=0.6654;odd_even=0.05843;inharmonic=0.1708;"
+      "master_gain=-6.47;partials=8;tilt=0.9353;brightness=0.6654;odd_even=0.05843;inharmonic=0.1708;"
       "shimmer=0.2848;shimmer_rate=0.2632;strands=5;detune=4;drift=7.189;drift_rate=0.0489;spread=0.5848;"
       "bloom=0.244;bloom_time=43.93;rate_wander=0.4528;attack=14.49;decay=8.401;sustain=0.9292;"
       "release=37.81;cutoff=947;resonance=0;filter_env=0.3671;filter_drift=0.6701;keytrack=0.4839;"
@@ -7506,7 +7506,7 @@ const Preset Presets[] = {
       "lfo5>osc_level:0.192;slide>inharmonic:0.293:u",
       "~~~~~~~~0:0/2.57:1:-0.06/5.58:0.72:-0.16" },
     { "Memory Passage",
-      "master_gain=-3.091;partials=8;tilt=1.289;brightness=0.7246;odd_even=-0.391;inharmonic=0.3739;"
+      "master_gain=-2.621;partials=8;tilt=1.289;brightness=0.7246;odd_even=-0.391;inharmonic=0.3739;"
       "shimmer=0.352;shimmer_rate=0.3427;strands=5;detune=4;drift=7.672;drift_rate=0.1074;spread=0.8263;"
       "bloom=0.4876;bloom_time=32.19;rate_wander=0.4208;attack=16.55;decay=12.3;sustain=0.7062;"
       "release=33.56;cutoff=1158;resonance=0.602;filter_env=0.1565;filter_drift=0.5086;keytrack=0.4074;"
@@ -8269,7 +8269,7 @@ const Preset Presets[] = {
       "pressure>cutoff:0.313:u;wheel>dly_mix:0.161:u",
       "0:0:0.14/1.09:0.148:-0.13/2.46:-0.648:0.01/5.26:0.745:-0.24/7.03:0.13:0.02/9.58:0.937:-0.56/12.1:0:-0.11!l0-5" },
     { "Weather Field",
-      "master_gain=11.36;partials=21;tilt=1.706;brightness=0.5202;odd_even=0.01868;inharmonic=0.3611;"
+      "master_gain=11.65;partials=21;tilt=1.706;brightness=0.5202;odd_even=0.01868;inharmonic=0.3611;"
       "shimmer=0.2385;shimmer_rate=0.1935;strands=5;detune=3.428;drift=2.106;drift_rate=0.1206;"
       "spread=0.8609;bloom=0.03929;bloom_time=98.39;rate_wander=0.435;attack=12.83;decay=2.046;"
       "sustain=0.8864;release=22.02;cutoff=2629;resonance=0.7004;filter_env=0.1192;filter_drift=0.7258;"
@@ -8462,7 +8462,7 @@ const Preset Presets[] = {
       "0:0:0.44/2.99:0.545:-0.12/5.89:-0.833:-0.42/7.59:-0.899:0.22/8.62:-0.976:-0.08/10.6:-0.66:0.16/11.5:-0.525:-0.11/13.2:-0.348:0.06/15.5:0.004:0.46/18.1:-0.902:0.3/20.5:0:0.59~"
       "0:0:0.35/1.16:-0.441:0.31/2.65:0.157:0.21/3.53:-0.507:-0.04/4.18:0.29:-0.09/4.92:0.03:-0.25/6.19:0:0.4!l0-5" },
     { "Anvil Interval",
-      "master_gain=1.35;partials=10;tilt=1.715;brightness=0.6714;odd_even=0.3693;inharmonic=0.2036;"
+      "master_gain=1.63;partials=10;tilt=1.715;brightness=0.6714;odd_even=0.3693;inharmonic=0.2036;"
       "shimmer=0.4135;shimmer_rate=0.0359;strands=5;detune=4;drift=3.494;drift_rate=0.02771;spread=0.8333;"
       "bloom=0.3302;bloom_time=77.19;rate_wander=0.2978;attack=7.418;decay=6.101;sustain=0.7635;"
       "release=20.75;cutoff=2616;resonance=0.1257;filter_env=0.3428;filter_drift=0.2382;keytrack=0.5821;"
@@ -8566,7 +8566,7 @@ const Preset Presets[] = {
       "0:0:0.43/0.936:0.549:-0.34/2.83:0.926:-0.44/5.02:-0.699:0.48/7.38:-0.461:-0.53/9.1:0.875:0.21/9.75:-0.815:-0.07/11.3:-0.721:0.48/14.2:-0.848:0.48/15:0.348:-0.37/16.4:0:0.01!l0-9~"
       "~~0:0/1.81:1:-0.45/5.69:0.571:0" },
     { "Iron Signal",
-      "master_gain=3.42;partials=12;tilt=0.8451;brightness=0.4503;odd_even=0.2067;inharmonic=0.3484;"
+      "master_gain=3.67;partials=12;tilt=0.8451;brightness=0.4503;odd_even=0.2067;inharmonic=0.3484;"
       "shimmer=0.3877;shimmer_rate=0.08674;strands=4;detune=4;drift=6.233;drift_rate=0.1078;spread=0.8266;"
       "bloom=0.3531;bloom_time=120.7;rate_wander=0.4782;attack=11.59;decay=4.022;sustain=0.7325;"
       "release=33.48;cutoff=177.5;resonance=0.5487;filter_env=0.3945;filter_drift=0.4976;keytrack=0.5254;"
@@ -8700,7 +8700,7 @@ const Preset Presets[] = {
       "0:0:-0.46/2.04:-0.953:-0.39/3.16:0.14:0.4/5:0:-0.56~"
       "0:0:-0.53/2.75:-0.307:0.51/4.75:-0.822:0.15/5.91:-0.776:-0.53/6.75:0.954:0.33/8.81:-0.979:-0.23/10.8:0:0.29!l0-5" },
     { "Copper Field",
-      "master_gain=-1.73;partials=10;tilt=0.8117;brightness=0.7134;odd_even=0.09774;inharmonic=0.1654;"
+      "master_gain=-1.26;partials=10;tilt=0.8117;brightness=0.7134;odd_even=0.09774;inharmonic=0.1654;"
       "shimmer=0.4115;shimmer_rate=0.111;detune=4;drift=3.234;drift_rate=0.06819;spread=0.837;"
       "bloom=0.01594;bloom_time=30.84;rate_wander=0.2165;attack=17.76;decay=6.597;sustain=0.7251;"
       "release=18.14;cutoff=1201;resonance=0.2154;filter_env=0.1468;filter_drift=0.3697;keytrack=0.3897;"
@@ -8793,7 +8793,7 @@ const Preset Presets[] = {
       "0:0:0/1.18:-0.942:-0.52/2.02:0:0.22~"
       "0:0:0.49/2.28:0.829:0.33/2.94:-0.372:0.14/5.35:0.534:0.18/7:0.156:0.37/8.43:0:0.2!l0-4" },
     { "Copper Feedback",
-      "master_gain=4.55;partials=9;tilt=1.271;brightness=0.6964;odd_even=-0.342;inharmonic=0.1595;"
+      "master_gain=5.49;partials=9;tilt=1.271;brightness=0.6964;odd_even=-0.342;inharmonic=0.1595;"
       "shimmer=0.4328;shimmer_rate=0.3125;detune=4;drift=5.165;drift_rate=0.07736;spread=0.5353;"
       "bloom=0.4029;bloom_time=79.66;rate_wander=0.3541;attack=7.368;decay=9.178;sustain=0.7096;"
       "release=17.9;cutoff=2795;resonance=0.1866;filter_env=0.3755;filter_drift=0.479;keytrack=0.3274;"
@@ -8839,7 +8839,7 @@ const Preset Presets[] = {
       "lfo1>brain_cascade:0.248;note>partial_spread:0.252;lorenz_x>far_rotate:0.123;lfo4>far_envelop:0.101;"
       "slide>odd_even:0.218:u;pressure>far_level:0.114:u" },
     { "Foundry Metal",
-      "master_gain=4.57;partials=22;tilt=1.449;brightness=0.5959;odd_even=0.3331;inharmonic=0.3863;"
+      "master_gain=4.87;partials=22;tilt=1.449;brightness=0.5959;odd_even=0.3331;inharmonic=0.3863;"
       "shimmer=0.5159;shimmer_rate=0.01361;strands=5;detune=4;drift=8.775;drift_rate=0.03788;spread=0.667;"
       "bloom=0.309;bloom_time=144;rate_wander=0.2344;attack=12.11;decay=5.327;sustain=0.7123;release=22.37;"
       "cutoff=1016;resonance=0.5573;filter_env=0.3082;filter_drift=0.4763;keytrack=0.6546;depth=0.9142;"
@@ -8893,7 +8893,7 @@ const Preset Presets[] = {
       "0:0:0.55/1.99:-0.711:-0.06/4.48:0.883:0.01/7.03:0.78:-0.24/8.17:0.546:-0.45/10.7:0.415:0.14/11.7:0:0.52!l0-5~"
       "~~~0:0/6.31:1:-0.07~0:0/4.82:1:-0.29/7.98:0.501:-0.04~0:0/2.47:1:0.18/5.34:0.579:-0.26/16.9:0:-0.36!s2" },
     { "Chain Vigil",
-      "master_gain=4.114;partials=15;tilt=1.238;brightness=0.6912;odd_even=0.06354;inharmonic=0.1772;"
+      "master_gain=5.024;partials=15;tilt=1.238;brightness=0.6912;odd_even=0.06354;inharmonic=0.1772;"
       "shimmer=0.4282;shimmer_rate=0.4717;strands=4;detune=4;drift=3.473;drift_rate=0.04963;spread=0.5084;"
       "bloom=0.4564;bloom_time=88.31;rate_wander=0.3605;attack=18.72;decay=12.04;sustain=0.8808;"
       "release=25.96;cutoff=773.6;resonance=0.5587;filter_env=0.0005527;filter_drift=0.3184;"
@@ -8984,7 +8984,7 @@ const Preset Presets[] = {
       "lfo1>near_ild:0.282;lfo2>brain_wander:0.200;env1>shimmer:0.278;pressure>far_level:0.216:u",
       "0:0:-0.53/1.41:-0.057:0.54/2.63:-0.9:0.29/4.55:-0.09:0.03/5.53:0.225:-0.37/8.45:-0.118:-0.57/9.42:0.142:-0.2/10.8:-0.154:0.06/12.7:0.163:0.39/15.1:-0.703:-0.05/16.3:0.798:-0.26/17.9:0.195:0.54/20.2:0.982:-0.28/22.5:0.093:0.36/23.6:0.356:0.1/25.3:0:-0.05!l0-14" },
     { "Tin Veil",
-      "master_gain=-2.11;tilt=1.039;brightness=0.4241;odd_even=-0.1206;inharmonic=0.3056;shimmer=0.2108;"
+      "master_gain=-1.79;tilt=1.039;brightness=0.4241;odd_even=-0.1206;inharmonic=0.3056;shimmer=0.2108;"
       "shimmer_rate=0.03618;detune=4;drift=4.422;drift_rate=0.04614;spread=0.886;bloom=0.05862;"
       "bloom_time=31.09;rate_wander=0.4695;attack=6.959;decay=4.328;sustain=0.7884;release=37.09;"
       "cutoff=592.6;resonance=0.7285;filter_env=0.3821;filter_drift=0.4903;keytrack=0.608;depth=0.8886;"
@@ -9026,7 +9026,7 @@ const Preset Presets[] = {
       "wheel>cosmos_send:0.312:u",
       "0:0:0.07/2.27:-0.182:0.53/3.92:0.685:-0.25/4.87:0:-0.14" },
     { "Tin Interval",
-      "master_gain=3.86;partials=12;tilt=1.439;brightness=0.5113;odd_even=-0.3259;inharmonic=0.5714;"
+      "master_gain=5.02;partials=12;tilt=1.439;brightness=0.5113;odd_even=-0.3259;inharmonic=0.5714;"
       "shimmer=0.2446;shimmer_rate=0.3821;strands=6;detune=4;drift=2.46;drift_rate=0.02788;spread=0.5453;"
       "bloom=0.02958;bloom_time=109.9;rate_wander=0.2702;attack=5.775;decay=2.035;sustain=0.7876;"
       "release=12.17;cutoff=257.7;resonance=0;filter_env=0.1576;filter_drift=0.452;keytrack=0.4439;"
@@ -9082,7 +9082,7 @@ const Preset Presets[] = {
       "0:0:-0.55/2.97:-0.599:-0.22/4.52:-0.933:0.47/6.73:0:0.05!l0-2~~~"
       "0:0/3.7:0.528:0.1/7.06:0.918:-0.38/10.2:0.947:0.21/12.4:0.462:0.39/17.7:0.471:-0.07/22.9:0.994:-0.33!l1-6" },
     { "Copper Veil",
-      "master_gain=-2.611;partials=21;tilt=1.475;brightness=0.4826;odd_even=0.01361;inharmonic=0.00495;"
+      "master_gain=-2.331;partials=21;tilt=1.475;brightness=0.4826;odd_even=0.01361;inharmonic=0.00495;"
       "shimmer=0.3093;shimmer_rate=0.04031;detune=3.51;drift=8.21;drift_rate=0.1418;spread=0.6371;"
       "bloom=0.07924;bloom_time=163.9;rate_wander=0.2229;attack=7.381;decay=3.747;sustain=0.799;"
       "release=29.36;cutoff=3386;resonance=0.1713;filter_env=0.1284;filter_drift=0.3767;keytrack=0.6758;"
@@ -9233,7 +9233,7 @@ const Preset Presets[] = {
       "env2>far_comod:0.222;slide>tilt:0.150:u",
       "0:0:-0.48/2.43:-0.258:-0.54/4.32:-0.016:0.36/6.47:0:0.08!l0-2~0:0:-0.28/2.99:0.705:0.03/5.41:0:0.56" },
     { "Spiral Passage",
-      "master_gain=8.12;tilt=1.451;brightness=0.5513;odd_even=0.1926;inharmonic=0.06872;shimmer=0.4047;"
+      "master_gain=8.47;tilt=1.451;brightness=0.5513;odd_even=0.1926;inharmonic=0.06872;shimmer=0.4047;"
       "shimmer_rate=0.05176;strands=4;detune=4;drift=2.867;drift_rate=0.01;spread=0.8312;bloom=0.2231;"
       "bloom_time=30.14;rate_wander=0.3337;attack=4.412;decay=2.759;sustain=0.7796;release=5.429;"
       "cutoff=267.3;resonance=0;filter_env=0.02846;filter_drift=0.1602;keytrack=0.6457;depth=0.9409;"
@@ -9326,7 +9326,7 @@ const Preset Presets[] = {
       "distance>src1_transport:0.367",
       "~~~~~~~0:0/2.58:1:-0.09/6.3:0.674:-0.59/10.5:0:-0.07!s2" },
     { "Above Descent",
-      "master_gain=3.153;partials=17;tilt=1.746;brightness=0.5097;odd_even=-0.1235;inharmonic=0.1111;"
+      "master_gain=3.433;partials=17;tilt=1.746;brightness=0.5097;odd_even=-0.1235;inharmonic=0.1111;"
       "shimmer=0.2331;shimmer_rate=0.2162;detune=4;drift=6.863;drift_rate=0.02691;spread=0.5025;"
       "bloom=0.2579;bloom_time=46.42;rate_wander=0.3243;attack=21.96;decay=2.549;sustain=0.8436;"
       "release=18.83;cutoff=997;resonance=0.05144;filter_env=0.08447;filter_drift=0.4353;keytrack=0.6617;"
@@ -9417,7 +9417,7 @@ const Preset Presets[] = {
       "0:0:-0.26/0.774:0.456:-0.18/1.57:0.285:0.54/3.74:-0.932:-0.23/6.4:0.705:-0.38/8.83:0:0.51~"
       "0:0:-0.15/0.668:-0.325:-0.5/1.65:0:0.49" },
     { "Rotating Interval",
-      "master_gain=-5.388;partials=10;tilt=0.9026;brightness=0.5667;odd_even=-0.01544;inharmonic=0.2613;"
+      "master_gain=-4.818;partials=10;tilt=0.9026;brightness=0.5667;odd_even=-0.01544;inharmonic=0.2613;"
       "shimmer=0.443;shimmer_rate=0.09093;detune=4;drift=2.417;drift_rate=0.05001;spread=0.8445;"
       "bloom=0.2976;bloom_time=59.86;rate_wander=0.1128;attack=7.208;decay=5.67;sustain=0.7092;"
       "release=22.79;cutoff=3553;resonance=0.2459;filter_env=0.2674;filter_drift=0.3703;keytrack=0.442;"
@@ -9710,7 +9710,7 @@ const Preset Presets[] = {
       "lfo1>far_comod:-0.293;lorenz_y>cloud_density:-0.114;lfo3>src4_level:0.138;lenia1>ens_depth:-0.251;"
       "lfo5>cloud_pitch:-0.176" },
     { "Wide Drift",
-      "master_gain=-9.09;partials=13;tilt=0.9262;brightness=0.6967;odd_even=-0.3691;inharmonic=0.1689;"
+      "master_gain=-8.16;partials=13;tilt=0.9262;brightness=0.6967;odd_even=-0.3691;inharmonic=0.1689;"
       "shimmer=0.5488;shimmer_rate=0.05763;strands=2;detune=3.946;drift=2.007;drift_rate=0.09995;"
       "spread=0.7315;bloom=0.3335;bloom_time=111.6;rate_wander=0.3067;attack=7.022;decay=13.87;"
       "sustain=0.858;release=24.42;cutoff=1083;resonance=0.2607;filter_env=0.1421;filter_drift=0.4279;"
@@ -9905,7 +9905,7 @@ const Preset Presets[] = {
 
     // ---------------------------------------------------------------- 208..223 Slow Worlds
     { "Hour Cycle",
-      "master_gain=1.06;tilt=2.09;brightness=0.3338;odd_even=-0.1273;inharmonic=0.1105;shimmer=0.2036;"
+      "master_gain=1.29;tilt=2.09;brightness=0.3338;odd_even=-0.1273;inharmonic=0.1105;shimmer=0.2036;"
       "shimmer_rate=0.3245;strands=4;detune=4;drift=8.358;drift_rate=0.05612;spread=0.7019;bloom=0.06831;"
       "bloom_time=55.99;rate_wander=0.3916;attack=26.52;decay=2.4;sustain=0.8115;release=76.63;"
       "cutoff=533.6;resonance=0.1161;filter_env=0.3844;filter_drift=0.1935;keytrack=0.561;depth=0.9365;"
@@ -9955,7 +9955,7 @@ const Preset Presets[] = {
       "0:0:-0.55/1.98:-0.727:-0.1/3.87:0.173:-0.38/5.38:-0.333:-0.18/6.83:-0.931:0.05/8.18:-0.701:-0.11/8.84:-0.306:-0.38/11.5:0.226:0.07/12.9:-0.681:-0.12/15.6:-0.259:0.59/17:0.905:0.05/19.8:0.919:-0.18/21.8:-0.126:0.52/22.9:0.266:-0.4/25.8:0:0.07~"
       "0:0:0.6/2.44:0.325:-0.09/3.44:-0.994:-0.21/6.22:-0.575:-0.59/7.93:0.924:0.14/9.53:-0.681:-0.06/11.4:-0.436:0.34/13.1:-0.024:0.46/16:-0.991:0.39/17.8:-0.921:-0.25/19.1:0:-0.55!l0-9" },
     { "Tidal Expanse",
-      "master_gain=7.476;partials=20;tilt=0.7839;brightness=0.626;odd_even=0.3751;inharmonic=0.1071;"
+      "master_gain=7.696;partials=20;tilt=0.7839;brightness=0.626;odd_even=0.3751;inharmonic=0.1071;"
       "shimmer=0.4614;shimmer_rate=0.313;detune=4;drift=2.799;drift_rate=0.05287;spread=0.5678;"
       "bloom=0.3342;bloom_time=55.31;rate_wander=0.2144;attack=3.374;decay=9.133;sustain=0.7326;"
       "release=6.527;cutoff=5913;resonance=0.1104;filter_env=0.3102;filter_drift=0.2276;keytrack=0.6238;"
@@ -10013,7 +10013,7 @@ const Preset Presets[] = {
       "0:0:-0.47/2.38:0.519:-0.09/5.16:0.439:-0.22/6.77:-0.55:-0.1/9.04:0.901:0.23/10.3:-0.098:0.4/12.7:-0.46:0.57/14.6:0.695:-0.38/16.9:-0.133:-0.15/19.8:0:0.26!l0-8~"
       "0:0:0.43/1.87:0.328:-0.3/2.48:0.032:0.46/4.14:0.527:-0.26/6.42:0:0.5!l0-3" },
     { "Solstice Drift",
-      "master_gain=-3.74;partials=23;tilt=0.9346;brightness=0.6955;odd_even=-0.217;inharmonic=0.07795;"
+      "master_gain=-3.22;partials=23;tilt=0.9346;brightness=0.6955;odd_even=-0.217;inharmonic=0.07795;"
       "shimmer=0.3046;shimmer_rate=0.02051;strands=5;detune=4;drift=2.819;drift_rate=0.05495;spread=0.887;"
       "bloom=0.3998;bloom_time=31.53;rate_wander=0.4278;attack=55.12;decay=12.37;sustain=0.7404;"
       "release=49.56;cutoff=3814;resonance=0.2961;filter_env=0.04701;filter_drift=0.01258;keytrack=0.4303;"
@@ -10064,7 +10064,7 @@ const Preset Presets[] = {
       "0:0:0.48/1.11:-0.263:-0.06/3.18:-0.827:-0.47/4.6:-0.069:-0.04/5.46:0:-0.23~"
       "0:0:-0.5/1.18:-0.671:0.21/3.1:0.113:0.49/4.1:0:-0.14!l0-2" },
     { "Ninety Signal",
-      "master_gain=0.85;partials=17;tilt=1.774;brightness=0.7136;odd_even=0.108;inharmonic=0.006633;"
+      "master_gain=1.46;partials=17;tilt=1.774;brightness=0.7136;odd_even=0.108;inharmonic=0.006633;"
       "shimmer=0.5116;shimmer_rate=0.1916;detune=4;drift=6.617;drift_rate=0.07213;spread=0.8416;"
       "bloom=0.2787;bloom_time=42.88;rate_wander=0.6318;attack=42.42;decay=13.45;sustain=0.8462;"
       "release=69.56;cutoff=3672;resonance=0;filter_env=0.09336;filter_drift=0.5584;keytrack=0.3603;"
@@ -10164,7 +10164,7 @@ const Preset Presets[] = {
       nullptr, nullptr, nullptr, "lfo1>cosmos_swell:0.340;env1>src4_noise_q:-0.206;wheel>dly_mix:0.378:u",
       "0:0:-0.28/0.738:-0.214:0.11/2.13:0:0.29~~~~~~~~0:0/3.53:1:-0.1" },
     { "Epoch Arc",
-      "master_gain=1.909;partials=26;tilt=1.047;brightness=0.4673;odd_even=-0.02216;inharmonic=0.02087;"
+      "master_gain=3.049;partials=26;tilt=1.047;brightness=0.4673;odd_even=-0.02216;inharmonic=0.02087;"
       "shimmer=0.3168;shimmer_rate=0.2219;detune=4;drift=4.916;drift_rate=0.1424;spread=0.6154;"
       "bloom=0.0496;bloom_time=40.33;rate_wander=0.329;attack=16.59;decay=4.167;sustain=0.8011;"
       "release=63.9;cutoff=3880;resonance=0.08719;filter_env=0.1324;filter_drift=0.2738;keytrack=0.3471;"
@@ -10210,7 +10210,7 @@ const Preset Presets[] = {
       "brain_utonal=0.1702;brain_series=0.3247;arc_harmony=0.2884",
       nullptr, nullptr, nullptr, "lfo1>src2_noise_q:0.312;lfo2>src3_bow_speed:0.243;lfo3>sub_pulse:-0.117:none:u" },
     { "Epoch Span",
-      "master_gain=1.59;partials=15;tilt=1.019;brightness=0.87;odd_even=0.3725;inharmonic=0.3376;"
+      "master_gain=2.79;partials=15;tilt=1.019;brightness=0.87;odd_even=0.3725;inharmonic=0.3376;"
       "shimmer=0.4396;shimmer_rate=0.2532;strands=5;detune=4;drift=5.672;drift_rate=0.07033;spread=0.8213;"
       "bloom=0.4272;bloom_time=32.89;rate_wander=0.1817;attack=39.53;decay=4.513;sustain=0.8572;"
       "release=82.86;cutoff=154.2;resonance=0.403;filter_env=0.2545;filter_drift=0.3412;keytrack=0.791;"
@@ -10256,7 +10256,7 @@ const Preset Presets[] = {
       "0:0:0.01/2.05:-0.873:-0.13/3.72:0.272:-0.09/4.86:-0.941:-0.2/7.4:0.566:-0.46/8.64:0:-0.13!s1~"
       "0:0:-0.43/2.11:0.377:-0.13/2.92:-0.371:0.48/3.79:-0.368:0.05/4.64:-0.714:0.6/6.3:0.93:-0.06/9.21:0.545:0.5/11.6:-0.448:0.13/12.8:0:0.53" },
     { "Dusk Night",
-      "master_gain=-4.14;partials=15;tilt=0.8193;brightness=0.4679;odd_even=0.01529;shimmer=0.5803;"
+      "master_gain=-3.18;partials=15;tilt=0.8193;brightness=0.4679;odd_even=0.01529;shimmer=0.5803;"
       "shimmer_rate=0.353;detune=4;drift=8.363;drift_rate=0.05025;spread=0.8687;bloom=0.2957;"
       "bloom_time=42.5;rate_wander=0.2508;attack=39.79;decay=14.6;sustain=0.8505;release=67.61;cutoff=2090;"
       "resonance=0.1403;filter_env=0.2893;filter_drift=0.2738;keytrack=0.3344;depth=0.9351;"
@@ -10302,7 +10302,7 @@ const Preset Presets[] = {
       "0:0:-0.53/0.612:-0.274:0.19/3.56:-0.698:-0.25/4.29:0:0.57~"
       "0:0:-0.55/2.14:0.666:0.26/3.81:0.69:0.05/4.9:0.528:-0.15/5.53:0.959:0.13/7.42:0:-0.12!s3" },
     { "Hour Basin",
-      "master_gain=4.234;partials=11;tilt=1.873;brightness=0.3301;odd_even=0.3738;inharmonic=0.09198;"
+      "master_gain=4.614;partials=11;tilt=1.873;brightness=0.3301;odd_even=0.3738;inharmonic=0.09198;"
       "shimmer=0.5385;shimmer_rate=0.1711;strands=4;detune=4;drift=8.294;drift_rate=0.09321;spread=0.8648;"
       "bloom=0.3005;bloom_time=32.56;rate_wander=0.2366;attack=33.16;decay=5.044;sustain=0.8751;"
       "release=69.09;cutoff=403.5;resonance=0.3891;filter_env=0.1085;filter_drift=0.3094;keytrack=0.3479;"
@@ -10580,7 +10580,7 @@ const Preset Presets[] = {
       nullptr, nullptr, nullptr, "lfo1>depth:0.104;lfo2>purity_adapt:-0.099;lfo3>purity:-0.131",
       "~~~~~~~0:0/4.43:1:0.16" },
     { "Epoch Hollow",
-      "master_gain=7.146;partials=24;tilt=1.197;brightness=0.3812;odd_even=0.113;inharmonic=0.228;"
+      "master_gain=7.546;partials=24;tilt=1.197;brightness=0.3812;odd_even=0.113;inharmonic=0.228;"
       "shimmer=0.2587;shimmer_rate=0.03285;strands=5;detune=4;drift=6.334;drift_rate=0.02461;spread=0.6936;"
       "bloom=0.000602;bloom_time=46.17;rate_wander=0.3301;attack=47.95;decay=7.209;sustain=0.7616;"
       "release=85.83;cutoff=1841;resonance=0.2871;filter_env=0.2131;filter_drift=0.2963;keytrack=0.3992;"
@@ -10738,7 +10738,7 @@ const Preset Presets[] = {
       "0:0:0.29/2.25:-0.299:0.01/3.27:0.867:0.18/6.13:0.387:0.44/6.97:-0.473:-0.13/9.9:0:0.52!l0-4~"
       "0:0:0.26/2.17:-0.049:0.49/3.99:-0.534:0.3/5.57:0.774:0.54/8.16:0.823:-0.17/9.11:0:-0.09!l0-4" },
     { "Stretched Vigil",
-      "master_gain=11.46;partials=8;tilt=1.288;brightness=0.9486;odd_even=0.3045;inharmonic=0.0206;"
+      "master_gain=11.78;partials=8;tilt=1.288;brightness=0.9486;odd_even=0.3045;inharmonic=0.0206;"
       "shimmer=0.559;shimmer_rate=0.09798;strands=2;detune=4;drift=3.005;drift_rate=0.02076;spread=0.6244;"
       "bloom=0.002773;bloom_time=95.79;rate_wander=0.1643;attack=2.262;decay=5.66;sustain=0.8592;"
       "release=12.36;cutoff=3069;resonance=0.4991;filter_env=0.3384;filter_drift=0.3832;keytrack=0.5039;"
@@ -10779,7 +10779,7 @@ const Preset Presets[] = {
       nullptr, nullptr, nullptr,
       "lfo1>far_comod:-0.234;lfo2>far_rotate:0.137:none:u;lenia1>src1_pos:-0.395;cascade>purity_adapt:0.249" },
     { "Comma Reach",
-      "master_gain=2.53;partials=13;tilt=1.749;brightness=0.6505;odd_even=0.1565;inharmonic=0.1279;"
+      "master_gain=2.91;partials=13;tilt=1.749;brightness=0.6505;odd_even=0.1565;inharmonic=0.1279;"
       "shimmer=0.4137;shimmer_rate=0.03478;strands=6;detune=4;drift=6.376;drift_rate=0.02039;spread=0.7424;"
       "bloom=0.0883;bloom_time=56.95;rate_wander=0.4129;attack=3.154;decay=3.123;sustain=0.8141;"
       "release=17.95;cutoff=1614;resonance=0.02;filter_env=0.3646;filter_drift=0.2845;keytrack=0.6847;"
@@ -10970,7 +10970,7 @@ const Preset Presets[] = {
       nullptr, nullptr, nullptr,
       "lfo1>resonance:0.190;lenia4>near_mix:0.193;kura3>cutoff:0.086;lfo4>early_size:-0.208;wheel>dly_mix:0.232:u" },
     { "Nineteenth Vigil",
-      "master_gain=4.028;partials=9;tilt=1.391;brightness=0.6554;odd_even=0.03446;inharmonic=0.3486;"
+      "master_gain=4.678;partials=9;tilt=1.391;brightness=0.6554;odd_even=0.03446;inharmonic=0.3486;"
       "shimmer=0.2898;shimmer_rate=0.3633;strands=4;detune=4;drift=5.223;drift_rate=0.07668;spread=0.5954;"
       "bloom=0.4073;bloom_time=147.4;rate_wander=0.2541;attack=25.52;decay=2.766;sustain=0.8123;"
       "release=59.35;cutoff=3229;resonance=0.3325;filter_env=0.03872;filter_drift=0.2288;keytrack=0.6651;"
@@ -11019,7 +11019,7 @@ const Preset Presets[] = {
       "lfo1>src4_level:-0.217;lfo2>elev_far:0.204:macro_g;lfo3>purity:-0.135;lfo8>stack:0.227;"
       "wheel>far_level:0.244:u;pressure>z_x:0.245:u" },
     { "Bohlen Basin",
-      "master_gain=-6.69;partials=17;tilt=1.575;brightness=0.7596;odd_even=0.1873;shimmer=0.3913;"
+      "master_gain=-6.18;partials=17;tilt=1.575;brightness=0.7596;odd_even=0.1873;shimmer=0.3913;"
       "shimmer_rate=0.1287;strands=4;detune=3.378;drift=3.795;drift_rate=0.1053;spread=0.6711;bloom=0.4884;"
       "bloom_time=59.69;rate_wander=0.4117;attack=0.9039;decay=10.23;sustain=0.8115;release=10.2;"
       "cutoff=221;resonance=0.5406;filter_env=0.3964;filter_drift=0.4369;keytrack=0.4775;depth=0.9262;"
@@ -11120,7 +11120,7 @@ const Preset Presets[] = {
       "0:0:-0.21/2.59:0.456:0.58/4.43:0:-0.16~0:0:0.12/2.09:-0.164:0.49/4.76:0:-0.25~"
       "0:0:0.19/1.5:0.581:-0.18/4.19:-0.207:0.46/4.83:0:0.38~~~~~~0:0/5.07:1:-0.31~0:0/6.42:1:0.12" },
     { "Diesis Threshold",
-      "master_gain=0.21;partials=13;tilt=1.326;brightness=0.7574;odd_even=0.3157;inharmonic=0.0001835;"
+      "master_gain=0.48;partials=13;tilt=1.326;brightness=0.7574;odd_even=0.3157;inharmonic=0.0001835;"
       "shimmer=0.4529;shimmer_rate=0.03258;strands=5;detune=4;drift=3.148;drift_rate=0.02613;spread=0.7512;"
       "bloom=0.421;bloom_time=112.7;rate_wander=0.4042;attack=14.16;decay=4.305;sustain=0.9077;"
       "release=24.36;cutoff=2432;resonance=0.2627;filter_env=0.02827;filter_drift=0.4082;keytrack=0.6091;"
@@ -11164,7 +11164,7 @@ const Preset Presets[] = {
       "0:0:-0.18/1.32:-0.36:0.57/4.28:0.441:0.19/6.02:0.927:0.32/8.91:-0.181:0.5/9.9:0.783:-0.02/12.3:0:-0.2!l0-5~"
       "0:0:0.51/2.27:-0.456:-0.52/4.88:-0.383:-0.17/6.35:0.301:-0.46/6.99:0:0.51!l0-3" },
     { "Seventeenth Expanse",
-      "master_gain=4.465;partials=22;tilt=0.9924;brightness=0.8344;odd_even=-0.3158;inharmonic=0.0449;"
+      "master_gain=6.245;partials=22;tilt=0.9924;brightness=0.8344;odd_even=-0.3158;inharmonic=0.0449;"
       "shimmer=0.3883;shimmer_rate=0.1551;strands=6;detune=4;drift=4.515;drift_rate=0.03351;spread=0.8383;"
       "bloom=0.1522;bloom_time=130.3;rate_wander=0.1254;attack=34.16;decay=2.364;sustain=0.8539;"
       "release=77.06;cutoff=2149;resonance=0.4306;filter_env=0.07192;filter_drift=0.8085;keytrack=0.5442;"
@@ -11264,7 +11264,7 @@ const Preset Presets[] = {
       "0:0:-0.53/2.04:0.314:0.35/4.61:-0.789:0.38/6.04:-0.115:0.56/7.41:-0.451:-0.56/8.46:-0.939:-0.33/11.3:-0.859:0.55/13.2:-0.852:-0.04/16:0:0.29~"
       "0:0:0.6/1.67:-0.682:0.05/3.73:0.299:-0.53/5.02:-0.591:-0.1/6.59:-0.904:0.08/7.64:0.343:-0.11/8.83:-0.673:-0.07/9.77:-0.54:0.28/11.7:-0.366:-0.39/14.6:-0.416:-0.17/15.8:0.906:0.01/17.2:0.872:-0.46/19.8:0:-0.49!s5" },
     { "Schisma Veil",
-      "master_gain=11.58;partials=7;tilt=1.244;brightness=0.6769;odd_even=0.07;inharmonic=0.07095;"
+      "master_gain=12;partials=7;tilt=1.244;brightness=0.6769;odd_even=0.07;inharmonic=0.07095;"
       "shimmer=0.3341;shimmer_rate=0.08198;detune=4;drift=5.231;drift_rate=0.05059;spread=0.6303;"
       "bloom=0.2819;bloom_time=56.36;rate_wander=0.426;attack=29.77;decay=3.745;sustain=0.7226;"
       "release=30.31;cutoff=2533;resonance=0.6384;filter_env=0.1136;filter_drift=0.6743;keytrack=0.3161;"
@@ -11408,7 +11408,7 @@ const Preset Presets[] = {
       "rossler_z>src4_pos:-0.105;lfo6>far_size:0.201;env1>partial_spread:0.271;wheel>far_level:0.192:u",
       "0:0:0.23/2.37:0.674:0.19/4.65:0:0.14" },
     { "Utonal Octave",
-      "master_gain=5.644;partials=23;tilt=1.58;brightness=0.3994;odd_even=-0.3293;shimmer=0.4781;"
+      "master_gain=6.034;partials=23;tilt=1.58;brightness=0.3994;odd_even=-0.3293;shimmer=0.4781;"
       "shimmer_rate=0.08819;detune=3.474;drift=4.56;drift_rate=0.1415;spread=0.7353;bloom=0.3738;"
       "bloom_time=91.36;rate_wander=0.2541;attack=22.3;decay=4.92;sustain=0.7861;release=51.3;cutoff=2987;"
       "resonance=0.1694;filter_env=0.02232;filter_drift=0.4542;keytrack=0.4258;depth=0.9481;"

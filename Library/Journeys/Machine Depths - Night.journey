@@ -3,15 +3,15 @@
 # group: Abyss
 journey Machine Depths: Night
 cyclic on
-Sump Pit | 6:00-10:00 | 1:00-2:00
-Conduit Flow | 10:00-15:00 | 1:30-2:30
-Hopper Threshold | 6:00-10:00 | 1:00-2:00
-Pumphouse Underside | 10:00-15:00 | 1:30-2:30
-Sump Reach | 6:00-10:00 | 1:00-2:00
-Sludge Vigil | 10:00-15:00 | 1:30-2:30
+Sump Pit | 10:00-15:00 | 1:30-2:30
+Sludge Vigil | 6:00-10:00 | 1:00-2:00
+Hopper Interval | 10:00-15:00 | 1:30-2:30
+Cistern Hum | 6:00-10:00 | 1:00-2:00
 Sluicegate Expanse | 6:00-10:00 | 1:00-2:00
 Boiler Expanse | 3:00-6:00 | 0:45-1:30
 Catwalk Signal | 6:00-10:00 | 1:00-2:00
-Sludge Depth | 3:00-6:00 | 0:45-1:30
-Silo Hum | 6:00-10:00 | 1:00-2:00
-Silo Depth | 6:00-10:00 | 1:00-2:00
+Sludge Depth | 6:00-10:00 | 1:00-2:00
+Manifold Pressure | 3:00-6:00 | 0:45-1:30
+Sump Reach | 6:00-10:00 | 1:00-2:00
+Valve Hum | 3:00-6:00 | 0:45-1:30
+Hopper Threshold | 6:00-10:00 | 1:00-2:00

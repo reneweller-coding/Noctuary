@@ -3,15 +3,15 @@
 # group: Abyss
 journey Machine Depths: Journey
 cyclic on
-Pumphouse Interval | 1:30-3:00 | 0:20-0:45
-Boiler Underside | 6:00-10:00 | 0:45-1:30
-Boiler Drift | 3:00-6:00 | 0:30-1:15
+Gasket Bed | 3:00-6:00 | 0:30-1:15
+Manifold Span | 1:30-3:00 | 0:20-0:45
+Drain Hollow | 6:00-10:00 | 0:45-1:30
+Boiler Signal | 3:00-6:00 | 0:30-1:15
+Boiler Drift | 6:00-10:00 | 0:45-1:30
 Sluicegate Drift | 3:00-6:00 | 0:30-1:15
-Cistern Threshold | 1:30-3:00 | 0:20-0:45
-Hopper Basin | 6:00-10:00 | 0:45-1:30
+Pumphouse Flow | 1:30-3:00 | 0:20-0:45
+Gasket Reach | 3:00-6:00 | 0:30-1:15
 Drain Vigil | 3:00-6:00 | 0:30-1:15
-Silo Depth | 1:30-3:00 | 0:20-0:45
+Gasket Expanse | 6:00-10:00 | 0:45-1:30
 Kiln Veil | 3:00-6:00 | 0:30-1:15
 Catwalk Flow | 1:30-3:00 | 0:20-0:45
-Valve Depth | 6:00-10:00 | 0:45-1:30
-Boiler Signal | 3:00-6:00 | 0:30-1:15

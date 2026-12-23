@@ -3,15 +3,15 @@
 # group: Space: Sun & Comets
 journey Perihelion: Night
 cyclic on
-Outgassing Bloom | 10:00-15:00 | 1:30-2:30
-Philae Interval | 6:00-10:00 | 1:00-2:00
-Jetstream Descent | 3:00-6:00 | 0:45-1:30
-Jetstream Song | 6:00-10:00 | 1:00-2:00
-Coma Veil | 6:00-10:00 | 1:00-2:00
-Dusttail Glow | 6:00-10:00 | 1:00-2:00
-Jetstream Veil | 3:00-6:00 | 0:45-1:30
 Dusttail Expanse | 6:00-10:00 | 1:00-2:00
-Jetstream Drift | 3:00-6:00 | 0:45-1:30
+Jetstream Veil | 6:00-10:00 | 1:00-2:00
+Dusttail Glow | 10:00-15:00 | 1:30-2:30
+Iontail Bloom | 6:00-10:00 | 1:00-2:00
 Comet Bed | 10:00-15:00 | 1:30-2:30
-Outgassing Reach | 6:00-10:00 | 1:00-2:00
 Sungrazer Field | 6:00-10:00 | 1:00-2:00
+Nucleus Descent | 3:00-6:00 | 0:45-1:30
+Kuiper Voice | 10:00-15:00 | 1:30-2:30
+Coma Signal | 6:00-10:00 | 1:00-2:00
+Kuiper Glow | 3:00-6:00 | 0:45-1:30
+Aphelion Field | 6:00-10:00 | 1:00-2:00
+Comet Reach | 3:00-6:00 | 0:45-1:30

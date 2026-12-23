@@ -3,15 +3,15 @@
 # group: Space: The Packs
 journey Far Relay: Journey
 cyclic on
-Deneb Interval | 3:00-6:00 | 0:30-1:15
-Hyades Dock | 3:00-6:00 | 0:30-1:15
-Quasar Beacon | 1:30-3:00 | 0:20-0:45
+Deneb Interval | 1:30-3:00 | 0:20-0:45
+Zenith Drift | 6:00-10:00 | 0:45-1:30
+Ion Span | 3:00-6:00 | 0:30-1:15
+Zenith Descent | 3:00-6:00 | 0:30-1:15
+Hyades Span | 3:00-6:00 | 0:30-1:15
+Nadir Belt | 1:30-3:00 | 0:20-0:45
 Parsec Dock | 3:00-6:00 | 0:30-1:15
 Carina Passage | 1:30-3:00 | 0:20-0:45
 Quasar Interval | 6:00-10:00 | 0:45-1:30
-Orbit Beacon | 3:00-6:00 | 0:30-1:15
-Helix Expanse | 6:00-10:00 | 0:45-1:30
+Quasar Threshold | 3:00-6:00 | 0:30-1:15
+Deneb Bloom | 6:00-10:00 | 0:45-1:30
 Lyra Band | 3:00-6:00 | 0:30-1:15
-Zenith Drift | 3:00-6:00 | 0:30-1:15
-Hyades Vigil | 1:30-3:00 | 0:20-0:45
-Andromeda Field | 6:00-10:00 | 0:45-1:30

@@ -3,15 +3,15 @@
 # group: Space: Stations & Ships
 journey Dark Station Hours: Journey
 cyclic on
-Arcology District | 3:00-6:00 | 0:30-1:15
-Fibreoptic Threshold | 1:30-3:00 | 0:20-0:45
-Tramline Signal | 6:00-10:00 | 0:45-1:30
+Pneumatic Signal | 1:30-3:00 | 0:20-0:45
+Tramline Drift | 3:00-6:00 | 0:30-1:15
+Filament Drift | 6:00-10:00 | 0:45-1:30
 Tower City | 3:00-6:00 | 0:30-1:15
+Tramline Signal | 6:00-10:00 | 0:45-1:30
+Pneumatic Bed | 3:00-6:00 | 0:30-1:15
+Plasma Light | 3:00-6:00 | 0:30-1:15
+Filament Level | 1:30-3:00 | 0:20-0:45
+Neon Stars | 3:00-6:00 | 0:30-1:15
 Monorail Light | 6:00-10:00 | 0:45-1:30
-Neon Hollow | 3:00-6:00 | 0:30-1:15
-Arcology Hollow | 1:30-3:00 | 0:20-0:45
-Grid City | 3:00-6:00 | 0:30-1:15
-Filament Drift | 3:00-6:00 | 0:30-1:15
-Grid Vigil | 1:30-3:00 | 0:20-0:45
-Tower Bloom | 3:00-6:00 | 0:30-1:15
-Substation Expanse | 3:00-6:00 | 0:30-1:15
+Plasma Signal | 3:00-6:00 | 0:30-1:15
+Fibreoptic Vigil | 3:00-6:00 | 0:30-1:15

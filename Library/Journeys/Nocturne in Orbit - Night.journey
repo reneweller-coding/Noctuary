@@ -3,15 +3,15 @@
 # group: Space: Stations & Ships
 journey Nocturne in Orbit: Night
 cyclic on
-Filter Nocturne | 10:00-15:00 | 1:30-2:30
-Trigger Scan | 3:00-6:00 | 0:45-1:30
-Envelope Interval | 6:00-10:00 | 1:00-2:00
-Envelope Field | 10:00-15:00 | 1:30-2:30
-Gate Interval | 6:00-10:00 | 1:00-2:00
-Slew Bed | 6:00-10:00 | 1:00-2:00
-Oscillator Pulse | 3:00-6:00 | 0:45-1:30
-Voltage Field | 6:00-10:00 | 1:00-2:00
-Knob Bloom | 6:00-10:00 | 1:00-2:00
+Phase Signal | 6:00-10:00 | 1:00-2:00
+Trigger Scan | 6:00-10:00 | 1:00-2:00
+Voltage Circuit | 10:00-15:00 | 1:30-2:30
+Envelope Signal | 6:00-10:00 | 1:00-2:00
+Patch Interval | 10:00-15:00 | 1:30-2:30
+Clock Passage | 6:00-10:00 | 1:00-2:00
+Gate Reach | 6:00-10:00 | 1:00-2:00
+Gate Interval | 3:00-6:00 | 0:45-1:30
+Attenuator Basin | 6:00-10:00 | 1:00-2:00
+Filter Basin | 10:00-15:00 | 1:30-2:30
+Attenuator Loop | 6:00-10:00 | 1:00-2:00
 Multiple Pattern | 3:00-6:00 | 0:45-1:30
-Envelope Signal | 10:00-15:00 | 1:30-2:30
-Voltage Circuit | 6:00-10:00 | 1:00-2:00

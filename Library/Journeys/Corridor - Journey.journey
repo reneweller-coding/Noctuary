@@ -3,15 +3,15 @@
 # group: Abyss
 journey Corridor: Journey
 cyclic on
-Balustrade Hollow | 1:30-3:00 | 0:20-0:45
+Doorway Reach | 1:30-3:00 | 0:20-0:45
+Hallway Veil | 3:00-6:00 | 0:30-1:15
+Undercroft Sleep | 1:30-3:00 | 0:20-0:45
+Doorway Bloom | 6:00-10:00 | 0:45-1:30
+Cloakroom Sleep | 3:00-6:00 | 0:30-1:15
+Tunnel Expanse | 1:30-3:00 | 0:20-0:45
 Landing Vigil | 3:00-6:00 | 0:30-1:15
-Corridor Hollow | 3:00-6:00 | 0:30-1:15
-Crevice Hour | 1:30-3:00 | 0:20-0:45
-Archway Refuge | 6:00-10:00 | 0:45-1:30
 Tunnel Hour | 1:30-3:00 | 0:20-0:45
-Archway Stillness | 3:00-6:00 | 0:30-1:15
-Doorway Depth | 6:00-10:00 | 0:45-1:30
-Recess Threshold | 1:30-3:00 | 0:20-0:45
-Cloakroom Sleep | 6:00-10:00 | 0:45-1:30
-Hallway Descent | 3:00-6:00 | 0:30-1:15
-Landing Field | 6:00-10:00 | 0:45-1:30
+Crevice Hour | 3:00-6:00 | 0:30-1:15
+Balustrade Bed | 6:00-10:00 | 0:45-1:30
+Landing Field | 3:00-6:00 | 0:30-1:15
+Recess Hour | 3:00-6:00 | 0:30-1:15

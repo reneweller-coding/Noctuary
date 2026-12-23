@@ -3,15 +3,15 @@
 # group: Space: Stations & Ships
 journey Night Shift in Orbit: Night
 cyclic on
-Foghorn Vigil | 6:00-10:00 | 1:00-2:00
-Overcast Hollow | 3:00-6:00 | 0:45-1:30
-Refinery Basin | 6:00-10:00 | 1:00-2:00
-Wharfside Vigil | 6:00-10:00 | 1:00-2:00
-Wharfside District | 10:00-15:00 | 1:30-2:30
-Smokestack Ward | 3:00-6:00 | 0:45-1:30
-Rustbelt Signal | 10:00-15:00 | 1:30-2:30
-Quayside Descent | 6:00-10:00 | 1:00-2:00
-Smokestack Dusk | 3:00-6:00 | 0:45-1:30
-Grey City | 6:00-10:00 | 1:00-2:00
-Fog Waterfront | 10:00-15:00 | 1:30-2:30
+Container City | 10:00-15:00 | 1:30-2:30
 Refinery Vigil | 6:00-10:00 | 1:00-2:00
+Fog Waterfront | 6:00-10:00 | 1:00-2:00
+Refinery Threshold | 6:00-10:00 | 1:00-2:00
+Wharfside District | 10:00-15:00 | 1:30-2:30
+Rustbelt Threshold | 3:00-6:00 | 0:45-1:30
+Wharfside Drift | 6:00-10:00 | 1:00-2:00
+Smokestack Ward | 3:00-6:00 | 0:45-1:30
+Quayside Descent | 6:00-10:00 | 1:00-2:00
+Tugboat City | 10:00-15:00 | 1:30-2:30
+Grey City | 3:00-6:00 | 0:45-1:30
+Grey Descent | 6:00-10:00 | 1:00-2:00

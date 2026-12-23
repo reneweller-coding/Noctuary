@@ -3,15 +3,15 @@
 # group: Albion
 journey Millstone: Journey
 cyclic on
-Copper Span | 1:30-3:00 | 0:20-0:45
-Pin Descent | 3:00-6:00 | 0:30-1:15
-Wick Basin | 6:00-10:00 | 0:45-1:30
-Thimble Boil | 3:00-6:00 | 0:30-1:15
-Brass Interval | 3:00-6:00 | 0:30-1:15
-Glasspane Ring | 3:00-6:00 | 0:30-1:15
-Pewter Basin | 6:00-10:00 | 0:45-1:30
-Wick Drop | 1:30-3:00 | 0:20-0:45
-Pebble Basin | 6:00-10:00 | 0:45-1:30
-Brass Hollow | 3:00-6:00 | 0:30-1:15
+Glasspane Threshold | 3:00-6:00 | 0:30-1:15
+Bellwether Passage | 3:00-6:00 | 0:30-1:15
+Bellwether Bloom | 6:00-10:00 | 0:45-1:30
+Sheepbell Reach | 3:00-6:00 | 0:30-1:15
+Brass Hollow | 6:00-10:00 | 0:45-1:30
 Sparkler Bloom | 1:30-3:00 | 0:20-0:45
-Millstone Weight | 6:00-10:00 | 0:45-1:30
+Tin Basin | 3:00-6:00 | 0:30-1:15
+Wick Basin | 6:00-10:00 | 0:45-1:30
+Pewter Basin | 3:00-6:00 | 0:30-1:15
+Copper Descent | 1:30-3:00 | 0:20-0:45
+Pail Bed | 3:00-6:00 | 0:30-1:15
+Pin Dust | 1:30-3:00 | 0:20-0:45

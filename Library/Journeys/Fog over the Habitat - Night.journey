@@ -3,15 +3,15 @@
 # group: Space: Stations & Ships
 journey Fog over the Habitat: Night
 cyclic on
-Foghorn Threshold | 6:00-10:00 | 1:00-2:00
-Quayside Span | 6:00-10:00 | 1:00-2:00
+Rustbelt Expanse | 6:00-10:00 | 1:00-2:00
+Smokestack Interval | 10:00-15:00 | 1:30-2:30
+Overcast Ward | 6:00-10:00 | 1:00-2:00
+Gasworks Hollow | 3:00-6:00 | 0:45-1:30
 Overcast Interval | 10:00-15:00 | 1:30-2:30
-Warehouse Interval | 6:00-10:00 | 1:00-2:00
-Wharfside Dusk | 6:00-10:00 | 1:00-2:00
-Breakwater District | 3:00-6:00 | 0:45-1:30
-Grey Channel | 6:00-10:00 | 1:00-2:00
-Drainage Drift | 3:00-6:00 | 0:45-1:30
-Streetlamp Basin | 6:00-10:00 | 1:00-2:00
-Warehouse Ward | 10:00-15:00 | 1:30-2:30
-Wharfside Threshold | 6:00-10:00 | 1:00-2:00
+Rustbelt Span | 6:00-10:00 | 1:00-2:00
 Streetlamp Signal | 3:00-6:00 | 0:45-1:30
+Breakwater District | 6:00-10:00 | 1:00-2:00
+Streetlamp Dusk | 10:00-15:00 | 1:30-2:30
+Drainage Drift | 6:00-10:00 | 1:00-2:00
+Streetlamp City | 10:00-15:00 | 1:30-2:30
+Drainage Bed | 3:00-6:00 | 0:45-1:30

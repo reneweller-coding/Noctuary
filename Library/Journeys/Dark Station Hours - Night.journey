@@ -3,15 +3,15 @@
 # group: Space: Stations & Ships
 journey Dark Station Hours: Night
 cyclic on
-Relay District | 6:00-10:00 | 1:00-2:00
-Fibreoptic Veil | 3:00-6:00 | 0:45-1:30
-Filament Hollow | 6:00-10:00 | 1:00-2:00
-Conduit Stars | 3:00-6:00 | 0:45-1:30
-Fibreoptic Descent | 6:00-10:00 | 1:00-2:00
-Monorail Span | 6:00-10:00 | 1:00-2:00
-Arc Drift | 6:00-10:00 | 1:00-2:00
-Megastructure Signal | 10:00-15:00 | 1:30-2:30
-Overpass Bed | 6:00-10:00 | 1:00-2:00
-Substation Void | 10:00-15:00 | 1:30-2:30
+Grid Interval | 10:00-15:00 | 1:30-2:30
+Megastructure Descent | 6:00-10:00 | 1:00-2:00
 Arcology Hollow | 6:00-10:00 | 1:00-2:00
+Filament Field | 10:00-15:00 | 1:30-2:30
 Tramline Drift | 6:00-10:00 | 1:00-2:00
+Tramline Descent | 3:00-6:00 | 0:45-1:30
+Relay Interval | 6:00-10:00 | 1:00-2:00
+Monorail Veil | 3:00-6:00 | 0:45-1:30
+Neon District | 6:00-10:00 | 1:00-2:00
+Overpass Interval | 3:00-6:00 | 0:45-1:30
+Plasma Light | 10:00-15:00 | 1:30-2:30
+Fibreoptic Vigil | 6:00-10:00 | 1:00-2:00

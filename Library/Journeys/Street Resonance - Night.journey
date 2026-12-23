@@ -3,15 +3,15 @@
 # group: Frost
 journey Street Resonance: Night
 cyclic on
-Underpass Passage | 3:00-6:00 | 0:45-1:30
-Terminus Span | 6:00-10:00 | 1:00-2:00
-Underpass Resonance | 10:00-15:00 | 1:30-2:30
-Cobble Expanse | 6:00-10:00 | 1:00-2:00
-Underpass Reach | 6:00-10:00 | 1:00-2:00
-Crane Veil | 3:00-6:00 | 0:45-1:30
-Siding Resonance | 6:00-10:00 | 1:00-2:00
-Cobble Field | 6:00-10:00 | 1:00-2:00
-Kerb Threshold | 10:00-15:00 | 1:30-2:30
-Underpass Descent | 6:00-10:00 | 1:00-2:00
+Towpath Bloom | 3:00-6:00 | 0:45-1:30
+Siding Threshold | 10:00-15:00 | 1:30-2:30
+Siding Veil | 3:00-6:00 | 0:45-1:30
 Concourse Field | 10:00-15:00 | 1:30-2:30
-Hoarding Reach | 6:00-10:00 | 1:00-2:00
+Terminus Survey | 3:00-6:00 | 0:45-1:30
+Turnstile Survey | 6:00-10:00 | 1:00-2:00
+Scaffold Passage | 6:00-10:00 | 1:00-2:00
+Terminus Span | 10:00-15:00 | 1:30-2:30
+Underpass Resonance | 6:00-10:00 | 1:00-2:00
+Cobble Expanse | 6:00-10:00 | 1:00-2:00
+Siding Resonance | 3:00-6:00 | 0:45-1:30
+Viaduct Hour | 6:00-10:00 | 1:00-2:00

@@ -3,15 +3,15 @@
 # group: Space: Moons & Planets
 journey Sea of Tranquillity: Night
 cyclic on
-Seismometer Bloom | 3:00-6:00 | 0:45-1:30
-Regolith Field | 6:00-10:00 | 1:00-2:00
-Seismometer Quake | 3:00-6:00 | 0:45-1:30
-Perigee Coda | 6:00-10:00 | 1:00-2:00
-Anorthosite Field | 6:00-10:00 | 1:00-2:00
-Basalt Veil | 10:00-15:00 | 1:30-2:30
+Selene Interval | 6:00-10:00 | 1:00-2:00
 Crater Echo | 6:00-10:00 | 1:00-2:00
-Anorthosite Bed | 3:00-6:00 | 0:45-1:30
-Rille Hollow | 10:00-15:00 | 1:30-2:30
-Regolith Descent | 6:00-10:00 | 1:00-2:00
-Highland Interval | 3:00-6:00 | 0:45-1:30
-Copernicus Span | 10:00-15:00 | 1:30-2:30
+Basalt Veil | 10:00-15:00 | 1:30-2:30
+Regolith Field | 6:00-10:00 | 1:00-2:00
+Lunation Bed | 3:00-6:00 | 0:45-1:30
+Seismometer Quake | 6:00-10:00 | 1:00-2:00
+Crater Dust | 3:00-6:00 | 0:45-1:30
+Seismometer Bloom | 6:00-10:00 | 1:00-2:00
+Ejecta Field | 10:00-15:00 | 1:30-2:30
+Apogee Night | 6:00-10:00 | 1:00-2:00
+Basalt Silence | 3:00-6:00 | 0:45-1:30
+Mare Drift | 10:00-15:00 | 1:30-2:30

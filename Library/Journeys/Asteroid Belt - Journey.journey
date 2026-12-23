@@ -3,15 +3,15 @@
 # group: Space: Moons & Planets
 journey Asteroid Belt: Journey
 cyclic on
-Oceanid Interval | 1:30-3:00 | 0:20-0:45
-Ionosphere Threshold | 3:00-6:00 | 0:30-1:15
-Discharge Interval | 1:30-3:00 | 0:20-0:45
+Harmonic Basin | 3:00-6:00 | 0:30-1:15
+Lagrange Descent | 1:30-3:00 | 0:20-0:45
 Probe Bloom | 3:00-6:00 | 0:30-1:15
-Cavity Threshold | 1:30-3:00 | 0:20-0:45
-Resonance Passage | 3:00-6:00 | 0:30-1:15
-Primeval Storm | 3:00-6:00 | 0:30-1:15
-Groundwave Band | 3:00-6:00 | 0:30-1:15
+Meteor Crossing | 3:00-6:00 | 0:30-1:15
+Sextant Passage | 1:30-3:00 | 0:20-0:45
+Cavity Threshold | 3:00-6:00 | 0:30-1:15
+Resonance Signal | 1:30-3:00 | 0:20-0:45
+Ionosphere Threshold | 3:00-6:00 | 0:30-1:15
+Galaxy Threshold | 6:00-10:00 | 0:45-1:30
+Sferic Threshold | 3:00-6:00 | 0:30-1:15
 Zodiac Basin | 6:00-10:00 | 0:45-1:30
-Leviathan Gate | 3:00-6:00 | 0:30-1:15
-Sferic Threshold | 6:00-10:00 | 0:45-1:30
-Ionosphere Descent | 3:00-6:00 | 0:30-1:15
+Groundwave Band | 3:00-6:00 | 0:30-1:15

@@ -3,15 +3,15 @@
 # group: Slumber
 journey Temple of Air: Journey
 cyclic on
-Mist Circle | 3:00-6:00 | 0:30-1:15
-Sibyl Gate | 3:00-6:00 | 0:30-1:15
-Oracle Drift | 6:00-10:00 | 0:45-1:30
-Myrrh Echo | 3:00-6:00 | 0:30-1:15
-Amphora Dream | 6:00-10:00 | 0:45-1:30
-Aether Drift | 3:00-6:00 | 0:30-1:15
-Chime Basin | 3:00-6:00 | 0:30-1:15
-Aether Echo | 3:00-6:00 | 0:30-1:15
+Labyrinth Expanse | 3:00-6:00 | 0:30-1:15
+Myrrh Echo | 6:00-10:00 | 0:45-1:30
 Chime Signal | 1:30-3:00 | 0:20-0:45
-Lagoon Memory | 3:00-6:00 | 0:30-1:15
+Ancient Basin | 3:00-6:00 | 0:30-1:15
 Oracle Circle | 3:00-6:00 | 0:30-1:15
-Stone Bed | 1:30-3:00 | 0:20-0:45
+Aether Echo | 1:30-3:00 | 0:20-0:45
+Aether Drift | 6:00-10:00 | 0:45-1:30
+Delphi Hours | 3:00-6:00 | 0:30-1:15
+Temple Drift | 3:00-6:00 | 0:30-1:15
+Grotto Signal | 6:00-10:00 | 0:45-1:30
+Lagoon Memory | 1:30-3:00 | 0:20-0:45
+Stone Bed | 3:00-6:00 | 0:30-1:15

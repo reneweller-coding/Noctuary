@@ -3,15 +3,15 @@
 # group: Radiance
 journey Strings at Rest: Night
 cyclic on
-Bassoon Reach | 6:00-10:00 | 1:00-2:00
-Sepia Strings | 3:00-6:00 | 0:45-1:30
-Waning Veil | 6:00-10:00 | 1:00-2:00
-Lull Interval | 3:00-6:00 | 0:45-1:30
-Velvet Veil | 10:00-15:00 | 1:30-2:30
-Lull Decrescendo | 6:00-10:00 | 1:00-2:00
-Sepia Horns | 3:00-6:00 | 0:45-1:30
-Somnolent Drift | 10:00-15:00 | 1:30-2:30
-Rosin Vigil | 6:00-10:00 | 1:00-2:00
-Drowsy Basin | 10:00-15:00 | 1:30-2:30
-Viola Movement | 3:00-6:00 | 0:45-1:30
-Waning Threshold | 10:00-15:00 | 1:30-2:30
+Lull Decrescendo | 3:00-6:00 | 0:45-1:30
+Velvet Veil | 6:00-10:00 | 1:00-2:00
+Sepia Horns | 6:00-10:00 | 1:00-2:00
+Lament Hall | 10:00-15:00 | 1:30-2:30
+Sepia Afternoon | 6:00-10:00 | 1:00-2:00
+Waning Veil | 3:00-6:00 | 0:45-1:30
+Sepia Strings | 6:00-10:00 | 1:00-2:00
+Velvet Horns | 10:00-15:00 | 1:30-2:30
+Somnolent Drift | 6:00-10:00 | 1:00-2:00
+Rosin Vigil | 3:00-6:00 | 0:45-1:30
+Viola Movement | 6:00-10:00 | 1:00-2:00
+Dimmer Horns | 10:00-15:00 | 1:30-2:30

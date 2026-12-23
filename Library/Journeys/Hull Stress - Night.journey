@@ -3,15 +3,15 @@
 # group: Space: Stations & Ships
 journey Hull Stress: Night
 cyclic on
-Skyline Passage | 10:00-15:00 | 1:30-2:30
-Neon Passage | 6:00-10:00 | 1:00-2:00
-Fibreoptic Threshold | 6:00-10:00 | 1:00-2:00
-Monorail District | 10:00-15:00 | 1:30-2:30
-Tower Drift | 3:00-6:00 | 0:45-1:30
+Sodium Void | 6:00-10:00 | 1:00-2:00
+Skyline Signal | 10:00-15:00 | 1:30-2:30
+Pneumatic Basin | 3:00-6:00 | 0:45-1:30
 Monorail Interval | 6:00-10:00 | 1:00-2:00
-Overpass Span | 6:00-10:00 | 1:00-2:00
-Fibreoptic Field | 10:00-15:00 | 1:30-2:30
-Skyline Bloom | 6:00-10:00 | 1:00-2:00
 Grid Light | 6:00-10:00 | 1:00-2:00
 Filament Passage | 3:00-6:00 | 0:45-1:30
 Sodium Span | 6:00-10:00 | 1:00-2:00
+Sodium Signal | 10:00-15:00 | 1:30-2:30
+Tower Level | 6:00-10:00 | 1:00-2:00
+Skyline Bloom | 10:00-15:00 | 1:30-2:30
+Substation Veil | 3:00-6:00 | 0:45-1:30
+Neon Signal | 10:00-15:00 | 1:30-2:30

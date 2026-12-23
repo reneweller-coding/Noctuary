@@ -3,15 +3,15 @@
 # group: Space: Signals from the Deep
 journey Relay Station: Night
 cyclic on
-Deneb Belt | 10:00-15:00 | 1:30-2:30
-Altair Expanse | 6:00-10:00 | 1:00-2:00
-Deneb Signal | 10:00-15:00 | 1:30-2:30
-Zenith Basin | 6:00-10:00 | 1:00-2:00
+Corona Threshold | 6:00-10:00 | 1:00-2:00
 Vela Descent | 3:00-6:00 | 0:45-1:30
+Hyades Signal | 6:00-10:00 | 1:00-2:00
 Nadir Field | 6:00-10:00 | 1:00-2:00
-Carina Band | 6:00-10:00 | 1:00-2:00
+Carina Band | 3:00-6:00 | 0:45-1:30
+Vela Array | 6:00-10:00 | 1:00-2:00
+Deneb Descent | 10:00-15:00 | 1:30-2:30
 Lyra Bed | 6:00-10:00 | 1:00-2:00
-Deneb Threshold | 3:00-6:00 | 0:45-1:30
-Ion Bloom | 6:00-10:00 | 1:00-2:00
-Vela Dock | 3:00-6:00 | 0:45-1:30
-Carina Threshold | 6:00-10:00 | 1:00-2:00
+Zenith Dock | 10:00-15:00 | 1:30-2:30
+Cepheid Beacon | 6:00-10:00 | 1:00-2:00
+Zenith Reach | 3:00-6:00 | 0:45-1:30
+Lyra Signal | 10:00-15:00 | 1:30-2:30

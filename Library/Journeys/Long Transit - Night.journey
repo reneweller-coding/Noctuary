@@ -3,15 +3,15 @@
 # group: Space: The Packs
 journey Long Transit: Night
 cyclic on
-Perihelion Descent | 10:00-15:00 | 1:30-2:30
-Exoplanet Cycle | 3:00-6:00 | 0:45-1:30
-Payload Threshold | 6:00-10:00 | 1:00-2:00
+Relay Transit | 6:00-10:00 | 1:00-2:00
+Payload Basin | 3:00-6:00 | 0:45-1:30
+Wormhole Signal | 6:00-10:00 | 1:00-2:00
+Telemetry Sleep | 10:00-15:00 | 1:30-2:30
+Wormhole Basin | 6:00-10:00 | 1:00-2:00
+Telemetry Descent | 6:00-10:00 | 1:00-2:00
 Exoplanet Basin | 3:00-6:00 | 0:45-1:30
-Wormhole Reach | 6:00-10:00 | 1:00-2:00
 Hibernation Threshold | 10:00-15:00 | 1:30-2:30
-Telemetry Sleep | 6:00-10:00 | 1:00-2:00
-Wormhole Basin | 10:00-15:00 | 1:30-2:30
-Tether Sleep | 6:00-10:00 | 1:00-2:00
-Probe Transit | 10:00-15:00 | 1:30-2:30
-Perihelion Interval | 3:00-6:00 | 0:45-1:30
-Module Hollow | 6:00-10:00 | 1:00-2:00
+Perihelion Interval | 6:00-10:00 | 1:00-2:00
+Exoplanet Vigil | 6:00-10:00 | 1:00-2:00
+Payload Passage | 10:00-15:00 | 1:30-2:30
+Module Interval | 3:00-6:00 | 0:45-1:30

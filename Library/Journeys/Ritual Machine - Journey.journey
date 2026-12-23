@@ -3,15 +3,15 @@
 # group: Rites
 journey Ritual Machine: Journey
 cyclic on
-Bellows Reach | 3:00-6:00 | 0:30-1:15
+Engine Interval | 1:30-3:00 | 0:20-0:45
+Furnace Interval | 6:00-10:00 | 0:45-1:30
+Smoke Threshold | 3:00-6:00 | 0:30-1:15
+Furnace Signal | 3:00-6:00 | 0:30-1:15
 Anvil Works | 3:00-6:00 | 0:30-1:15
 Hammer Descent | 3:00-6:00 | 0:30-1:15
-Boilerplate Loop | 6:00-10:00 | 0:45-1:30
-Iron Litany | 1:30-3:00 | 0:20-0:45
-Furnace Signal | 3:00-6:00 | 0:30-1:15
-Smoke Threshold | 6:00-10:00 | 0:45-1:30
-Soot Loop | 1:30-3:00 | 0:20-0:45
+Piston Span | 1:30-3:00 | 0:20-0:45
+Bellows Field | 3:00-6:00 | 0:30-1:15
 Lever Signal | 3:00-6:00 | 0:30-1:15
-Furnace Loop | 6:00-10:00 | 0:45-1:30
-Iron Reach | 1:30-3:00 | 0:20-0:45
+Piston Vigil | 1:30-3:00 | 0:20-0:45
 Furnace Bed | 6:00-10:00 | 0:45-1:30
+Piston Reach | 3:00-6:00 | 0:30-1:15

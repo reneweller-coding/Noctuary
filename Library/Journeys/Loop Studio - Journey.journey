@@ -3,15 +3,15 @@
 # group: Albion
 journey Loop Studio: Journey
 cyclic on
-Headstock Veil | 1:30-3:00 | 0:20-0:45
-Splice Reach | 3:00-6:00 | 0:30-1:15
-Crossfade Veil | 3:00-6:00 | 0:30-1:15
-Splice Span | 1:30-3:00 | 0:20-0:45
+Varispeed Take | 1:30-3:00 | 0:20-0:45
+Flutter Span | 3:00-6:00 | 0:30-1:15
+Steam Interval | 1:30-3:00 | 0:20-0:45
 Oscillator Drift | 3:00-6:00 | 0:30-1:15
+Splice Span | 1:30-3:00 | 0:20-0:45
+Hiss Passage | 3:00-6:00 | 0:30-1:15
+Static Session | 3:00-6:00 | 0:30-1:15
+Signal Loop | 3:00-6:00 | 0:30-1:15
 Hiss Delay | 6:00-10:00 | 0:45-1:30
-Flutter Studio | 3:00-6:00 | 0:30-1:15
-Echo Threshold | 6:00-10:00 | 0:45-1:30
-Oscillator Room | 3:00-6:00 | 0:30-1:15
-Capstan Studio | 3:00-6:00 | 0:30-1:15
-Echo Interval | 1:30-3:00 | 0:20-0:45
-Reel Room | 6:00-10:00 | 0:45-1:30
+Flutter Machine | 3:00-6:00 | 0:30-1:15
+Oscillator Room | 6:00-10:00 | 0:45-1:30
+Echo Threshold | 3:00-6:00 | 0:30-1:15

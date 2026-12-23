@@ -3,15 +3,15 @@
 # group: Frost
 journey Frozen Gong: Night
 cyclic on
-Icefall Depth | 6:00-10:00 | 1:00-2:00
-Firn Vigil | 3:00-6:00 | 0:45-1:30
-Frozen Span | 6:00-10:00 | 1:00-2:00
-Icefall Plain | 3:00-6:00 | 0:45-1:30
-Katabatic Drift | 6:00-10:00 | 1:00-2:00
-Polar Bloom | 10:00-15:00 | 1:30-2:30
-Gong Veil | 6:00-10:00 | 1:00-2:00
-Iceberg Veil | 6:00-10:00 | 1:00-2:00
-Glacial Span | 6:00-10:00 | 1:00-2:00
-Icefall Night | 10:00-15:00 | 1:30-2:30
+Icefall Depth | 10:00-15:00 | 1:30-2:30
+Icefall Night | 6:00-10:00 | 1:00-2:00
+Nightfall Signal | 10:00-15:00 | 1:30-2:30
+Iceberg Night | 6:00-10:00 | 1:00-2:00
+Blizzard Sheet | 10:00-15:00 | 1:30-2:30
+Polar Bloom | 3:00-6:00 | 0:45-1:30
+Rime Sheet | 6:00-10:00 | 1:00-2:00
+Firn Interval | 6:00-10:00 | 1:00-2:00
 Crevasse Span | 3:00-6:00 | 0:45-1:30
-Gong Span | 10:00-15:00 | 1:30-2:30
+Glacial Span | 6:00-10:00 | 1:00-2:00
+Gong Span | 6:00-10:00 | 1:00-2:00
+Gong Interval | 3:00-6:00 | 0:45-1:30

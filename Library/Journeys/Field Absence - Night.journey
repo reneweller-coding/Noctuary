@@ -3,15 +3,15 @@
 # group: Frost
 journey Field Absence: Night
 cyclic on
-Sloth Vigil | 10:00-15:00 | 1:30-2:30
+Sloth Vigil | 6:00-10:00 | 1:00-2:00
 Hydrophone Interval | 3:00-6:00 | 0:45-1:30
 Burrow Basin | 6:00-10:00 | 1:00-2:00
-Rainwater Interval | 6:00-10:00 | 1:00-2:00
-Humidity Threshold | 3:00-6:00 | 0:45-1:30
-Mangrove Listening | 6:00-10:00 | 1:00-2:00
-Understory Signal | 6:00-10:00 | 1:00-2:00
-Swamp Bed | 10:00-15:00 | 1:30-2:30
+Echo Descent | 10:00-15:00 | 1:30-2:30
 Burrow Place | 3:00-6:00 | 0:45-1:30
-Hydrophone Descent | 6:00-10:00 | 1:00-2:00
+Swamp Bed | 10:00-15:00 | 1:30-2:30
+Hydrophone Descent | 3:00-6:00 | 0:45-1:30
+Understory Signal | 6:00-10:00 | 1:00-2:00
+Mangrove Listening | 6:00-10:00 | 1:00-2:00
+Humidity Threshold | 3:00-6:00 | 0:45-1:30
+Cicada Drift | 6:00-10:00 | 1:00-2:00
 Leaf Depth | 10:00-15:00 | 1:30-2:30
-Sloth Field | 6:00-10:00 | 1:00-2:00

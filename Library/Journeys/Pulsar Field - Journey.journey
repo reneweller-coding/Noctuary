@@ -3,15 +3,15 @@
 # group: Abyss
 journey Pulsar Field: Journey
 cyclic on
-Occultation Passage | 3:00-6:00 | 0:30-1:15
-Redshift Drift | 3:00-6:00 | 0:30-1:15
-Transient Descent | 6:00-10:00 | 0:45-1:30
-Neutron Drift | 3:00-6:00 | 0:30-1:15
-Cyclotron Band | 6:00-10:00 | 0:45-1:30
-Cyclotron Signal | 3:00-6:00 | 0:30-1:15
-Wavelength Span | 6:00-10:00 | 0:45-1:30
+Pulsar Drift | 3:00-6:00 | 0:30-1:15
+Telescope Vigil | 6:00-10:00 | 0:45-1:30
+Magnetar Reach | 3:00-6:00 | 0:30-1:15
+Blazar Signal | 3:00-6:00 | 0:30-1:15
+Quasar Bloom | 6:00-10:00 | 0:45-1:30
+Cyclotron Vigil | 3:00-6:00 | 0:30-1:15
+Sidereal Passage | 3:00-6:00 | 0:30-1:15
+Cyclotron Bed | 1:30-3:00 | 0:20-0:45
+Cyclotron Veil | 3:00-6:00 | 0:30-1:15
+Cyclotron Signal | 6:00-10:00 | 0:45-1:30
+Cyclotron Band | 3:00-6:00 | 0:30-1:15
 Millisecond Drift | 1:30-3:00 | 0:20-0:45
-Occultation Interval | 3:00-6:00 | 0:30-1:15
-Cyclotron Vigil | 1:30-3:00 | 0:20-0:45
-Telescope Vigil | 3:00-6:00 | 0:30-1:15
-Cyclotron Veil | 1:30-3:00 | 0:20-0:45

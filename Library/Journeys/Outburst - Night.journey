@@ -3,15 +3,15 @@
 # group: Space: Sun & Comets
 journey Outburst: Night
 cyclic on
+Nucleus Span | 6:00-10:00 | 1:00-2:00
+Outgassing Interval | 6:00-10:00 | 1:00-2:00
 Visitor Song | 6:00-10:00 | 1:00-2:00
-Nucleus Voice | 10:00-15:00 | 1:30-2:30
-Philae Chatter | 6:00-10:00 | 1:00-2:00
-Volatile Return | 10:00-15:00 | 1:30-2:30
-Visitor Field | 6:00-10:00 | 1:00-2:00
-Sublimation Passage | 3:00-6:00 | 0:45-1:30
-Apparition Basin | 6:00-10:00 | 1:00-2:00
-Comet Song | 3:00-6:00 | 0:45-1:30
-Philae Passage | 6:00-10:00 | 1:00-2:00
-Visitor Return | 6:00-10:00 | 1:00-2:00
+Dusttail Reach | 3:00-6:00 | 0:45-1:30
+Aphelion Expanse | 6:00-10:00 | 1:00-2:00
+Wanderer Span | 6:00-10:00 | 1:00-2:00
+Dusttail Return | 10:00-15:00 | 1:30-2:30
+Comet Signal | 6:00-10:00 | 1:00-2:00
+Volatile Basin | 3:00-6:00 | 0:45-1:30
+Coma Song | 6:00-10:00 | 1:00-2:00
+Kuiper Song | 3:00-6:00 | 0:45-1:30
 Comet Chatter | 10:00-15:00 | 1:30-2:30
-Jetstream Tail | 6:00-10:00 | 1:00-2:00

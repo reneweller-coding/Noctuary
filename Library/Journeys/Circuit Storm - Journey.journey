@@ -3,15 +3,15 @@
 # group: Space: Stations & Ships
 journey Circuit Storm: Journey
 cyclic on
-Trigger Span | 3:00-6:00 | 0:30-1:15
-Voltage Passage | 6:00-10:00 | 0:45-1:30
-Sequencer Threshold | 3:00-6:00 | 0:30-1:15
-Attenuator Expanse | 1:30-3:00 | 0:20-0:45
+Sequencer Vigil | 3:00-6:00 | 0:30-1:15
+Clock Pulse | 3:00-6:00 | 0:30-1:15
+Ramp Drift | 1:30-3:00 | 0:20-0:45
 Knob Span | 3:00-6:00 | 0:30-1:15
-Gate Basin | 3:00-6:00 | 0:30-1:15
-Multiple Loop | 1:30-3:00 | 0:20-0:45
-Gate Expanse | 3:00-6:00 | 0:30-1:15
-Offset Field | 1:30-3:00 | 0:20-0:45
-Envelope Reach | 6:00-10:00 | 0:45-1:30
+Gate Basin | 1:30-3:00 | 0:20-0:45
+Patch Bed | 6:00-10:00 | 0:45-1:30
+Envelope Reach | 3:00-6:00 | 0:30-1:15
+Jack Threshold | 6:00-10:00 | 0:45-1:30
 Patch Vigil | 3:00-6:00 | 0:30-1:15
-Multiple Signal | 6:00-10:00 | 0:45-1:30
+Sequencer Threshold | 3:00-6:00 | 0:30-1:15
+Voltage Reach | 1:30-3:00 | 0:20-0:45
+Multiple Loop | 3:00-6:00 | 0:30-1:15
