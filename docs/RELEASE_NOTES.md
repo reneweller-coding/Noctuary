@@ -13,9 +13,9 @@ Adaptive tuning gives one pitch one offset, whichever key and octave it is playe
 go sounded on for their release, half a minute in the median preset, against whatever came next. Those count now, each by
 how loud it still is: a tone a semitone, a minor ninth or a mistuned unison from one waits, up to sixteen seconds, and a
 low second or third or a major seventh is less likely. No release is shortened. Over 100 presets a semitone or minor ninth
-stood between two audible notes 19 % of the time, and stands under 4 % now, at the same pace. (Since 23.12.2026 the note
-an exchange lets go counts too, from the moment it is chosen to leave: a step from it was free, and two in three of the
-rubs left were it sounding out beside its successor.)
+stood between two audible notes 19 % of the time, and stands 1.4 % now, at the same pace. (Since 23.12.2026 the note an
+exchange lets go counts too, from the moment its successor is chosen: a step from it was free, and most of the rubs left
+were it sounding out beside the new note.)
 
 **A fifth or a fourth, not both** (22.12.2026). 678 presets had one source a fifth and another a fourth over every note,
 a whole tone against each other whatever the conductor played; the quieter of the two plays the note itself now.
@@ -37,6 +37,22 @@ sources through, or their clip died away too soon. In 538 of them the levels, th
 changed, as little as it took; 38 that nothing helped gave their place to new presets of the same pack, under new names.
 All 15,360 packed presets measure -23 LUFS or more over a minute now, and so do the built-ins: eight of them were
 opened the same way.
+
+**All four sources on one page** (23.12.2026, after a patch by Barry at Maximum Movement Theatre, as the next four). The Pages
+layout opens on Sources: the four side by side, each with its own page and picture behind it as before.
+
+**A wavetable from every source** (23.12.2026). The Wavetable... button stood in Source 2 only; each source has it now, and
+the table loaded there plays there at once (its Table goes to User). The instrument has one table of yours at a time.
+
+**The modulation strip in a window of its own** (23.12.2026). Settings > Modulation strip in a window of its own: the cards,
+LFOs, envelopes and the matrix, any size, on a second screen if you like, two across where the window is tall; a card dragged from there onto a knob makes a
+route as before. It opens again with the editor; closing it puts the strip back.
+
+**The layout is remembered** (23.12.2026). A new instance opens in the layout chosen last (Normal, Compact, Expanded,
+Pages); a project keeps its own, and loading one of your own presets no longer changes it.
+
+**New seed with every preset** (23.12.2026). A switch in the settings, off by default: on, each preset loaded gets a Seed
+drawn afresh, so its conductors play something else every time; off, a preset replays its own decisions.
 
 **A third less work for the processor** (22.12.2026). Over 36 presets the same sound costs 32 % less time (28 % in the
 Intel build that ships): the Fourier transform, the spectral source, the stretched clips and the meters of the balance,

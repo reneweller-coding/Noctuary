@@ -193,6 +193,17 @@ static void installCrashLog()
         } );
 }
 
+/**
+ * @brief Whether this run may read and write the player's own choices (the layout, a new seed with every preset).
+ * @return false in an automated run: a test (AMBIENT_MUTE, AMBIENT_NO_SETTINGS), a picture, the manual
+ */
+static bool usesPlayersSettings()
+{
+    for ( const char *v : { "AMBIENT_MUTE", "AMBIENT_NO_SETTINGS", "AMBIENT_SHOT", "AMBIENT_MANUAL" } )
+        if ( juce::SystemStats::getEnvironmentVariable( v, "" ).isNotEmpty() ) return false;
+    return true;
+}
+
 NoctuaryProcessor::NoctuaryProcessor()
     : AudioProcessor( busLayout() ), m_apvts( *this, nullptr, "Noctuary", createLayout() )
 {
@@ -203,6 +214,13 @@ NoctuaryProcessor::NoctuaryProcessor()
         m_raw[static_cast<size_t>( i )] = m_apvts.getRawParameterValue( paramTable()[static_cast<size_t>( i )].m_key );
     for ( auto *p : getParameters() ) p->addListener( &m_paramWatch );
     for ( auto &c : m_ccMap ) c.store( -1 );
+    // The player's own choices, for a new instance; a state read later has its own layout. Not in an automated run.
+    if ( usesPlayersSettings() )
+    {
+        const frame::Settings &s = frame::Settings::of( "Noctuary" );
+        setLayoutMode( juce::jlimit( 0, 3, s.value( "layout", "0" ).getIntValue() ) );
+        m_newSeed.store( s.value( "newSeed" ) == "1", std::memory_order_relaxed );
+    }
     // Preset packs (thousands of presets as text files) before anything reads the preset list.
     loadDefaultPresetPacks();
     loadFavourites();   // by name, so after the packs: the names have to be there to be found
@@ -1207,6 +1225,20 @@ void NoctuaryProcessor::applyScoped( const Preset &pr, PresetScopeE scope )
     if ( scope != PresetScopeE::COSMOS && scope != PresetScopeE::NEAR_LAYER ) target().applyPresetModulation( pr );
 }
 
+void NoctuaryProcessor::setNewSeed( bool on )
+{
+    m_newSeed.store( on, std::memory_order_relaxed );
+    if ( usesPlayersSettings() ) frame::Settings::of( "Noctuary" ).setValue( "newSeed", on ? "1" : "0" );
+}
+
+void NoctuaryProcessor::drawSeed()
+{
+    if ( !m_newSeed.load( std::memory_order_relaxed ) ) return;
+    const ParamDesc &d = paramDesc( ParamIdE::SEED );
+    juce::Random     dice( juce::Time::getHighResolutionTicks() );   // its own: a host may change programs on any thread
+    setParam( ParamIdE::SEED, d.m_min + static_cast<float>( dice.nextInt( static_cast<int>( d.m_max - d.m_min ) + 1 ) ) );
+}
+
 void NoctuaryProcessor::setCurrentProgram( int index )
 {
     if ( index < 0 || index >= numPresets() ) return;
@@ -1220,6 +1252,7 @@ void NoctuaryProcessor::setCurrentProgram( int index )
     m_strikeIndex = -1;
     m_cosmosIndex = -1;   // the program brought its own Cosmos layer
     applyScoped( preset( index ), PresetScopeE::FULL );
+    drawSeed();
     // The foreground the pack's artist table gives this preset, on this path as well. Until
     // 13.09.2026 the call stood only at the end of applySoundPreset -- the box's and the
     // browser's way in -- while this is the way a host's program change comes, and the way every
@@ -1287,6 +1320,7 @@ void NoctuaryProcessor::applySoundPreset( int index )
     m_zIndex = -1;
     m_strikeIndex = -1;
     applyScoped( preset( index ), PresetScopeE::SOUND );
+    drawSeed();
     loadPresetFiles( index );
     applyLevelMatch( index );
     applyNearAuto( index );
@@ -1714,7 +1748,11 @@ bool NoctuaryProcessor::loadPresetFile( const juce::File &file )
     if ( xml == nullptr || !xml->hasTagName( m_apvts.state.getType() ) ) return false;
     juce::MemoryBlock block;
     copyXmlToBinary( *xml, block );
+    const int mode = m_layoutMode, page = m_layoutPage;   // how the editor is laid out is no part of a sound
     setStateInformation( block.getData(), static_cast<int>( block.getSize() ) );
+    setLayoutMode( mode );
+    setLayoutPage( page );
+    drawSeed();
     m_userPresetName = file.getFileNameWithoutExtension();
     return true;
 }
@@ -2371,7 +2409,8 @@ void NoctuaryProcessor::getStateInformation( juce::MemoryBlock &destData )
     if ( m_compact ) state.setProperty( "compact", 1, nullptr );   // how the editor is laid out
     // Pages (3) under its own key and no "layout" at all: a build that knows only 0 .. 2 clamps a 3 to Expanded,
     // and without the key it opens Normal.
-    if ( m_layoutMode == 1 || m_layoutMode == 2 ) state.setProperty( "layout", m_layoutMode, nullptr );
+    // Normal is written too (23.12.2026): a state without any of the keys keeps the layout remembered.
+    if ( m_layoutMode != 3 ) state.setProperty( "layout", m_layoutMode, nullptr );
     if ( m_layoutMode == 3 )
     {
         state.setProperty( "pages", 1, nullptr );
@@ -2506,11 +2545,14 @@ void NoctuaryProcessor::setStateInformation( const void *data, int sizeInBytes )
                         break;
                     }
             pushNearGuard();
-            m_compact = static_cast<int>( tree.getProperty( "compact", 0 ) ) != 0;
-            m_layoutMode = static_cast<int>( tree.getProperty( "layout", m_compact ? 1 : 0 ) );
-            if ( static_cast<int>( tree.getProperty( "pages", 0 ) ) != 0 ) m_layoutMode = 3;
-            m_layoutPage = static_cast<int>( tree.getProperty( "pagesPage", 0 ) );
-            m_compact = m_layoutMode == 1;
+            if ( tree.hasProperty( "compact" ) || tree.hasProperty( "layout" ) || tree.hasProperty( "pages" ) )
+            {
+                const bool compact = static_cast<int>( tree.getProperty( "compact", 0 ) ) != 0;
+                m_layoutMode = juce::jlimit( 0, 3, static_cast<int>( tree.getProperty( "layout", compact ? 1 : 0 ) ) );
+                if ( static_cast<int>( tree.getProperty( "pages", 0 ) ) != 0 ) m_layoutMode = 3;
+                m_layoutPage = static_cast<int>( tree.getProperty( "pagesPage", 0 ) );
+                m_compact = m_layoutMode == 1;
+            }
             m_levelMatch = static_cast<int>( tree.getProperty( "levelMatch", 0 ) ) != 0;
             const juce::String route = tree.getProperty( "route" ).toString();
             const juce::String modMatrix = tree.getProperty( "modMatrix" ).toString();

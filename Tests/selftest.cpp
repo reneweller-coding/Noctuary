@@ -14162,7 +14162,7 @@ void testConductorArrives()
     // and M35 (30.11.2026: half the rest under C5, the register opening upward only after 20 silent seconds),
     // and the notes that sound out (22.12.2026; with AMBIENT_HEAR_TAILS=0 it is d186bb29c1d51c0e still), the one on its
     // way out among them (23.12.2026).
-    CHECK( hash == 0x615b93889ed3ad74ull, "arrival: with the mask at 0 the conductor plays exactly as before the repairs" );
+    CHECK( hash == 0xab29581be61510b0ull, "arrival: with the mask at 0 the conductor plays exactly as before the repairs" );
 }
 
 /**

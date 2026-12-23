@@ -129,6 +129,7 @@ int main()
 {
     ambient::ensureMainStack( nullptr, 64ull << 20 );   // Linux: the stack Windows and macOS link in (MainStack.h)
     juce::ScopedJuceInitialiser_GUI juceInit;
+    setTestEnv( "AMBIENT_NO_SETTINGS", "1" );   // the player's own choices neither read nor written (23.12.2026)
 
     // ---------------------------------------------------------------- rates and block sizes
     for ( double sr : { 44100.0, 48000.0, 96000.0 } )
@@ -200,6 +201,22 @@ int main()
             c->setStateInformation( pagesBlob.getData(), static_cast<int>( pagesBlob.getSize() ) );
             check( c->layoutMode() == 3 && c->layoutPage() == 7, "the Pages layout and its page come back" );
             a->setLayoutMode( 0 );
+            {   // a new seed with every preset (23.12.2026): off, the preset's own; on, one drawn each time
+                auto      *sp = c->m_apvts.getRawParameterValue( "seed" );
+                const auto seedOf = [&]( int program )
+                {
+                    c->setCurrentProgram( program );
+                    return static_cast<int>( std::lround( sp->load() ) );
+                };
+                const int own = seedOf( 3 );
+                check( seedOf( 3 ) == own, "a preset brings its own seed" );
+                c->setNewSeed( true );
+                int other = 0;
+                for ( int k = 0; k < 6; ++k ) other += seedOf( 3 ) != own ? 1 : 0;
+                check( other >= 5, "with the switch on, every preset gets a new seed" );
+                c->setNewSeed( false );
+                check( seedOf( 3 ) == own, "and off, its own again" );
+            }
         }
         char m1[4096], m2[4096];
         a->engine().writeModMatrix( m1, sizeof( m1 ) );
@@ -954,8 +971,17 @@ int main()
                         check( ne->cellsWithoutParent() == 0, "every cell has a parent with a section out" );
                         const juce::Image outShot = ed->createComponentSnapshot( ed->getLocalBounds(), true, 1.0f );
                         check( outShot.isValid(), "the editor paints with a section out" );
+                        // The modulation strip in a window of its own (23.12.2026), beside the section's.
+                        ne->popOutStrip( i == 0 ? juce::Rectangle<int>() : juce::Rectangle<int>( 60, 60, 800, 900 ) );   // the tall shape
+                        check( ne->stripPopped(), "the modulation strip goes out into a window of its own" );
+                        const juce::Image noStrip = ed->createComponentSnapshot( ed->getLocalBounds(), true, 1.0f );
+                        check( noStrip.isValid(), "the editor paints without the strip" );
                         if ( i == 0 )
                         {
+                            ne->popBackStrip();
+                            check( !ne->stripPopped(), "and the strip comes back" );
+                            const juce::Image back = ed->createComponentSnapshot( ed->getLocalBounds(), true, 1.0f );
+                            check( back.isValid(), "the editor paints with the strip back" );
                             ne->popBackSection( "Brain 2" );
                             check( !ne->sectionPopped( "Brain 2" ), "and it comes back" );
                             check( ne->cellsWithoutParent() == 0, "every cell has a parent after it came back" );

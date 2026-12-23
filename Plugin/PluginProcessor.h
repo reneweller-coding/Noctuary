@@ -273,6 +273,15 @@ public:
     /** @return whether level matching is on (see setLevelMatch) */
     bool levelMatch() const { return m_levelMatch; }
     /**
+     * @brief "New seed with every preset" (23.12.2026): while it is on, every preset loaded gets a Seed drawn afresh, so
+     *        the conductors play it differently each time; off, a preset's own seed replays the same decisions. The
+     *        player's choice for every instance, kept in the settings and not in a project (a project keeps the Seed).
+     * @param[in] on  the switch; off by default
+     */
+    void setNewSeed( bool on );
+    /** @return whether every preset gets a new seed (see setNewSeed) */
+    bool newSeed() const { return m_newSeed.load( std::memory_order_relaxed ); }
+    /**
      * @brief The compact layout switch (layout mode 1); kept in the state.
      * @param[in] on  true wraps the wide rows
      */
@@ -1190,6 +1199,9 @@ private:
     /** @brief What the browser last set for a travelling preset change. */
     bool               m_morphOnSelect = true;
     std::atomic<float> m_morphSelectSeconds{ 20.0f };   ///< editor writes, audio reads
+    /** @brief Draws a new Seed for the preset just applied, if the player wants one (setNewSeed). */
+    void              drawSeed();
+    std::atomic<bool> m_newSeed{ false };   ///< every preset gets a new seed (setNewSeed); in the settings
     int                m_layoutMode = 0;                ///< 0 normal, 1 compact, 2 expanded, 3 pages (setLayoutMode)
     int                m_layoutPage = 0;                ///< the page open in the Pages layout (setLayoutPage)
     /**

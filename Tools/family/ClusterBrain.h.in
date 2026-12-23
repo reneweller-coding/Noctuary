@@ -3805,12 +3805,14 @@ private:
     }
 
     /**
-     * @brief Whether a sounding note is on its way out: due and waiting for the overlap or the Release Gap.
+     * @brief Whether a sounding note is on its way out: due and waiting for the overlap or the Release Gap, or the one
+     *        an exchange in Chords mode is choosing a successor for (out of its slot meanwhile, m_extraHeard).
      * @param[in] note  the note, MIDI
      * @return true when no voice that stays plays it
      */
     bool leaves( int note ) const
     {
+        if ( note >= 0 && note == m_extraHeard ) return true;
         for ( const auto &s : m_slots )
             if ( s.m_note == note ) return s.m_remaining < 0.0;
         for ( const auto &l : m_leaving )

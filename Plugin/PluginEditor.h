@@ -168,6 +168,20 @@ public:
      * @return the number of cells whose component has none (0 is right)
      */
     int cellsWithoutParent() const;
+    /**
+     * @brief Takes the modulation strip -- the cards, the LFOs, the envelopes and the matrix -- out of the panel's foot
+     *        into a resizable window of its own (23.12.2026, after a submitted patch); the panel gets its room. A card
+     *        dragged from the window onto a knob makes a route as from the strip. Hidden before, it is shown there.
+     * @param[in] bounds  where the window's content goes on the screen; empty: as wide as the strip was, over the panel
+     */
+    void popOutStrip( juce::Rectangle<int> bounds = {} );
+    /** @brief Puts the modulation strip back along the bottom of the panel and closes its window. */
+    void popBackStrip();
+    /**
+     * @brief Whether the modulation strip stands in a window of its own.
+     * @return true while it is out
+     */
+    bool stripPopped() const { return m_stripWindow != nullptr; }
     /** @} */
 
 private:
@@ -182,6 +196,19 @@ private:
          */
         void operator()( PopOutWindow *w ) const;
     };
+    /** @brief The modulation strip's window (EditorPopOut.cpp). */
+    class StripPopOut;
+    /** @brief Deletes the strip's window where its class is known (EditorPopOut.cpp). */
+    struct StripDeleter
+    {
+        /**
+         * @brief Deletes the window.
+         * @param[in] w  the window
+         */
+        void operator()( StripPopOut *w ) const;
+    };
+    static constexpr const char *StripWindow = "Modulation strip";   ///< its name in the settings and AMBIENT_POPOUT
+    std::unique_ptr<StripPopOut, StripDeleter> m_stripWindow;        ///< the strip's window while it is out
     /** @brief The pop-out windows, one per section that is out. */
     std::vector<std::unique_ptr<PopOutWindow, PopOutDeleter>> m_popOuts;
     /**
@@ -227,7 +254,8 @@ private:
     /**
      * @brief Opens a file chooser for a wavetable or a texture clip and loads what was chosen.
      * @param[in] wavetable  true for a table into the user slot, false for a clip
-     * @param[in] slot       slot < 0: the clip goes into every slot
+     * @param[in] slot       a clip: its source, or < 0 for every slot; a table (there is one of the player's own): the
+     *                       source whose Table goes to User with it, or < 0 for none
      */
     void chooseSourceFile( bool wavetable, int slot = -1 );
     /**
@@ -250,7 +278,8 @@ private:
      * @return the cell index, or -1 if the parameter has no cell (the master gain, in the header)
      */
     int cellForParam( ambient::ParamIdE id ) const;
-    int m_tableCell = -1,      ///< the Wavetable... button's cell (Source 2); -1 while not built
+    int m_tableCell[ambient::Slots] = { -1, -1, -1, -1 };   ///< the Wavetable... button's cell per source; -1 while not built
+    int
         m_impulseCell = -1,    ///< the Impulse A... button's cell
         m_impulseBCell = -1,   ///< the Impulse B... button's cell
         m_nearClipCell = -1;   ///< the near source's Clip... button's cell; the labels of all four name the loaded file
@@ -677,6 +706,7 @@ private:
     void setStripHidden( bool hide );
     /** @brief The modulation strip is hidden (setStripHidden). */
     bool m_stripHidden = false;
+    bool m_layoutChosen = false;   ///< the constructor is through: a layout set now is a choice to remember
     /**
      * @brief The strip's height in the design now.
      * @return StripH, or nothing while the strip is hidden
@@ -1801,6 +1831,14 @@ private:
         std::vector<Card> m_cards;            ///< every source that can drive something, in matrix order
         int               m_tab = 0;          ///< 0 LFO, 1 envelopes, 2 matrix
         int               m_envPage = 0;      ///< on the envelope tab: 0 the six, 1 the sources' own
+        bool              m_tall = false;     ///< laid out for a tall window (setTall)
+        /**
+         * @brief The strip's shape in a window of its own (23.12.2026, after a submitted patch): the cards in a column at
+         *        the right, the LFOs and envelopes two across, instead of the wide band under the panel. The caller sets
+         *        the bounds afterwards.
+         * @param[in] tall  true for the tall shape
+         */
+        void setTall( bool tall ) { m_tall = tall; }
         int               m_hoverCard = -1;   ///< the card under the mouse, or -1
         int               m_dragCard = -1;    ///< the card being dragged onto a knob
         juce::Point<int>  m_dragPos;          ///< where the dragged card is, in the strip's coordinates

@@ -981,7 +981,13 @@ void NoctuaryEditor::ModView::mouseUp( const juce::MouseEvent &e )
 void NoctuaryEditor::ModView::resized()
 {
     auto area = getLocalBounds().reduced( 10, 8 );
-    m_lane = area.removeFromTop( 56 );
+    if ( m_tall )
+    {   // a tall window (setTall): the cards two across in a column at the right
+        m_lane = area.removeFromRight( 160 );
+        area.removeFromRight( 8 );
+    }
+    else
+        m_lane = area.removeFromTop( 56 );
     {   // the cards, wrapped over as many rows as they need
         const int cw = 74, ch = 26, gap = 4;
         int       x = m_lane.getX(), y = m_lane.getY();
@@ -996,7 +1002,7 @@ void NoctuaryEditor::ModView::resized()
             x += cw + gap;
         }
     }
-    area.removeFromTop( 6 );
+    if ( !m_tall ) area.removeFromTop( 6 );
     m_tabsArea = area.removeFromTop( 22 );
     {
         auto t = m_tabsArea;
@@ -1034,7 +1040,7 @@ void NoctuaryEditor::ModView::resized()
 
     if ( m_tab == 0 )
     {
-        const int cols = 4, rows = 2;
+        const int cols = m_tall ? 2 : 4, rows = m_tall ? 4 : 2;
         const int w = m_content.getWidth() / cols, h = m_content.getHeight() / rows;
         for ( int i = 0; i < ambient::NumLfos; ++i )
             layoutRow(
@@ -1047,7 +1053,7 @@ void NoctuaryEditor::ModView::resized()
         // The six on three columns, or the four sources' own on two: two rows of the same height.
         const int first = m_envPage == 0 ? 0 : ambient::NumModEnvs;
         const int count = m_envPage == 0 ? ambient::NumModEnvs : ambient::Slots;
-        const int cols = m_envPage == 0 ? 3 : 2, rows = 2;
+        const int cols = m_envPage == 0 && !m_tall ? 3 : 2, rows = m_envPage == 0 && m_tall ? 3 : 2;
         const int w = m_content.getWidth() / cols, h = m_content.getHeight() / rows;
         for ( int i = 0; i < EnvRows; ++i )
             if ( !envVisible( i ) ) m_envs[static_cast<size_t>( i )].m_curve = {};

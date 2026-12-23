@@ -8,6 +8,7 @@
  * help line, MIDI learn, the knob's menu and the modulation arcs travel with them; the panel is laid out without the
  * section while it is out (no hole where it stood). The window keeps the section's shape on its content, not on the
  * frame with its title bar, so its content fills it. Which sections are out, and where, is kept in the settings.
+ * The modulation strip goes out the same way into a window of any shape (StripPopOut, 23.12.2026).
  * @author Rene Weller
  */
 #include "PluginEditor.h"
@@ -283,6 +284,7 @@ public:
     void open( juce::ComponentPeer *ownerPeer )
     {
         addToDesktop();
+        if ( automated() ) return;   // a test or a picture: a window, but none on the screen (23.12.2026)
         if ( ownerPeer != nullptr )
             if ( auto *mine = getPeer() ) noctuarySetNativeOwner( mine->getNativeHandle(), ownerPeer->getNativeHandle() );
         setAlwaysOnTop( juce::WindowUtils::areThereAnyAlwaysOnTopWindows() );
@@ -326,6 +328,166 @@ private:
 void NoctuaryEditor::PopOutDeleter::operator()( PopOutWindow *w ) const
 {
     delete w;
+}
+
+/**
+ * @brief The modulation strip's window (NoctuaryEditor::popOutStrip): any shape, the strip scaled to its height and laid
+ *        out over its whole width, so there is no band beside it.
+ */
+class NoctuaryEditor::StripPopOut final : public juce::DocumentWindow
+{
+public:
+    /**
+     * @brief The window with the strip in it, not yet on the desktop.
+     * @param[in,out] editor  the editor whose strip it is
+     */
+    explicit StripPopOut( NoctuaryEditor &editor )
+        : juce::DocumentWindow( "Modulation - Noctuary", ui::Bg1, juce::DocumentWindow::closeButton, false ),
+          m_editor( editor ),
+          m_holder( *editor.m_mod )
+    {
+        m_holder.setLookAndFeel( &editor.m_laf );
+        setUsingNativeTitleBar( true );
+        setContentNonOwned( &m_holder, false );
+        setResizable( true, false );
+        setResizeLimits( 480, 160, 8000, 4000 );
+    }
+    /** @brief The strip leaves the holder and the holder the window, before the members go. */
+    ~StripPopOut() override
+    {
+        clearContentComponent();
+        m_holder.setLookAndFeel( nullptr );
+    }
+    /**
+     * @brief Where the content stands on the screen, the bounds the settings keep.
+     * @return the content's screen bounds
+     */
+    juce::Rectangle<int> contentScreenBounds() const { return m_holder.getScreenBounds(); }
+    /**
+     * @brief On the desktop and owned by the editor's window, as a section's window (PopOutWindow::open).
+     * @param[in] ownerPeer  the editor's peer, or null while it has none
+     */
+    void open( juce::ComponentPeer *ownerPeer )
+    {
+        addToDesktop();
+        if ( automated() ) return;
+        if ( ownerPeer != nullptr )
+            if ( auto *mine = getPeer() ) noctuarySetNativeOwner( mine->getNativeHandle(), ownerPeer->getNativeHandle() );
+        setAlwaysOnTop( juce::WindowUtils::areThereAnyAlwaysOnTopWindows() );
+        setVisible( true );
+        toFront( false );
+    }
+    /** @brief Closing puts the strip back along the bottom, once this call has returned (it deletes the window). */
+    void closeButtonPressed() override
+    {
+        juce::MessageManager::callAsync(
+            [ed = juce::Component::SafePointer<NoctuaryEditor>( &m_editor )]
+            {
+                if ( ed != nullptr ) ed->popBackStrip();
+            } );
+    }
+    /**
+     * @brief The editor's keys with this window in front: undo, redo, help.
+     * @param[in] k  the key
+     * @return true if the editor used it
+     */
+    bool keyPressed( const juce::KeyPress &k ) override { return m_editor.keyPressed( k ); }
+    /**
+     * @brief The window's style, without a button of its own on the taskbar.
+     * @return the style flags
+     */
+    int getDesktopWindowStyleFlags() const override
+    {
+        return juce::DocumentWindow::getDesktopWindowStyleFlags() & ~juce::ComponentPeer::windowAppearsOnTaskbar;
+    }
+
+private:
+    /** @brief Scales the strip to the window; a window taller than a band has it two across, its cards beside. */
+    class Holder final : public juce::Component
+    {
+    public:
+        /**
+         * @brief Takes the strip in.
+         * @param[in,out] strip  the strip, owned by the editor
+         */
+        explicit Holder( ModView &strip ) : m_strip( strip )
+        {
+            addAndMakeVisible( m_strip );
+        }
+        /** @brief The band's shape again for the panel. */
+        ~Holder() override { m_strip.setTall( false ); }
+        /** @brief The strip over the whole of it: the scale from the side that is short, the other as long as that leaves. */
+        void resized() override
+        {
+            const float w = static_cast<float>( juce::jmax( 1, getWidth() ) );
+            const float h = static_cast<float>( juce::jmax( 1, getHeight() ) );
+            const bool  tall = h > 0.5f * w;
+            const float needsW = tall ? TallW : MinW, needsH = tall ? TallH : static_cast<float>( StripH );
+            const float s = juce::jlimit( 0.2f, 4.0f, juce::jmin( h / needsH, w / needsW ) );
+            m_strip.setTall( tall );
+            m_strip.setTransform( juce::AffineTransform::scale( s ) );
+            m_strip.setBounds( 0, 0, juce::roundToInt( w / s ), juce::roundToInt( h / s ) );
+            m_strip.resized();   // the same bounds in the other shape lay out anew too
+        }
+
+    private:
+        static constexpr float MinW = 1100.0f;   ///< the least width the rows and the cards read at, design pixels
+        static constexpr float TallW = 900.0f;   ///< the least width of the tall shape, two across
+        static constexpr float TallH = 520.0f;   ///< and its least height
+        ModView               &m_strip;          ///< the strip
+    };
+    NoctuaryEditor &m_editor;   ///< the editor whose strip this is
+    Holder          m_holder;   ///< scales the strip to the window
+};
+
+void NoctuaryEditor::StripDeleter::operator()( StripPopOut *w ) const
+{
+    delete w;
+}
+
+void NoctuaryEditor::popOutStrip( juce::Rectangle<int> bounds )
+{
+    if ( m_mod == nullptr || stripPopped() ) return;
+    hideDepthPopup();
+    const juce::Rectangle<int> was = m_mod->isShowing() ? m_mod->getScreenBounds() : juce::Rectangle<int>();
+    m_stripWindow.reset( new StripPopOut( *this ) );
+    m_mod->setVisible( true );
+    const juce::Displays          &displays = juce::Desktop::getInstance().getDisplays();
+    const juce::Displays::Display *d = nullptr;
+    if ( !bounds.isEmpty() )   // where it was last, if that is on a screen still
+        for ( const auto &one : displays.displays )
+            if ( const auto on = one.userBounds.toNearestInt().getIntersection( bounds );
+                 on.getWidth() > 80 && on.getHeight() > 20 )
+                d = &one;
+    if ( d == nullptr )
+    {
+        d = isShowing() ? displays.getDisplayForRect( getScreenBounds() ) : displays.getPrimaryDisplay();
+        const juce::Rectangle<int> area =
+            d != nullptr ? d->userBounds.toNearestInt() : juce::Rectangle<int>( 0, 0, 1600, 900 );
+        bounds = was.isEmpty() ? juce::Rectangle<int>( 0, 0, juce::jmin( 1400, area.getWidth() ), StripH ).withCentre( area.getCentre() )
+                               : was;
+        bounds = bounds.constrainedWithin( area.reduced( 8, 40 ) );
+    }
+    m_stripWindow->setBounds( bounds );
+    m_stripWindow->open( getPeer() );
+    rebuildLayout( getHeight() );   // the strip's room is the panel's, as when it is hidden
+    rememberPopOut( StripWindow, true, m_stripWindow->contentScreenBounds() );
+}
+
+void NoctuaryEditor::popBackStrip()
+{
+    if ( !stripPopped() ) return;
+    hideDepthPopup();
+    hideModDrag();
+    rememberPopOut( StripWindow, m_closingEditor, m_stripWindow->contentScreenBounds() );
+    m_mod->setTransform( {} );
+    addChildComponent( *m_mod );   // out of the window's holder; the editor's layout places and scales it
+    m_stripWindow.reset();
+    if ( m_closingEditor ) return;
+    m_stripHidden = false;   // closed, it goes back to where it can be seen
+    if ( !automated() ) frame::Settings::of( "Noctuary" ).setValue( "stripHidden", "0" );
+    m_mod->setVisible( m_viewport.isVisible() );
+    rebuildLayout( getHeight() );
 }
 
 bool NoctuaryEditor::canPopOut( const juce::String &name ) const
@@ -565,7 +727,15 @@ void NoctuaryEditor::restorePopOuts( int triesLeft )
             const auto t = juce::StringArray::fromTokens( frame::Settings::of( "Noctuary" ).value( "popOut:" + n ), " ", "" );
             if ( t.size() == 5 ) r = { t[1].getIntValue(), t[2].getIntValue(), t[3].getIntValue(), t[4].getIntValue() };
         }
-        popOutSection( n, r );
+        // AMBIENT_POPOUT_SIZE=\<width\>x\<height\>: the strip's window at that size, for a picture of its tall shape.
+        const juce::String size = juce::SystemStats::getEnvironmentVariable( "AMBIENT_POPOUT_SIZE", "" );
+        if ( size.containsChar( 'x' ) )
+            r = { 40, 40, size.upToFirstOccurrenceOf( "x", false, true ).getIntValue(),
+                  size.fromFirstOccurrenceOf( "x", false, true ).getIntValue() };
+        if ( n == StripWindow )
+            popOutStrip( r );
+        else
+            popOutSection( n, r );
     }
 }
 

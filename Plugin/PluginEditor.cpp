@@ -670,6 +670,7 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
         const juce::String pg = juce::SystemStats::getEnvironmentVariable( "AMBIENT_PAGE", "" );
         if ( pg.isNotEmpty() ) m_proc.setLayoutPage( pg.getIntValue() );
         if ( mode != 0 ) applyLayoutMode( mode );
+        m_layoutChosen = true;   // from here on a change is the player's
         // A picture is taken at design size, so its pixels are the layout's own measurements.
         if ( juce::SystemStats::getEnvironmentVariable( "AMBIENT_SHOT", "" ).isNotEmpty() )
             setSize( m_designW, m_designH );
@@ -808,6 +809,14 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
                                     if ( auto out = std::unique_ptr<juce::FileOutputStream>( pf.createOutputStream() ) )
                                         png.writeImageToStream( pi, *out );
                                 }
+                    if ( stripPopped() && m_mod != nullptr )   // the modulation strip's window (AMBIENT_POPOUT)
+                    {
+                        const juce::Image mi = m_mod->createComponentSnapshot( m_mod->getLocalBounds(), true, scale );
+                        const juce::File  mf = f.getSiblingFile( f.getFileNameWithoutExtension() + "_popout_strip.png" );
+                        mf.deleteFile();
+                        if ( auto out = std::unique_ptr<juce::FileOutputStream>( mf.createOutputStream() ) )
+                            png.writeImageToStream( mi, *out );
+                    }
                     juce::JUCEApplicationBase::quit();
                 } );
         }
@@ -934,9 +943,11 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
                 if ( canPopOut( s.m_name ) &&
                      frame::Settings::of( "Noctuary" ).value( "popOut:" + s.m_name ).startsWith( "1" ) )
                     m_popRestore.add( s.m_name );
+        if ( !automated() && frame::Settings::of( "Noctuary" ).value( juce::String( "popOut:" ) + StripWindow ).startsWith( "1" ) )
+            m_popRestore.add( StripWindow );
         for ( const auto &n : juce::StringArray::fromTokens(
                   juce::SystemStats::getEnvironmentVariable( "AMBIENT_POPOUT", "" ), ";", "" ) )
-            if ( canPopOut( n.trim() ) ) m_popRestore.addIfNotAlreadyThere( n.trim() );
+            if ( canPopOut( n.trim() ) || n.trim() == StripWindow ) m_popRestore.addIfNotAlreadyThere( n.trim() );
     }
     resized();
     startTimerHz( 12 );
@@ -985,6 +996,7 @@ NoctuaryEditor::~NoctuaryEditor()
     // settings keep them out, so the editor opened again opens them again.
     m_closingEditor = true;
     hideDepthPopup();
+    popBackStrip();
     popBackAll();
     setLookAndFeel( nullptr );
 }
@@ -1317,9 +1329,14 @@ void NoctuaryEditor::buildCells()
     auto scala = std::make_unique<juce::TextButton>( "Load Scala..." );
     scala->onClick = [this] { chooseScalaFile(); };
     addExtraCell( "Tuning", std::move( scala ), "User scale", 2 );
-    auto table = std::make_unique<juce::TextButton>( "Wavetable..." );
-    table->onClick = [this] { chooseSourceFile( true ); };
-    m_tableCell = addExtraCell( "Source 2", std::move( table ), "User table", 2 );
+    // The table loader in every source section (23.12.2026, after a submitted patch; until then Source 2's alone). The
+    // instrument has one table of the player's own; each button loads it and sets its own source to it.
+    for ( int k = 0; k < ambient::Slots; ++k )
+    {
+        auto table = std::make_unique<juce::TextButton>( "Wavetable..." );
+        table->onClick = [this, k] { chooseSourceFile( true, k ); };
+        m_tableCell[k] = addExtraCell( "Source " + juce::String( k + 1 ), std::move( table ), "User table", 2 );
+    }
     // A clip loader in every source section, each for its own slot: four slots typed Texture
     // can play four different recordings, which is what the Vector's four corners are for.
     for ( int k = 0; k < ambient::Slots; ++k )
@@ -2009,7 +2026,7 @@ void NoctuaryEditor::resized()
     // The modulation strip sits along the bottom of the main page, the way Pigments puts its
     // modulator lane there: the sources are always in sight, and a route is a drag away.
     const int stripH = stripHeight();
-    if ( m_mod && !m_stripHidden )
+    if ( m_mod && stripH > 0 )
     {
         m_mod->setBounds( 0, H - stripH, W, stripH );
         m_mod->toFront( false );
@@ -2073,6 +2090,9 @@ void NoctuaryEditor::applyLayoutMode( int mode )
     if ( m_paged ) m_page = juce::jlimit( 0, juce::jmax( 0, static_cast<int>( m_pages.size() ) - 1 ), m_proc.layoutPage() );
     while ( m_paged && m_page > 0 && m_pages[static_cast<size_t>( m_page )].m_open ) --m_page;   // not Journeys, Map
     m_proc.setLayoutMode( mode );
+    // The layout chosen last is the one the next new instance opens with (23.12.2026, after a submitted patch); a
+    // project keeps its own.
+    if ( m_layoutChosen && !automated() ) frame::Settings::of( "Noctuary" ).setValue( "layout", juce::String( mode ) );
     if ( m_compactButton )
         m_compactButton->setButtonText( mode == 0 ? "Normal" : mode == 1 ? "Compact" : mode == 2 ? "Expanded" : "Pages" );
     rebuildLayout();
@@ -2134,11 +2154,12 @@ void NoctuaryEditor::applyWindowScale( float scale, bool remember, bool snug )
 
 int NoctuaryEditor::stripHeight() const
 {
-    return m_stripHidden ? 0 : StripH;
+    return m_stripHidden || stripPopped() ? 0 : StripH;
 }
 
 void NoctuaryEditor::setStripHidden( bool hide )
 {
+    if ( stripPopped() ) popBackStrip();   // hidden or along the bottom: out of its window either way
     if ( hide == m_stripHidden ) return;
     m_stripHidden = hide;
     if ( !automated() ) frame::Settings::of( "Noctuary" ).setValue( "stripHidden", hide ? "1" : "0" );
@@ -2254,6 +2275,10 @@ void NoctuaryEditor::buildPages()
         return std::vector<Group>{ g };
     };
     m_pages = {
+        // All four together (23.12.2026, after a submitted patch), two by two; each has its own page with its picture
+        // behind it, and Source 1's Strands there.
+        { "Sources", "SOUND",
+          one( "VOICE", VoiceHue, { { "Source 1", "Source 2" }, { "Source 3", "Source 4" } }, {} ) },
         { "Source 1", "SOUND", one( "VOICE", VoiceHue, { { "Source 1", "Strands" } }, { m_source1View.get() } ) },
         { "Source 2", "SOUND", one( "VOICE", VoiceHue, { { "Source 2" } }, { m_source2View.get() } ) },
         { "Source 3", "SOUND", one( "VOICE", VoiceHue, { { "Source 3" } }, { m_source3View.get() } ) },
@@ -3121,7 +3146,7 @@ void NoctuaryEditor::setPage( int page )
     m_perform->setVisible( page == 1 );
     m_browse->setVisible( page == 2 );
     if ( m_help ) m_help->setVisible( page == 3 );
-    if ( m_mod ) m_mod->setVisible( page == 0 && !m_stripHidden );
+    if ( m_mod && !stripPopped() ) m_mod->setVisible( page == 0 && !m_stripHidden );
     if ( m_mainButton && m_mainButton->getToggleState() != ( page == 0 ) )
         m_mainButton->setToggleState( page == 0, juce::dontSendNotification );
     if ( m_performButton->getToggleState() != ( page == 1 ) )
@@ -4511,8 +4536,10 @@ void NoctuaryEditor::showSettings()
         for ( int i = 0; i < 4; ++i ) layout.addItem( Modes[i], true, mode == i, [this, i] { applyLayoutMode( i ); } );
         menu.addSubMenu( "Layout", layout );
         menu.addItem( "Fit the window to this screen (the largest size it holds)", [this] { applyWindowScale( 0.0f, true ); } );
-        menu.addItem( "Modulation strip along the bottom (hidden, the panel stands larger)", true, !m_stripHidden,
-                      [this] { setStripHidden( !m_stripHidden ); } );
+        menu.addItem( "Modulation strip along the bottom (hidden, the panel stands larger)", true, stripHeight() > 0,
+                      [this] { setStripHidden( stripHeight() > 0 ); } );
+        menu.addItem( "Modulation strip in a window of its own (LFOs, envelopes, matrix)", true, stripPopped(),
+                      [this] { stripPopped() ? popBackStrip() : popOutStrip(); } );
         {   // A section in a window of its own (09.12.2026, after a submitted patch); also Ctrl-click on its title.
             juce::PopupMenu out;
             bool            anyOut = false;
@@ -4527,6 +4554,8 @@ void NoctuaryEditor::showSettings()
             out.addItem( "Put every section back", anyOut, false, [this] { popBackAll(); } );
             menu.addSubMenu( "Pop out a section (or Ctrl-click its title)", out );
         }
+        menu.addItem( "New seed with every preset (each time it plays differently)", true, m_proc.newSeed(),
+                      [this] { m_proc.setNewSeed( !m_proc.newSeed() ); } );
         if ( NoctuaryProcessor::sessionRecallAvailable() )
             menu.addItem( "Start where you left off (session recall)", true, m_proc.sessionRecall(),
                           [this]
@@ -4999,9 +5028,9 @@ void NoctuaryEditor::updateSourceCells()
                 cellsChanged = true;
             }
         }
-        if ( k == 1 && m_tableCell >= 0 )
+        if ( m_tableCell[k] >= 0 )
         {
-            Cell      &wc = m_cells[static_cast<size_t>( m_tableCell )];
+            Cell      &wc = m_cells[static_cast<size_t>( m_tableCell[k] )];
             const bool on = type == HARMONIC || type == WAVETABLE;
             if ( wc.m_unused != !on )
             {
@@ -5035,7 +5064,7 @@ void NoctuaryEditor::updateSourceCells()
         const juce::String text = file.isNotEmpty() ? file : base;
         if ( c.m_label->getText() != text ) c.m_label->setText( text, juce::dontSendNotification );
     };
-    nameCell( m_tableCell, "User table", m_proc.wavetableName() );
+    for ( int k = 0; k < ambient::Slots; ++k ) nameCell( m_tableCell[k], "User table", m_proc.wavetableName() );
     for ( int k = 0; k < ambient::Slots; ++k ) nameCell( m_textureCell[k], "Texture file", m_proc.textureName( k ) );
     nameCell( m_impulseCell, "Dark Hall (built in)", m_proc.impulseName() );
     nameCell( m_impulseBCell, "no second room", m_proc.impulseBName() );
@@ -5082,7 +5111,10 @@ void NoctuaryEditor::showMappingEditor()
 void NoctuaryEditor::chooseSourceFile( bool wavetable, int slot )
 {
     const juce::String what =
-        wavetable   ? juce::String( "Load a wavetable (Serum, Vital, Hive, Surge .wt, WaveEdit, a single cycle)" )
+        wavetable && slot >= 0
+            ? "Load the user wavetable and play it in Source " + juce::String( slot + 1 ) +
+                  " (Serum, Vital, Hive, Surge .wt, WaveEdit, a single cycle)"
+        : wavetable ? juce::String( "Load a wavetable (Serum, Vital, Hive, Surge .wt, WaveEdit, a single cycle)" )
         : slot >= 0 ? "Load a clip for Source " + juce::String( slot + 1 )
                     : juce::String( "Load a texture sample" );
     m_chooser = std::make_unique<juce::FileChooser>(
@@ -5102,6 +5134,14 @@ void NoctuaryEditor::chooseSourceFile( bool wavetable, int slot )
                     wavetable
                         ? "Could not read this file as a wavetable (no whole cycle in it, or nothing but silence)."
                         : "Could not read this audio file." );
+            else if ( wavetable && slot >= 0 && slot < ambient::Slots )
+            {   // heard in the source it was loaded from: its Table on User, the last of the tables
+                static constexpr ParamIdE Tables[ambient::Slots] = { ParamIdE::SRC1_TABLE, ParamIdE::SRC2_TABLE,
+                                                                     ParamIdE::SRC3_TABLE, ParamIdE::SRC4_TABLE };
+                pushUndo( "wavetable" );
+                if ( auto *p = m_proc.m_apvts.getParameter( paramDesc( Tables[slot] ).m_key ) )
+                    p->setValueNotifyingHost( p->convertTo0to1( static_cast<float>( ambient::NumTables - 1 ) ) );
+            }
             repaint();
         } );
 }
@@ -5642,7 +5682,11 @@ std::vector<frame::CommandPalette::Command> NoctuaryEditor::paletteCommands()
     for ( int i = 0; i < 4; ++i ) action( Modes[i], "settings", [this, i] { applyLayoutMode( i ); } );
     action( "Window: fit to this screen", "the largest size the screen holds", [this] { applyWindowScale( 0.0f, true ); } );
     action( "Modulation strip: show or hide", "hidden, the panel stands larger in the same window",
-            [this] { setStripHidden( !m_stripHidden ); } );
+            [this] { setStripHidden( stripHeight() > 0 ); } );
+    action( "New seed with every preset: on or off", "on, a preset plays differently each time it is loaded",
+            [this] { m_proc.setNewSeed( !m_proc.newSeed() ); } );
+    action( "Modulation strip: a window of its own", "the LFOs, envelopes and the matrix; again to put it back",
+            [this] { stripPopped() ? popBackStrip() : popOutStrip(); } );
     for ( const auto &sec : m_sections )
         if ( canPopOut( sec.m_name ) )
             action( "Pop out: " + sec.m_name, "a window of its own; close it to put the section back",
@@ -5722,7 +5766,7 @@ void NoctuaryEditor::startTour()
     if ( m_performButton )
         steps.push_back( { m_performButton.get(), "Perform",
                            "The eight macros as large knobs, the morph between two sounds, the set recorder." } );
-    if ( m_mod )
+    if ( m_mod && !stripPopped() )
         steps.push_back(
             { m_mod.get(), "Modulation",
               "Every source as a card: drag one onto a knob and it moves it; a right-click on a knob lists what moves it, "
