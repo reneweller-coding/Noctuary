@@ -87,7 +87,7 @@ struct Bank
             m_rs[h] = static_cast<float>( std::sin( w ) );
             m_amp[h] = static_cast<float>( 0.9 / ( h + 1 ) );
             m_step[h] = static_cast<float>( ( ( h % 3 ) - 1 ) * 1.0e-4 );
-            const double pan = 0.25 * 3.14159265358979 * ( 1.0 + 0.7 * std::sin( 0.7 * h ) );
+            const double pan = 0.25 * ambient::PiD * ( 1.0 + 0.7 * std::sin( 0.7 * h ) );
             m_wL[h] = static_cast<float>( std::cos( pan ) );
             m_wR[h] = static_cast<float>( std::sin( pan ) );
             m_hf[h] = static_cast<float>( h + 1 );

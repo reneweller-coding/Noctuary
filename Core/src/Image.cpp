@@ -15,7 +15,6 @@ namespace ambient
 
 namespace
 {
-constexpr double PiD = 3.14159265358979323846;   ///< pi, in double precision (Dsp.h's is single)
 /** @brief The bands' edges, Hz: the lower (0: none) and the upper (0: none). */
 constexpr float Edges[ImageMatch::Bands][2] = { { 0.0f, 180.0f },
                                                 { 180.0f, 500.0f },
@@ -23,16 +22,15 @@ constexpr float Edges[ImageMatch::Bands][2] = { { 0.0f, 180.0f },
                                                 { 1400.0f, 5600.0f },
                                                 { 5600.0f, 0.0f } };
 /** @brief The side's shelf and bells, one per band. */
-const ToneBand SideBands[ImageMatch::Bands] = { { ToneBandE::LOW_SHELF, 180.0f, 0.7071f },
+const ToneBand SideBands[ImageMatch::Bands] = { { ToneBandE::LOW_SHELF, 180.0f, SqrtHalf },
                                                 { ToneBandE::BELL, 300.0f, 1.0f },
                                                 { ToneBandE::BELL, 840.0f, 0.95f },
                                                 { ToneBandE::BELL, 2800.0f, 0.67f },
-                                                { ToneBandE::HIGH_SHELF, 5600.0f, 0.7071f } };
+                                                { ToneBandE::HIGH_SHELF, 5600.0f, SqrtHalf } };
 constexpr float GuardDb = -0.5f;     ///< no band's side over this against its mid
 constexpr float UpDb = 4.0f;         ///< the most a side is raised
 constexpr float DownDb = -12.0f;     ///< the most it is lowered
 constexpr float FloorDb = -40.0f;    ///< a side further under its mid is not raised (there is nothing to raise)
-constexpr float GateDb = 8.0f;       ///< blocks within this of the loudest count
 }   // namespace
 
 void ImageMatch::prepare( double sampleRate )
@@ -102,12 +100,12 @@ float ImageMatch::width( int band ) const
 
 void ImageMatch::block()
 {
-    // The gate: this block counts if it is within GateDb of the loudest of about the last minute.
+    // The gate: this block counts if it is within MixGateDb of the loudest of about the last minute.
     double total = 0.0;
     for ( int b = 0; b < Bands; ++b )
         total += m_blockMid[static_cast<size_t>( b )] + m_blockSide[static_cast<size_t>( b )];
     m_loudest = std::max( m_loudest * std::pow( 10.0, -0.1 / 60.0 ), total );   // falling 1 dB in 6 s
-    if ( total > 1e-12 && total >= m_loudest * std::pow( 10.0, -GateDb / 10.0 ) )
+    if ( total > 1e-12 && total >= m_loudest * std::pow( 10.0, -MixGateDb / 10.0 ) )
     {
         for ( int b = 0; b < Bands; ++b )
         {

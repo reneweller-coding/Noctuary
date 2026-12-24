@@ -287,7 +287,10 @@ repository is its home), and `python Tools/family/sync_brain.py --product ambien
 Core/include/ambient/ClusterBrain.h` writes Noctuary's. Never edit the copy by hand — edit the
 canonical file, run the sync here and in the other two repositories, commit each. The ctest
 `brain_in_sync` fails when the copy is not what the sync writes; `sync_brain.py --all` checks all
-three copies at once where the repositories sit side by side.
+three copies at once where the repositories sit side by side. The other files the three share --
+tuning, effects, balance, image, the window's frame, the jam -- have one home each and copies written
+by `Tools/family/sync_shared.py` (ctest `shared_in_sync`); values that hold everywhere, the sample rate
+first, stand in `Constants.h` alone (ctest `constants_once`). See `docs/STYLE.md`, "Written once".
 
 ```bash
 build/Tests/Release/ambient_selftest.exe

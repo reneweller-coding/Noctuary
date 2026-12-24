@@ -60,7 +60,10 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "Tools", "library"))
 import ir_metrics  # noqa: E402
 
-SR = 48000
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "family"))
+from family_constants import CONCERT_A, SAMPLE_RATE  # noqa: E402
+
+SR = SAMPLE_RATE
 C = 343.2
 LN1E6 = math.log(1e6)                     # energy is 60 dB down where the exponent reaches this
 OCT = (63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000)
@@ -538,7 +541,7 @@ def note_spread_sd(x):
     f = np.fft.rfftfreq(N, 1 / SR)
     dev = []
     for midi in range(45, 70):
-        fn = 440.0 * 2 ** ((midi - 69) / 12)
+        fn = CONCERT_A * 2 ** ((midi - 69) / 12)
         band = (f >= fn - 1.5) & (f <= fn + 1.5)
         third = (f >= fn * 2 ** (-1 / 6)) & (f <= fn * 2 ** (1 / 6))
         dev.append(10 * math.log10(P[band].mean() / P[third].mean()))

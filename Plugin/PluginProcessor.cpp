@@ -1488,7 +1488,7 @@ bool NoctuaryProcessor::loadNearClipFolder( const juce::File &dir )
         if ( !readStereo( f, l, r, rate ) ) continue;
         const double     base = baseHzFromName( f.getFileName().toRawUTF8() );
         ambient::Texture t = ambient::Engine::makeTexture(
-            l.data(), r.empty() ? nullptr : r.data(), static_cast<int>( l.size() ), rate, base > 0.0 ? base : 261.6256,
+            l.data(), r.empty() ? nullptr : r.data(), static_cast<int>( l.size() ), rate, base > 0.0 ? base : MiddleC,
             ambient::loopFromName( f.getFileName().toRawUTF8() ), 20.0 );
         if ( !t.empty() ) pool.push_back( std::move( t ) );
     }

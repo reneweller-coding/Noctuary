@@ -548,7 +548,7 @@ void NoctuaryEditor::TuningView::paint( juce::Graphics &g )
     // The timbre's roughness against itself, swept across the octave (Sethares): where it dips is
     // where its own scale lies. Drawn from the same template the conductor judges with.
     const ambient::BrainSpectrum &sp = m_proc.engine().brainSpectrum();
-    const double                  base = 261.6255653005986;
+    const double                  base = MiddleC;
     float                         lo = 1.0e9f, hi = -1.0e9f;
     if ( sp.m_count > 0 )
     {

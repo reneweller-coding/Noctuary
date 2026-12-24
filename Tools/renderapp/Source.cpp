@@ -159,7 +159,7 @@ bool loadNearClips( Engine &engine, const std::string &path )
             int                             rate = 0;
             if ( !ambient::readWavChannels( f.c_str(), ch, rate ) || ch.empty() ) continue;
             ambient::Texture t = Engine::makeTexture( ch[0].data(), ch.size() > 1 ? ch[1].data() : nullptr,
-                                                      static_cast<int>( ch[0].size() ), rate, 261.6256,
+                                                      static_cast<int>( ch[0].size() ), rate, ambient::MiddleC,
                                                       ambient::loopFromName( f.c_str() ), 20.0 );
             if ( !t.empty() ) pool.push_back( std::move( t ) );
         }
@@ -171,7 +171,7 @@ bool loadNearClips( Engine &engine, const std::string &path )
     int                             rate = 0;
     if ( !ambient::readWavChannels( path.c_str(), ch, rate ) || ch.empty() ) return false;
     engine.setNearTexture( ch[0].data(), ch.size() > 1 ? ch[1].data() : nullptr, static_cast<int>( ch[0].size() ), rate,
-                           261.6256, ambient::loopFromName( path.c_str() ) );
+                           ambient::MiddleC, ambient::loopFromName( path.c_str() ) );
     return true;
 }
 
@@ -405,7 +405,7 @@ private:
                 if ( !one.empty() && ambient::readWavStereo( one.c_str(), mono, right, rate ) )
                 {
                     double base = ambient::baseHzFromName( one.c_str() );
-                    if ( base <= 0.0 ) base = 261.6256;
+                    if ( base <= 0.0 ) base = ambient::MiddleC;
                     const bool   seamless = ambient::loopFromName( one.c_str() );
                     const float *rp = right.empty() ? nullptr : right.data();
                     if ( perSlot )
@@ -547,8 +547,8 @@ private:
         for ( int i = 0; i < n; ++i )
         {
             const double t = t0 + ( t1 - t0 ) * ( i + 1.0 ) / n;
-            const float  gIn = static_cast<float>( std::sin( 1.5707963267948966 * t ) );
-            const float  gOut = static_cast<float>( std::cos( 1.5707963267948966 * t ) );
+            const float  gIn = static_cast<float>( std::sin( 0.5 * ambient::PiD * t ) );
+            const float  gOut = static_cast<float>( std::cos( 0.5 * ambient::PiD * t ) );
             L[i] = L[i] * gIn + m_fadeL[static_cast<size_t>( i )] * gOut;
             R[i] = R[i] * gIn + m_fadeR[static_cast<size_t>( i )] * gOut;
         }

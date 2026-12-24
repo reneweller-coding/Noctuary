@@ -26,6 +26,9 @@ import time
 
 import numpy as np
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "family"))
+from family_constants import CONCERT_A  # noqa: E402
+
 MODELS = {
     # key: (label, hub id, sample rate, max seconds, notes)
     "sao":            ("Stable Audio Open 1.0 (44.1 kHz stereo, textures)", "stabilityai/stable-audio-open-1.0", 44100, 47.0,
@@ -91,7 +94,7 @@ def detect_pitch(mono, sr):
     if len(votes) < 3 or len(votes) < 0.4 * max(1, (len(mono) - frame) // hop):
         return None, None
     hz = float(np.median(votes))
-    midi = 69 + 12 * math.log2(hz / 440.0)
+    midi = 69 + 12 * math.log2(hz / CONCERT_A)
     n = int(round(midi))
     if abs(midi - n) > 0.35:
         return None, None

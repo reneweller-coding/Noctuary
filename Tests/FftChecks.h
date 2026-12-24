@@ -21,6 +21,7 @@
  * @author Rene Weller
  */
 #pragma once
+#include "TestRate.h"
 #include "ambient/Balance.h"
 #include "ambient/Cosmos.h"
 #include "ambient/MeterLanes.h"
@@ -242,7 +243,7 @@ inline void meterChecks()
     ambient::BandMeter  serial[2][Side], kept[2][Side];
     ambient::MeterLanes lanes;
     for ( int c = 0; c < 2; ++c )
-        for ( int b = 0; b < Side; ++b ) serial[c][b].prepare( edge[b], edge[b + 1], 48000.0 );
+        for ( int b = 0; b < Side; ++b ) serial[c][b].prepare( edge[b], edge[b + 1], ambient::DefaultSampleRate );
     for ( int c = 0; c < 2; ++c )
         for ( int b = 0; b < Side; ++b )
         {
@@ -254,7 +255,7 @@ inline void meterChecks()
     rng.seed( 4711 );
     alignas( 32 ) double sq[ambient::MeterLanes::Lanes];
     double               err = 0.0;
-    for ( int i = 0; i < 48000; ++i )
+    for ( int i = 0; i < TestRate; ++i )
     {
         const float x[2] = { rng.bipolar(), rng.bipolar() };
         lanes.step( x[0], x[1], sq );

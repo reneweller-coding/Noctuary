@@ -18,6 +18,10 @@ import os
 import re
 
 import numpy as np
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "family"))
+from family_constants import SAMPLE_RATE  # noqa: E402
 
 NOTE = "ImpulseGen"
 
@@ -73,7 +77,7 @@ def decay_env(n, sr, rt60, onset_s=0.0):
 
 # ---------------------------------------------------------------- procedural
 
-def procedural(sr=48000, seconds=5.0, rt60_low=5.0, rt60_mid=3.0, rt60_high=1.2, size=1.0, predelay_ms=0.0,
+def procedural(sr=SAMPLE_RATE, seconds=5.0, rt60_low=5.0, rt60_mid=3.0, rt60_high=1.2, size=1.0, predelay_ms=0.0,
                diffusion_ms=25.0, width=1.0, early_level=0.5, modulation=0.0, tone=0.0, seed=1):
     """A designed hall. size scales the early-reflection pattern (1 = a large hall, 0.3 = a room,
     3 = a cavern); tone tilts the noise colour (-1 dark .. +1 bright); modulation adds a slow

@@ -4,6 +4,7 @@
  * @author Rene Weller
  */
 #include "ambient/NightDirector.h"
+#include "ambient/Constants.h"
 
 #include <algorithm>
 #include <cmath>
@@ -47,7 +48,6 @@ constexpr const char *Families[][2] = { { "sleep", "Sleep" },     { "deep", "Dee
                                         { "space", "Space" } };
 constexpr int         NumFamilies = static_cast<int>( sizeof( Families ) / sizeof( Families[0] ) );   ///< 7
 
-constexpr double Pi = 3.14159265358979323846;   ///< pi
 // The curve (NightDirector.h), percentiles of the candidates.
 constexpr double StillEvening = 0.55;    ///< the stillness the night begins at
 constexpr double StillDeep = 0.06;       ///< the deep
@@ -85,7 +85,7 @@ constexpr double FadeHi[3] = { 90.0, 120.0, 150.0 };     ///< the longest
 double ease( double a, double b, double u )
 {
     u = std::clamp( u, 0.0, 1.0 );
-    return a + ( b - a ) * ( 0.5 - 0.5 * std::cos( Pi * u ) );
+    return a + ( b - a ) * ( 0.5 - 0.5 * std::cos( PiD * u ) );
 }
 
 /**
@@ -163,7 +163,7 @@ void nightCurve( double x, double hours, double &still, double &bright )
     // The middle: waves from the deep and back, mostly near the deep, the later ones a little higher.
     const double u = ( x - asleep ) / std::max( end - asleep, 1e-9 ) * waves;
     const double f = u - std::floor( u );
-    const double w = std::pow( 0.5 - 0.5 * std::cos( 2.0 * Pi * f ), 2.0 );
+    const double w = std::pow( 0.5 - 0.5 * std::cos( TwoPiD * f ), 2.0 );
     const double grow = 0.6 + 0.4 * std::clamp( u / waves, 0.0, 1.0 );
     still = StillDeep + grow * StillWave * w;
     bright = BrightDeep + grow * BrightWave * w;

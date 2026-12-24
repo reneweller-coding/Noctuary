@@ -1502,7 +1502,7 @@ void Engine::renderChunk( float *L, float *R, int n )
         if ( spreadOn )
         {
             m_floorSpreadTime += static_cast<double>( n ) / m_sr;
-            const double t = m_floorSpreadTime, turnD = 6.283185307179586;
+            const double t = m_floorSpreadTime, turnD = TwoPiD;
             const float  w5 =
                 0.5f + 0.25f * static_cast<float>( std::sin( turnD * t / 97.0 ) + std::sin( turnD * t / 61.0 + 1.0 ) );
             const float w8 =

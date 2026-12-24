@@ -207,7 +207,7 @@ void NoctuaryEditor::SpectrumView::paint( juce::Graphics &g )
         g.setColour( ui::Text.withAlpha( 0.35f ) );
         g.drawVerticalLine( m_hoverX, plot.getY(), plot.getBottom() );
         const int midi =
-            juce::jlimit( 0, 127, static_cast<int>( std::lround( 69.0 + 12.0 * std::log2( hz / 440.0 ) ) ) );
+            juce::jlimit( 0, 127, static_cast<int>( std::lround( 69.0 + 12.0 * std::log2( hz / ConcertA ) ) ) );
         g.setColour( ui::Text );
         g.drawText( juce::String( hz, hz < 1000.0f ? 1 : 0 ) + " Hz   " +
                         juce::MidiMessage::getMidiNoteName( midi, true, true, 4 ) + "   " +

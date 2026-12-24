@@ -13,6 +13,10 @@ import os
 import re
 
 import numpy as np
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "family"))
+from family_constants import CONCERT_A, SAMPLE_RATE  # noqa: E402
 
 FRAME = 2048
 NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
@@ -21,7 +25,7 @@ NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 # ---------------------------------------------------------------- helpers
 
 def note_name(hz):
-    midi = 69 + 12 * math.log2(max(hz, 1e-3) / 440.0)
+    midi = 69 + 12 * math.log2(max(hz, 1e-3) / CONCERT_A)
     n = int(round(midi))
     return f"{NOTE_NAMES[n % 12]}{n // 12 - 1}"
 
@@ -405,7 +409,7 @@ def morph_tables(a, b, frames=32):
 
 # ---------------------------------------------------------------- preview
 
-def render_preview(table, sr=48000, seconds=6.0, hz=110.0, sweep=True):
+def render_preview(table, sr=SAMPLE_RATE, seconds=6.0, hz=110.0, sweep=True):
     """Plays the table at `hz`, sweeping the frame position 0 -> 1 over the clip (or holding
     frame 0), with linear interpolation between frames and a short fade."""
     n = int(seconds * sr)

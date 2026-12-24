@@ -28,6 +28,9 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "TextureGen"))
 import wavetablegen_core as wt  # noqa: E402
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "family"))
+from family_constants import CONCERT_A, SAMPLE_RATE  # noqa: E402
+
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 # Where a hand-run experiment lands. NOT Library/: what the three designers write while
 # somebody is trying things out is not the shipping library, and three folders in the repo
@@ -252,12 +255,12 @@ class Main(QMainWindow):
         if self.table is None:
             return
         import soundfile as sf
-        hz = 440.0 * 2 ** ((self.note.currentData() - 69) / 12)
-        y = wt.render_preview(self.table, 48000, 5.0, hz, sweep=self.sweep.isChecked())
+        hz = CONCERT_A * 2 ** ((self.note.currentData() - 69) / 12)
+        y = wt.render_preview(self.table, SAMPLE_RATE, 5.0, hz, sweep=self.sweep.isChecked())
         path = os.path.join(self.out_dir.text(), "_preview.wav")
         os.makedirs(self.out_dir.text(), exist_ok=True)
         self.player.stop(); self.player.setSource(QUrl())
-        sf.write(path, y, 48000)
+        sf.write(path, y, SAMPLE_RATE)
         self.player.setSource(QUrl.fromLocalFile(path)); self.player.play()
 
     def do_export(self):

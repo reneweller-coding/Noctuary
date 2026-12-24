@@ -111,10 +111,8 @@ struct HarmonicNumbers
 const HarmonicNumbers Hf;   ///< the one table, handed to phasorBankStepFm() every sample of a modulated voice
 constexpr float       FmMaxStep =
     0.4f;   ///< per-sample deviation clamp (tan of the angle): keeps the two-step normalisation exact
-constexpr float Sqrt2 =
-    1.41421356237f;   ///< sqrt(2): a partial's whole weight on one ear when Partial Spread stops it there
 constexpr float Sqrt2Half =
-    0.70710678119f;   ///< 1 / sqrt(2): composes the spread's sum and difference with the strand's pan angle
+    SqrtHalf;   ///< 1 / sqrt(2): composes the spread's sum and difference with the strand's pan angle
 }   // namespace
 
 void Voice::prepare( double sampleRate, uint64_t seed )
@@ -292,8 +290,8 @@ void Voice::noteOn( int note, double freqHz, float velocity, int owner, float di
         const float angle = ( m_panOffset + 1.0f ) * 0.25f * Pi;
         // The event's Gain rides on the pan pair: one multiplication that is already there, after
         // the sources and the filter, so it changes how loud the event is and nothing about it.
-        m_panL = m_nearGain * 1.41421356f * std::cos( angle );
-        m_panR = m_nearGain * 1.41421356f * std::sin( angle );
+        m_panL = m_nearGain * Sqrt2 * std::cos( angle );
+        m_panR = m_nearGain * Sqrt2 * std::sin( angle );
         // The cast's level rides on the same pair (NoteShape; a factor of one changes no bit).
         m_panL *= m_shape.m_gain;
         m_panR *= m_shape.m_gain;
@@ -492,7 +490,7 @@ void Voice::control( int blockLen, const VoiceParams &p )
         m_swellPhase += static_cast<double>( dtReal * m_shape.m_swellHz );
         m_swellPhase -= std::floor( m_swellPhase );
         const float sw =
-            dbToGain( m_shape.m_swellDb * static_cast<float>( std::sin( 6.283185307179586 * m_swellPhase ) ) );
+            dbToGain( m_shape.m_swellDb * static_cast<float>( std::sin( TwoPiD * m_swellPhase ) ) );
         m_panL = m_panBaseL * sw;
         m_panR = m_panBaseR * sw;
         m_swellNow = sw;
@@ -954,7 +952,7 @@ void Voice::control( int blockLen, const VoiceParams &p )
         const float th = folded * ( Pi / 180.0f );
         // Woodworth's spherical head: tau = (a/c)(theta + sin theta), a = 8.75 cm, which is
         // 0.656 ms at ninety degrees -- the figure the plain mode's 0.65 ms came from.
-        const float tau = ( 0.0875f / 343.0f ) * ( std::fabs( th ) + std::sin( std::fabs( th ) ) );
+        const float tau = ( 0.0875f / SpeedOfSound ) * ( std::fabs( th ) + std::sin( std::fabs( th ) ) );
         const float itdSamples = tau * static_cast<float>( m_sr );
         m_itdLTarget = th > 0.0f ? itdSamples : 0.0f;
         m_itdRTarget = th < 0.0f ? itdSamples : 0.0f;
@@ -980,7 +978,7 @@ void Voice::control( int blockLen, const VoiceParams &p )
     if ( m_sphereShadow )
     {
         const float az = std::asin( clampv( lateral, -1.0f, 1.0f ) );        // radians, +right
-        const float c = static_cast<float>( m_sr ) * ( 0.0875f / 343.0f );   // 1 / (w0 T), w0 = c/a
+        const float c = static_cast<float>( m_sr ) * ( 0.0875f / SpeedOfSound );   // 1 / (w0 T), w0 = c/a
         for ( int ch = 0; ch < 2; ++ch )
         {
             // Angle of incidence at this ear: 0 when the source is at the ear itself.
@@ -1098,7 +1096,7 @@ void Voice::control( int blockLen, const VoiceParams &p )
         const float  x = clampv( p.m_zX + 0.5f * p.m_zDepth * dx + p.m_cohZ + p.m_slideZ * m_slide, 0.0f, 1.0f ),
                      y = clampv( p.m_zY + 0.5f * p.m_zDepth * dy - p.m_cohZ, 0.0f, 1.0f );
         const ZFrame f = zInterpolate( p.m_zShape, x, y, p.m_zZ );
-        const float  track = std::pow( static_cast<float>( m_freq ) / 261.6256f, p.m_zKeyTrack );
+        const float  track = std::pow( static_cast<float>( m_freq ) / static_cast<float>( MiddleC ), p.m_zKeyTrack );
         const float  bwScale =
             std::pow( 2.0f, 2.0f * ( 0.5f - p.m_zRes ) );   // resonance 1 -> quarter bandwidth, 0 -> double
         const float sr = static_cast<float>( m_sr );

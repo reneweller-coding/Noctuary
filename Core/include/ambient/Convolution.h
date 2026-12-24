@@ -30,7 +30,7 @@
  * @author Rene Weller
  */
 #pragma once
-#include "Rate.h"
+#include "Constants.h"
 #include <atomic>
 #include <cstdint>
 #include <vector>

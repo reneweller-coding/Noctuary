@@ -90,7 +90,7 @@ static void earCalibrate()
     std::printf( "template:" );
     for ( int i = 0; i < sp.m_count; ++i ) std::printf( " %.4g@%.4g", sp.m_amp[i], sp.m_ratio[i] );
     std::printf( "\n" );
-    const double c4 = 261.6255653005986;
+    const double c4 = MiddleC;
     double       sum[3] = {}, sq[3] = {};
     for ( int k = 1; k <= 11; ++k )
     {
@@ -127,7 +127,7 @@ static void earCalibrate()
 static void earBench()
 {
     const BrainSpectrum sp = defaultSpectrum(), pure;
-    const double        c4 = 261.6255653005986;
+    const double        c4 = MiddleC;
     double              set[12];
     for ( int i = 0; i < 12; ++i ) set[i] = c4 * std::pow( 2.0, ( 3 * i - 12 ) / 12.0 );   // minor thirds from C3
     volatile double sink = 0.0;

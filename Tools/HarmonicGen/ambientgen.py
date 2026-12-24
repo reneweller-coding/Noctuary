@@ -57,6 +57,9 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 import harmonicgen as hg  # noqa: E402
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "family"))
+from family_constants import CONCERT_A  # noqa: E402
+
 FRAMES, FRAME_LEN, SR, VIEW = hg.FRAMES, hg.FRAME_LEN, hg.SR, hg.PARTIALS
 NFULL = 128
 HF = np.arange(1, NFULL + 1, dtype=np.float64)
@@ -281,7 +284,7 @@ def vowel_family(register):
     def fam(rng):
         lo, hi = REGISTER_MIDI[register]
         midi = float(rng.uniform(lo + 3, hi - 9))
-        f_ref = 440.0 * 2.0 ** ((midi - 69.0) / 12.0)
+        f_ref = CONCERT_A * 2.0 ** ((midi - 69.0) / 12.0)
         seq = [str(v) for v in rng.choice(list("aeiou"), size=int(rng.integers(2, 5)))]
         table = FORMANT_SETS[register]
         freqs = through2(np.array([table[v][0] for v in seq], dtype=np.float64))
@@ -401,7 +404,7 @@ def note_hz(token):
         octave = int(token[i:])
     except ValueError:
         return None
-    return 440.0 * 2.0 ** (((octave + 1) * 12 + pc - 69) / 12.0)
+    return CONCERT_A * 2.0 ** (((octave + 1) * 12 + pc - 69) / 12.0)
 
 
 def sampled_pool(seed):
@@ -788,7 +791,7 @@ def engine_check(folder, sample, note, seconds):
         pick += names[::step][:sample]
     import tempfile
     work = tempfile.mkdtemp(prefix="agcheck_")
-    f_note = 440.0 * 2 ** ((note - 69) / 12.0)
+    f_note = CONCERT_A * 2 ** ((note - 69) / 12.0)
     bad = 0
     for name in pick:
         path = where[name]

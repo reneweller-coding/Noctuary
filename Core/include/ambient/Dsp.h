@@ -13,7 +13,7 @@
  * @author Rene Weller
  */
 #pragma once
-#include "Rate.h"
+#include "Constants.h"
 #include <cstdint>
 #include <cmath>
 #include <algorithm>
@@ -21,8 +21,6 @@
 namespace ambient
 {
 
-constexpr float Pi = 3.14159265358979f;      ///< pi in single precision
-constexpr float TwoPi = 6.28318530717959f;   ///< 2 pi in single precision: radians per cycle
 
 /**
  * @brief Clamps a value into [lo, hi]; the only clamp the engine uses, so that ints and floats read alike.

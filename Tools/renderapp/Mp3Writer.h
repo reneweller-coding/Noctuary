@@ -7,6 +7,7 @@
  */
 #pragma once
 
+#include "ambient/Constants.h"
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -59,7 +60,7 @@ private:
     IMFSinkWriter            *m_writer = nullptr;      ///< the sink writer, null when closed
     unsigned long             m_stream = 0;            ///< its stream
     long long                 m_time = 0;              ///< samples written so far
-    int                       m_rate = 48000;          ///< samples a second
+    int                       m_rate = static_cast<int>( ambient::DefaultSampleRate );          ///< samples a second
     std::vector<std::int16_t> m_pcm;                   ///< the interleaved 16-bit block on its way
     std::uint32_t             m_dither = 0x1234567u;   ///< the dither's generator
     bool                      m_com = false;           ///< this thread's COM was initialised here

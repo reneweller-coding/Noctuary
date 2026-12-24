@@ -32,9 +32,6 @@ namespace ambient
 namespace
 {
 
-constexpr double Ln1000 =
-    6.907755278982137;   ///< ln 1000, the fall to -60 dB: turns a T60 into a gain per pass in gains()
-constexpr double Tau = 6.283185307179586;   ///< two pi in double, for the slide, pan and stage phases
 constexpr float  Limit = 0.7f;              ///< each line's loop is held under this level
 constexpr int    PoolMaxCells = 8640000;    ///< 90 s at 96 kHz, 45 s at 192 kHz
 constexpr int    QueueMask = 511;           ///< the fingerprint queue holds 512 segment indices and wraps by masking
@@ -164,7 +161,7 @@ void Memory::prepare( double sampleRate, uint64_t seed )
                 if ( std::fabs( t - nearest ) < 1.0e-9 )
                     sinc = nearest == 0.0 ? 1.0 : 0.0;
                 else
-                    sinc = std::sin( 3.141592653589793 * t ) / ( 3.141592653589793 * t );
+                    sinc = std::sin( PiD * t ) / ( PiD * t );
                 const double u = t / 4.0;
                 const double win = std::fabs( u ) >= 1.0 ? 0.0 : besselI0( beta * std::sqrt( 1.0 - u * u ) ) / norm;
                 row[j] = sinc * win;
@@ -183,7 +180,7 @@ void Memory::prepare( double sampleRate, uint64_t seed )
     m_fftIm.assign( Seg, 0.0f );
     m_window.resize( Seg );
     for ( int i = 0; i < Seg; ++i )
-        m_window[static_cast<size_t>( i )] = static_cast<float>( 0.5 - 0.5 * std::cos( Tau * i / Seg ) );
+        m_window[static_cast<size_t>( i )] = static_cast<float>( 0.5 - 0.5 * std::cos( TwoPiD * i / Seg ) );
     // Which pitch class each bin of the fingerprint's spectrum belongs to, from 55 Hz (below it a
     // bin is wider than a semitone) to 5 kHz (above it there are partials, not notes).
     m_binPc.assign( Seg / 2, -1 );
@@ -202,7 +199,7 @@ void Memory::prepare( double sampleRate, uint64_t seed )
     m_envRel = 1.0f - std::exp( -1.0f / ( 0.3f * static_cast<float>( m_sr ) ) );
     m_limAtk = 1.0f - std::exp( -1.0f / ( 0.001f * static_cast<float>( m_sr ) ) );
     m_limRel = 1.0f - std::exp( -1.0f / ( 0.4f * static_cast<float>( m_sr ) ) );
-    m_dcR = 1.0f - static_cast<float>( Tau * 3.0 / m_sr );   // the loop's DC blocker: 3 Hz, below anything a line holds
+    m_dcR = 1.0f - static_cast<float>( TwoPiD * 3.0 / m_sr );   // the loop's DC blocker: 3 Hz, below anything a line holds
     m_live = 0;
     m_started = 0;
     m_hazard = 0.0;
@@ -345,7 +342,7 @@ void Memory::gains()
     {
         Line        &ln = m_line[k];
         const double pass = ( ln.m_lenTarget + m_apLen[k] ) / m_sr;   // seconds per pass at normal speed
-        ln.m_gain = forever ? 1.0f : static_cast<float>( std::exp( -Ln1000 * pass / t60 ) );
+        ln.m_gain = forever ? 1.0f : static_cast<float>( std::exp( -Ln1000D * pass / t60 ) );
         // Age: what a pass costs at Nyquist -- two decibels per second of line at full Age -- as a
         // one-pole whose gain at DC is one, so the lows keep what Hold gives them.
         const double r = std::pow( 10.0, 2.0 * static_cast<double>( m_age ) * pass / 20.0 );
@@ -470,8 +467,8 @@ void Memory::stepControl( int m )
     }
     for ( int s = 0; s < 3; ++s )
     {
-        m_stagePh[s] += Tau * StageHz[s] * dt;
-        if ( m_stagePh[s] > Tau ) m_stagePh[s] -= Tau;
+        m_stagePh[s] += TwoPiD * StageHz[s] * dt;
+        if ( m_stagePh[s] > TwoPiD ) m_stagePh[s] -= TwoPiD;
         const float a = m_angle * ( 1.0f + 0.08f * m_drift * static_cast<float>( std::sin( m_stagePh[s] ) ) );
         m_stageC[s] = std::cos( a );
         m_stageS[s] = std::sin( a );
@@ -491,11 +488,11 @@ void Memory::stepControl( int m )
     {
         Line        &ln = m_line[k];
         const double bend = 1.0 + 0.35 * ( std::cos( 1.3 * k ) * m_chaos[0] + std::sin( 1.3 * k ) * m_chaos[1] );
-        ln.m_driftPh += Tau * DriftHz[k] * bend * dt;
-        if ( ln.m_driftPh > Tau ) ln.m_driftPh -= Tau;
+        ln.m_driftPh += TwoPiD * DriftHz[k] * bend * dt;
+        if ( ln.m_driftPh > TwoPiD ) ln.m_driftPh -= TwoPiD;
         // The amplitude that keeps the slope of the slide under the bound even with the rate bent
         // up by a third, and never more than two fifths of the line.
-        const double ampWant = std::min( slope * m_sr / ( Tau * DriftHz[k] * 1.35 ), 0.4 * ln.m_lenBase );
+        const double ampWant = std::min( slope * m_sr / ( TwoPiD * DriftHz[k] * 1.35 ), 0.4 * ln.m_lenBase );
         ln.m_driftAmp += ( static_cast<float>( ampWant ) - ln.m_driftAmp ) * std::min( 1.0f, fm / ( 2.0f * srf ) );
         const double reach = 0.25 * m;   // a quarter of a cell a sample: a new size slides in, as on a tape delay
         ln.m_lenBase += std::clamp( ln.m_lenTarget - ln.m_lenBase, -reach, reach );
@@ -503,8 +500,8 @@ void Memory::stepControl( int m )
         ln.m_lenNext =
             std::max( 4.0 * Sub, ln.m_lenBase + static_cast<double>( ln.m_driftAmp ) * std::sin( ln.m_driftPh ) );
         const double bendPan = 1.0 + 0.35 * ( std::sin( 0.7 * k ) * m_chaos[0] - std::cos( 0.7 * k ) * m_chaos[2] );
-        ln.m_panPh += Tau * PanHz[k] * bendPan * dt;
-        if ( ln.m_panPh > Tau ) ln.m_panPh -= Tau;
+        ln.m_panPh += TwoPiD * PanHz[k] * bendPan * dt;
+        if ( ln.m_panPh > TwoPiD ) ln.m_panPh -= TwoPiD;
         const float pan = clampv(
             panBase( k, m_lines ) + 0.45f * m_drift * static_cast<float>( std::sin( ln.m_panPh ) ), -1.0f, 1.0f );
         const float th = ( pan + 1.0f ) * 0.78539816f;
@@ -512,7 +509,7 @@ void Memory::stepControl( int m )
         ln.m_grPrev = ln.m_grNext;
         ln.m_glNext = std::cos( th );
         ln.m_grNext = std::sin( th );
-        if ( std::fabs( m_v ) < 0.999 ) ln.m_aa.setQ( aaHz, 0.7071f, srf );
+        if ( std::fabs( m_v ) < 0.999 ) ln.m_aa.setQ( aaHz, SqrtHalf, srf );
     }
 }
 

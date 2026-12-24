@@ -56,6 +56,18 @@ The test `doccheck` (ctest, `cmake/Family.cmake`) runs Doxygen over Core, Plugin
 one), Tools and Tests with every warning switched on and fails on any gap: something undocumented, a parameter or a
 return value not described, a documentation error, an `@param` without its direction.
 
+## Written once
+
+- **A value that holds everywhere stands in `Constants.h`** and nowhere else: the sample rate, the reference pitch, the
+  level the presets are made for, pi and the roots. The code uses its name, the tests `TestRate.h`, the Python tools
+  `Tools/family/family_constants.py`, which reads the header. The test `constants_once` finds a second place; a number that
+  only looks like one of them says why it stands there: `// constant: BS.1770's own`.
+- **A file the family shares has one home.** Noctuary, Empyrean and Zodiacal build alone, so each repository holds its copies;
+  `Tools/family/sync_shared.py` lists the files with their homes and writes the copies. Change the home, run it, commit all
+  three; a copy says in its head that it is one. The test `shared_in_sync` fails on an edited copy. What one
+  instrument needs otherwise is a setting of the shared code (`BalanceMatch::setAirLimits`), not a changed copy. The
+  conductor has a script of its own (`sync_brain.py`).
+
 ## Where the code does something else
 
 - **120 columns, not 80.** The guideline allows exceptions to its 80; the long names and the parameter lists of an

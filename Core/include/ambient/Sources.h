@@ -300,7 +300,7 @@ struct Texture
     /** @return whether the clip has a stereo pair the grains can read */
     bool stereo() const { return m_lr.size() == 2 * m_mono.size() && !m_mono.empty(); }
     double m_sampleRate = DefaultSampleRate;   ///< the clip's own rate in Hz; the readers resample to the engine's
-    double m_baseHz = 261.6256;      ///< assumed pitch of the sample for Follow = Note
+    double m_baseHz = MiddleC;      ///< assumed pitch of the sample for Follow = Note
     /// The clip's name carried its pitch ("_A#1"): at Pitch = Free it is moved into the key (29.11.2026). A clip
     /// without one -- a field recording, rain -- keeps its own pitch, it has none to clash with.
     bool m_pitched = false;

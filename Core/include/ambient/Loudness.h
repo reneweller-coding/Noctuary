@@ -22,7 +22,7 @@
  * @author Rene Weller
  */
 #pragma once
-#include "Rate.h"
+#include "Constants.h"
 #include <array>
 #include <atomic>
 #include <cstddef>

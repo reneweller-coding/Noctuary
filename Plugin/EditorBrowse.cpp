@@ -1219,7 +1219,7 @@ void NoctuaryEditor::BrowseView::MapView::paint( juce::Graphics &g )
         g.drawEllipse( s.x - r - 4.0f, s.y - r - 4.0f, 2 * r + 8.0f, 2 * r + 8.0f, 1.0f );
         for ( int k = 0; k < 4; ++k )
         {   // a crosshair, so it is found even inside a dense ball
-            const float a = k * 1.57079633f;
+            const float a = k * 0.5f * Pi;
             const float c1 = std::cos( a ), s1 = std::sin( a );
             g.drawLine( s.x + c1 * ( r + 3.0f ), s.y + s1 * ( r + 3.0f ), s.x + c1 * ( r + 9.0f ),
                         s.y + s1 * ( r + 9.0f ), 1.6f );

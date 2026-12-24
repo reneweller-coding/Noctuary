@@ -29,6 +29,9 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 import harmonicgen as hg  # noqa: E402
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "family"))
+from family_constants import CONCERT_A  # noqa: E402
+
 RENDER = os.path.join(ROOT, "bin", "msvc", "ambient_render.exe")
 
 # Jeder Name hier steht in `ambient_render --list`; ein unbekannter bricht den Render mit Fehler ab.
@@ -104,7 +107,7 @@ def main():
     a = ap.parse_args()
     if not os.path.exists(RENDER):
         sys.exit("ambient_render nicht gefunden: " + RENDER)
-    f_note = 440.0 * 2 ** ((a.note - 69) / 12.0)
+    f_note = CONCERT_A * 2 ** ((a.note - 69) / 12.0)
     work = tempfile.mkdtemp(prefix="hgcheck_")
     bad = 0
     for fam in [x.strip() for x in a.families.split(",") if x.strip()]:

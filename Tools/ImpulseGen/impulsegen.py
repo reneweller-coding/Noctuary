@@ -25,6 +25,9 @@ sys.path.insert(0, os.path.join(HERE, "..", "TextureGen"))
 import impulsegen_core as ig  # noqa: E402
 from impulsegen_cli import ROOM_PRESETS, TEXTURE_WORKER  # noqa: E402
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "family"))
+from family_constants import SAMPLE_RATE  # noqa: E402
+
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 # Where a hand-run experiment lands. NOT Library/: what the three designers write while
 # somebody is trying things out is not the shipping library, and three folders in the repo
@@ -42,7 +45,7 @@ ROOM_IDEAS = ["a huge stone cathedral", "a flooded concrete bunker", "a snowy pi
 class IrView(QWidget):
     def __init__(self):
         super().__init__()
-        self.ir = None; self.sr = 48000
+        self.ir = None; self.sr = SAMPLE_RATE
         self.setMinimumHeight(260)
 
     def set_ir(self, ir, sr):
@@ -89,7 +92,7 @@ class Main(QMainWindow):
         super().__init__()
         self.setWindowTitle("Noctuary ImpulseGen")
         self.resize(1080, 720)
-        self.ir = None; self.sr = 48000; self.meta = {}
+        self.ir = None; self.sr = SAMPLE_RATE; self.meta = {}
         self.player = QMediaPlayer(self); self.audio_out = QAudioOutput(self); self.player.setAudioOutput(self.audio_out)
         self.proc = None
         root = QWidget(); self.setCentralWidget(root)
@@ -175,9 +178,9 @@ class Main(QMainWindow):
         self.name.setText(k)
 
     def do_design(self):
-        ir = ig.procedural(48000, self.seconds.value(), self.rt_low.value(), self.rt_mid.value(), self.rt_high.value(), self.size.value(),
+        ir = ig.procedural(SAMPLE_RATE, self.seconds.value(), self.rt_low.value(), self.rt_mid.value(), self.rt_high.value(), self.size.value(),
                            self.predelay.value(), 25.0, self.width.value(), 0.5, self.modulation.value(), self.tone.value(), self.seed.value())
-        self.set_ir(ir, 48000, {"mode": "procedural", "rt60": [self.rt_low.value(), self.rt_mid.value(), self.rt_high.value()], "size": self.size.value(),
+        self.set_ir(ir, SAMPLE_RATE, {"mode": "procedural", "rt60": [self.rt_low.value(), self.rt_mid.value(), self.rt_high.value()], "size": self.size.value(),
                                 "predelay_ms": self.predelay.value(), "width": self.width.value(), "tone": self.tone.value(), "modulation": self.modulation.value(), "seed": self.seed.value()}, "designed room")
 
     def do_recording(self):

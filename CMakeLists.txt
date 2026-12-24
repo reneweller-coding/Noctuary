@@ -75,6 +75,11 @@ if(AMBIENT_BUILD_TOOLS)
         # Under a second.
         add_test(NAME brain_in_sync COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/Tools/family/sync_brain.py"
                  --check "${CMAKE_SOURCE_DIR}/Core/include/ambient/ClusterBrain.h" --product ambient)
+        # What the family shares (24.12.2026): the files Tools/family/sync_shared.py copies from their one home, and the
+        # values of Constants.h (sample rate, reference pitch, pi), written nowhere else. A second each.
+        add_test(NAME shared_in_sync COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/Tools/family/sync_shared.py"
+                 --check)
+        add_test(NAME constants_once COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/Tools/family/check_constants.py")
         # The night director's table (20.11.2026, plan D3): Core/src/NightDirector.inc is what Tools/make_night.py makes
         # from the library's measurement (work/library/packs.json; skipped where that is not at hand). A few seconds.
         add_test(NAME night_table COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/Tools/make_night.py" --check)

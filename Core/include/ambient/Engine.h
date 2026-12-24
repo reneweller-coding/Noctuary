@@ -34,6 +34,7 @@
 #include "Voice.h"
 #include "Effects.h"
 #include "Balance.h"
+#include "Floor.h"
 #include "Tame.h"
 #include "Image.h"
 #include "Cloud.h"
@@ -1535,7 +1536,7 @@ public:
      */
     static float clockArcValue( double hourOfDay )
     {
-        return static_cast<float>( -std::cos( 2.0 * 3.14159265358979323846 * ( hourOfDay - 4.0 ) / 24.0 ) );
+        return static_cast<float>( -std::cos( TwoPiD * ( hourOfDay - 4.0 ) / 24.0 ) );
     }
     /** @brief The arc as the engine reads it this block, before the Amount. @return -1..1 */
     float arcNow() const { return m_arcOut; }
@@ -2622,7 +2623,7 @@ private:
     void waitForQuiet();
     const FixedScale *m_scale = nullptr;              ///< the scale in force, one of m_scales
     int               m_rootNote = 62;                ///< the key root as a MIDI note, 60 + Root Note
-    double            m_refPitch = 440.0;             ///< the reference pitch of A4, Hz
+    double            m_refPitch = ConcertA;             ///< the reference pitch of A4, Hz
     bool              m_snapKeys = true;              ///< Key Map: keys snap to the scale's degrees
     float             m_inertiaCur[NumParams] = {};   ///< where each float parameter's Inertia glide stands
     float             m_lastBlockSeconds = 0.005f;    ///< the previous block's length, the glides' dt

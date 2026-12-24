@@ -107,7 +107,7 @@ bool loadNearClips( Engine &engine, const std::string &path )
             int                             rate = 0;
             if ( !readWavChannels( f.c_str(), ch, rate ) || ch.empty() ) continue;
             Texture t = Engine::makeTexture( ch[0].data(), ch.size() > 1 ? ch[1].data() : nullptr,
-                                             static_cast<int>( ch[0].size() ), rate, 261.6256,
+                                             static_cast<int>( ch[0].size() ), rate, MiddleC,
                                              loopFromName( f.c_str() ), 20.0 );
             if ( !t.empty() ) pool.push_back( std::move( t ) );
         }
@@ -120,7 +120,7 @@ bool loadNearClips( Engine &engine, const std::string &path )
     int                             rate = 0;
     if ( !readWavChannels( path.c_str(), ch, rate ) || ch.empty() ) return false;
     engine.setNearTexture( ch[0].data(), ch.size() > 1 ? ch[1].data() : nullptr, static_cast<int>( ch[0].size() ), rate,
-                           261.6256, loopFromName( path.c_str() ) );
+                           MiddleC, loopFromName( path.c_str() ) );
     std::printf( "near clip: %s\n", path.c_str() );
     return true;
 }
@@ -195,7 +195,7 @@ void fft( std::vector<float> &re, std::vector<float> &im )
     }
     for ( int len = 2; len <= n; len <<= 1 )
     {
-        const double ang = -2.0 * 3.14159265358979323846 / len;
+        const double ang = -TwoPiD / len;
         const float  wr = static_cast<float>( std::cos( ang ) ), wi = static_cast<float>( std::sin( ang ) );
         for ( int i = 0; i < n; i += len )
         {
@@ -267,7 +267,7 @@ void printMeasurements( const std::vector<float> &L, const std::vector<float> &R
     std::vector<float> re( win ), im( win ), mag( win / 2 + 1 ), prev( win / 2 + 1, 0.0f ), hann( win );
     std::vector<float> bre( g_printBands ? win : 0 ), bim( g_printBands ? win : 0 );
     for ( int i = 0; i < win; ++i )
-        hann[static_cast<size_t>( i )] = 0.5f - 0.5f * std::cos( 6.28318530718f * i / ( win - 1 ) );
+        hann[static_cast<size_t>( i )] = 0.5f - 0.5f * std::cos( TwoPi * i / ( win - 1 ) );
     double              centroid = 0.0, flatness = 0.0, flux = 0.0, bass = 0.0;
     int                 frames = 0;
     std::vector<double> avgMag( static_cast<size_t>( win / 2 + 1 ), 0.0 );   // for the roughness
@@ -418,7 +418,7 @@ void printMeasurements( const std::vector<float> &L, const std::vector<float> &R
             if ( s + static_cast<size_t>( fftN ) > n ) continue;
             for ( int i = 0; i < fftN; ++i )
             {
-                const double w = 0.5 - 0.5 * std::cos( 6.28318530718 * i / ( fftN - 1 ) );
+                const double w = 0.5 - 0.5 * std::cos( TwoPiD * i / ( fftN - 1 ) );
                 fr[static_cast<size_t>( i )] = static_cast<float>(
                     0.5 * ( L[s + static_cast<size_t>( i )] + R[s + static_cast<size_t>( i )] ) * w );
                 fi[static_cast<size_t>( i )] = 0.0f;
@@ -523,7 +523,7 @@ void printMeasurements( const std::vector<float> &L, const std::vector<float> &R
             {
                 double s2 = 0.0;
                 for ( int b = 0; b < Mel; ++b )
-                    s2 += band[b] * std::cos( 3.14159265358979323846 * ( c + 1 ) * ( b + 0.5 ) / Mel );
+                    s2 += band[b] * std::cos( PiD * ( c + 1 ) * ( b + 0.5 ) / Mel );
                 ceps[static_cast<size_t>( c )] = s2 / Mel;
                 mfccMean[c] += ceps[static_cast<size_t>( c )];
                 mfccVar[c] += ceps[static_cast<size_t>( c )] * ceps[static_cast<size_t>( c )];
@@ -1901,8 +1901,8 @@ static int runOnce( int argc, char **argv )
             for ( int i = 0; i < n; ++i )
             {
                 const double t = t0 + ( t1 - t0 ) * ( i + 1.0 ) / n;
-                const float  gIn = static_cast<float>( std::sin( 1.5707963267948966 * t ) );
-                const float  gOut = static_cast<float>( std::cos( 1.5707963267948966 * t ) );
+                const float  gIn = static_cast<float>( std::sin( 0.5 * PiD * t ) );
+                const float  gOut = static_cast<float>( std::cos( 0.5 * PiD * t ) );
                 L[static_cast<size_t>( i )] =
                     L[static_cast<size_t>( i )] * gIn + fadeL[static_cast<size_t>( i )] * gOut;
                 R[static_cast<size_t>( i )] =

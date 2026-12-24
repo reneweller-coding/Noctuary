@@ -28,6 +28,7 @@
  * having everything changed under it and whether the audio thread keeps up while that happens.
  * @author Rene Weller
  */
+#include "TestRate.h"
 #include "ambient/Engine.h"
 #include "ambient/MainStack.h"
 #include "ambient/Params.h"
@@ -74,7 +75,7 @@ void check( bool ok, const char *what )
 std::vector<float> clip( int n, float hz )
 {
     std::vector<float> v( static_cast<size_t>( n ) );
-    for ( int i = 0; i < n; ++i ) v[static_cast<size_t>( i )] = 0.3f * std::sin( TwoPi * hz * i / 48000.0f );
+    for ( int i = 0; i < n; ++i ) v[static_cast<size_t>( i )] = 0.3f * std::sin( TwoPi * hz * i / TestRateF );
     return v;
 }
 
@@ -98,7 +99,7 @@ int main( int argc, char **argv )
     const int    block = 128;
 
     Engine engine;
-    engine.prepare( 48000.0, block );
+    engine.prepare( DefaultSampleRate, block );
 
     std::atomic<bool>      stop{ false };
     std::atomic<long long> blocks{ 0 }, changes{ 0 };
@@ -159,7 +160,7 @@ int main( int argc, char **argv )
                     break;
                 }
                 case 1:   // a clip into a slot: the double buffer and its "in use" flag
-                    engine.setTexture( turn % Slots, a.data(), static_cast<int>( a.size() ), 48000.0, 220.0, false );
+                    engine.setTexture( turn % Slots, a.data(), static_cast<int>( a.size() ), DefaultSampleRate, 220.0, false );
                     break;
                 case 2:
                     engine.setTexture( turn % Slots, b.data(), static_cast<int>( b.size() ), 44100.0, 330.0, true );
@@ -192,7 +193,7 @@ int main( int argc, char **argv )
     control.join();
 
     const double wall = std::chrono::duration<double>( std::chrono::steady_clock::now() - t0 ).count();
-    const double audioSecs = static_cast<double>( blocks.load() ) * block / 48000.0;
+    const double audioSecs = static_cast<double>( blocks.load() ) * block / DefaultSampleRate;
     std::printf( "  race: %lld blocks (%.1f s of audio) against %lld changes in %.1f s -- %.2fx real time\n",
                  blocks.load(), audioSecs, changes.load(), wall, audioSecs / wall );
 

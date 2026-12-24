@@ -40,7 +40,6 @@ namespace ambient
 namespace
 {
 
-constexpr double PiD = 3.14159265358979323846;   ///< pi in double: the twiddles, the windows, the sinc
 /**
  * @brief All that the band limits and the trimmed end may leave out of an impulse, together: -100 dB of
  *        its energy.
@@ -1083,13 +1082,13 @@ void Convolver::makeDefaultImpulse( double sampleRate, uint64_t seed, float seco
             const double u1 = std::max( 1.0e-12, static_cast<double>( rng.uniform() ) );
             const double u2 = rng.uniform();
             noise[c][static_cast<size_t>( i )] =
-                static_cast<float>( std::sqrt( -2.0 * std::log( u1 ) ) * std::cos( 2.0 * PiD * u2 ) );
+                static_cast<float>( std::sqrt( -2.0 * std::log( u1 ) ) * std::cos( TwoPiD * u2 ) );
         }
         out[c].assign( static_cast<size_t>( total ), 0.0f );
     }
     std::vector<float> win( static_cast<size_t>( N ) );
     for ( int i = 0; i < N; ++i )
-        win[static_cast<size_t>( i )] = static_cast<float>( 0.5 - 0.5 * std::cos( 2.0 * PiD * i / N ) );
+        win[static_cast<size_t>( i )] = static_cast<float>( 0.5 - 0.5 * std::cos( TwoPiD * i / N ) );
     StepFft fft;
     fft.init( N );
     std::vector<float> re0( static_cast<size_t>( N ) ), im0( static_cast<size_t>( N ) ),

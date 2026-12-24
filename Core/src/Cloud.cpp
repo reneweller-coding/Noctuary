@@ -29,7 +29,6 @@ namespace ambient
 namespace
 {
 
-constexpr double Ln1000 = 6.907755278982137;   ///< ln 1000: the fall to -60 dB, for the resonators' ring times
 /**
  * @brief What the loop multiplies by at Feedback 1.
  *
@@ -237,8 +236,8 @@ void GrainCloud::buildResonators()
     // The two octaves above C3: low enough to be a chord under the cloud, high enough that a grain
     // of a hundred milliseconds holds a dozen periods of the lowest note.
     double base = m_rootHz;
-    for ( int guard = 0; guard < 64 && base >= 261.6255653; ++guard ) base *= 0.5;
-    for ( int guard = 0; guard < 64 && base < 130.8127827; ++guard ) base *= 2.0;
+    for ( int guard = 0; guard < 64 && base >= MiddleC; ++guard ) base *= 0.5;
+    for ( int guard = 0; guard < 64 && base < 0.5 * MiddleC; ++guard ) base *= 2.0;
     // The interval of the scale nearest to a or to b, measured from the root.
     const auto nearest = [&]( double a, double b )
     {
@@ -303,7 +302,7 @@ void GrainCloud::buildResonators()
     {
         const double f = std::min( hz[k], top );
         m_resHz[k] = static_cast<float>( f );
-        m_resThetaTarget[k] = static_cast<float>( 2.0 * 3.141592653589793 * f / m_sr );
+        m_resThetaTarget[k] = static_cast<float>( TwoPiD * f / m_sr );
     }
     for ( int k = m_numRes; k < n; ++k ) m_resTheta[k] = m_resThetaTarget[k];   // a new resonator starts on its note
     m_numRes = n;
@@ -439,7 +438,7 @@ void GrainCloud::runResonators( int m, float *wetL, float *wetR )
         // note's angle and shrunk by the decay on every sample, with the input added to its real
         // part. A rotation keeps the point's distance whatever the angle is, so a resonator whose
         // note glides keeps its level. The imaginary part, scaled so the response peaks at one.
-        const float rho = static_cast<float>( std::exp( -Ln1000 / ( static_cast<double>( m_resDecay ) * m_sr ) ) );
+        const float rho = static_cast<float>( std::exp( -Ln1000D / ( static_cast<double>( m_resDecay ) * m_sr ) ) );
         const float norm = 2.0f * ( 1.0f - rho ) / rho;
         for ( int k = 0; k < m_numRes; ++k )
         {
@@ -474,12 +473,12 @@ void GrainCloud::runResonators( int m, float *wetL, float *wetR )
         for ( int k = 0; k < m_numRes; ++k )
         {
             m_resTheta[k] += ( m_resThetaTarget[k] - m_resTheta[k] ) * glide;
-            const float period = 6.2831853f / std::max( m_resTheta[k], 1.0e-4f );
+            const float period = TwoPi / std::max( m_resTheta[k], 1.0e-4f );
             const float delay = clampv( period - m_combLag, 2.0f, static_cast<float>( CombLen - 3 ) );
             const int   di = static_cast<int>( delay );
             const float fr = delay - static_cast<float>( di );
             const float gain = static_cast<float>(
-                std::exp( -Ln1000 * static_cast<double>( delay ) / ( static_cast<double>( m_resDecay ) * m_sr ) ) );
+                std::exp( -Ln1000D * static_cast<double>( delay ) / ( static_cast<double>( m_resDecay ) * m_sr ) ) );
             const float norm = 1.0f - gain;
             float      *bL = m_comb.data() + static_cast<size_t>( k ) * 2 * CombLen;
             float      *bR = bL + CombLen;

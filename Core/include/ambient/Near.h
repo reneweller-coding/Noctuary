@@ -996,7 +996,7 @@ private:
         // The bloom: two octaves under the cutoff as the run begins, an octave over it at its
         // height, and back -- the filter breathing over the minutes, not over the bar.
         e.m_cutoffMul = static_cast<float>(
-            std::pow( 2.0, static_cast<double>( p.m_bloom ) * ( -2.0 + 3.0 * std::sin( 3.14159265358979 * q ) ) ) );
+            std::pow( 2.0, static_cast<double>( p.m_bloom ) * ( -2.0 + 3.0 * std::sin( PiD * q ) ) ) );
         emit( e );
         m_gateNote = e.m_note;
         m_gateLeft = gateShare * stepSec;

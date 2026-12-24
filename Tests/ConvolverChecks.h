@@ -11,6 +11,7 @@
  * @author Rene Weller
  */
 #pragma once
+#include "TestRate.h"
 #include "ambient/Convolution.h"
 #include "ambient/Dsp.h"
 #include <algorithm>
@@ -34,7 +35,7 @@ inline void convolverChecks()
 {
     using ambient::Convolver;
     using ambient::Rng;
-    const int sr = 48000;
+    const int sr = TestRate;
     {   // A unit impulse response reproduces the input one latency late; two taps give two copies.
         Convolver c;
         c.prepare( sr, 2.0f );
@@ -183,7 +184,7 @@ inline void convolverChecks()
         // stereo against mono either way round (blendOne with one side mono), impulses of different
         // lengths (the longer one alone, weighted, where the shorter has no partition), and one whose
         // late partitions are band-limited (a range that splits where the narrower impulse stops).
-        const double pi = 3.14159265358979323846;
+        const double pi = ambient::PiD;
         auto         normOwn = []( const std::vector<float> &x, const std::vector<float> *other )
         {
             double e = 0.0;
@@ -376,9 +377,9 @@ inline void convolverChecks()
         CHECK( early < 0.5, "the default hall is dark" );
         CHECK( late < 0.7 * early, "and its treble dies before its middle" );
         std::vector<float> dl, dr, el2, er2;
-        Convolver::makeDefaultImpulse( 48000.0, 5, 4.0f, dl, dr );
-        Convolver::makeDefaultImpulse( 48000.0, 5, 4.0f, el2, er2 );
-        CHECK( dl.size() == static_cast<size_t>( 4 * 48000 ) && dl == el2 && dr == er2,
+        Convolver::makeDefaultImpulse( ambient::DefaultSampleRate, 5, 4.0f, dl, dr );
+        Convolver::makeDefaultImpulse( ambient::DefaultSampleRate, 5, 4.0f, el2, er2 );
+        CHECK( dl.size() == static_cast<size_t>( 4 * TestRate ) && dl == el2 && dr == er2,
                "the built-in hall is the same every time" );
     }
     {   // An impulse longer than the Room keeps is shortened, not cut: its tail reaches -60 dB at the

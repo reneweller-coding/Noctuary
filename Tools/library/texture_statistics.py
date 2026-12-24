@@ -60,6 +60,9 @@ import wave
 
 import numpy as np
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "family"))
+from family_constants import SAMPLE_RATE  # noqa: E402
+
 BANDS = 32
 COMPRESS = 0.3
 MOD_BANDS = [0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0, 128.0]
@@ -499,7 +502,7 @@ def one(path, out, seconds, seed, iterations, verbose=True):
     return d
 
 
-def selftest(seconds=6.0, iterations=14, sr=48000):
+def selftest(seconds=6.0, iterations=14, sr=SAMPLE_RATE):
     """Three textures built here, so the tool can be checked without the library.
 
     Rain is sparse impulses through a bright filter, fire is the same with bursts and a low

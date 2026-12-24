@@ -19,6 +19,7 @@
  * @author Rene Weller
  */
 #include "PluginEditor.h"
+#include "TestRate.h"
 #include "PluginProcessor.h"
 #include "ambient/MainStack.h"
 #include <atomic>
@@ -160,7 +161,7 @@ int main()
     // ---------------------------------------------------------------- state round trip
     {
         auto a = std::make_unique<NoctuaryProcessor>();
-        a->prepareToPlay( 48000.0, 256 );
+        a->prepareToPlay( DefaultSampleRate, 256 );
         juce::Random rng( 1234 );
         // Move every parameter somewhere unusual, so a state that silently drops one shows up.
         for ( const ParamDesc &d : paramTable() )
@@ -174,7 +175,7 @@ int main()
         a->getStateInformation( blob );
 
         auto b = std::make_unique<NoctuaryProcessor>();
-        b->prepareToPlay( 48000.0, 256 );
+        b->prepareToPlay( DefaultSampleRate, 256 );
         b->setStateInformation( blob.getData(), static_cast<int>( blob.getSize() ) );
         int wrong = 0;
         for ( const ParamDesc &d : paramTable() )
@@ -248,7 +249,7 @@ int main()
     // value was right in each case.
     {
         auto p = std::make_unique<NoctuaryProcessor>();
-        p->prepareToPlay( 48000.0, 256 );
+        p->prepareToPlay( DefaultSampleRate, 256 );
         juce::MemoryBlock blob;
         p->getStateInformation( blob );
         std::vector<float> saved;
@@ -276,7 +277,7 @@ int main()
     // brings it back, and a preset of the library chosen afterwards is no longer the player's own.
     {
         auto p = std::make_unique<NoctuaryProcessor>();
-        p->prepareToPlay( 48000.0, 256 );
+        p->prepareToPlay( DefaultSampleRate, 256 );
         const juce::File file =
             juce::File::getSpecialLocation( juce::File::tempDirectory ).getChildFile( "hosttest Mine.noctuary" );
         check( p->savePresetFile( file ) && p->userPresetName() == "hosttest Mine",
@@ -287,7 +288,7 @@ int main()
         juce::MemoryBlock blob;
         p->getStateInformation( blob );
         auto q = std::make_unique<NoctuaryProcessor>();
-        q->prepareToPlay( 48000.0, 256 );
+        q->prepareToPlay( DefaultSampleRate, 256 );
         q->setStateInformation( blob.getData(), static_cast<int>( blob.getSize() ) );
         check( q->userPresetName() == "hosttest Mine", "a project brings the player's preset name back" );
         file.deleteFile();
@@ -323,7 +324,7 @@ int main()
     if ( std::getenv( "AMBIENT_TIMING" ) != nullptr )
     {
         auto p = std::make_unique<NoctuaryProcessor>();
-        p->prepareToPlay( 48000.0, 256 );
+        p->prepareToPlay( DefaultSampleRate, 256 );
         std::printf( "  timing: %d programs are on offer\n", p->getNumPrograms() );
         auto time = [&p]( int from, int count, const char *what )
         {
@@ -350,7 +351,7 @@ int main()
         auto trial = [&buf]( const char *section, double seconds, int seed )
         {
             auto p = std::make_unique<NoctuaryProcessor>();
-            p->prepareToPlay( 48000.0, 256 );
+            p->prepareToPlay( DefaultSampleRate, 256 );
             std::vector<juce::AudioProcessorParameter *> pick;
             int                                          i = 0;
             for ( auto *par : p->getParameters() )
@@ -426,7 +427,7 @@ int main()
     // presets would quietly play with whatever clip happened to be loaded before.
     {
         auto p = std::make_unique<NoctuaryProcessor>();
-        p->prepareToPlay( 48000.0, 256 );
+        p->prepareToPlay( DefaultSampleRate, 256 );
         int withClip = -1;
         for ( int i = 0; i < p->getNumPrograms() && withClip < 0; ++i )
             if ( preset( i ).m_texture != nullptr && *preset( i ).m_texture != 0 ) withClip = i;
@@ -452,7 +453,7 @@ int main()
     // program brings, and what it has to leave standing.
     {
         auto p = std::make_unique<NoctuaryProcessor>();
-        p->prepareToPlay( 48000.0, 256 );
+        p->prepareToPlay( DefaultSampleRate, 256 );
         int withNear = -1;
         for ( int i = builtinPresetCount(); i < p->getNumPrograms() && withNear < 0; ++i )
         {
@@ -502,7 +503,7 @@ int main()
     // and held it there. Rene waited twenty minutes in a journey for a near event (13.09.2026).
     {
         auto p = std::make_unique<NoctuaryProcessor>();
-        p->prepareToPlay( 48000.0, 256 );
+        p->prepareToPlay( DefaultSampleRate, 256 );
         juce::AudioBuffer<float> buf( 2, 256 );
         juce::MidiBuffer         midi;
         int                      chosen = -1, nearIdx = -1;
@@ -571,7 +572,7 @@ int main()
     // crossfade -- every journey step -- hands the sound to the other.
     {
         auto p = std::make_unique<NoctuaryProcessor>();
-        p->prepareToPlay( 48000.0, 256 );
+        p->prepareToPlay( DefaultSampleRate, 256 );
         juce::AudioBuffer<float> buf( 2, 256 );
         juce::MidiBuffer         midi;
         auto                     settle = [&]
@@ -719,7 +720,7 @@ int main()
         dir.createDirectory();
         auto writeIr = []( const juce::File &f, double seconds, uint32_t seed )
         {
-            const int          sr = 48000, n = static_cast<int>( seconds * sr );
+            const int          sr = TestRate, n = static_cast<int>( seconds * sr );
             std::vector<float> inter( static_cast<size_t>( 2 * n ) );
             uint32_t           s = seed;
             for ( int i = 0; i < n; ++i )
@@ -745,8 +746,8 @@ int main()
             u32( 16 );
             u16( 3 );
             u16( 2 );
-            u32( 48000 );
-            u32( 48000 * 8 );
+            u32( TestRate );
+            u32( TestRate * 8 );
             u16( 8 );
             u16( 32 );
             o.write( "data", 4 );
@@ -773,7 +774,7 @@ int main()
         }
         check( both >= 0 && one >= 0, "its presets are in the list" );
         auto p = std::make_unique<NoctuaryProcessor>();
-        p->prepareToPlay( 48000.0, 256 );
+        p->prepareToPlay( DefaultSampleRate, 256 );
         if ( both >= 0 && one >= 0 )
         {
             p->applySoundPreset( both );
@@ -795,7 +796,7 @@ int main()
     // pluginval's parameter thread safety test does -- and where it gave up after fifteen minutes.
     {
         auto p = std::make_unique<NoctuaryProcessor>();
-        p->prepareToPlay( 48000.0, 256 );
+        p->prepareToPlay( DefaultSampleRate, 256 );
         juce::AudioBuffer<float> buf( 2, 256 );
         std::atomic<bool>        stop{ false };
         std::atomic<long long>   writes{ 0 };
@@ -826,7 +827,7 @@ int main()
         t1.join();
         t2.join();
         const double secs = std::chrono::duration<double>( std::chrono::steady_clock::now() - t0 ).count();
-        const double audioSecs = blocks * 256.0 / 48000.0;
+        const double audioSecs = blocks * 256.0 / DefaultSampleRate;
         std::printf(
             "  stress: %lld blocks (%.1f s of audio) and %lld parameter writes in %.1f s wall -- %.2fx real time\n",
             blocks, audioSecs, writes.load(), secs, audioSecs / secs );
@@ -848,7 +849,7 @@ int main()
     // every preset behind it.
     {
         auto a = std::make_unique<NoctuaryProcessor>();
-        a->prepareToPlay( 48000.0, 256 );
+        a->prepareToPlay( DefaultSampleRate, 256 );
         // Any preset but the empty one. It used to name a built-in, which tied a host test to a
         // library that is regenerated whole -- and what is under test here is the name, not which
         // preset carries it.
@@ -860,7 +861,7 @@ int main()
         a->getStateInformation( blob );
 
         auto b = std::make_unique<NoctuaryProcessor>();
-        b->prepareToPlay( 48000.0, 256 );
+        b->prepareToPlay( DefaultSampleRate, 256 );
         b->setStateInformation( blob.getData(), static_cast<int>( blob.getSize() ) );
         check( b->soundPresetIndex() == which, "a restored session still knows which sound preset it holds" );
         check( b->cosmosPresetIndex() == 3, "a restored session still knows which cosmos preset it holds" );
@@ -874,7 +875,7 @@ int main()
         juce::MemoryBlock old;
         juce::AudioProcessor::copyXmlToBinary( *xml, old );
         auto c = std::make_unique<NoctuaryProcessor>();
-        c->prepareToPlay( 48000.0, 256 );
+        c->prepareToPlay( DefaultSampleRate, 256 );
         c->setStateInformation( old.getData(), static_cast<int>( old.getSize() ) );
         check( c->soundPresetIndex() >= 0 && c->cosmosPresetIndex() >= 0,
                "a state without preset names leaves the boxes on their default" );
@@ -883,7 +884,7 @@ int main()
     // ---------------------------------------------------------------- programs while playing
     {
         auto p = std::make_unique<NoctuaryProcessor>();
-        p->prepareToPlay( 48000.0, 256 );
+        p->prepareToPlay( DefaultSampleRate, 256 );
         juce::AudioBuffer<float> buf( 2, 256 );
         bool                     ok = true;
         const int                n = p->getNumPrograms();
@@ -901,7 +902,7 @@ int main()
     // the message thread while the audio thread renders
     {
         auto p = std::make_unique<NoctuaryProcessor>();
-        p->prepareToPlay( 48000.0, 256 );
+        p->prepareToPlay( DefaultSampleRate, 256 );
         juce::AudioBuffer<float> buf( 2, 256 );
         std::atomic<bool>        stop{ false };
         std::atomic<bool>        bad{ false };
@@ -1004,7 +1005,7 @@ int main()
         // the middle. What is checked here is what the ear checks: that the level never jumps
         // from one block to the next while the change travels, that the displays know what is
         // travelling and when it has arrived, and that both engines stay finite throughout.
-        const double sr = 48000.0;
+        const double sr = DefaultSampleRate;
         const int    block = 256;
         auto         p = std::make_unique<NoctuaryProcessor>();
         p->prepareToPlay( sr, block );
@@ -1033,7 +1034,7 @@ int main()
         };
         {   // a wavetable and a scale of the player's own, before any preset change
             std::vector<float> frame( 2048 );
-            for ( int i = 0; i < 2048; ++i ) frame[static_cast<size_t>( i )] = std::sin( 6.2831853f * i / 2048.0f );
+            for ( int i = 0; i < 2048; ++i ) frame[static_cast<size_t>( i )] = std::sin( TwoPi * i / 2048.0f );
             check( p->engine().loadUserWavetable( frame.data(), static_cast<int>( frame.size() ) ),
                    "a user wavetable loads" );
             check( p->loadScalaText( "! test.scl\nTest scale\n 3\n!\n 100.0\n 200.0\n 2/1\n", "Test" ),
@@ -1244,12 +1245,12 @@ int main()
         for ( int b = 1; b < layout.outputBuses.size(); ++b )
             layout.outputBuses.getReference( b ) = juce::AudioChannelSet::stereo();
         check( p->setBusesLayout( layout ), "the host can switch every plane's output on" );
-        p->prepareToPlay( 48000.0, 512 );
+        p->prepareToPlay( DefaultSampleRate, 512 );
         juce::AudioBuffer<float> buf( p->getTotalNumOutputChannels(), 512 );
         juce::MidiBuffer         midi;
         double                   peak[1 + ambient::Engine::NumStems] = {};
         bool                     ok = true;
-        for ( int b = 0; b < 48000 * 6 / 512; ++b )
+        for ( int b = 0; b < TestRate * 6 / 512; ++b )
         {
             midi.clear();
             if ( b == 0 )
@@ -1279,8 +1280,8 @@ int main()
     // ---------------------------------------------------------------- the panic (11.11.2026)
     {
         auto p = std::make_unique<NoctuaryProcessor>();
-        p->setPlayConfigDetails( 0, 2, 48000.0, 512 );
-        p->prepareToPlay( 48000.0, 512 );
+        p->setPlayConfigDetails( 0, 2, DefaultSampleRate, 512 );
+        p->prepareToPlay( DefaultSampleRate, 512 );
         juce::AudioBuffer<float> buf( 2, 512 );
         juce::MidiBuffer         midi;
         auto                     peakOver = [&]( int blocks, bool pump )
@@ -1347,8 +1348,8 @@ int main()
     {   // Mute and Solo are no part of the state: the blob a host saves is the same with them as without, a project
         // loaded does not bring them, and they outlast the editor being closed (they are the processor's).
         auto p = std::make_unique<NoctuaryProcessor>();
-        p->setPlayConfigDetails( 0, 2, 48000.0, 512 );
-        p->prepareToPlay( 48000.0, 512 );
+        p->setPlayConfigDetails( 0, 2, DefaultSampleRate, 512 );
+        p->prepareToPlay( DefaultSampleRate, 512 );
         juce::AudioBuffer<float> buf( 2, 512 );
         feed( *p, buf, 20, true );
         juce::MemoryBlock before, after;
@@ -1384,11 +1385,11 @@ int main()
             juce::AudioBuffer<float> table( 1, 2048 );
             for ( int i = 0; i < 2048; ++i )
                 table.setSample( 0, i,
-                                 0.8f * std::sin( 6.2831853f * static_cast<float>( ( 1 + 2 * k ) * i ) / 2048.0f ) );
+                                 0.8f * std::sin( TwoPi * static_cast<float>( ( 1 + 2 * k ) * i ) / 2048.0f ) );
             files[k].deleteFile();
             juce::WavAudioFormat wav;
             if ( auto out = files[k].createOutputStream() )
-                if ( auto *w = wav.createWriterFor( out.get(), 48000.0, 1, 24, {}, 0 ) )
+                if ( auto *w = wav.createWriterFor( out.get(), DefaultSampleRate, 1, 24, {}, 0 ) )
                 {
                     out.release();
                     w->writeFromAudioSampleBuffer( table, 0, 2048 );
@@ -1396,8 +1397,8 @@ int main()
                 }
         }
         auto p = std::make_unique<NoctuaryProcessor>();
-        p->setPlayConfigDetails( 0, 2, 48000.0, 512 );
-        p->prepareToPlay( 48000.0, 512 );
+        p->setPlayConfigDetails( 0, 2, DefaultSampleRate, 512 );
+        p->prepareToPlay( DefaultSampleRate, 512 );
         juce::AudioBuffer<float> buf( 2, 512 );
         check( p->loadWavetableFile( files[0], 0 ) && p->wavetableName( 3 ) == "first",
                "the first table loaded is every source's" );
@@ -1409,8 +1410,8 @@ int main()
         feed( *p, buf, 4, true );
         p->getStateInformation( own );
         auto q = std::make_unique<NoctuaryProcessor>();
-        q->setPlayConfigDetails( 0, 2, 48000.0, 512 );
-        q->prepareToPlay( 48000.0, 512 );
+        q->setPlayConfigDetails( 0, 2, DefaultSampleRate, 512 );
+        q->prepareToPlay( DefaultSampleRate, 512 );
         q->setStateInformation( own.getData(), static_cast<int>( own.getSize() ) );
         feed( *q, buf, 4, true );
         check( q->wavetableName( 1 ) == "second" && q->wavetableName( 2 ) == "first", "a project brings both back" );

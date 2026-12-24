@@ -15,8 +15,13 @@ answer, and the number in the source is whatever this printed.
 """
 import argparse
 import numpy as np
+import os
+import sys
 
-SR = 48000
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "family"))
+from family_constants import SAMPLE_RATE  # noqa: E402
+
+SR = SAMPLE_RATE
 LINES = 8
 CLASSIC_MS = [29.7, 37.1, 41.1, 43.7, 53.3, 61.9, 71.3, 79.9]
 

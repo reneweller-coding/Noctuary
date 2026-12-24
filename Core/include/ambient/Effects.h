@@ -145,7 +145,86 @@ private:
 };
 
 /**
- * @brief The long loop (20.10.2026, from Empyrean `Core/include/additiv/Effects.h`): Robert Rich's sleep concerts laid loops on a long delay under the field recordings
+ * @brief Asymmetric stereo delay with cross-feed, damping, an absorption band and a duck on the loop's brightness.
+ *
+ * Two delay lines whose times glide to their targets and wander by 0.3 ms; the feedback of each
+ * side is a blend of its own and the other's output (cross), low-passed (damping) and, with
+ * absorb up, band-limited harder the higher the feedback. Wet only: the caller mixes.
+ */
+class StereoDelay
+{
+public:
+    /**
+     * @brief Sizes the delay lines for 4 s and clears them.
+     * @param[in] sampleRate  the engine's rate in Hz
+     */
+    void prepare( double sampleRate );
+    /**
+     * @brief The delay's settings, once a block.
+     *
+     * absorb: with it up, the loop also loses its low end and its high cut sinks as the feedback
+     * rises, so long echoes drown into a fog instead of merely getting quieter.
+     * @param[in] timeL     left delay in seconds, 0.001 .. 4
+     * @param[in] timeR     right delay in seconds, 0.001 .. 4
+     * @param[in] feedback  loop gain, 0 .. 0.98
+     * @param[in] cross     0 .. 1: how much of each side's feedback comes from the other side
+     * @param[in] damping   0 .. 1: the one-pole low pass in the loop, from open to a coefficient of 0.1
+     * @param[in] absorb    0 .. 1: at full feedback and full absorb the loop keeps 320 Hz .. 1 kHz
+     */
+    void set( float timeL, float timeR, float feedback, float cross, float damping, float absorb = 0.0f );
+    /**
+     * @brief How far the loop's brightness is pulled down while the input is loud.
+     *
+     * Duck: how far the loop's high cut is pulled down while the input is loud. The idea is the
+     * one the far reverb's Unmask already uses -- get out of the way of the thing being played --
+     * applied to the echoes: a fresh attack should not have to fight the brightness of the last
+     * one's tail. At 0 the loop behaves exactly as it did.
+     * @param[in] amount  0 .. 1; the duck is driven by the input's level over its own slow average, so a drone ducks
+     *                    nothing
+     */
+    void setDuck( float amount ) { m_duck = clampv( amount, 0.0f, 1.0f ); }
+    /** @brief Empties the lines and the filters' and the duck's memory; the times and settings stay (a panic). */
+    void clear();
+    /**
+     * @brief Writes the wet signal only; the caller mixes it.
+     * @param[in]  inL   left input, n samples
+     * @param[in]  inR   right input
+     * @param[out] wetL  receives the left echoes
+     * @param[out] wetR  receives the right echoes
+     * @param[in]  n     samples in the block
+     */
+    void process( const float *inL, const float *inR, float *wetL, float *wetR, int n );
+
+private:
+    std::vector<float> m_bufL,          ///< the left delay line, a power-of-two ring
+        m_bufR;                         ///< the right delay line
+    int m_mask = 0,                     ///< ring size - 1
+        m_w = 0;                        ///< the write index, shared by both lines
+    double m_sr = DefaultSampleRate;    ///< sample rate in Hz
+    float  m_tL = 0,                    ///< the left delay asked for, in samples
+        m_tR = 0,                       ///< the right delay asked for
+        m_tLcur = 0,                    ///< the left delay as it glides (0 before the first set())
+        m_tRcur = 0;                    ///< the right delay as it glides
+    float m_fb = 0.5f,                  ///< loop gain
+        m_cross = 0.3f,                 ///< the cross-feed, 0 .. 1
+        m_lpc = 0.5f;                   ///< the damping one-pole's coefficient, 1 - 0.9 damping
+    float m_lpL = 0,                    ///< the damping low pass's state, left
+        m_lpR = 0;                      ///< and right
+    float m_absorb = 0.0f,              ///< the Absorb knob
+        m_hpc = 0.0f,                   ///< the absorption band's low-cut coefficient
+        m_lpc2 = 1.0f;                  ///< the absorption band, from feedback and absorb
+    float m_loL = 0,                    ///< the absorption low cut's state, left
+        m_loR = 0,                      ///< and right
+        m_hiL = 0,                      ///< the absorption high cut's state, left
+        m_hiR = 0;                      ///< and right
+    float m_duck = 0.0f,                ///< the Duck knob
+        m_duckEnv = 0.0f,               ///< the input's slow average, about 3.5 s
+        m_duckFast = 0.0f;              ///< how much, and the two envelopes driving it
+    double m_modPh[2] = { 0.0, 0.5 };   ///< the phases of the two delays' slow wander (0.07 and 0.053 Hz), in cycles
+};
+
+/**
+ * @brief The long loop (20.10.2026, from Empyrean): Robert Rich's sleep concerts laid loops on a long delay under the field recordings
  *        -- an Electro-Harmonix 16-second delay then: play into it, let it circle, a drone under it.
  *
  * A stereo delay of 4 .. 16 s fed with the dry voices. Every round passes a low pass (Tone), a gentle saturation
@@ -200,83 +279,6 @@ private:
     float              m_lpR = 0.0f;     ///< and right
     float              m_dcL = 0.0f;     ///< the high pass's state, left
     float              m_dcR = 0.0f;     ///< and right
-};
-
-/**
- * @brief Asymmetric stereo delay with cross-feed, damping, an absorption band and a duck on the loop's brightness.
- *
- * Two delay lines whose times glide to their targets and wander by 0.3 ms; the feedback of each
- * side is a blend of its own and the other's output (cross), low-passed (damping) and, with
- * absorb up, band-limited harder the higher the feedback. Wet only: the caller mixes.
- */
-class StereoDelay
-{
-public:
-    /**
-     * @brief Sizes the delay lines for 4 s and clears them.
-     * @param[in] sampleRate  the engine's rate in Hz
-     */
-    void prepare( double sampleRate );
-    /**
-     * @brief The delay's settings, once a block.
-     *
-     * absorb: with it up, the loop also loses its low end and its high cut sinks as the feedback
-     * rises, so long echoes drown into a fog instead of merely getting quieter.
-     * @param[in] timeL     left delay in seconds, 0.001 .. 4
-     * @param[in] timeR     right delay in seconds, 0.001 .. 4
-     * @param[in] feedback  loop gain, 0 .. 0.98
-     * @param[in] cross     0 .. 1: how much of each side's feedback comes from the other side
-     * @param[in] damping   0 .. 1: the one-pole low pass in the loop, from open to a coefficient of 0.1
-     * @param[in] absorb    0 .. 1: at full feedback and full absorb the loop keeps 320 Hz .. 1 kHz
-     */
-    void set( float timeL, float timeR, float feedback, float cross, float damping, float absorb = 0.0f );
-    /**
-     * @brief How far the loop's brightness is pulled down while the input is loud.
-     *
-     * Duck: how far the loop's high cut is pulled down while the input is loud. The idea is the
-     * one the far reverb's Unmask already uses -- get out of the way of the thing being played --
-     * applied to the echoes: a fresh attack should not have to fight the brightness of the last
-     * one's tail. At 0 the loop behaves exactly as it did.
-     * @param[in] amount  0 .. 1; the duck is driven by the input's level over its own slow average, so a drone ducks
-     *                    nothing
-     */
-    void setDuck( float amount ) { m_duck = clampv( amount, 0.0f, 1.0f ); }
-    /**
-     * @brief Writes the wet signal only; the caller mixes it.
-     * @param[in]  inL   left input, n samples
-     * @param[in]  inR   right input
-     * @param[out] wetL  receives the left echoes
-     * @param[out] wetR  receives the right echoes
-     * @param[in]  n     samples in the block
-     */
-    void process( const float *inL, const float *inR, float *wetL, float *wetR, int n );
-
-private:
-    std::vector<float> m_bufL,          ///< the left delay line, a power-of-two ring
-        m_bufR;                         ///< the right delay line
-    int m_mask = 0,                     ///< ring size - 1
-        m_w = 0;                        ///< the write index, shared by both lines
-    double m_sr = DefaultSampleRate;    ///< sample rate in Hz
-    float  m_tL = 0,                    ///< the left delay asked for, in samples
-        m_tR = 0,                       ///< the right delay asked for
-        m_tLcur = 0,                    ///< the left delay as it glides (0 before the first set())
-        m_tRcur = 0;                    ///< the right delay as it glides
-    float m_fb = 0.5f,                  ///< loop gain
-        m_cross = 0.3f,                 ///< the cross-feed, 0 .. 1
-        m_lpc = 0.5f;                   ///< the damping one-pole's coefficient, 1 - 0.9 damping
-    float m_lpL = 0,                    ///< the damping low pass's state, left
-        m_lpR = 0;                      ///< and right
-    float m_absorb = 0.0f,              ///< the Absorb knob
-        m_hpc = 0.0f,                   ///< the absorption band's low-cut coefficient
-        m_lpc2 = 1.0f;                  ///< the absorption band, from feedback and absorb
-    float m_loL = 0,                    ///< the absorption low cut's state, left
-        m_loR = 0,                      ///< and right
-        m_hiL = 0,                      ///< the absorption high cut's state, left
-        m_hiR = 0;                      ///< and right
-    float m_duck = 0.0f,                ///< the Duck knob
-        m_duckEnv = 0.0f,               ///< the input's slow average, about 3.5 s
-        m_duckFast = 0.0f;              ///< how much, and the two envelopes driving it
-    double m_modPh[2] = { 0.0, 0.5 };   ///< the phases of the two delays' slow wander (0.07 and 0.053 Hz), in cycles
 };
 
 /**
@@ -365,6 +367,9 @@ public:
      * @param[in] hz  the -3 dB point in Hz; 20 or less switches it off
      */
     void setSendLowcut( float hz );
+    /** @brief Empties the network, the diffusers, the pre-delays and every filter's memory; the settings, the line
+     *         lengths as they glide and the turning matrix stay (a panic: the tail gone at once, a frozen one too). */
+    void clear();
     /**
      * @brief Runs a block in place, mixing the tail against the dry signal.
      * @param[in,out] L  left channel, n samples
@@ -922,6 +927,16 @@ public:
      * @param[in] level  0 .. 1, glided across the block inside process(); 0 lets the room fall silent and then skip
      */
     void setLevel( float level ) { m_level = clampv( level, 0.0f, 1.0f ); }
+    /** @brief Empties every ring and the walls' memory; the room and the source stay where they are (a panic). */
+    void clear()
+    {
+        std::fill( m_inL.begin(), m_inL.end(), 0.0f );
+        std::fill( m_inR.begin(), m_inR.end(), 0.0f );
+        for ( auto &p : m_press ) std::fill( p.begin(), p.end(), 0.0f );
+        for ( auto &row : m_pair )
+            for ( auto &p : row ) std::fill( p.begin(), p.end(), 0.0f );
+        for ( float &s : m_lp ) s = 0.0f;
+    }
     /**
      * @brief Whether process() has anything to do.
      * @return  true while the level asked for or the glided level is above nothing
@@ -1028,7 +1043,7 @@ private:
      */
     void roomGeometry()
     {
-        const float c = 343.0f;
+        const float c = SpeedOfSound;
         const float maxD = static_cast<float>( m_mask - 8 );
         for ( int k = 0; k < Walls; ++k )
         {
@@ -1066,7 +1081,7 @@ private:
     /** @brief Source to wall: recomputed whenever the source moves, and glided into place per sample. */
     void sourceGeometry()
     {
-        const float c = 343.0f;
+        const float c = SpeedOfSound;
         const float maxD = static_cast<float>( m_mask - 8 );
         for ( int k = 0; k < Walls; ++k )
         {

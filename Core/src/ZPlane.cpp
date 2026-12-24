@@ -63,7 +63,7 @@ void ZModal::set( const ZFrame &f, float decaySeconds, float damp )
         Mode       &m = m_modes[m_used];
         const float t60 = std::max( 0.01f, d * std::pow( lowest / hz, dp ) );
         // T60 to pole radius: 60 dB is a factor of 1000, so r^(t60*sr) = 1e-3.
-        const float r = std::exp( -6.907755f / ( t60 * m_sr ) );
+        const float r = std::exp( -Ln1000 / ( t60 * m_sr ) );
         const float w = 2.0f * Pi * hz / m_sr;
         m.m_hz = hz;
         m.m_r = std::min( r, 0.9999995f );   // strictly inside the unit circle

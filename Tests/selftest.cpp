@@ -30,6 +30,7 @@
  * switches stdout to unbuffered first so that a crash leaves its probes behind.
  * @author Rene Weller
  */
+#include "TestRate.h"
 #include "ambient/Engine.h"
 #include "ambient/MainStack.h"
 #include "ambient/NoteTap.h"
@@ -229,30 +230,30 @@ void testTuning()
     }
     FixedScale tet;
     makeBuiltinScale( 0, tet );
-    CHECK( std::fabs( scaleFrequency( tet, 69, 60, 440.0 ) - 440.0 ) < 1e-9, "12-TET A4" );
-    CHECK( std::fabs( scaleFrequency( tet, 57, 60, 440.0 ) - 220.0 ) < 1e-9, "12-TET A3" );
-    CHECK( std::fabs( scaleFrequency( tet, 60, 60, 440.0 ) - 261.6255653 ) < 1e-3, "12-TET C4" );
+    CHECK( std::fabs( scaleFrequency( tet, 69, 60, ConcertA ) - ConcertA ) < 1e-9, "12-TET A4" );
+    CHECK( std::fabs( scaleFrequency( tet, 57, 60, ConcertA ) - 220.0 ) < 1e-9, "12-TET A3" );
+    CHECK( std::fabs( scaleFrequency( tet, 60, 60, ConcertA ) - MiddleC ) < 1e-3, "12-TET C4" );
 
     FixedScale ji;
     makeBuiltinScale( 1, ji );   // 7-note JI major
     CHECK( ji.m_count == 7, "JI major has 7 degrees" );
     // Consecutive mapping: 7 keys per octave.
-    const double c = scaleFrequency( ji, 60, 60, 440.0, false );
-    CHECK( std::fabs( scaleFrequency( ji, 64, 60, 440.0, false ) / c - 1.5 ) < 1e-9, "degree 4 of JI major is 3/2" );
-    CHECK( std::fabs( scaleFrequency( ji, 67, 60, 440.0, false ) / c - 2.0 ) < 1e-9, "7 keys up = octave" );
-    CHECK( std::fabs( scaleFrequency( ji, 53, 60, 440.0, false ) / c - 0.5 ) < 1e-9, "7 keys down = octave down" );
+    const double c = scaleFrequency( ji, 60, 60, ConcertA, false );
+    CHECK( std::fabs( scaleFrequency( ji, 64, 60, ConcertA, false ) / c - 1.5 ) < 1e-9, "degree 4 of JI major is 3/2" );
+    CHECK( std::fabs( scaleFrequency( ji, 67, 60, ConcertA, false ) / c - 2.0 ) < 1e-9, "7 keys up = octave" );
+    CHECK( std::fabs( scaleFrequency( ji, 53, 60, ConcertA, false ) / c - 0.5 ) < 1e-9, "7 keys down = octave down" );
     // Snapped mapping: the familiar keys land on the nearest JI degree.
-    const double cs = scaleFrequency( ji, 60, 60, 440.0, true );
+    const double cs = scaleFrequency( ji, 60, 60, ConcertA, true );
     CHECK( std::fabs( cs - c ) < 1e-9, "root identical in both mappings" );
-    CHECK( std::fabs( scaleFrequency( ji, 64, 60, 440.0, true ) / cs - 1.25 ) < 1e-9, "E key snaps to 5/4" );
-    CHECK( std::fabs( scaleFrequency( ji, 67, 60, 440.0, true ) / cs - 1.5 ) < 1e-9, "G key snaps to 3/2" );
-    CHECK( std::fabs( scaleFrequency( ji, 72, 60, 440.0, true ) / cs - 2.0 ) < 1e-9, "12 keys up = octave" );
-    CHECK( std::fabs( scaleFrequency( ji, 48, 60, 440.0, true ) / cs - 0.5 ) < 1e-9, "12 keys down = octave down" );
-    CHECK( std::fabs( scaleFrequency( ji, 71, 60, 440.0, true ) / cs - 1.875 ) < 1e-9, "B key snaps to 15/8" );
+    CHECK( std::fabs( scaleFrequency( ji, 64, 60, ConcertA, true ) / cs - 1.25 ) < 1e-9, "E key snaps to 5/4" );
+    CHECK( std::fabs( scaleFrequency( ji, 67, 60, ConcertA, true ) / cs - 1.5 ) < 1e-9, "G key snaps to 3/2" );
+    CHECK( std::fabs( scaleFrequency( ji, 72, 60, ConcertA, true ) / cs - 2.0 ) < 1e-9, "12 keys up = octave" );
+    CHECK( std::fabs( scaleFrequency( ji, 48, 60, ConcertA, true ) / cs - 0.5 ) < 1e-9, "12 keys down = octave down" );
+    CHECK( std::fabs( scaleFrequency( ji, 71, 60, ConcertA, true ) / cs - 1.875 ) < 1e-9, "B key snaps to 15/8" );
     FixedScale bp;
     makeBuiltinScale( 9, bp );   // Bohlen-Pierce: period 3, snapping must fall back to consecutive mapping
-    const double b0 = scaleFrequency( bp, 60, 60, 440.0, true );
-    CHECK( std::fabs( scaleFrequency( bp, 73, 60, 440.0, true ) / b0 - 3.0 ) < 1e-9, "BP: 13 keys = tritave" );
+    const double b0 = scaleFrequency( bp, 60, 60, ConcertA, true );
+    CHECK( std::fabs( scaleFrequency( bp, 73, 60, ConcertA, true ) / b0 - 3.0 ) < 1e-9, "BP: 13 keys = tritave" );
 
     const char *scl = "! test.scl\nTest scale\n 5\n 9/8\n 5/4\n 3/2\n 884.35871\n 2/1\n";
     FixedScale  user;
@@ -279,7 +280,7 @@ void testTuning()
         CHECK( paramValueFromText( d, "inf" ) == d.m_max, "param text 'inf' is clamped" );
         Engine eng;
         neutralMaster( eng );
-        eng.prepare( 48000.0, 64 );
+        eng.prepare( DefaultSampleRate, 64 );
         CHECK( !eng.setModMatrixText( "lfo1>cutoff:nan" ), "a NaN modulation depth is refused" );
     }
 
@@ -300,7 +301,7 @@ void testTuning()
 void testEnvelope()
 {
     Envelope env;
-    env.setSampleRate( 48000.0 );
+    env.setSampleRate( DefaultSampleRate );
     env.setTimes( 0.1f, 0.1f, 0.5f, 0.2f );
     env.noteOn();
     float lv = 0.0f;
@@ -309,7 +310,7 @@ void testEnvelope()
     for ( int i = 0; i < 9600; ++i ) lv = env.process();
     CHECK( std::fabs( lv - 0.5f ) < 0.01f, "decay settles on sustain" );
     env.noteOff();
-    for ( int i = 0; i < 48000; ++i ) lv = env.process();
+    for ( int i = 0; i < TestRate; ++i ) lv = env.process();
     CHECK( !env.isActive(), "release ends" );
 
     // A note handed over rather than begun. The conductor of an arriving preset adopts the cluster
@@ -321,17 +322,17 @@ void testEnvelope()
         auto        runFor = [&]( double seconds )
         {
             Envelope e;
-            e.setSampleRate( 48000.0 );
+            e.setSampleRate( DefaultSampleRate );
             e.setTimes( attack, 0.1f, 0.5f, 0.2f );
             e.noteOn();
             float v = 0.0f;
-            for ( int i = 0; i < static_cast<int>( seconds * 48000.0 ); ++i ) v = e.process();
+            for ( int i = 0; i < static_cast<int>( seconds * DefaultSampleRate ); ++i ) v = e.process();
             return v;
         };
         for ( double age : { 1.0, 4.0, 8.0 } )
         {
             Envelope e;
-            e.setSampleRate( 48000.0 );
+            e.setSampleRate( DefaultSampleRate );
             e.setTimes( attack, 0.1f, 0.5f, 0.2f );
             e.noteOnAged( static_cast<float>( age ) );
             const float want = runFor( age ), got = e.level();
@@ -340,13 +341,13 @@ void testEnvelope()
                 std::printf( "  [probe] 12 s attack, inherited at 4 s: %.3f against %.3f run for real\n", got, want );
         }
         Envelope e;
-        e.setSampleRate( 48000.0 );
+        e.setSampleRate( DefaultSampleRate );
         e.setTimes( attack, 0.1f, 0.5f, 0.2f );
         e.noteOnAged( 60.0f );
         CHECK( std::fabs( e.level() - 0.5f ) < 1e-3f && e.stage() == Envelope::StageE::SUSTAIN,
                "an inherited note older than its attack enters at the sustain" );
         Envelope f;
-        f.setSampleRate( 48000.0 );
+        f.setSampleRate( DefaultSampleRate );
         f.setTimes( attack, 0.1f, 0.5f, 0.2f );
         f.noteOnAged( 0.0f );
         CHECK( f.level() == 0.0f && f.stage() == Envelope::StageE::ATTACK, "an age of zero is an ordinary note-on" );
@@ -370,7 +371,7 @@ void testEngineMidi()
     e.setParam( ParamIdE::FAR_DECAY, 1.0f );
     e.setParam( ParamIdE::NEAR_DECAY, 0.5f );
     e.setParam( ParamIdE::DELAY_FEEDBACK, 0.0f );
-    e.prepare( 48000.0, 256 );
+    e.prepare( DefaultSampleRate, 256 );
     Stats silence = render( e, 0.5 );
     CHECK( silence.m_rms < 1e-6, "silent before any note" );
     e.noteOn( 57, 0.8f );
@@ -411,7 +412,7 @@ void testBrain()
     e.setParam( ParamIdE::BRAIN_HOLD_MAX, 15.0f );
     e.setParam( ParamIdE::BRAIN_DENSITY, 4.0f );
     e.setParam( ParamIdE::ATTACK, 0.5f );
-    e.prepare( 48000.0, 256 );
+    e.prepare( DefaultSampleRate, 256 );
     render( e, 20.0 );
     CHECK( e.activeVoices() >= 2, "brain has started several notes after 20 s" );
     Stats s = render( e, 5.0 );
@@ -458,7 +459,7 @@ void testUserScale()
 {
     Engine e;
     neutralMaster( e );
-    e.prepare( 48000.0, 256 );
+    e.prepare( DefaultSampleRate, 256 );
     FixedScale s;
     CHECK( parseScala( "Fifths only\n 2\n 3/2\n 2/1\n", s ), "parse 2-degree scale" );
     e.setUserScale( s );
@@ -481,14 +482,14 @@ void testUserScale()
 void testDelay()
 {
     StereoDelay d;
-    d.prepare( 48000.0 );
+    d.prepare( DefaultSampleRate );
     d.set( 0.1f, 0.15f, 0.0f, 0.0f, 0.0f );
-    std::vector<float> inL( 48000, 0.0f ), inR( 48000, 0.0f ), wl( 48000 ), wr( 48000 );
+    std::vector<float> inL( TestRate, 0.0f ), inR( TestRate, 0.0f ), wl( TestRate ), wr( TestRate );
     inL[0] = 1.0f;
     inR[0] = 1.0f;
-    d.process( inL.data(), inR.data(), wl.data(), wr.data(), 48000 );
+    d.process( inL.data(), inR.data(), wl.data(), wr.data(), TestRate );
     int pl = 0, pr = 0;
-    for ( int i = 1; i < 48000; ++i )
+    for ( int i = 1; i < TestRate; ++i )
     {
         if ( std::fabs( wl[static_cast<size_t>( i )] ) > std::fabs( wl[static_cast<size_t>( pl )] ) ) pl = i;
         if ( std::fabs( wr[static_cast<size_t>( i )] ) > std::fabs( wr[static_cast<size_t>( pr )] ) ) pr = i;
@@ -512,48 +513,48 @@ void testMidSide()
     auto sideRatio = []( float hz )
     {
         MidSide ms;
-        ms.prepare( 48000.0 );
+        ms.prepare( DefaultSampleRate );
         ms.set( 150.0f, 0.0f, 1.0f );
         ms.setMonoGuard( false );
-        std::vector<float> L( 48000 ), R( 48000 );
-        for ( int i = 0; i < 48000; ++i )
+        std::vector<float> L( TestRate ), R( TestRate );
+        for ( int i = 0; i < TestRate; ++i )
         {
-            const float s = std::sin( TwoPi * hz * i / 48000.0f );
+            const float s = std::sin( TwoPi * hz * i / TestRateF );
             L[static_cast<size_t>( i )] = s;
             R[static_cast<size_t>( i )] = -s;
         }
-        ms.process( L.data(), R.data(), 48000 );
+        ms.process( L.data(), R.data(), TestRate );
         double sq = 0;
-        for ( int i = 9600; i < 48000; ++i )
+        for ( int i = 9600; i < TestRate; ++i )
         {
             const float s = 0.5f * ( L[static_cast<size_t>( i )] - R[static_cast<size_t>( i )] );
             sq += s * s;
         }
-        return std::sqrt( sq / ( 48000 - 9600 ) ) / 0.7071;
+        return std::sqrt( sq / ( TestRate - 9600 ) ) / SqrtHalfD;
     };
     CHECK( sideRatio( 50.0f ) < 0.25, "side content at 50 Hz collapses to mono (> 12 dB down)" );
     CHECK( sideRatio( 2000.0f ) > 0.9, "side content at 2 kHz passes" );
     // The guard is off for this one on purpose: it measures the Side Air filter with a signal
     // that is nothing but side, which is exactly the case the guard exists to pull back in.
     MidSide ms;
-    ms.prepare( 48000.0 );
+    ms.prepare( DefaultSampleRate );
     ms.set( 150.0f, 6.0f, 1.0f );
     ms.setMonoGuard( false );
-    std::vector<float> L( 48000 ), R( 48000 );
-    for ( int i = 0; i < 48000; ++i )
+    std::vector<float> L( TestRate ), R( TestRate );
+    for ( int i = 0; i < TestRate; ++i )
     {
-        const float s = std::sin( TwoPi * 3000.0f * i / 48000.0f );
+        const float s = std::sin( TwoPi * 3000.0f * i / TestRateF );
         L[static_cast<size_t>( i )] = s;
         R[static_cast<size_t>( i )] = -s;
     }
-    ms.process( L.data(), R.data(), 48000 );
+    ms.process( L.data(), R.data(), TestRate );
     double sq = 0;
-    for ( int i = 9600; i < 48000; ++i )
+    for ( int i = 9600; i < TestRate; ++i )
     {
         const float s = 0.5f * ( L[static_cast<size_t>( i )] - R[static_cast<size_t>( i )] );
         sq += s * s;
     }
-    const double lift = 20.0 * std::log10( std::sqrt( sq / ( 48000 - 9600 ) ) / 0.7071 );
+    const double lift = 20.0 * std::log10( std::sqrt( sq / ( TestRate - 9600 ) ) / SqrtHalfD );
     CHECK( lift > 4.0 && lift < 7.0, "side air lifts 3 kHz by about 6 dB" );
 
     // The mono guard: a signal that is all side (L = -R) is the worst case there is -- it
@@ -561,34 +562,34 @@ void testMidSide()
     // it, by a quarter at most, while leaving a normal centred signal alone.
     {
         MidSide wide;
-        wide.prepare( 48000.0 );
+        wide.prepare( DefaultSampleRate );
         wide.set( 150.0f, 0.0f, 1.0f );
         wide.setMonoGuard( true );
-        std::vector<float> l( 48000 ), r( 48000 );
+        std::vector<float> l( TestRate ), r( TestRate );
         for ( int block = 0; block < 12; ++block )
         {   // twelve seconds of pure side
-            for ( int i = 0; i < 48000; ++i )
+            for ( int i = 0; i < TestRate; ++i )
             {
                 const float x = std::sin( 0.05f * i );
                 l[i] = x;
                 r[i] = -x;
             }
-            wide.process( l.data(), r.data(), 48000 );
+            wide.process( l.data(), r.data(), TestRate );
         }
         const float trimmed = wide.widthTrim();
         MidSide     mid;
-        mid.prepare( 48000.0 );
+        mid.prepare( DefaultSampleRate );
         mid.set( 150.0f, 0.0f, 1.0f );
         mid.setMonoGuard( true );
         for ( int block = 0; block < 12; ++block )
         {   // and twelve of pure mid
-            for ( int i = 0; i < 48000; ++i )
+            for ( int i = 0; i < TestRate; ++i )
             {
                 const float x = std::sin( 0.05f * i );
                 l[i] = x;
                 r[i] = x;
             }
-            mid.process( l.data(), r.data(), 48000 );
+            mid.process( l.data(), r.data(), TestRate );
         }
         CHECK( trimmed < 0.99f && trimmed >= 0.75f, "the mono guard narrows an all-side signal, by a quarter at most" );
         CHECK( mid.widthTrim() > 0.999f, "and leaves a centred signal completely alone" );
@@ -676,7 +677,7 @@ void testSpace()
     e.setParam( ParamIdE::BRAIN_RATE, 2.0f );
     e.setParam( ParamIdE::ATTACK, 0.5f );
     e.setParam( ParamIdE::DEPTH, 1.0f );
-    e.prepare( 48000.0, 256 );
+    e.prepare( DefaultSampleRate, 256 );
     Stats s = render( e, 15.0 );
     CHECK( s.m_nonFinite == 0 && s.m_rms > 0.01, "spatial engine renders" );
     bool notes[128];
@@ -715,7 +716,7 @@ void testSpace()
  */
 double goertzel( const float *x, int n, double hz, double sr )
 {
-    const double w = 2.0 * 3.14159265358979 * hz / sr;
+    const double w = TwoPiD * hz / sr;
     const double c = 2.0 * std::cos( w );
     double       s0 = 0, s1 = 0, s2 = 0;
     for ( int i = 0; i < n; ++i )
@@ -739,7 +740,7 @@ double goertzel( const float *x, int n, double hz, double sr )
  */
 void testSources()
 {
-    const int sr = 48000;
+    const int sr = TestRate;
     auto quietVoice = [](Engine& e) {   // main bank silent (Source 1 level 0), everything dry
         e.setParam(ParamIdE::BRAIN_ON, 0.0f);
         e.setParam(ParamIdE::OSC_LEVEL, 0.0f);
@@ -918,7 +919,7 @@ void testSources()
  */
 void testPurityFreezeSleep()
 {
-    const int sr = 48000;
+    const int sr = TestRate;
     {   // Purity 0 = 12-TET, 1 = the scale, 0.5 = geometric middle; sounding voices glide there.
         Engine e;
         neutralMaster( e );
@@ -927,7 +928,7 @@ void testPurityFreezeSleep()
         e.setParam( ParamIdE::ROOT_NOTE, 0.0f );   // Ptolemy major, root C: E4 = 5/4 * 261.63 = 327.03 Hz
         e.setParam( ParamIdE::TUNE_PURITY, 1.0f );
         e.prepare( sr, 256 );
-        const double pure = e.frequencyOf( 64 ), et = 440.0 * std::pow( 2.0, ( 64 - 69 ) / 12.0 );
+        const double pure = e.frequencyOf( 64 ), et = ConcertA * std::pow( 2.0, ( 64 - 69 ) / 12.0 );
         CHECK( std::fabs( pure - 327.03 ) < 0.05 && std::fabs( et - 329.63 ) < 0.05,
                "scale and 12-TET frequencies of E4" );
         e.setParam( ParamIdE::TUNE_PURITY, 0.0f );
@@ -1162,7 +1163,7 @@ void testPurityFreezeSleep()
  */
 void testGhostPortaInertiaTapeCoherence()
 {
-    const int sr = 48000;
+    const int sr = TestRate;
     auto      dryVoice = []( Engine &e )
     {
         e.setParam( ParamIdE::BRAIN_ON, 0.0f );
@@ -1281,7 +1282,7 @@ void testGhostPortaInertiaTapeCoherence()
             e.setParam( ParamIdE::COHERENCE_RATE, 5.0f );
             e.prepare( sr, 4096 );
             float L[4096], R[4096];
-            for ( int b = 0; b < 48000 * 240 / 4096; ++b )
+            for ( int b = 0; b < TestRate * 240 / 4096; ++b )
                 e.process( L, R, 4096 );   // 240 s at rate 5 = 20 minutes of phase
             float sx = 0, sy = 0;
             for ( int i = 0; i < 4; ++i )
@@ -1309,7 +1310,7 @@ void testFloor()
     // Four one-pole low passes at 100 Hz on the mono sum: the floor's share of the power, from @p from on.
     auto lowShare = []( const std::vector<float> &lr, size_t from )
     {
-        const float c = 1.0f - std::exp( -2.0f * 3.14159265f * 100.0f / 48000.0f );
+        const float c = 1.0f - std::exp( -TwoPi * 100.0f / TestRateF );
         float       s[4] = {};
         double      low = 0.0, all = 0.0;
         for ( size_t i = 0; i + 1 < lr.size(); i += 2 )
@@ -1340,7 +1341,7 @@ void testFloor()
         e.setParam( ParamIdE::FAR_DECAY, 1.0f );
         e.setParam( ParamIdE::NEAR_DECAY, 0.5f );
         e.setParam( ParamIdE::DELAY_FEEDBACK, 0.0f );
-        e.prepare( 48000.0, 256 );
+        e.prepare( DefaultSampleRate, 256 );
         before = render( e, 0.5 );
         for ( int note : { 57, 64, 69 } ) e.noteOn( note, 0.8f );
         render( e, 20.0, &lr );
@@ -1352,7 +1353,7 @@ void testFloor()
     Stats              before0, tail0, before1, tail1;
     play( 0.0f, off, before0, tail0 );
     play( 1.0f, on, before1, tail1 );
-    const double s0 = lowShare( off, 10 * 48000 ), s1 = lowShare( on, 10 * 48000 );
+    const double s0 = lowShare( off, 10 * TestRate ), s1 = lowShare( on, 10 * TestRate );
     std::printf( "  floor: under 100 Hz %.1f %% without, %.1f %% with; before %.2g, tail %.2g\n", 100.0 * s0, 100.0 * s1,
                  before1.m_rms, tail1.m_rms );
     CHECK( before1.m_rms < 1e-6, "floor: silent before any note" );
@@ -1424,7 +1425,7 @@ void testTimeline()
  */
 void testZPlane()
 {
-    const int sr = 48000;
+    const int sr = TestRate;
     {   // interpolation: corners reproduce their frames, the centre lies between in log frequency
         const ZFrame a = zInterpolate( 0, 0.0f, 0.0f ), d = zInterpolate( 0, 1.0f, 1.0f ),
                      m = zInterpolate( 0, 0.5f, 0.5f );
@@ -1608,7 +1609,7 @@ void testRoute()
         Engine e;
         neutralMaster( e );
         e.setParam( ParamIdE::BRAIN_ON, 0.0f );
-        e.prepare( 48000.0, 256 );
+        e.prepare( DefaultSampleRate, 256 );
         CHECK( e.setRouteText( "0.1,0.5|4|2|0.1;0.9,0.5|4|2|0.1" ), "engine route set" );
         e.setParam( ParamIdE::MAP_X, 0.1f );
         e.setParam( ParamIdE::MAP_Y, 0.5f );
@@ -1619,20 +1620,20 @@ void testRoute()
         double t = 0.0;
         while ( t < 5.0 )
         {
-            e.routeStep( 256.0 / 48000.0, x, y, r );
+            e.routeStep( 256.0 / DefaultSampleRate, x, y, r );
             float L[256], R[256];
             e.process( L, R, 256 );
-            t += 256.0 / 48000.0;
+            t += 256.0 / DefaultSampleRate;
         }
         CHECK( e.getParam( ParamIdE::MAP_ACTIVE ) >= 0.5f, "a route switches the map on" );
         CHECK( std::fabs( e.getParam( ParamIdE::MAP_X ) - 0.9f ) < 1e-3f,
                "at speed 2 the second point (10 s of route) is reached after 5 s" );
         while ( t < 7.0 )
         {
-            e.routeStep( 256.0 / 48000.0, x, y, r );
+            e.routeStep( 256.0 / DefaultSampleRate, x, y, r );
             float L[256], R[256];
             e.process( L, R, 256 );
-            t += 256.0 / 48000.0;
+            t += 256.0 / DefaultSampleRate;
         }   // the last hold (2 s route = 1 s)
         CHECK( e.getParam( ParamIdE::ROUTE_ACTIVE ) < 0.5f && !e.routeRunning(),
                "a finished route switches itself off" );
@@ -1657,7 +1658,7 @@ void testRoom()
     bankChecks();
     // The real-input FFT against the complex one it replaces (Tests/FftChecks.h).
     fftChecks();
-    const int sr = 48000;
+    const int sr = TestRate;
     {   // In the engine: Room level 0 costs nothing and changes nothing; level 1 adds a tail after the note.
         auto tailEnergy = [&]( float level )
         {
@@ -1884,7 +1885,7 @@ void testPresetMap()
         Engine e;
         neutralMaster( e );
         e.setParam( ParamIdE::BRAIN_ON, 0.0f );
-        e.prepare( 48000.0, 256 );
+        e.prepare( DefaultSampleRate, 256 );
         // Any built-in whose far decay is a long way from where the engine stands: the glide has to
         // be visible to be measured, and naming one preset here tied the test to a library that is
         // regenerated whole. Ten seconds: the library holds every far decay to 12 .. 40 s since the
@@ -1937,7 +1938,7 @@ void testPresetMap()
  */
 void testStackAndWander()
 {
-    const int sr = 48000;
+    const int sr = TestRate;
     {   // Major stack, three strands, one partial each: A3 gives 220 + 330 + 275 Hz and nothing else.
         Engine e;
         neutralMaster( e );
@@ -2004,7 +2005,7 @@ void testStackAndWander()
  */
 void testFeedback()
 {
-    const int sr = 48000;
+    const int sr = TestRate;
     {   // Silence stays silence, a held drone with a hot loop stays bounded and gets fuller.
         Engine e;
         neutralMaster( e );
@@ -2062,7 +2063,7 @@ void testFeedback()
                 total += mono[static_cast<size_t>( i )] * mono[static_cast<size_t>( i )];
             }
             double harm = 0;
-            for ( int h = 1; h <= 32; ++h ) harm += goertzel( mono.data(), sr, 261.6256 * h, sr );
+            for ( int h = 1; h <= 32; ++h ) harm += goertzel( mono.data(), sr, MiddleC * h, sr );
             return harm / ( total * sr + 1e-12 );   // Goertzel power ~ N * energy at the bin
         };
         const double clean = harmonicShare( 0.0f ), modulated = harmonicShare( 1.0f );
@@ -2083,7 +2084,7 @@ void testFeedback()
  */
 void testRichCarving()
 {
-    const int sr = 48000;
+    const int sr = TestRate;
     auto      pureVoice = []( Engine &e )
     {
         e.setParam( ParamIdE::BRAIN_ON, 0.0f );
@@ -2122,7 +2123,7 @@ void testRichCarving()
         return p;
     };
     {   // Presence: +6 dB bell lifts the 2-5 kHz partials of a near voice against its low ones.
-        const double f0 = 261.6256;   // key 60
+        const double f0 = MiddleC;   // key 60
         Engine       flat;
         pureVoice( flat );
         const double flatRatio = bandPower( flat, 60, f0, 8, 20 ) / bandPower( flat, 60, f0, 1, 4 );
@@ -2233,7 +2234,7 @@ void testRichCarving()
  */
 void testCosmos()
 {
-    const int sr = 48000;
+    const int sr = TestRate;
     {
         FreqShifter fs;
         fs.prepare( sr );
@@ -2324,13 +2325,13 @@ void testCosmos()
  */
 void testSpectralShifter()
 {
-    const int  sr = 48000;
+    const int  sr = TestRate;
     const auto tone = [&]( std::vector<float> &x, std::initializer_list<double> hz, float amp )
     {
         for ( size_t i = 0; i < x.size(); ++i )
         {
             double v = 0.0;
-            for ( double f : hz ) v += std::sin( 2.0 * 3.141592653589793 * f * static_cast<double>( i ) / sr );
+            for ( double f : hz ) v += std::sin( TwoPiD * f * static_cast<double>( i ) / sr );
             x[i] = amp * static_cast<float>( v );
         }
     };
@@ -2433,7 +2434,7 @@ void testSpectralShifter()
     {   // the shimmer in the engine: spectral by default, finite and inside the clipper
         Engine e;
         neutralMaster( e );
-        e.prepare( 48000.0, 256 );
+        e.prepare( DefaultSampleRate, 256 );
         CHECK( e.getParam( ParamIdE::COSMOS_SHIMMER_MODE ) == 0.0f, "the shimmer shifts in the spectrum by default" );
         e.setParam( ParamIdE::COSMOS_SHIMMER, 1.0f );
         e.setParam( ParamIdE::FAR_LEVEL, 1.0f );
@@ -2456,7 +2457,7 @@ void testSpectralShifter()
             for ( size_t i = 0; i < in.size(); ++i )
                 in[i] = i < static_cast<size_t>( 2 * sr )
                             ? 0.3f * static_cast<float>(
-                                         std::sin( 2.0 * 3.141592653589793 * 440.0 * static_cast<double>( i ) / sr ) )
+                                         std::sin( TwoPiD * 440.0 * static_cast<double>( i ) / sr ) )
                             : 0.0f;
             for ( size_t p = 0; p < in.size(); p += 256 )
             {
@@ -2487,7 +2488,7 @@ void testSpectralShifter()
  */
 void testMemory()
 {
-    const int  sr = 48000;
+    const int  sr = TestRate;
     const auto run = []( Memory &mem, std::vector<float> &L, std::vector<float> &R )
     {
         for ( size_t p = 0; p < L.size(); p += 256 )
@@ -2588,7 +2589,7 @@ void testMemory()
         for ( int i = 0; i < sr; ++i )
         {
             const double hz = 300.0 * std::pow( 10.0, static_cast<double>( i ) / sr );
-            ph += 2.0 * 3.141592653589793 * hz / sr;
+            ph += TwoPiD * hz / sr;
             L[static_cast<size_t>( i )] = 0.3f * static_cast<float>( std::sin( ph ) );
         }
         run( mem, L, R );
@@ -2617,7 +2618,7 @@ void testMemory()
         std::vector<float> L( static_cast<size_t>( sr ), 0.0f ), R( L.size(), 0.0f );
         for ( int i = 0; i < sr; ++i )
             L[static_cast<size_t>( i )] =
-                0.3f * static_cast<float>( std::sin( 2.0 * 3.141592653589793 * 1000.0 * i / sr ) );
+                0.3f * static_cast<float>( std::sin( TwoPiD * 1000.0 * i / sr ) );
         run( mem, L, R );
         silence( mem, 0.5, nullptr, nullptr );   // to 1.5 s
         mem.setTape( false, true, false, false );
@@ -2670,16 +2671,16 @@ void testMemory()
             mem.setDecay( 1.0f, 0.0f, 0.0f, 0.0f );
             mem.setRecall( 1.0f, seek, 200.0f );
             mem.prepare( sr, 15 );
-            mem.setHarmony( major, 261.6256 );
+            mem.setHarmony( major, MiddleC );
             std::vector<float> L( static_cast<size_t>( 12 * sr ), 0.0f );
-            const double       cMaj[3] = { 261.6256, 329.6276, 391.9954 }, fsMaj[3] = { 369.9944, 466.1638, 554.3653 };
+            const double       cMaj[3] = { MiddleC, 329.6276, 391.9954 }, fsMaj[3] = { 369.9944, 466.1638, 554.3653 };
             for ( size_t i = 0; i < L.size(); ++i )
             {
                 const bool    onC = ( i / static_cast<size_t>( sr ) ) % 2 == 0;
                 const double *f = onC ? cMaj : fsMaj;
                 double        v = 0.0;
                 for ( int j = 0; j < 3; ++j )
-                    v += std::sin( 2.0 * 3.141592653589793 * f[j] * static_cast<double>( i ) / sr );
+                    v += std::sin( TwoPiD * f[j] * static_cast<double>( i ) / sr );
                 L[i] = 0.1f * static_cast<float>( v );
             }
             std::vector<float> R = L;
@@ -2701,7 +2702,7 @@ void testMemory()
     {   // in the engine: a full memory with everything on stays finite and inside the clipper
         Engine e;
         neutralMaster( e );
-        e.prepare( 48000.0, 256 );
+        e.prepare( DefaultSampleRate, 256 );
         e.setParam( ParamIdE::MEM_SEND, 1.0f );
         e.setParam( ParamIdE::MEM_RETURN, 1.0f );
         e.setParam( ParamIdE::MEM_HOLD, 1.0f );
@@ -2734,7 +2735,7 @@ void testMemory()
  */
 void testCloudAether()
 {
-    const int  sr = 48000;
+    const int  sr = TestRate;
     const auto runCloud =
         []( GrainCloud &c, const std::vector<float> &in, std::vector<float> &oL, std::vector<float> &oR )
     {
@@ -2826,15 +2827,15 @@ void testCloudAether()
         CHECK( makeBuiltinScale( 1, ji ), "JI major scale" );
         GrainCloud c;
         c.prepare( sr, 21 );
-        c.setHarmony( ji, 261.6256, 261.6256 );
+        c.setHarmony( ji, MiddleC, MiddleC );
         const auto isAbout = []( float a, double b )
         { return std::fabs( std::log2( static_cast<double>( a ) / b ) ) * 1200.0 < 0.5; };
         CHECK( c.intervalCount() == 14, "a seven-note scale gives fourteen intervals within an octave either way" );
         CHECK( isAbout( c.interval( 0 ), 0.5 ) && isAbout( c.interval( 1 ), 2.0 ), "the octaves come first" );
         CHECK( isAbout( c.interval( 2 ), 0.75 ) && isAbout( c.interval( 3 ), 1.5 ),
                "then the fourth down and the fifth up" );
-        c.setHarmony( ji, 261.6256,
-                      261.6256 *
+        c.setHarmony( ji, MiddleC,
+                      MiddleC *
                           1.5 );   // the root on G: from there the scale has a minor tone where C had a major one
         bool tenNinths = false, nineEighths = false;
         for ( int k = 0; k < c.intervalCount(); ++k )
@@ -2849,12 +2850,12 @@ void testCloudAether()
             GrainCloud g;
             g.prepare( sr, 23 );
             g.set( 30.0f, 400.0f, 0.0f, 0.5f, 1.0f );
-            g.setHarmony( ji, 261.6256, 261.6256 );
+            g.setHarmony( ji, MiddleC, MiddleC );
             g.setScatter( 0.0f, scatter );
             std::vector<float> in( static_cast<size_t>( 12 * sr ) );
             for ( size_t i = 0; i < in.size(); ++i )
                 in[i] = 0.5f * static_cast<float>(
-                                   std::sin( 2.0 * 3.141592653589793 * 523.2511 * static_cast<double>( i ) / sr ) );
+                                   std::sin( TwoPiD * 523.2511 * static_cast<double>( i ) / sr ) );
             std::vector<float> oL, oR;
             runCloud( g, in, oL, oR );
             constexpr int      N = 1 << 17;
@@ -2862,7 +2863,7 @@ void testCloudAether()
             for ( int i = 0; i < N; ++i )
                 re[static_cast<size_t>( i )] =
                     oL[static_cast<size_t>( 6 * sr + i )] *
-                    static_cast<float>( 0.5 - 0.5 * std::cos( 2.0 * 3.141592653589793 * i / ( N - 1 ) ) );
+                    static_cast<float>( 0.5 - 0.5 * std::cos( TwoPiD * i / ( N - 1 ) ) );
             Fft fft( N );
             fft.transform( re.data(), im.data(), false );
             double       inside = 0.0, all = 0.0;
@@ -2896,8 +2897,8 @@ void testCloudAether()
         {
             GrainCloud c;
             c.prepare( sr, 1 );
-            c.setHarmony( ji, 261.6256, 261.6256 );
-            const double want[6] = { 130.8128, 163.5160, 196.2192, 261.6256, 327.0320, 392.4384 };
+            c.setHarmony( ji, MiddleC, MiddleC );
+            const double want[6] = { 130.8128, 163.5160, 196.2192, MiddleC, 327.0320, 392.4384 };
             bool         ok = c.resonatorCount() == 6;
             for ( int k = 0; ok && k < 6; ++k )
                 ok = std::fabs( 1200.0 * std::log2( c.resonatorHz( k ) / want[k] ) ) < 0.5;
@@ -2908,7 +2909,7 @@ void testCloudAether()
             GrainCloud c;
             c.prepare( sr, 4 );
             c.set( 30.0f, 150.0f, 0.0f, 0.3f, 1.0f );
-            c.setHarmony( ji, 261.6256, 261.6256 );
+            c.setHarmony( ji, MiddleC, MiddleC );
             c.setResonators( 1.0f, mode, 1, 2.0f );
             std::vector<float> in( static_cast<size_t>( 15 * sr ), 0.0f );
             Rng                r;
@@ -2984,7 +2985,7 @@ void testCloudAether()
     {   // in the engine, every new control at full at once: finite, and inside the clipper
         Engine e;
         neutralMaster( e );
-        e.prepare( 48000.0, 256 );
+        e.prepare( DefaultSampleRate, 256 );
         e.setParam( ParamIdE::CLOUD_SEND, 1.0f );
         e.setParam( ParamIdE::CLOUD_DENSITY, 60.0f );
         e.setParam( ParamIdE::CLOUD_SIZE, 800.0f );
@@ -3012,7 +3013,7 @@ void testCloudAether()
  */
 void testCloudAndLayers()
 {
-    const int sr = 48000;
+    const int sr = TestRate;
     {
         // pitch = 0: grains keep the pitch; pitch = 1: octaves/fifths appear.
         auto energy = [&]( float pitch, double hz )
@@ -3119,7 +3120,7 @@ void testMorph()
 {
     Engine e;
     neutralMaster( e );
-    e.prepare( 48000.0, 256 );
+    e.prepare( DefaultSampleRate, 256 );
     float a[NumParams], b[NumParams];
     for ( int i = 0; i < NumParams; ++i ) a[i] = b[i] = paramTable()[static_cast<size_t>( i )].m_def;
     a[static_cast<int>( ParamIdE::CUTOFF )] = 200.0f;
@@ -3525,7 +3526,7 @@ void testOscAndGestures()
  */
 void testFeaturesRound7()
 {
-    const int sr = 48000;
+    const int sr = TestRate;
     {   // Hold: keys latch, pressing again releases, switching Hold off releases everything.
         Engine e;
         neutralMaster( e );
@@ -3742,7 +3743,7 @@ void testCalibrationMenuRecorder()
     {   // Recorder: writes a valid float WAV with the right sizes.
         WavRecorder rec;
         const char *path = "selftest_rec.wav";
-        CHECK( rec.start( path, 48000, 2 ), "recorder starts" );
+        CHECK( rec.start( path, TestRate, 2 ), "recorder starts" );
         std::vector<float> L( 480 ), R( 480 );
         for ( int i = 0; i < 480; ++i )
         {
@@ -3751,7 +3752,7 @@ void testCalibrationMenuRecorder()
         }
         for ( int b = 0; b < 100; ++b ) rec.write( L.data(), R.data(), 480 );   // 1 s
         rec.stop();
-        CHECK( rec.framesWritten() == 48000 && rec.framesDropped() == 0, "all frames written, none dropped" );
+        CHECK( rec.framesWritten() == TestRate && rec.framesDropped() == 0, "all frames written, none dropped" );
         FILE *f = std::fopen( path, "rb" );
         CHECK( f != nullptr, "wav exists" );
         if ( f )
@@ -3776,7 +3777,7 @@ void testCalibrationMenuRecorder()
         neutralMaster( e );
         e.setParam( ParamIdE::BRAIN_ON, 0.0f );
         e.setParam( ParamIdE::ATTACK, 0.05f );
-        e.prepare( 48000.0, 256 );
+        e.prepare( DefaultSampleRate, 256 );
         e.noteOn( 60, 1.0f );
         render( e, 0.5 );
         CHECK( e.noteLevel( 60 ) > 0.9f && e.noteLevel( 61 ) == 0.0f,
@@ -3930,7 +3931,7 @@ void testModulation()
     {   // Continuity: the standing rule of this instrument is that no modulator may step. At the
         // control block's rate, every shape has to move smoothly even at a fast setting -- the ramps too since
         // 29.11.2026 (their wrap had clicked), and at a Phase other than 0 (Random had stepped twice a cycle there).
-        const float dt = 64.0f / 48000.0f;
+        const float dt = 64.0f / TestRateF;
         for ( int run = 0; run < 2 * NumLfoShapes; ++run )
         {
             const int sh = run % NumLfoShapes;
@@ -4004,7 +4005,7 @@ void testModulation()
             // the sustain point at that moment, so the tail plays from where the hold ended.
             Engine e;
             neutralMaster( e );
-            e.prepare( 48000.0, 256 );
+            e.prepare( DefaultSampleRate, 256 );
             e.setParam( ParamIdE::BRAIN_ON, 0.0f );
             e.setParam( ParamIdE::ENV1_MODE, static_cast<float>( EnvModeE::SUSTAIN_LOOP ) );
             e.setParam( ParamIdE::ENV1_TIME, 1.0f );
@@ -4014,7 +4015,7 @@ void testModulation()
             std::vector<float> l( 256 ), r( 256 );
             auto               run = [&]( double seconds )
             {
-                for ( int i = 0; i < static_cast<int>( seconds * 48000.0 / 256.0 ); ++i )
+                for ( int i = 0; i < static_cast<int>( seconds * DefaultSampleRate / 256.0 ); ++i )
                     e.process( l.data(), r.data(), 256 );
             };
             run( 5.0 );
@@ -4036,7 +4037,7 @@ void testModulation()
             {
                 Engine e;
                 neutralMaster( e );
-                e.prepare( 48000.0, 256 );
+                e.prepare( DefaultSampleRate, 256 );
                 e.setParam( ParamIdE::BRAIN_ON, 0.0f );
                 e.setParam( ParamIdE::LFO1_RATE, 0.2f );
                 e.setParam( ParamIdE::LFO1_DEPTH, 1.0f );
@@ -4045,7 +4046,7 @@ void testModulation()
                 e.setModMatrixText( matrix );
                 e.noteOn( 60, 1.0f );
                 std::vector<float> l( 256 ), r( 256 );
-                for ( int i = 0; i < 8 * 48000 / 256; ++i ) e.process( l.data(), r.data(), 256 );
+                for ( int i = 0; i < 8 * TestRate / 256; ++i ) e.process( l.data(), r.data(), 256 );
                 return e.lfoPhase( 0 );
             };
             const float plain = phaseAfter( "lfo1>cutoff:0.9" );
@@ -4059,18 +4060,18 @@ void testModulation()
             // more because the K-weighting lifts the top. Getting that constant wrong is the
             // easiest way to ship a meter that is consistently, invisibly off.
             LoudnessMeter m;
-            m.prepare( 48000.0 );
+            m.prepare( DefaultSampleRate );
             const int          n = 512;
             std::vector<float> l( n ), r( n );
             const double       amp = std::pow( 10.0, -20.0 / 20.0 ) * std::sqrt( 2.0 );
             double             ph = 0.0;
-            for ( int b = 0; b < 10 * 48000 / n; ++b )
+            for ( int b = 0; b < 10 * TestRate / n; ++b )
             {
                 for ( int i = 0; i < n; ++i )
                 {
                     l[static_cast<size_t>( i )] = r[static_cast<size_t>( i )] =
                         static_cast<float>( amp * std::sin( ph ) );
-                    ph += 2.0 * 3.14159265358979323846 * 997.0 / 48000.0;
+                    ph += TwoPiD * 997.0 / DefaultSampleRate;
                 }
                 m.process( l.data(), r.data(), n );
             }
@@ -4094,16 +4095,16 @@ void testModulation()
             std::vector<float> clip( 96000 );
             for ( size_t i = 0; i < clip.size(); ++i )
             {
-                const double t = static_cast<double>( i ) / 48000.0;
+                const double t = static_cast<double>( i ) / DefaultSampleRate;
                 clip[i] = static_cast<float>(
-                    0.3 * std::sin( 6.283185307 * 110.0 * t - 0.01 * ( 110.0 / 2.3 ) * std::cos( 6.283185307 * 2.3 * t ) ) );
+                    0.3 * std::sin( TwoPiD * 110.0 * t - 0.01 * ( 110.0 / 2.3 ) * std::cos( TwoPiD * 2.3 * t ) ) );
             }
             auto render = [&]( const char *type, bool follow, float stretch, int note )
             {
                 Engine e;
                 neutralMaster( e );
-                e.prepare( 48000.0, 256 );
-                e.setTexture( clip.data(), static_cast<int>( clip.size() ), 48000.0, 110.0, false );
+                e.prepare( DefaultSampleRate, 256 );
+                e.setTexture( clip.data(), static_cast<int>( clip.size() ), DefaultSampleRate, 110.0, false );
                 e.setParam( ParamIdE::BRAIN_ON, 0.0f );
                 e.setParam( ParamIdE::SRC1_TYPE, static_cast<float>( SourceTypeE::ADDITIVE ) );
                 e.setParam( ParamIdE::OSC_LEVEL, 0.0f );
@@ -4121,10 +4122,10 @@ void testModulation()
                 e.setParam( ParamIdE::AIR, 0.0f );
                 e.noteOn( note, 1.0f );
                 std::vector<float> l( 256 ), r( 256 ), all;
-                for ( int b = 0; b < 3 * 48000 / 256; ++b )
+                for ( int b = 0; b < 3 * TestRate / 256; ++b )
                 {
                     e.process( l.data(), r.data(), 256 );
-                    if ( b >= 48000 / 256 ) all.insert( all.end(), l.begin(), l.end() );   // skip the first second
+                    if ( b >= TestRate / 256 ) all.insert( all.end(), l.begin(), l.end() );   // skip the first second
                 }
                 double sq = 0.0;
                 for ( float v : all ) sq += static_cast<double>( v ) * v;
@@ -4132,7 +4133,7 @@ void testModulation()
                 int zc = 0;
                 for ( size_t i = 1; i < all.size(); ++i )
                     if ( ( all[i - 1] < 0.0f ) != ( all[i] < 0.0f ) ) ++zc;
-                const double hz = 0.5 * zc / ( static_cast<double>( all.size() ) / 48000.0 );
+                const double hz = 0.5 * zc / ( static_cast<double>( all.size() ) / DefaultSampleRate );
                 uint64_t     h = 1469598103934665603ull;
                 for ( float v : all )
                 {
@@ -4166,13 +4167,13 @@ void testModulation()
             // two hundred and the slot holds 128 grains, so the range means something.
             std::vector<float> clip( 96000 );
             for ( size_t i = 0; i < clip.size(); ++i )
-                clip[i] = 0.25f * std::sin( 2.0f * 3.14159265f * 220.0f * static_cast<float>( i ) / 48000.0f );
+                clip[i] = 0.25f * std::sin( TwoPi * 220.0f * static_cast<float>( i ) / TestRateF );
             auto sounding = [&]( float density, float grainMs, float grains )
             {
                 Engine e;
                 neutralMaster( e );
-                e.prepare( 48000.0, 256 );
-                e.setTexture( clip.data(), static_cast<int>( clip.size() ), 48000.0, 220.0, false );
+                e.prepare( DefaultSampleRate, 256 );
+                e.setTexture( clip.data(), static_cast<int>( clip.size() ), DefaultSampleRate, 220.0, false );
                 e.setParam( ParamIdE::BRAIN_ON, 0.0f );
                 e.setParam( ParamIdE::SRC1_TYPE, paramValueFromText( paramDesc( ParamIdE::SRC1_TYPE ), "Texture" ) );
                 e.setParam( ParamIdE::OSC_LEVEL, 0.8f );
@@ -4181,7 +4182,7 @@ void testModulation()
                 e.setParam( ParamIdE::SRC1_GRAINS, grains );
                 e.noteOn( 57, 0.9f );
                 std::vector<float> l( 256 ), r( 256 );
-                for ( int b = 0; b < 2 * 48000 / 256; ++b ) e.process( l.data(), r.data(), 256 );
+                for ( int b = 0; b < 2 * TestRate / 256; ++b ) e.process( l.data(), r.data(), 256 );
                 SourceSlot::GrainInfo info[SlotGrains];
                 return e.displayGrains( 0, info, SlotGrains );
             };
@@ -4204,12 +4205,12 @@ void testModulation()
             {
                 std::vector<float> table( 2048 * 4 );
                 for ( size_t i = 0; i < table.size(); ++i )
-                    table[i] = 0.5f * std::sin( 2.0f * 3.14159265f * 6.0f * static_cast<float>( i % 2048 ) / 2048.0f );
+                    table[i] = 0.5f * std::sin( TwoPi * 6.0f * static_cast<float>( i % 2048 ) / 2048.0f );
                 auto weight = [&]( float root )
                 {
                     Engine e;
                     neutralMaster( e );
-                    e.prepare( 48000.0, 256 );
+                    e.prepare( DefaultSampleRate, 256 );
                     e.loadUserWavetable( table.data(), static_cast<int>( table.size() ), 2048 );
                     e.setParam( ParamIdE::BRAIN_ON, 0.0f );
                     e.setParam( ParamIdE::SRC1_TYPE,
@@ -4229,10 +4230,10 @@ void testModulation()
                     e.setParam( ParamIdE::ATTACK, 0.05f );
                     e.noteOn( 36, 0.9f );   // C2, 65.4 Hz
                     std::vector<float> l( 256 ), r( 256 ), mono;
-                    for ( int b = 0; b < 4 * 48000 / 256; ++b )
+                    for ( int b = 0; b < 4 * TestRate / 256; ++b )
                     {
                         e.process( l.data(), r.data(), 256 );
-                        if ( b >= 48000 / 256 )
+                        if ( b >= TestRate / 256 )
                             for ( int k = 0; k < 256; ++k ) mono.push_back( l[k] );
                     }
                     // The fundamental itself, by a Goertzel at exactly that frequency: a one-pole
@@ -4241,7 +4242,7 @@ void testModulation()
                     // sitting where in truth there is nothing at all.
                     auto atHz = [&]( double hz )
                     {
-                        const double w = 2.0 * Pi * hz / 48000.0;
+                        const double w = 2.0 * Pi * hz / DefaultSampleRate;
                         const double cw = 2.0 * std::cos( w );
                         double       s1 = 0.0, s2 = 0.0;
                         for ( float v : mono )
@@ -4275,7 +4276,7 @@ void testModulation()
             // curve through four samples does less of that, and the difference has to GROW with
             // frequency -- if it did not, whatever the setting changed would not be this.
             {
-                std::vector<float> noise( 48000 * 2 );
+                std::vector<float> noise( TestRate * 2 );
                 Rng                rr;
                 rr.seed( 7 );
                 for ( float &v : noise ) v = 0.25f * rr.bipolar();
@@ -4283,8 +4284,8 @@ void testModulation()
                 {
                     Engine e;
                     neutralMaster( e );
-                    e.prepare( 48000.0, 256 );
-                    e.setTexture( noise.data(), static_cast<int>( noise.size() ), 48000.0, 261.6256, false );
+                    e.prepare( DefaultSampleRate, 256 );
+                    e.setTexture( noise.data(), static_cast<int>( noise.size() ), DefaultSampleRate, MiddleC, false );
                     e.setParam( ParamIdE::BRAIN_ON, 0.0f );
                     e.setParam( ParamIdE::SRC1_TYPE,
                                 paramValueFromText( paramDesc( ParamIdE::SRC1_TYPE ), "Texture" ) );
@@ -4307,17 +4308,17 @@ void testModulation()
                     e.setParam( ParamIdE::ATTACK, 0.05f );
                     e.noteOn( 62, 0.9f );
                     std::vector<float> l( 256 ), r( 256 ), mono;
-                    for ( int b = 0; b < 6 * 48000 / 256; ++b )
+                    for ( int b = 0; b < 6 * TestRate / 256; ++b )
                     {
                         e.process( l.data(), r.data(), 256 );
-                        if ( b >= 2 * 48000 / 256 )
+                        if ( b >= 2 * TestRate / 256 )
                             for ( int k = 0; k < 256; ++k ) mono.push_back( l[k] );
                     }
                     // Two bands, by counting energy through a pair of one-pole highpasses: no FFT
                     // needed to say "is there more up there than there was".
                     auto energyAbove = [&]( float hz )
                     {
-                        const float c = std::exp( -TwoPi * hz / 48000.0f );
+                        const float c = std::exp( -TwoPi * hz / TestRateF );
                         float       y = 0.0f, prev = 0.0f;
                         double      sum = 0.0;
                         for ( float v : mono )
@@ -4357,10 +4358,10 @@ void testModulation()
             // channels did. Written with noise this test measured +0.1 dB of side energy for both
             // an identical-channel clip and an anti-phase one and said nothing at all.
             {
-                std::vector<float> a( 48000 * 2 ), minusA( a.size() ), sum( a.size() );
+                std::vector<float> a( TestRate * 2 ), minusA( a.size() ), sum( a.size() );
                 for ( size_t i = 0; i < a.size(); ++i )
                 {
-                    a[i] = 0.3f * std::sin( TwoPi * 200.0 * static_cast<double>( i ) / 48000.0 );
+                    a[i] = 0.3f * std::sin( TwoPi * 200.0 * static_cast<double>( i ) / DefaultSampleRate );
                     minusA[i] = -a[i];
                     sum[i] = 0.5f * ( a[i] + minusA[i] );
                 }
@@ -4369,11 +4370,11 @@ void testModulation()
                 {
                     Engine e;
                     neutralMaster( e );
-                    e.prepare( 48000.0, 256 );
+                    e.prepare( DefaultSampleRate, 256 );
                     if ( R != nullptr )
-                        e.setTexture( L, R, static_cast<int>( a.size() ), 48000.0, 261.6256, false );
+                        e.setTexture( L, R, static_cast<int>( a.size() ), DefaultSampleRate, MiddleC, false );
                     else
-                        e.setTexture( L, static_cast<int>( a.size() ), 48000.0, 261.6256, false );
+                        e.setTexture( L, static_cast<int>( a.size() ), DefaultSampleRate, MiddleC, false );
                     e.setParam( ParamIdE::BRAIN_ON, 0.0f );
                     e.setParam( ParamIdE::SRC1_TYPE,
                                 paramValueFromText( paramDesc( ParamIdE::SRC1_TYPE ), "Texture" ) );
@@ -4407,10 +4408,10 @@ void testModulation()
                     std::vector<float> l( 256 ), r( 256 );
                     double             sq = 0.0, mid = 0.0, side = 0.0;
                     size_t             n = 0;
-                    for ( int b = 0; b < 6 * 48000 / 256; ++b )
+                    for ( int b = 0; b < 6 * TestRate / 256; ++b )
                     {
                         e.process( l.data(), r.data(), 256 );
-                        if ( b < 2 * 48000 / 256 ) continue;
+                        if ( b < 2 * TestRate / 256 ) continue;
                         for ( int k = 0; k < 256; ++k )
                         {
                             sq += static_cast<double>( l[k] ) * l[k] + static_cast<double>( r[k] ) * r[k];
@@ -4454,11 +4455,11 @@ void testModulation()
             {
                 std::vector<float> tiny( 9600 );
                 for ( size_t i = 0; i < tiny.size(); ++i )
-                    tiny[i] = 0.2f * std::sin( 2.0f * 3.14159265f * 300.0f * static_cast<float>( i ) / 48000.0f );
+                    tiny[i] = 0.2f * std::sin( TwoPi * 300.0f * static_cast<float>( i ) / TestRateF );
                 Engine e;
                 neutralMaster( e );
-                e.prepare( 48000.0, 256 );
-                e.setTexture( tiny.data(), static_cast<int>( tiny.size() ), 48000.0, 300.0f / rate, false );
+                e.prepare( DefaultSampleRate, 256 );
+                e.setTexture( tiny.data(), static_cast<int>( tiny.size() ), DefaultSampleRate, 300.0f / rate, false );
                 e.setParam( ParamIdE::BRAIN_ON, 0.0f );
                 e.setParam( ParamIdE::SRC1_TYPE, paramValueFromText( paramDesc( ParamIdE::SRC1_TYPE ), "Texture" ) );
                 e.setParam( ParamIdE::OSC_LEVEL, 0.9f );
@@ -4470,7 +4471,7 @@ void testModulation()
                 e.noteOn( 84, 1.0f );
                 std::vector<float> l( 256 ), r( 256 );
                 bool               finite = true;
-                for ( int b = 0; b < 4 * 48000 / 256; ++b )
+                for ( int b = 0; b < 4 * TestRate / 256; ++b )
                 {
                     e.process( l.data(), r.data(), 256 );
                     for ( int k = 0; k < 256; ++k )
@@ -4490,7 +4491,7 @@ void testModulation()
             {
                 Engine e;
                 neutralMaster( e );
-                e.prepare( 48000.0, 256 );
+                e.prepare( DefaultSampleRate, 256 );
                 e.setParam( ParamIdE::BRAIN_ON, 0.0f );
                 e.setParam( ParamIdE::SRC1_TYPE, paramValueFromText( paramDesc( ParamIdE::SRC1_TYPE ), "Additive" ) );
                 e.setParam( ParamIdE::OSC_LEVEL, 0.0f );
@@ -4513,10 +4514,10 @@ void testModulation()
                 std::vector<float> l( 256 ), r( 256 );
                 double             sq = 0.0;
                 long               n = 0;
-                for ( int b = 0; b < toSec * 48000 / 256; ++b )
+                for ( int b = 0; b < toSec * TestRate / 256; ++b )
                 {
                     e.process( l.data(), r.data(), 256 );
-                    if ( b >= fromSec * 48000 / 256 )
+                    if ( b >= fromSec * TestRate / 256 )
                         for ( float v : l )
                         {
                             sq += static_cast<double>( v ) * v;
@@ -4672,7 +4673,7 @@ void testParamTable()
  */
 void testVoicingRules()
 {
-    auto freqOf = []( int n ) { return 440.0 * std::pow( 2.0, ( n - 69 ) / 12.0 ); };
+    auto freqOf = []( int n ) { return ConcertA * std::pow( 2.0, ( n - 69 ) / 12.0 ); };
     struct Ev
     {
         double m_t;
@@ -5165,7 +5166,7 @@ void testVoicingRules()
  */
 void testAutoplay()
 {
-    auto        freqOf = []( int note ) { return 440.0 * std::pow( 2.0, ( note - 69 ) / 12.0 ); };
+    auto        freqOf = []( int note ) { return ConcertA * std::pow( 2.0, ( note - 69 ) / 12.0 ); };
     BrainParams p;
     p.m_on = true;
     p.m_mode = BrainModeE::CHORDS;
@@ -5371,7 +5372,7 @@ void testScore()
  */
 void testStems()
 {
-    const int sr = 48000, block = 256;
+    const int sr = TestRate, block = 256;
     Engine    e;
     // From the defaults, not from a preset: what the stems have to sum to is set here, and a
     // generated preset may carry sections this test was never about (the Memory, the Cloud).
@@ -5534,7 +5535,7 @@ void testSampleRates()
             for ( int i = 0; i < static_cast<int>( 0.5 * sr / block ); ++i ) e.process( l.data(), r.data(), block );
             auto power = [&]( double hz )
             {
-                const double w = 2.0 * 3.14159265358979 * hz / sr;
+                const double w = TwoPiD * hz / sr;
                 const double c = 2.0 * std::cos( w );
                 double       s1 = 0.0, s2 = 0.0;
                 for ( int i = 0; i < static_cast<int>( 0.5 * sr / block ); ++i )
@@ -5587,7 +5588,7 @@ void testSampleRates()
  */
 void testExpressionBodyPatina()
 {
-    const int          sr = 48000, block = 256;
+    const int          sr = TestRate, block = 256;
     std::vector<float> l( block ), r( block );
     // Renders `seconds` and returns the RMS, after `warm` seconds of settling.
     auto rms = [&]( Engine &e, double warm, double seconds )
@@ -5659,7 +5660,7 @@ void testExpressionBodyPatina()
         // Goertzel at 880 Hz should now beat 440 Hz.
         auto power = [&]( double hz )
         {
-            const double w = 2.0 * 3.14159265358979 * hz / sr;
+            const double w = TwoPiD * hz / sr;
             double       c = 2.0 * std::cos( w ), s1 = 0.0, s2 = 0.0;
             for ( int i = 0; i < 100; ++i )
             {
@@ -5738,7 +5739,7 @@ void testSourceEnvelopes()
     std::vector<float> l( 256 ), r( 256 );
     auto               run = [&]( Engine &e, double seconds )
     {
-        const int blocks = std::max( 1, static_cast<int>( seconds * 48000.0 / 256.0 + 0.5 ) );
+        const int blocks = std::max( 1, static_cast<int>( seconds * DefaultSampleRate / 256.0 + 0.5 ) );
         for ( int i = 0; i < blocks; ++i ) e.process( l.data(), r.data(), 256 );
     };
     auto gainOf = []( const Engine &e, int slot )
@@ -5764,7 +5765,7 @@ void testSourceEnvelopes()
         e.setParam( ParamIdE::SRC3_ENV_DEPTH, 0.5f );
         e.setParam( ParamIdE::ENV1_MODE, 0.0f );
         e.setParam( ParamIdE::ENV1_TIME, 1.0f );
-        e.prepare( 48000.0, 256 );
+        e.prepare( DefaultSampleRate, 256 );
         CHECK( e.setSrcEnvShape( 1, "0:0/1:1/2:0.25" ), "engine takes a source's own shape" );
         CHECK( e.setSrcEnvShape( 2, "0:0" ), "and a one-point shape, which is a level" );
         CHECK( e.setEnvShape( 0, "0:0/1:-1/2:1" ), "and a different modulation envelope" );
@@ -5795,7 +5796,7 @@ void testSourceEnvelopes()
         e.setParam( ParamIdE::SRC3_TYPE, noise );
         e.setParam( ParamIdE::SRC3_ENV, 1.0f );   // Env 1, borrowed: bipolar
         e.setParam( ParamIdE::ENV1_MODE, static_cast<float>( EnvModeE::SUSTAIN_LOOP ) );
-        e.prepare( 48000.0, 256 );
+        e.prepare( DefaultSampleRate, 256 );
         CHECK( e.setSrcEnvShape( 1, "0:0/1:1/2:0.5/8:0!s2" ), "a source shape with a sustain point" );
         CHECK( e.setEnvShape( 0, "0:-1/1:1/2:0/8:-1!s2" ), "a modulation shape with a sustain point" );
         e.noteOn( 60, 1.0f );
@@ -5804,7 +5805,7 @@ void testSourceEnvelopes()
         CHECK( std::fabs( ownHeld - 0.5f ) < 0.02f, "a source's own shape is held at its sustain point" );
         CHECK( std::fabs( borrowedHeld - 0.5f ) < 0.02f, "and a borrowed one at its own" );
         e.noteOff( 60 );
-        run( e, 256.0 / 48000.0 );
+        run( e, 256.0 / DefaultSampleRate );
         CHECK( std::fabs( gainOf( e, 1 ) - ownHeld ) < 0.02f,
                "let go, a source's own shape carries on from there instead of jumping ahead" );
         CHECK( std::fabs( gainOf( e, 2 ) - borrowedHeld ) < 0.02f, "and so does a borrowed one" );
@@ -5820,14 +5821,14 @@ void testSourceEnvelopes()
         e.setParam( ParamIdE::BRAIN_ON, 0.0f );
         e.setParam( ParamIdE::ENV1_MODE, static_cast<float>( EnvModeE::SUSTAIN_LOOP ) );
         e.setParam( ParamIdE::ENV1_TIME, 1.0f );
-        e.prepare( 48000.0, 256 );
+        e.prepare( DefaultSampleRate, 256 );
         CHECK( e.setEnvShape( 0, "0:0/1:1/2:0/3:1/4:0!l1-3" ), "a looping shape without a sustain point" );
         e.noteOn( 60, 1.0f );
         run( e, 5.5 );
         const float held = e.modSource( static_cast<int>( ModSourceE::ENV1 ) );
         CHECK( held > 0.2f, "held inside its loop, well away from its last value" );
         e.noteOff( 60 );
-        run( e, 256.0 / 48000.0 );
+        run( e, 256.0 / DefaultSampleRate );
         CHECK( std::fabs( e.modSource( static_cast<int>( ModSourceE::ENV1 ) ) - held ) < 0.03f,
                "let go inside its loop, it does not jump" );
     }
@@ -5953,7 +5954,7 @@ void testBeatSource()
     {
         Engine e;
         neutralMaster( e );
-        e.prepare( 48000.0, 256 );
+        e.prepare( DefaultSampleRate, 256 );
         e.setParam( ParamIdE::BRAIN_ON, 0.0f );
         e.setParam( ParamIdE::SCALE, 0.0f );         // 12-TET, every key a note of its own, so the octave is exact
         e.setParam( ParamIdE::DRIFT, 0.0f );         // and no per-voice pitch drift on top of it
@@ -5962,7 +5963,7 @@ void testBeatSource()
         e.process( l.data(), r.data(), 256 );   // the scale is read there, before a note takes its pitch from it
         e.noteOn( 48, 0.8f );
         e.noteOn( high, 0.8f );
-        for ( int i = 0; i < 48000 * 6 / 256; ++i ) e.process( l.data(), r.data(), 256 );   // six seconds
+        for ( int i = 0; i < TestRate * 6 / 256; ++i ) e.process( l.data(), r.data(), 256 );   // six seconds
         return e.beatRate();
     };
     // Two intervals in one tuning, not one interval in two tunings. An octave is exactly 2:1 in
@@ -5991,7 +5992,7 @@ void testBeatSource()
  */
 void testDelayDuck()
 {
-    const int sr = 48000;
+    const int sr = TestRate;
     auto      run = [&]( float duck, double &duringHf, double &afterHf )
     {
         StereoDelay d;
@@ -6080,7 +6081,7 @@ void testDelayDuck()
  */
 void testZModal()
 {
-    const float sr = 48000.0f;
+    const float sr = TestRateF;
     for ( float decay : { 0.5f, 2.0f, 8.0f } )
     {
         ZModal m;
@@ -6155,7 +6156,7 @@ void testZModal()
  */
 void testZPlaneBank()
 {
-    const float sr = 48000.0f;
+    const float sr = TestRateF;
     int         unstable = 0, silent = 0, loud = 0, dead = 0, deadZ = 0, noFamily = 0;
     for ( int shape = 0; shape < ZShapes; ++shape )
     {
@@ -6182,7 +6183,7 @@ void testZPlaneBank()
             for ( int k = 0; k < 8; ++k )
             {   // 40 Hz .. 10 kHz, log spaced
                 const float hz = 40.0f * std::pow( 250.0f, k / 7.0f );
-                const float w = 2.0f * 3.14159265f * hz / sr;
+                const float w = TwoPi * hz / sr;
                 float       mag = norm;
                 for ( int i = 0; i < f.m_used; ++i ) mag *= ch[i].magnitudeAt( w );
                 if ( !std::isfinite( mag ) )
@@ -6236,7 +6237,7 @@ void testZPlaneBank()
  */
 void testFilterModels()
 {
-    const float sr = 48000.0f;
+    const float sr = TestRateF;
     for ( int m = 0; m < NumFilterModels; ++m )
     {
         VoiceFilter f;
@@ -6289,7 +6290,7 @@ void testFilterModels()
  */
 void testCircuitFilters()
 {
-    const float sr = 48000.0f;
+    const float sr = TestRateF;
     // Rising zero crossings, interpolated: the frequency of a ringing tone.
     auto freqOf = [sr]( const std::vector<float> &y )
     {
@@ -6410,7 +6411,7 @@ void testCircuitFilters()
         lad.prepare( sr );
         lad.set( FilterModelE::LADDER, 16000.0f, 0.85f, 0.0f );
         float prev = 0.0f, upper = 0.0f, total = 0.0f;
-        for ( int i = 0; i < 48000; ++i )
+        for ( int i = 0; i < TestRate; ++i )
         {
             const float x = 0.1f * std::sin( TwoPi * 220.0f * static_cast<float>( i ) / sr );
             float       yl, yr;
@@ -6441,7 +6442,7 @@ void testCircuitFilters()
  */
 void testModulationEngine()
 {
-    const int          sr = 48000, block = 256;
+    const int          sr = TestRate, block = 256;
     std::vector<float> l( block ), r( block );
     auto               run = [&]( Engine &e, double seconds, float &lo, float &hi, ParamIdE target )
     {
@@ -6571,7 +6572,7 @@ void testModulationEngine()
  */
 void testMixDeskFive()
 {
-    const int sr = 48000;
+    const int sr = TestRate;
 
     // ---- 1. the wavefolder ------------------------------------------------------------------
     {
@@ -6893,7 +6894,7 @@ void testMixDeskFive()
  */
 void testAfterTheClassics()
 {
-    const int sr = 48000;
+    const int sr = TestRate;
     auto      fresh = [&]( Engine &e )
     {
         e.prepare( sr, 256 );
@@ -7269,7 +7270,7 @@ void testBrainTimbre()
  */
 void testResearchBatch()
 {
-    const int sr = 48000;
+    const int sr = TestRate;
 
     // ---- velvet-noise decorrelation ---------------------------------------------------------
     {
@@ -7535,7 +7536,7 @@ void testResearchBatch()
         };
         const double hJust = H( { 4, 5, 6 } ), hFifths = H( { 4, 6, 9 } );
         const double hCluster = H( { 1.0, 1.059463, 1.122462 } );         // three semitones
-        const double hDim = H( { 1.0, 1.189207, 1.414214, 1.681793 } );   // 12-TET diminished seventh
+        const double hDim = H( { 1.0, 1.189207, Sqrt2D, 1.681793 } );   // 12-TET diminished seventh
         const double h12 = H( { 1.0, 1.259921, 1.498307 } );              // 12-TET major triad
         std::printf( "  [probe] harmonicity: just %.3f, fifths %.3f, 12-TET triad %.3f, cluster %.3f, dim7 %.3f\n",
                      hJust, hFifths, h12, hCluster, hDim );
@@ -7612,7 +7613,7 @@ void testResearchBatch()
                 for ( double f : six )
                 {
                     const int pc =
-                        ( ( static_cast<int>( std::lround( 12.0 * std::log2( f / 261.6256 ) ) ) % 12 ) + 12 ) % 12;
+                        ( ( static_cast<int>( std::lround( 12.0 * std::log2( f / MiddleC ) ) ) % 12 ) + 12 ) % 12;
                     if ( !seen[pc] )
                     {
                         seen[pc] = true;
@@ -7652,7 +7653,7 @@ void testResearchBatch()
             p.m_cascade = cascade;
             ClusterBrain brain;
             brain.reset( 0x51ull, 48 );
-            auto                freqOf = []( int n ) { return 440.0 * std::pow( 2.0, ( n - 69 ) / 12.0 ); };
+            auto                freqOf = []( int n ) { return ConcertA * std::pow( 2.0, ( n - 69 ) / 12.0 ); };
             std::vector<double> t;
             double              now = 0.0;
             for ( int step = 0; step < 300000; ++step )
@@ -7707,7 +7708,7 @@ void testResearchBatch()
             p.m_homeostat = homeostat;
             ClusterBrain brain;
             brain.reset( 0x77ull, 48 );
-            auto             freqOf = []( int n ) { return 440.0 * std::pow( 2.0, ( n - 69 ) / 12.0 ); };
+            auto             freqOf = []( int n ) { return ConcertA * std::pow( 2.0, ( n - 69 ) / 12.0 ); };
             std::vector<int> notes;
             for ( int step = 0; step < 200000; ++step )   // thirty-three minutes at 10 ms
                 brain.update( 0.01, p, -1, freqOf,
@@ -7775,7 +7776,7 @@ void testResearchBatch()
         {
             double sum = 0.0;
             for ( int n : { 48, 52, 55 } )
-                sum += cents( e.frequencyOf( n ) / ( 440.0 * std::pow( 2.0, ( n - 69 ) / 12.0 ) ) );
+                sum += cents( e.frequencyOf( n ) / ( ConcertA * std::pow( 2.0, ( n - 69 ) / 12.0 ) ) );
             return sum / 3.0;
         };
         const double devBefore = meanDeviation();
@@ -7857,8 +7858,8 @@ void testResearchBatch()
                 if ( b >= static_cast<int>( 2.0 * sr / 256 ) ) cap.insert( cap.end(), L.begin(), L.end() );
             }
             // Two bands, split at 800 Hz, each rectified and smoothed at 40 Hz.
-            const float         split = 1.0f - std::exp( -6.2831853f * 800.0f / static_cast<float>( sr ) );
-            const float         smooth = 1.0f - std::exp( -6.2831853f * 40.0f / static_cast<float>( sr ) );
+            const float         split = 1.0f - std::exp( -TwoPi * 800.0f / static_cast<float>( sr ) );
+            const float         smooth = 1.0f - std::exp( -TwoPi * 40.0f / static_cast<float>( sr ) );
             float               lp = 0.0f, envLo = 0.0f, envHi = 0.0f;
             std::vector<double> lo, hi;
             for ( size_t i = 0; i < cap.size(); ++i )
@@ -7981,7 +7982,7 @@ void testResearchBatch()
                 for ( int i = 0; i < N; ++i )
                     re[static_cast<size_t>( i )] =
                         tail[start + static_cast<size_t>( i )] *
-                        ( 0.5f - 0.5f * std::cos( 6.2831853f * static_cast<float>( i ) / N ) );
+                        ( 0.5f - 0.5f * std::cos( TwoPi * static_cast<float>( i ) / N ) );
                 fft.transform( re.data(), im.data(), false );
                 std::vector<double> bands;
                 for ( int k = static_cast<int>( 200.0 * N / sr ); k < static_cast<int>( 4000.0 * N / sr ); ++k )
@@ -8075,7 +8076,7 @@ void testResearchBatch()
                 for ( int i = 0; i < N; ++i )
                     re[static_cast<size_t>( i )] =
                         cap[static_cast<size_t>( i )] *
-                        ( 0.5f - 0.5f * std::cos( 6.2831853f * static_cast<float>( i ) / N ) );
+                        ( 0.5f - 0.5f * std::cos( TwoPi * static_cast<float>( i ) / N ) );
                 fft.transform( re.data(), im.data(), false );
                 auto band = [&]( double lo, double hi )
                 {
@@ -8188,7 +8189,7 @@ void testResearchBatch()
             }
             // One channel alone: its own tone is a single sine, so any envelope on it is the pulse
             // (the two channels together would beat at the offset with or without it).
-            const float         smooth = 1.0f - std::exp( -6.2831853f * 15.0f / static_cast<float>( sr ) );
+            const float         smooth = 1.0f - std::exp( -TwoPi * 15.0f / static_cast<float>( sr ) );
             float               env = 0.0f;
             std::vector<double> v;
             for ( size_t i = 0; i < cap.size(); ++i )
@@ -8256,7 +8257,7 @@ void testResearchBatch()
             std::vector<float> re( static_cast<size_t>( N ), 0.0f ), im( static_cast<size_t>( N ), 0.0f );
             for ( int i = 0; i < N && i < static_cast<int>( cap.size() ); ++i )
                 re[static_cast<size_t>( i )] = cap[static_cast<size_t>( i )] *
-                                               ( 0.5f - 0.5f * std::cos( 6.2831853f * static_cast<float>( i ) / N ) );
+                                               ( 0.5f - 0.5f * std::cos( TwoPi * static_cast<float>( i ) / N ) );
             Fft fft( N );
             fft.transform( re.data(), im.data(), false );
             auto peak = [&]( double hz )
@@ -8350,7 +8351,7 @@ void testResearchBatch()
             p.m_loop = 4;
             ClusterBrain brain;
             brain.reset( 0x0DEull, 60 );
-            auto             freqOf = []( int n ) { return 440.0 * std::pow( 2.0, ( n - 69 ) / 12.0 ); };
+            auto             freqOf = []( int n ) { return ConcertA * std::pow( 2.0, ( n - 69 ) / 12.0 ); };
             std::vector<int> out;
             for ( int step = 0; step < 60000 && out.size() < 60; ++step )
                 brain.update( 0.01, p, -1, freqOf,
@@ -8397,7 +8398,7 @@ void testResearchBatch()
             p.m_bias = bias;
             ClusterBrain brain;
             brain.reset( 0x5EEDull, 48 );
-            auto               freqOf = []( int n ) { return 440.0 * std::pow( 2.0, ( n - 69 ) / 12.0 ); };
+            auto               freqOf = []( int n ) { return ConcertA * std::pow( 2.0, ( n - 69 ) / 12.0 ); };
             std::vector<float> v;
             for ( int step = 0; step < 200000 && v.size() < 400; ++step )
                 brain.update( 0.01, p, -1, freqOf,
@@ -9090,7 +9091,7 @@ void testResearchBatch()
             std::vector<float> re( static_cast<size_t>( N ), 0.0f ), im( static_cast<size_t>( N ), 0.0f );
             for ( int i = 0; i < N && i < static_cast<int>( cap.size() ); ++i )
             {
-                const float w = 0.5f - 0.5f * std::cos( 6.2831853f * static_cast<float>( i ) / N );
+                const float w = 0.5f - 0.5f * std::cos( TwoPi * static_cast<float>( i ) / N );
                 re[static_cast<size_t>( i )] = cap[static_cast<size_t>( i )] * w;
             }
             Fft fft( N );
@@ -9133,8 +9134,8 @@ void testResearchBatch()
                 e.process( L.data(), R.data(), 256 );   // same: Keys Depth has to be read first
             e.noteOn( 45, 0.8f );                       // A2: partials 2..4 sit in 220-440 Hz
             // The same band the engine lifts, measured on the output's side and mid.
-            const float cLo = 1.0f - std::exp( -6.2831853f * 150.0f / sr ),
-                        cHi = 1.0f - std::exp( -6.2831853f * 500.0f / sr );
+            const float cLo = 1.0f - std::exp( -TwoPi * 150.0f / sr ),
+                        cHi = 1.0f - std::exp( -TwoPi * 500.0f / sr );
             float       sLo = 0.0f, sHi = 0.0f, mLo = 0.0f, mHi = 0.0f;
             double      side = 0.0, mid = 0.0;
             for ( int b = 0; b < 800; ++b )
@@ -9183,7 +9184,7 @@ void testResearchBatch()
             p.m_blend = blend;
             ClusterBrain brain;
             brain.reset( 0x1234567ull, 48 );
-            auto                freqOf = []( int n ) { return 440.0 * std::pow( 2.0, ( n - 69 ) / 12.0 ); };
+            auto                freqOf = []( int n ) { return ConcertA * std::pow( 2.0, ( n - 69 ) / 12.0 ); };
             std::vector<double> t;
             double              now = 0.0;
             for ( int step = 0; step < 12000 && t.size() < 5; ++step )
@@ -9399,7 +9400,7 @@ void testResearchBatch()
                 if ( static_cast<float>( h ) > hc )
                 {
                     const float x = std::min( ( static_cast<float>( h ) - hc ) / 6.0f, 1.0f );
-                    a *= 0.5 * ( 1.0 + std::cos( 3.14159265358979 * x ) );
+                    a *= 0.5 * ( 1.0 + std::cos( PiD * x ) );
                 }
                 sp.m_amp[h - 1] = a;
                 sp.m_ratio[h - 1] = h * ( B > 0.0 ? std::sqrt( 1.0 + B * h * h ) : 1.0 );
@@ -9508,7 +9509,7 @@ void testResearchBatch()
         auto E = []( std::initializer_list<double> semis )
         {
             std::vector<double> f;
-            for ( double s : semis ) f.push_back( 261.6255653005986 * std::pow( 2.0, s / 12.0 ) );
+            for ( double s : semis ) f.push_back( MiddleC * std::pow( 2.0, s / 12.0 ) );
             return chordEvenness( f.data(), static_cast<int>( f.size() ) );
         };
         const double eAug = E( { 0, 4, 8 } );   // the augmented triad divides the octave in three
@@ -9586,7 +9587,7 @@ void testResearchBatch()
                 p.m_smooth = smooth;
                 ClusterBrain brain;
                 brain.reset( 0x9E3779B9ull + seed * 7919ull, 48 );
-                auto freqOf = []( int n ) { return 440.0 * std::pow( 2.0, ( n - 69 ) / 12.0 ); };
+                auto freqOf = []( int n ) { return ConcertA * std::pow( 2.0, ( n - 69 ) / 12.0 ); };
                 int  pending = -1;
                 for ( int step = 0; step < 3000; ++step )
                     brain.update( 0.1, p, -1, freqOf,
@@ -9632,7 +9633,7 @@ void testResearchBatch()
             p.m_harmonic = harmonic;
             ClusterBrain brain;
             brain.reset( 0xC2B2AE35ull, 48 );
-            auto   freqOf = []( int n ) { return 440.0 * std::pow( 2.0, ( n - 69 ) / 12.0 ); };
+            auto   freqOf = []( int n ) { return ConcertA * std::pow( 2.0, ( n - 69 ) / 12.0 ); };
             double sum = 0.0;
             int    taken = 0;
             for ( int step = 0; step < 3000; ++step )
@@ -9810,14 +9811,14 @@ void testResearchBatch()
         // And through the meter itself, on a rendered signal rather than on a table of levels.
         {
             LoudnessMeter m;
-            const int     sr2 = 48000;
+            const int     sr2 = TestRate;
             m.prepare( sr2 );
             std::vector<float> L( sr2 ), R( sr2 );
             // A kilohertz sine at -60 dBFS, which against a full scale of 100 dB SPL is 40 dB.
             const float amp = std::pow( 10.0f, -60.0f / 20.0f ) * std::sqrt( 2.0f );
             for ( int i = 0; i < sr2; ++i )
                 L[static_cast<size_t>( i )] = R[static_cast<size_t>( i )] =
-                    amp * std::sin( 6.2831853f * 1000.0f * static_cast<float>( i ) / sr2 );
+                    amp * std::sin( TwoPi * 1000.0f * static_cast<float>( i ) / sr2 );
             for ( int off = 0; off + 256 <= sr2; off += 256 ) m.process( L.data() + off, R.data() + off, 256 );
             const LoudnessReading r = m.read();
             std::printf( "  [probe] meter: %.2f sone now, %.2f max, %.2f N5, %.1f LUFS short\n", r.m_sones,
@@ -9827,9 +9828,9 @@ void testResearchBatch()
         }
         {   // Silence is nothing, and a reset clears it.
             LoudnessMeter m;
-            m.prepare( 48000.0 );
-            std::vector<float> z( 48000, 0.0f );
-            for ( int off = 0; off + 256 <= 48000; off += 256 ) m.process( z.data() + off, z.data() + off, 256 );
+            m.prepare( DefaultSampleRate );
+            std::vector<float> z( TestRate, 0.0f );
+            for ( int off = 0; off + 256 <= TestRate; off += 256 ) m.process( z.data() + off, z.data() + off, 256 );
             CHECK( m.read().m_sones < 0.001f, "silence is nothing at all" );
         }
     }
@@ -9849,7 +9850,7 @@ void testResearchBatch()
                 const float t = static_cast<float>( i ) / static_cast<float>( sr );
                 if ( i < clipLen / 2 )
                     clip[static_cast<size_t>( i )] =
-                        0.35f * std::sin( 6.2831853f * 300.0f * t ) + 0.2f * std::sin( 6.2831853f * 450.0f * t );
+                        0.35f * std::sin( TwoPi * 300.0f * t ) + 0.2f * std::sin( TwoPi * 450.0f * t );
                 else
                 {
                     const float w = rng.bipolar();
@@ -10225,7 +10226,7 @@ void testResearchBatch()
  */
 void testStereoInputs()
 {
-    const int          sr = 48000;
+    const int          sr = TestRate;
     std::vector<float> noise( static_cast<size_t>( sr ) );
     {
         Rng r;
@@ -10333,7 +10334,7 @@ void testStereoInputs()
  */
 void testCycleTable()
 {
-    const double pi = 3.14159265358979323846;
+    const double pi = PiD;
     const int    L = CycleTable::Len;
     const size_t SL = static_cast<size_t>( L );
     {   // a frame comes back as the wave it was -- phases kept, DC dropped, at the target level --
@@ -10375,13 +10376,13 @@ void testCycleTable()
         CHECK( !t.build( quiet.data(), L, L ), "a table of silence is refused" );
     }
     {   // which copy a note reads, and that a pitch hovering on a boundary does not flip
-        CHECK( cycleLevelFor( 20.0, 48000.0, -1 ) == 0, "a low note reads the whole table" );
-        CHECK( cycleLevelFor( 55.0, 48000.0, -1 ) == 1, "A1 reads 256 harmonics at 48 kHz" );
-        CHECK( cycleLevelFor( 94.0, 48000.0, -1 ) == 2, "past 93.75 Hz the 256th harmonic would alias: a copy poorer" );
-        CHECK( cycleLevelFor( 94.0, 48000.0, 1 ) == 2, "a copy that would alias is left at once" );
-        CHECK( cycleLevelFor( 90.0, 48000.0, 2 ) == 2, "just back under the boundary it stays, inside the margin" );
-        CHECK( cycleLevelFor( 80.0, 48000.0, 2 ) == 1, "well under it the richer copy returns" );
-        CHECK( cycleLevelFor( 30000.0, 48000.0, -1 ) == CycleTable::Levels - 1, "above everything, the last copy" );
+        CHECK( cycleLevelFor( 20.0, DefaultSampleRate, -1 ) == 0, "a low note reads the whole table" );
+        CHECK( cycleLevelFor( 55.0, DefaultSampleRate, -1 ) == 1, "A1 reads 256 harmonics at 48 kHz" );
+        CHECK( cycleLevelFor( 94.0, DefaultSampleRate, -1 ) == 2, "past 93.75 Hz the 256th harmonic would alias: a copy poorer" );
+        CHECK( cycleLevelFor( 94.0, DefaultSampleRate, 1 ) == 2, "a copy that would alias is left at once" );
+        CHECK( cycleLevelFor( 90.0, DefaultSampleRate, 2 ) == 2, "just back under the boundary it stays, inside the margin" );
+        CHECK( cycleLevelFor( 80.0, DefaultSampleRate, 2 ) == 1, "well under it the richer copy returns" );
+        CHECK( cycleLevelFor( 30000.0, DefaultSampleRate, -1 ) == CycleTable::Levels - 1, "above everything, the last copy" );
     }
     {   // how long a cycle is: in files that do not say, and in files that do
         std::vector<float> bank( 64 * 256 ), frames8( 8 * SL ), single( 600 );
@@ -10450,8 +10451,8 @@ void testCycleTable()
             u32( 16 );
             u16( 3 );
             u16( 1 );
-            u32( 48000 );
-            u32( 48000 * 4 );
+            u32( TestRate );
+            u32( TestRate * 4 );
             u16( 4 );
             u16( 32 );
             f.write( "clm ", 4 );
@@ -10494,7 +10495,7 @@ void testCycleTable()
         {
             Engine e;
             neutralMaster( e );
-            e.prepare( 48000.0, 256 );
+            e.prepare( DefaultSampleRate, 256 );
             CHECK( e.loadUserWavetable( table.data(), static_cast<int>( table.size() ), L ), "the test table loads" );
             auto set = [&]( const char *key, const char *value )
             {
@@ -10522,10 +10523,10 @@ void testCycleTable()
             e.noteOn( note, 0.9f );
             mono.clear();
             std::vector<float> l( 256 ), r( 256 );
-            for ( int b = 0; b < 3 * 48000 / 256; ++b )
+            for ( int b = 0; b < 3 * TestRate / 256; ++b )
             {
                 e.process( l.data(), r.data(), 256 );
-                if ( b >= 48000 / 256 )
+                if ( b >= TestRate / 256 )
                     for ( size_t k = 0; k < 256; ++k ) mono.push_back( 0.5f * ( l[k] + r[k] ) );
             }
         };
@@ -10537,7 +10538,7 @@ void testCycleTable()
         };
         auto goertzel = [&]( const std::vector<float> &x, double hz )
         {
-            const double w = 2.0 * pi * hz / 48000.0, cw = 2.0 * std::cos( w );
+            const double w = 2.0 * pi * hz / DefaultSampleRate, cw = 2.0 * std::cos( w );
             double       s1 = 0.0, s2 = 0.0;
             for ( float v : x )
             {
@@ -10574,7 +10575,7 @@ void testCycleTable()
             fft.transform( re.data(), im.data(), false );
             auto pw = [&]( size_t k )
             { return static_cast<double>( re[k] ) * re[k] + static_cast<double>( im[k] ) * im[k]; };
-            const double hzPerBin = 48000.0 / static_cast<double>( N );
+            const double hzPerBin = DefaultSampleRate / static_cast<double>( N );
             size_t       peak = 0;
             for ( size_t k = static_cast<size_t>( 1900.0 / hzPerBin ); k < static_cast<size_t>( 2300.0 / hzPerBin );
                   ++k )
@@ -10598,7 +10599,7 @@ void testCycleTable()
     }
     {   // unison spreads the cycles across the field and keeps the centre
         SourceSlot slot;
-        slot.prepare( 48000.0, 11 );
+        slot.prepare( DefaultSampleRate, 11 );
         slot.noteOn( true );
         SlotParams sp;
         sp.m_type = SourceTypeE::WAVETABLE;
@@ -10645,7 +10646,7 @@ void testCycleTable()
  */
 static void testSkySources()
 {
-    const double sr = 48000.0, hz = 220.0;
+    const double sr = DefaultSampleRate, hz = 220.0;
     auto play = [&]( SourceTypeE type, float force, float speed, float bright, float noiseQ, float density, double seconds,
                      std::vector<float> &v, double at = 220.0 )
     {
@@ -10681,11 +10682,11 @@ static void testSkySources()
     };
     auto tone = [&]( const std::vector<float> &v, size_t from, size_t to, double f )
     {   // the power at f, Goertzel over a Hann window
-        const double w = 2.0 * 3.14159265358979 * f / sr, c = 2.0 * std::cos( w );
+        const double w = TwoPiD * f / sr, c = 2.0 * std::cos( w );
         double       s1 = 0.0, s2 = 0.0;
         for ( size_t i = from; i < to; ++i )
         {
-            const double win = 0.5 - 0.5 * std::cos( 2.0 * 3.14159265358979 * double( i - from ) / double( to - from ) );
+            const double win = 0.5 - 0.5 * std::cos( TwoPiD * double( i - from ) / double( to - from ) );
             const double x = win * v[i] + c * s1 - s2;
             s2 = s1;
             s1 = x;
@@ -10760,7 +10761,7 @@ static void testNearLayer()
 {
     std::setvbuf( stdout, nullptr, _IONBF, 0 );   // a crash in here should leave its probes behind, not its buffer
     std::printf( "[near layer]\n" );
-    const double sr = 48000.0;
+    const double sr = DefaultSampleRate;
     auto         rmsOf = []( const std::vector<float> &v )
     {
         double s = 0.0;
@@ -12284,7 +12285,7 @@ static void testNearLayer()
  */
 void testGuideRound()
 {
-    const int sr = 48000;
+    const int sr = TestRate;
     {   // Range: the level law over the plane, through the engine, dry.
         auto rmsAt = [&]( float range, float keysDepth )
         {
@@ -12381,7 +12382,7 @@ void testGuideRound()
             for ( int i = 0; i < sr; ++i )
             {
                 const float x =
-                    0.3f * std::sin( 6.2831853f * 50.0f * static_cast<float>( i ) / static_cast<float>( sr ) );
+                    0.3f * std::sin( TwoPi * 50.0f * static_cast<float>( i ) / static_cast<float>( sr ) );
                 L[static_cast<size_t>( i )] = x;
                 R[static_cast<size_t>( i )] = x;
             }
@@ -12553,11 +12554,11 @@ void testReviewRound()
         ClusterBrain  local;
         ClusterBrain &brain = keep != nullptr ? *keep : local;
         brain.reset( seed, 48 );
-        auto freqOf = [&]( int n ) { return scaleFrequency( s, n, 60, 440.0, snap ); };
+        auto freqOf = [&]( int n ) { return scaleFrequency( s, n, 60, ConcertA, snap ); };
         p.m_scale = &s;
         p.m_octavePeriodic = std::fabs( s.m_period - 2.0 ) < 1e-9;
         p.m_consecutive = !snap || !p.m_octavePeriodic;
-        p.m_scaleRootHz = scaleFrequency( s, 60, 60, 440.0, snap );
+        p.m_scaleRootHz = scaleFrequency( s, 60, 60, ConcertA, snap );
         int       sounding[128] = {};
         int       lastRoot = brain.root();
         const int steps = static_cast<int>( minutes * 60.0 / 0.05 );
@@ -12634,7 +12635,7 @@ void testReviewRound()
         std::vector<std::vector<int>> chords;
         std::vector<int>              roots;
         runBrain( p, bp, false, 30.0, 0x42ull, chords, roots, &brain );
-        auto freq = [&]( int n ) { return scaleFrequency( bp, n, 60, 440.0, false ); };
+        auto freq = [&]( int n ) { return scaleFrequency( bp, n, 60, ConcertA, false ); };
         int  close = 0;
         for ( const auto &c : chords )
             for ( size_t i = 0; i < c.size(); ++i )
@@ -12642,7 +12643,7 @@ void testReviewRound()
                 {
                     const double lo = std::min( freq( c[i] ), freq( c[j] ) ),
                                  hi = std::max( freq( c[i] ), freq( c[j] ) );
-                    const double semis = 12.0 * std::log2( hi / lo ), pos = 69.0 + 12.0 * std::log2( lo / 440.0 );
+                    const double semis = 12.0 * std::log2( hi / lo ), pos = 69.0 + 12.0 * std::log2( lo / ConcertA );
                     if ( pos < 60.0 && semis > 0.5 && semis < 2.5 ) ++close;
                 }
         std::printf( "  [probe] Bohlen-Pierce: %zu onsets, %d pairs closer than a minor third below MIDI 60, key %d\n",
@@ -12653,7 +12654,7 @@ void testReviewRound()
     }
     {   // and the engine's registers are pitches there, not keys (23.12.2026): Lowest 35 had been 26 Hz.
         Engine e;
-        e.prepare( 48000.0, 256 );
+        e.prepare( DefaultSampleRate, 256 );
         e.setParam( ParamIdE::SCALE, 9.0f );
         e.setParam( ParamIdE::BRAIN_ON, 1.0f );
         e.setParam( ParamIdE::BRAIN_LOW, 40.0f );
@@ -12676,8 +12677,8 @@ void testReviewRound()
                 ++count;
             },
             []( double, int ) {} );
-        const double low = 440.0 * std::pow( 2.0, ( 40 - 69 - 0.8 ) / 12.0 ),
-                     high = 440.0 * std::pow( 2.0, ( 76 - 69 + 0.8 ) / 12.0 );
+        const double low = ConcertA * std::pow( 2.0, ( 40 - 69 - 0.8 ) / 12.0 ),
+                     high = ConcertA * std::pow( 2.0, ( 76 - 69 + 0.8 ) / 12.0 );
         std::printf( "  [probe] Bohlen-Pierce registers: %d onsets between %.1f and %.1f Hz (asked for %.1f .. %.1f)\n",
                      count, lo, hi, low, high );
         CHECK( count > 50 && lo >= low && hi <= high, "Lowest and Highest are pitches on a scale walked by degrees" );
@@ -12736,13 +12737,13 @@ void testReviewRound()
             std::vector<std::vector<int>> chords;
             std::vector<int>              roots, arrived;
             runBrain( p, ji, true, 40.0, 0x51ull, chords, roots, nullptr, &arrived );
-            const double root = scaleFrequency( ji, 48, 60, 440.0, true );
+            const double root = scaleFrequency( ji, 48, 60, ConcertA, true );
             double       f0 = root;
             while ( f0 >= 40.0 ) f0 *= 0.5;
             int on = 0, all = 0;
             for ( int note : arrived )
             {
-                const double f = scaleFrequency( ji, note, 60, 440.0, true ), hh = f / f0;
+                const double f = scaleFrequency( ji, note, 60, ConcertA, true ), hh = f / f0;
                 const double cents = std::fabs( 1200.0 * std::log2( hh / std::max( 1.0, std::round( hh ) ) ) );
                 ++all;
                 if ( cents < 15.0 && std::round( hh ) <= 16.0 ) ++on;
@@ -12776,7 +12777,7 @@ void testReviewRound()
             // voice that went is not a choice the conductor made.
             if ( c.size() < 2 || c[1] >= 48 || ( arrived[k] != c[0] && arrived[k] != c[1] ) ) continue;
             ++pairs;
-            const double d = scaleFrequency( et, c[1], 60, 440.0, true ) - scaleFrequency( et, c[0], 60, 440.0, true );
+            const double d = scaleFrequency( et, c[1], 60, ConcertA, true ) - scaleFrequency( et, c[0], 60, ConcertA, true );
             if ( d < 25.0 ) ++low;
         }
         std::printf( "  [probe] difference tone of the two lowest voices under MIDI 48: %d of %d under 25 Hz\n", low,
@@ -12803,25 +12804,25 @@ void testReviewRound()
  */
 void testGuideRound2()
 {
-    const int sr = 48000;
+    const int sr = TestRate;
     {   // The oversampler on its own.
         Oversampler4 os;
         double       err = 0.0;
         for ( int i = 0; i < sr / 4; ++i )
         {
             const float x =
-                0.5f * std::sin( 6.2831853f * 1000.0f * static_cast<float>( i ) / static_cast<float>( sr ) );
+                0.5f * std::sin( TwoPi * 1000.0f * static_cast<float>( i ) / static_cast<float>( sr ) );
             const float y = os.process( x, []( float v ) { return v; } );
             if ( i > 2000 )
                 err = std::max( err, std::fabs( static_cast<double>( y ) -
-                                                0.5 * std::sin( 6.283185307179586 * 1000.0 * ( i - 29.5 ) / sr ) ) );
+                                                0.5 * std::sin( TwoPiD * 1000.0 * ( i - 29.5 ) / sr ) ) );
         }
         CHECK( err < 1.0e-4, "the oversampler passes 1 kHz at unity, exactly 29.5 samples late" );
         Oversampler4       hi;
         std::vector<float> y18( static_cast<size_t>( sr ) );
         for ( int i = 0; i < sr; ++i )
             y18[static_cast<size_t>( i )] = hi.process(
-                0.5f * std::sin( 6.2831853f * 18000.0f * static_cast<float>( i ) / static_cast<float>( sr ) ),
+                0.5f * std::sin( TwoPi * 18000.0f * static_cast<float>( i ) / static_cast<float>( sr ) ),
                 []( float v ) { return v; } );
         double sq = 0.0;
         for ( int i = sr / 4; i < sr; ++i )
@@ -12835,7 +12836,7 @@ void testGuideRound2()
         for ( int i = 0; i < sr; ++i )
         {
             const float x =
-                0.9f * std::sin( 6.2831853f * 9000.0f * static_cast<float>( i ) / static_cast<float>( sr ) );
+                0.9f * std::sin( TwoPi * 9000.0f * static_cast<float>( i ) / static_cast<float>( sr ) );
             plain[static_cast<size_t>( i )] = clip( x );
             over[static_cast<size_t>( i )] = oc.process( x, clip );
         }
@@ -12856,7 +12857,7 @@ void testGuideRound2()
         {
             float       oL, oR;
             const float x =
-                0.5f * std::sin( 6.2831853f * 9000.0f * static_cast<float>( i ) / static_cast<float>( sr ) );
+                0.5f * std::sin( TwoPi * 9000.0f * static_cast<float>( i ) / static_cast<float>( sr ) );
             f.tick( x, x, oL, oR );
             L[static_cast<size_t>( i )] = oL;
         }
@@ -12895,12 +12896,12 @@ void testGuideRound2()
         for ( int i = 0; i < n; ++i )
         {
             const float t =
-                0.14f * std::sin( 6.2831853f * 2000.0f * static_cast<float>( i ) / static_cast<float>( sr ) );
+                0.14f * std::sin( TwoPi * 2000.0f * static_cast<float>( i ) / static_cast<float>( sr ) );
             nearL[static_cast<size_t>( i )] = t;
             nearR[static_cast<size_t>( i )] = t;
             const float b =
-                0.05f * ( std::sin( 6.2831853f * 200.0f * static_cast<float>( i ) / static_cast<float>( sr ) ) +
-                          std::sin( 6.2831853f * 2100.0f * static_cast<float>( i ) / static_cast<float>( sr ) ) );
+                0.05f * ( std::sin( TwoPi * 200.0f * static_cast<float>( i ) / static_cast<float>( sr ) ) +
+                          std::sin( TwoPi * 2100.0f * static_cast<float>( i ) / static_cast<float>( sr ) ) );
             bgL[static_cast<size_t>( i )] = b;
             bgR[static_cast<size_t>( i )] = b;
         }
@@ -13063,11 +13064,11 @@ void testJam()
     neutralMaster( e );
     e.setParam( ParamIdE::BRAIN_ON, 1.0f );
     e.setParam( ParamIdE::BRAIN_RATE, 3.0f );
-    e.prepare( 48000.0, 256 );
+    e.prepare( DefaultSampleRate, 256 );
     std::vector<float> L( 256 ), R( 256 );
     auto               play = [&]( double seconds )
     {
-        for ( int b = 0; b < static_cast<int>( 48000.0 * seconds / 256.0 ); ++b ) e.process( L.data(), R.data(), 256 );
+        for ( int b = 0; b < static_cast<int>( DefaultSampleRate * seconds / 256.0 ); ++b ) e.process( L.data(), R.data(), 256 );
     };
     play( 2.0 );
     const int own = e.brainRoot();
@@ -13166,7 +13167,7 @@ void testJamHeard()
         e.setParam( ParamIdE::BRAIN_DENSITY, 4.0f );
         e.setParam( ParamIdE::BRAIN_CONSONANCE, 1.0f );
         e.setParam( ParamIdE::BRAIN2_ON, 1.0f );
-        e.prepare( 48000.0, 256 );
+        e.prepare( DefaultSampleRate, 256 );
     };
     {   // nothing heard: the same samples as an engine never told anything
         auto a = std::make_unique<Engine>();
@@ -13176,7 +13177,7 @@ void testJamHeard()
         std::vector<float> la( 256 ), ra( 256 ), lb( 256 ), rb( 256 );
         bool               same = true;
         double             hz[1] = { 0.0 };
-        for ( int k = 0; k < static_cast<int>( 48000.0 * 30.0 / 256.0 ); ++k )
+        for ( int k = 0; k < static_cast<int>( DefaultSampleRate * 30.0 / 256.0 ); ++k )
         {
             a->setJam( 2, 0.5f );
             b->setJam( 2, 0.5f );
@@ -13244,7 +13245,7 @@ void testNoteTap()
     e.setParam( ParamIdE::BRAIN_HOLD_MIN, 2.0f );
     e.setParam( ParamIdE::BRAIN_HOLD_MAX, 4.0f );
     e.setParam( ParamIdE::BRAIN_DENSITY, 4.0f );
-    e.prepare( 48000.0, 256 );
+    e.prepare( DefaultSampleRate, 256 );
     NoteTap tap;
     e.setNoteTap( &tap );
     std::vector<float> L( 256 ), R( 256 );
@@ -13273,7 +13274,7 @@ void testNoteTap()
         }
         tap.clear();
     };
-    for ( int b = 0; b < 48000 * 30 / 256; ++b )
+    for ( int b = 0; b < TestRate * 30 / 256; ++b )
     {
         if ( b == 1000 ) e.noteOn( 61, 0.8f );   // a key: sounds, but is not tapped
         if ( b == 2000 ) e.noteOff( 61 );
@@ -13307,7 +13308,7 @@ void testNoteTap()
 void testWhoPlaysTicker()
 {
     std::printf( "\n--- who plays: the stage's ticker against the note log ---\n" );
-    const double sr = 48000.0;
+    const double sr = DefaultSampleRate;
     Engine       e;
     neutralMaster( e );
     e.prepare( sr, 256 );
@@ -13771,7 +13772,7 @@ static PitchTallyS pitchTally( int scale, int root, bool chords, float overlap, 
                 return;
             }
             ++out.m_ons;
-            if ( which == 1 ) pitches.insert( std::lround( 1200.0 * std::log2( hz / 440.0 ) ) );
+            if ( which == 1 ) pitches.insert( std::lround( 1200.0 * std::log2( hz / ConcertA ) ) );
             bool unison = false, rest = false, early = false, replaced = false, doubled = false;
             for ( const auto &h : held[which] ) unison = unison || same( hz, h.second );
             for ( const auto &o : offs[which] )
@@ -14847,7 +14848,7 @@ void testCast()
         e.setParam( ParamIdE::BRAIN_HOLD_MAX, 8.0f );
         e.setParam( ParamIdE::BRAIN2_ON, 0.0f );   // a coin per note between A and B
         e.setParam( ParamIdE::CAST_SPLIT, 0.0f );
-        e.prepare( 48000.0, 256 );
+        e.prepare( DefaultSampleRate, 256 );
     };
     const int pool[2] = { g1, g2 };
     {   // off: bit for bit the engine without guests
@@ -14867,7 +14868,7 @@ void testCast()
         castApply( e, home, pool, 2 );
         std::vector<float> L( 256 ), R( 256 );
         int                guestBlocks = 0, homeBlocks = 0;
-        for ( int blk = 0; blk < 48000 * 40 / 256; ++blk )
+        for ( int blk = 0; blk < TestRate * 40 / 256; ++blk )
         {
             e.process( L.data(), R.data(), 256 );
             if ( e.castVoices( 1 ) + e.castVoices( 2 ) > 0 ) ++guestBlocks;
@@ -14886,11 +14887,11 @@ void testCast()
         castApply( e, home, pool, 1 );
         std::vector<float> L( 256 ), R( 256 );
         int                blk = 0;
-        for ( ; blk < 48000 * 60 / 256 && e.castVoices( 1 ) == 0; ++blk ) e.process( L.data(), R.data(), 256 );
+        for ( ; blk < TestRate * 60 / 256 && e.castVoices( 1 ) == 0; ++blk ) e.process( L.data(), R.data(), 256 );
         CHECK( e.castVoices( 1 ) > 0, "cast: the guest plays before it is replaced" );
         castApply( e, home, pool + 1, 1 );   // the place asked for by the second guest
         bool sawWait = false, swapped = false, under = false;
-        for ( int k = 0; k < 48000 * 300 / 256 && !swapped; ++k )
+        for ( int k = 0; k < TestRate * 300 / 256 && !swapped; ++k )
         {
             const int before = e.castVoices( 1 );   // what sounds as the next block begins
             e.process( L.data(), R.data(), 256 );
@@ -14976,7 +14977,7 @@ static double bandPowerHann( const std::vector<float> &x, size_t from, double lo
     for ( size_t at = from; at + w <= x.size(); at += w )
     {
         for ( size_t i = 0; i < w; ++i )
-            buf[i] = x[at + i] * static_cast<float>( 0.5 - 0.5 * std::cos( 6.283185307179586 * i / ( w - 1 ) ) );
+            buf[i] = x[at + i] * static_cast<float>( 0.5 - 0.5 * std::cos( TwoPiD * i / ( w - 1 ) ) );
         for ( double f = lo; f <= hi + 1e-9; f += 0.125 ) sum += goertzel( buf.data(), static_cast<int>( w ), f, sr );
         ++windows;
     }
@@ -14995,7 +14996,7 @@ static double lowPower( const std::vector<float> &x, size_t from, double sr )
 {
     static const double q[4] = { 0.50980, 0.60134, 0.89998, 2.56292 };   // an 8th-order Butterworth's sections
     double              b0[4], b1[4], b2[4], a1[4], a2[4], z1[4] = {}, z2[4] = {};
-    const double        w0 = 6.283185307179586 * 260.0 / sr, cw = std::cos( w0 );
+    const double        w0 = TwoPiD * 260.0 / sr, cw = std::cos( w0 );
     for ( int k = 0; k < 4; ++k )
     {
         const double alpha = std::sin( w0 ) / ( 2.0 * q[k] ), a0 = 1.0 + alpha;
@@ -15043,7 +15044,7 @@ static double lowPower( const std::vector<float> &x, size_t from, double sr )
 void testFloorSpread()
 {
     std::printf( "\n--- the floor's spread (plan M15) ---\n" );
-    const double sr = 48000.0;
+    const double sr = DefaultSampleRate;
     struct RunS
     {
         std::vector<float> m_lr;            ///< the minute, interleaved left, right
@@ -15122,7 +15123,7 @@ void testBassMove()
     std::printf( "\n--- the bass goes with the chord (plan M14) ---\n" );
     FixedScale et;
     makeBuiltinScale( 0, et );
-    auto freqOf = [&]( int n ) { return scaleFrequency( et, n, 60, 440.0, true ); };
+    auto freqOf = [&]( int n ) { return scaleFrequency( et, n, 60, ConcertA, true ); };
     struct CountS
     {
         long m_ticks = 0;       ///< ticks with a frame
@@ -15140,7 +15141,7 @@ void testBassMove()
         p.m_scale = &et;
         p.m_octavePeriodic = true;
         p.m_consecutive = false;
-        p.m_scaleRootHz = scaleFrequency( et, 60, 60, 440.0, true );
+        p.m_scaleRootHz = scaleFrequency( et, 60, 60, ConcertA, true );
         ClusterBrain b;
         b.reset( seed, 48 );
         int last = 0;
@@ -15201,7 +15202,7 @@ void testNoteTension()
         tmpl.m_ratio[h - 1] = h;
         tmpl.m_amp[h - 1] = std::pow( static_cast<double>( h ), -1.2 );
     }
-    const double c4 = 261.6255653005986, c2 = c4 / 4.0, c6 = c4 * 4.0;
+    const double c4 = MiddleC, c2 = c4 / 4.0, c6 = c4 * 4.0;
     auto         st = []( double f, int k ) { return f * std::pow( 2.0, k / 12.0 ); };
     for ( const BrainSpectrum *sp : { &tmpl, &pure } )
     {
@@ -15244,7 +15245,7 @@ void testNoteTension()
 void testInTune()
 {
     std::printf( "\n--- in tune with itself ---\n" );
-    const double sr = 48000.0;
+    const double sr = DefaultSampleRate;
     {   // Purity: two keys that snap to one degree are one pitch, and an octave is an octave
         Engine e;
         neutralMaster( e );
@@ -15319,7 +15320,7 @@ void testInTune()
                 ph += 220.0 * ( i < n / 2 ? 1.0 : std::exp2( secondHalf / 1200.0 ) ) / sr;
                 pf += 370.0 / sr;
                 t.m_mono[static_cast<size_t>( i )] = static_cast<float>(
-                    0.2 * std::sin( 6.283185307 * ph ) + 0.1 * std::sin( 6.283185307 * 2.0 * ph ) + foreign * std::sin( 6.283185307 * pf ) );
+                    0.2 * std::sin( TwoPiD * ph ) + 0.1 * std::sin( TwoPiD * 2.0 * ph ) + foreign * std::sin( TwoPiD * pf ) );
             }
             t.m_sampleRate = sr;
             t.m_baseHz = 220.0;
@@ -15335,10 +15336,10 @@ void testInTune()
         auto          at = [&]( const Texture &t, double hz )
         {
             double re = 0.0, im = 0.0;
-            for ( int i = n / 2; i < n / 2 + 48000; ++i )
+            for ( int i = n / 2; i < n / 2 + TestRate; ++i )
             {
-                re += t.m_mono[static_cast<size_t>( i )] * std::cos( 6.283185307 * hz * i / sr );
-                im += t.m_mono[static_cast<size_t>( i )] * std::sin( 6.283185307 * hz * i / sr );
+                re += t.m_mono[static_cast<size_t>( i )] * std::cos( TwoPiD * hz * i / sr );
+                im += t.m_mono[static_cast<size_t>( i )] * std::sin( TwoPiD * hz * i / sr );
             }
             return 20.0 * std::log10( std::sqrt( re * re + im * im ) / 24000.0 + 1.0e-9 );
         };
@@ -15356,7 +15357,7 @@ void testInTune()
         p.m_overlap = 2.5f;
         p.m_releaseGap = 3.8f;
         b.reset( 7, 45 );
-        const auto freqOf = []( int k ) { return 440.0 * std::exp2( ( k - 69 ) / 12.0 ); };
+        const auto freqOf = []( int k ) { return ConcertA * std::exp2( ( k - 69 ) / 12.0 ); };
         int        held = 0, most = 0;
         for ( int i = 0; i < 60 * 1200; ++i )
         {
@@ -15381,7 +15382,7 @@ void testInTune()
 void testSourceMixer()
 {
     std::printf( "\n--- the sources' mixer: Mute and Solo ---\n" );
-    const double sr = 48000.0;
+    const double sr = DefaultSampleRate;
     const int    block = 256;
     auto         setup = [&]( Engine &e, float src1Type, float src2Role )
     {

@@ -413,7 +413,7 @@ public:
             ->setSharingMode( oboe::SharingMode::Exclusive )
             ->setFormat( oboe::AudioFormat::Float )
             ->setChannelCount( 2 )
-            ->setSampleRate( 48000 )
+            ->setSampleRate( static_cast<int>( DefaultSampleRate ) )
             ->setDataCallback( this );
         if ( b.openStream( m_stream ) != oboe::Result::OK )
         {
@@ -475,7 +475,7 @@ private:
     std::shared_ptr<oboe::AudioStream> m_stream;     ///< the open Oboe stream, null before start() and after stop()
     std::vector<float>                 m_bufL,       ///< left scratch buffer the engine renders into, 8192 frames
         m_bufR;                                      ///< right scratch buffer, the same size
-    int m_sampleRate = 48000;                        ///< the rate the stream really opened at, in Hz
+    int m_sampleRate = static_cast<int>( DefaultSampleRate );                        ///< the rate the stream really opened at, in Hz
 };
 
 // ---------------------------------------------------------------- config
@@ -691,7 +691,7 @@ public:
     {
         for ( int i = 0; i < 64; ++i )
         {   // horizon ring
-            const float a = static_cast<float>( i ) / 64.0f * 6.2831853f;
+            const float a = static_cast<float>( i ) / 64.0f * TwoPi;
             m_points.push_back(
                 { 2.5f * std::sin( a ), 0.02f, -2.5f * std::cos( a ), 0.25f, 0.3f, 0.4f, 0.35f, 40.0f } );
         }
@@ -703,7 +703,7 @@ public:
             if ( !notes[n] ) continue;
             const float d = std::fmax( 0.0f, engine.noteDistance( n ) );
             const float lv = engine.noteLevel( n );
-            const float ang = static_cast<float>( n % 12 ) / 12.0f * 6.2831853f;
+            const float ang = static_cast<float>( n % 12 ) / 12.0f * TwoPi;
             const float radius = 1.2f + 4.0f * d;
             const float y = 0.5f + ( static_cast<float>( n / 12 ) - 3.0f ) * 0.35f;
             const float warm = 1.0f - d;
@@ -712,7 +712,7 @@ public:
                                   ( 120.0f + 160.0f * lv ) * ( 1.0f - 0.5f * d ) } );
         }
         {
-            const float ang = static_cast<float>( root % 12 ) / 12.0f * 6.2831853f;
+            const float ang = static_cast<float>( root % 12 ) / 12.0f * TwoPi;
             m_points.push_back(
                 { 1.0f * std::sin( ang ), 0.1f, -1.0f * std::cos( ang ), 1.0f, 0.6f, 0.2f, 0.8f, 120.0f } );
         }
@@ -938,10 +938,10 @@ public:
                     const float *rp = right.empty() ? nullptr : right.data();
                     if ( perSlot )
                         m_engine.setTexture( slot, mono.data(), rp, static_cast<int>( mono.size() ), rate,
-                                             base > 0.0 ? base : 261.6256, seamless );
+                                             base > 0.0 ? base : MiddleC, seamless );
                     else
                         m_engine.setTexture( mono.data(), rp, static_cast<int>( mono.size() ), rate,
-                                             base > 0.0 ? base : 261.6256, seamless );
+                                             base > 0.0 ? base : MiddleC, seamless );
                     LOGI( "preset texture %d: %s", slot + 1, one.c_str() );
                 }
                 if ( semi == std::string::npos ) break;
@@ -1036,10 +1036,10 @@ public:
         {
             const double base = baseHzFromName( texPath.c_str() );
             m_engine.setTexture( mono.data(), texRight.empty() ? nullptr : texRight.data(),
-                                 static_cast<int>( mono.size() ), rate, base > 0.0 ? base : 261.6256,
+                                 static_cast<int>( mono.size() ), rate, base > 0.0 ? base : MiddleC,
                                  loopFromName( texPath.c_str() ) );
             LOGI( "%s: %.1f s @ %d Hz, base %.1f Hz", texPath.c_str(), mono.size() / static_cast<double>( rate ), rate,
-                  base > 0.0 ? base : 261.6256 );
+                  base > 0.0 ? base : MiddleC );
         }
         std::vector<std::vector<float>> ir;
         if ( readWavChannels( ( m_dataDir + "/impulse.wav" ).c_str(), ir, rate ) && !ir.empty() )
@@ -1796,9 +1796,9 @@ private:
     std::string  m_dataDir;   ///< the external data folder (config, calibration, samples, packs, recordings), or empty
     std::vector<std::vector<float>>
         m_pendingIr;               ///< impulse A waiting for the engine to be prepared, one vector per channel
-    int m_pendingIrRate = 48000;   ///< its sample rate in Hz
+    int m_pendingIrRate = static_cast<int>( DefaultSampleRate );   ///< its sample rate in Hz
     std::vector<std::vector<float>> m_pendingIrB;               ///< impulse B waiting likewise, one vector per channel
-    int                             m_pendingIrBRate = 48000;   ///< its sample rate in Hz
+    int                             m_pendingIrBRate = static_cast<int>( DefaultSampleRate );   ///< its sample rate in Hz
     bool m_clearIrB = false,   ///< the pending preset named a room and no B, so the engine's B impulse is to be cleared
         m_audioStarted = false;   ///< the engine is prepared, impulses may go in at once
     Config       m_config;        ///< ambient.cfg as read at init()

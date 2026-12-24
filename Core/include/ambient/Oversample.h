@@ -102,7 +102,6 @@ inline double besselI0( double x )
  */
 inline void design( float *out, int n )
 {
-    constexpr double PiD = 3.14159265358979323846;
     const double     beta = 7.857;   // Kaiser, 80 dB of stop-band attenuation
     const double     c = 0.5 * ( n - 1 );
     double           sum = 0.0;

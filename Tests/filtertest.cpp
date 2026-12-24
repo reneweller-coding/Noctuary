@@ -23,6 +23,7 @@
  *   @arg @c AMBIENT_EXPECT_PATH - the vector paths the build expects; the test fails when CircuitFilter.h and Simd.h
  *                                 chose others
  */
+#include "TestRate.h"
 #include "ambient/Filter.h"
 #include <cmath>
 #include <cstdio>
@@ -111,12 +112,12 @@ float lanesAgainstFloat( ModelT &&model )
  */
 float gainDb( VoiceFilter &f, float hz, float amp )
 {
-    const float sr = 48000.0f;
+    const float sr = TestRateF;
     const int   n = static_cast<int>( sr );
     float       peak = 0.0f;
     for ( int i = 0; i < n; ++i )
     {
-        const float x = amp * static_cast<float>( std::sin( 6.283185307179586 * hz * i / sr ) );
+        const float x = amp * static_cast<float>( std::sin( TwoPiD * hz * i / sr ) );
         float       l, r;
         f.tick( x, x, l, r );
         if ( i > n / 2 ) peak = std::max( peak, std::fabs( l ) );
@@ -163,7 +164,7 @@ int main()
 
     // The lanes against one float, every model; g for 1 kHz at twice 48 kHz, a resonance near the top.
     using circuit::F4;
-    const float g = std::tan( 3.14159265f * 1000.0f / 96000.0f );
+    const float g = std::tan( Pi * 1000.0f / 96000.0f );
     struct
     {
         const char *m_name;
@@ -192,7 +193,7 @@ int main()
                        [g]( auto *v, auto *s, auto x )
                        {
                            using V = std::remove_reference_t<decltype( x )>;
-                           return circuit::diodeLadder( v, s, x, circuit::lanes<V>( g * 0.70710678f ),
+                           return circuit::diodeLadder( v, s, x, circuit::lanes<V>( g * SqrtHalf ),
                                                         circuit::lanes<V>( 15.0f ) );
                        } ) },
     };
@@ -205,7 +206,7 @@ int main()
     // The sound, through VoiceFilter.
     {
         VoiceFilter f;
-        f.prepare( 48000.0 );
+        f.prepare( DefaultSampleRate );
         f.set( FilterModelE::PROPHET, 440.0f, 1.0f, 0.0f );
         std::vector<float> tail;
         for ( int i = 0; i < 120000; ++i )
@@ -215,11 +216,11 @@ int main()
             f.tick( x, x, l, r );
             if ( i >= 120000 - 9600 ) tail.push_back( l );
         }
-        const double hz = freqOf( tail, 48000.0 );
+        const double hz = freqOf( tail, DefaultSampleRate );
         std::printf( "  Prophet at Resonance 1 sings at %.1f Hz\n", hz );
         CHECK( std::fabs( hz / 440.0 - 1.0 ) < 0.04, "the Prophet sings on its own on Cutoff" );
         VoiceFilter sem;
-        sem.prepare( 48000.0 );
+        sem.prepare( DefaultSampleRate );
         sem.set( FilterModelE::SEM, 1000.0f, 0.0f, 0.0f, 0.5f );
         const float notch = gainDb( sem, 1000.0f, 0.1f );
         std::printf( "  SEM at Morph 0.5: %.1f dB on Cutoff\n", notch );
@@ -248,9 +249,9 @@ int main()
         Oversampler4       os4;
         StereoOversampler2 os2;
         float              peak4 = 0.0f, peak2 = 0.0f;
-        for ( int i = 0; i < 48000; ++i )
+        for ( int i = 0; i < TestRate; ++i )
         {
-            const float x = static_cast<float>( std::sin( 6.283185307179586 * 1000.0 * i / 48000.0 ) );
+            const float x = static_cast<float>( std::sin( TwoPiD * 1000.0 * i / DefaultSampleRate ) );
             const float y4 = os4.process( x, []( float u ) { return u; } );
             float       l = x, r = x;
             os2.process( l, r,

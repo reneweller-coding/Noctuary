@@ -43,6 +43,9 @@ import urllib.request
 import numpy as np
 from scipy.signal import butter, sosfilt
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "family"))
+from family_constants import SAMPLE_RATE  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 ARCHIVE = os.path.join(ROOT, "Library", "Archive")
@@ -51,7 +54,7 @@ FFMPEG = os.environ.get("AMBIENT_FFMPEG") or "ffmpeg"
 for cand in (r"C:\Anw\Tools\ffmpeg\bin\ffmpeg.exe",):
     if FFMPEG == "ffmpeg" and os.path.exists(cand):
         FFMPEG = cand
-SR = 48000
+SR = SAMPLE_RATE
 AGENT = "Noctuary/2.0 (library tool; +https://github.com/reneweller-coding/Noctuary)"
 AUDIO_FORMATS = ("VBR MP3", "MP3", "128Kbps MP3", "64Kbps MP3", "Flac", "FLAC", "WAVE", "Ogg Vorbis")
 

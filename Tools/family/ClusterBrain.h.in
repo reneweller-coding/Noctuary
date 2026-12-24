@@ -194,7 +194,7 @@ inline double peakRoughness( const double *f, const double *a, int n )
  * @pre called on the message thread
  */
 inline bool makeTimbreScale( const BrainSpectrum &sp, FixedScale &out, int want = 12,
-                             double baseHz = 261.6255653005986 )
+                             double baseHz = MiddleC )
 {
     if ( sp.m_count <= 0 ) return false;
     // Three cents is close enough for finding a dip and cheap enough to do while the sound runs;
@@ -726,7 +726,7 @@ inline void scaleKeyProfile( const FixedScale &s, float thirds, float seconds, K
 inline int pitchClassOf( double f )
 {
     if ( !( f > 0.0 ) ) return 0;
-    const int semis = static_cast<int>( std::lround( 12.0 * std::log2( f / 261.6255653005986 ) ) );
+    const int semis = static_cast<int>( std::lround( 12.0 * std::log2( f / MiddleC ) ) );
     return ( ( semis % 12 ) + 12 ) % 12;
 }
 
@@ -753,7 +753,7 @@ inline double chordEvenness( const double *freqs, int n )
     for ( int i = 0; i < n && m < 16; ++i )
     {
         if ( !( freqs[i] > 0.0 ) ) continue;
-        double x = std::fmod( 12.0 * std::log2( freqs[i] / 261.6255653005986 ), 12.0 );
+        double x = std::fmod( 12.0 * std::log2( freqs[i] / MiddleC ), 12.0 );
         if ( x < 0.0 ) x += 12.0;
         pc[m++] = x;
     }
@@ -1550,7 +1550,7 @@ public:
         const double   peak = 0.45 + 0.25 * static_cast<double>( h >> 8 ) / 16777216.0;
         double         x = ph < peak ? ph / peak : ( 1.0 - ph ) / ( 1.0 - peak );
         if ( m_frame.m_pieces == 1 && ph < peak ) x = 1.0;
-        return static_cast<float>( 0.5 - 0.5 * std::cos( 3.14159265358979 * clampv( x, 0.0, 1.0 ) ) );
+        return static_cast<float>( 0.5 - 0.5 * std::cos( PiD * clampv( x, 0.0, 1.0 ) ) );
     }
     /**
      * @brief How many chords the frame has stood on since reset(), for the tests and the audit.
@@ -2440,7 +2440,7 @@ public:
         {
             m_breathPhase += dt / std::max( 10.0, static_cast<double>( p.m_breathPeriod ) * 60.0 );
             if ( m_breathPhase > 1.0e6 ) m_breathPhase -= 1.0e6;
-            const double tau = 6.283185307179586;
+            const double tau = TwoPiD;
             m_breathValue = static_cast<float>(
                 ( std::sin( tau * m_breathPhase ) + 0.5 * std::sin( tau * m_breathPhase * 1.6180339887 ) ) / 1.5 );
         }
@@ -3934,7 +3934,7 @@ private:
     {
         if ( !p.m_consecutive ) return static_cast<double>( note );
         const double f = freqOf( note );
-        return f > 0.0 ? 69.0 + 12.0 * std::log2( f / 440.0 ) : static_cast<double>( note );
+        return f > 0.0 ? 69.0 + 12.0 * std::log2( f / ConcertA ) : static_cast<double>( note );
     }
     /**
      * @brief The interval class from one note up to another, 0 .. 11 semitones, read like posOf() reads.

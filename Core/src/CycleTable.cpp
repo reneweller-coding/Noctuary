@@ -29,7 +29,6 @@ namespace
 
 /** @brief One frame's harmonics: element h-1 is harmonic h as the complex amplitude of a cosine. */
 using CoeffsT = std::vector<std::complex<double>>;
-constexpr double PiD = 3.14159265358979323846;   ///< pi in double, for the plain Fourier sums
 
 /**
  * @brief The harmonics of one cycle of `len` samples, as complex amplitudes of cosines.
@@ -65,7 +64,7 @@ CoeffsT analyseCycle( const float *x, int len, const Fft *fft, std::vector<float
     {
         for ( int h = 1; h <= top; ++h )
         {
-            const double w = 2.0 * PiD * h / static_cast<double>( len );
+            const double w = TwoPiD * h / static_cast<double>( len );
             double       sr = 0.0, si = 0.0;
             for ( int n = 0; n < len; ++n )
             {

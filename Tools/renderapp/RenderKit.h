@@ -24,6 +24,7 @@
  */
 #pragma once
 
+#include "ambient/Constants.h"
 #include <juce_audio_formats/juce_audio_formats.h>
 #include <juce_gui_basics/juce_gui_basics.h>
 
@@ -303,7 +304,7 @@ public:
      */
     virtual std::unique_ptr<Rendering> open( const Item &item, const Request &r, juce::String &why ) = 0;
     /** @brief The rate the files are written at. @return samples a second */
-    virtual int sampleRate() const { return 48000; }
+    virtual int sampleRate() const { return static_cast<int>( ambient::DefaultSampleRate ); }
     /** @brief The row the self-test renders. @return its name ("": the first) */
     virtual juce::String testItem() const { return {}; }
 };

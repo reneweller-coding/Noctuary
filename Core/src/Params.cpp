@@ -483,7 +483,7 @@ const std::array<ParamDesc, NumParams> Table = { {
     C( ParamIdE::SCALE, "scale", "Scale", "Tuning", ScaleNames, NumScaleChoices, 3 ),
     C( ParamIdE::KEY_MAP, "keymap", "Keys", "Tuning", KeyMapNames, 2, 0 ),
     C( ParamIdE::ROOT_NOTE, "root", "Root", "Tuning", RootNames, 12, 2 ),
-    F( ParamIdE::REF_PITCH, "ref_pitch", "A4", "Tuning", 415.f, 466.f, 440.f, 1.f, "Hz" ),
+    F( ParamIdE::REF_PITCH, "ref_pitch", "A4", "Tuning", 415.f, 466.f, static_cast<float>( ConcertA ), 1.f, "Hz" ),
     I( ParamIdE::SEED, "seed", "Seed", "Tuning", 0.f, 9999.f, 1.f ),
     B( ParamIdE::HOLD, "hold", "Hold", "Tuning", false ),
     F( ParamIdE::TUNE_PURITY, "purity", "Purity", "Tuning", 0.f, 1.f, 1.f, 1.f, "" ),

@@ -25,9 +25,13 @@ import json
 import os
 
 import numpy as np
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "family"))
+from family_constants import SAMPLE_RATE  # noqa: E402
 
 MODEL = "laion/clap-htsat-unfused"
-SR = 48000
+SR = SAMPLE_RATE
 
 # The vocabulary, in groups. Written for this instrument: what a drone library actually contains,
 # in the language a player would use looking for it. The groups are not decoration -- a preset's

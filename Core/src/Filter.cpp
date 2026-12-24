@@ -193,7 +193,7 @@ void VoiceFilter::set( FilterModelE model, float cutoffHz, float resonance, floa
         default:
             m_ck = 17.5f * res;
             makeup = 1.0f + 0.3f * m_ck;
-            m_cg = g * 0.70710678f;
+            m_cg = g * SqrtHalf;
             break;   // Diode: it rings at sqrt 2 times its w
         }
         m_cOut = makeup * m_driveOut;
@@ -316,7 +316,7 @@ float VoiceFilter::magnitude( FilterModelE model, float cutoffHz, float resonanc
         // The four nodes solved from the last one up (v3 = 1): the half capacitor at the end, the
         // three coupled through their diode pairs, u the input after the feedback.
         const float k = 17.5f * res;
-        const CT s( 0.0f, std::tan( Pi * hz / ( 2.0f * sr ) ) / ( std::tan( Pi * fc / ( 2.0f * sr ) ) * 0.70710678f ) );
+        const CT s( 0.0f, std::tan( Pi * hz / ( 2.0f * sr ) ) / ( std::tan( Pi * fc / ( 2.0f * sr ) ) * SqrtHalf ) );
         const CT a = s + 2.0f;
         const CT v2 = 0.5f * a, v1 = a * v2 - 1.0f, v0 = a * v1 - v2, u = a * v0 - v1;
         return std::abs( 1.0f / ( u + k ) ) * ( 1.0f + 0.3f * k );

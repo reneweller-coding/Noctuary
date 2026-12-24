@@ -14,6 +14,7 @@
  * and the cost is the steady one, not the cheap start.
  * @author Rene Weller
  */
+#include "TestRate.h"
 #include "ambient/Convolution.h"
 #include "ambient/Dsp.h"
 #include <algorithm>
@@ -158,7 +159,7 @@ int main( int argc, char **argv )
     const int    block = argc > 1 ? std::max( 16, std::atoi( argv[1] ) ) : 128;
     const double seconds = argc > 2 ? std::atof( argv[2] ) : 20.0;
     const float  longest = argc > 3 ? static_cast<float>( std::atof( argv[3] ) ) : 60.0f;
-    const float  sr = 48000.0f;
+    const float  sr = TestRateF;
     std::printf( "callback %d samples (%.2f ms), %.0f s of audio per case\n", block, 1000.0 * block / sr, seconds );
     std::printf( "%7s  %-14s %8s %10s %10s\n", "impulse", "case", "cpu %", "worst ms", "p99.9 ms" );
     const char *const names[3] = { "stereo", "mono", "stereo morph" };

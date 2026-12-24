@@ -49,6 +49,9 @@ import time
 
 import numpy as np
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "family"))
+from family_constants import SAMPLE_RATE  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 TABLE = os.path.join(HERE, "near_night.json")
@@ -151,7 +154,7 @@ def read_wav(path):
 def k_weight(x, sr):
     """BS.1770-4's K curve (near_loudness.py's), for 48 kHz."""
     import scipy.signal
-    if sr != 48000:
+    if sr != SAMPLE_RATE:
         raise ValueError("K-weighting coefficients here are for 48 kHz, got %d" % sr)
     b1, a1 = [1.53512485958697, -2.69169618940638, 1.19839281085285], [1.0, -1.69065929318241, 0.73248077421585]
     b2, a2 = [1.0, -2.0, 1.0], [1.0, -1.99004745483398, 0.99007225036621]

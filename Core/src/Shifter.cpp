@@ -29,7 +29,6 @@ namespace ambient
 
 namespace
 {
-constexpr double Tau = 6.283185307179586;   ///< 2 pi: the Hann window and every phase in frame() are in radians
 /**
  * @brief Gain of the overlap-add, so that a frame passed through unchanged comes out at unity.
  *
@@ -42,7 +41,7 @@ void SpectralShifter::prepare( double )
 {
     m_window.resize( N );
     for ( int i = 0; i < N; ++i )
-        m_window[static_cast<size_t>( i )] = static_cast<float>( 0.5 - 0.5 * std::cos( Tau * i / N ) );
+        m_window[static_cast<size_t>( i )] = static_cast<float>( 0.5 - 0.5 * std::cos( TwoPiD * i / N ) );
     const size_t half = static_cast<size_t>( N / 2 + 1 );
     for ( auto &c : m_ch )
     {
@@ -111,7 +110,7 @@ void SpectralShifter::frame( Channel &c )
                  p > c.m_power[static_cast<size_t>( k + 2 )] )
                 m_peaks[static_cast<size_t>( np++ )] = k;
         }
-        const double w0 = Tau / N;
+        const double w0 = TwoPiD / N;
         int          lo = 1;
         for ( int j = 0; j < np; ++j )
         {
@@ -140,7 +139,7 @@ void SpectralShifter::frame( Channel &c )
                 const double prev =
                     std::atan2( c.m_prevIm[static_cast<size_t>( kp )], c.m_prevRe[static_cast<size_t>( kp )] );
                 double dev = ph - prev - w0 * kp * Hop;
-                dev -= Tau * std::round( dev / Tau );
+                dev -= TwoPiD * std::round( dev / TwoPiD );
                 const double omega = w0 * kp + dev / Hop;
                 // At its new place it continues the phase that bin had at the shifted frequency, and
                 // the whole region is turned by the same angle, so it moves as one.

@@ -462,7 +462,7 @@ public:
         for ( int i = 0; i < frames; ++i )
         {
             left[i] = right[i] = 0.25f * static_cast<float>( std::sin( m_phase ) );
-            m_phase += 2.0 * 3.14159265358979 * 220.0 / 48000.0;
+            m_phase += ambient::TwoPiD * 220.0 / ambient::DefaultSampleRate;
         }
         juce::Thread::sleep( 1 );
     }
@@ -774,7 +774,7 @@ bool Renderer::render( Source &source, const Job &job, const std::function<bool(
                 const double u = std::clamp( static_cast<double>( frames - ( done + i ) ) /
                                                  static_cast<double>( std::max<long long>( fadeFrames, 1 ) ),
                                              0.0, 1.0 );
-                const float  g = static_cast<float>( 0.5 - 0.5 * std::cos( 3.14159265358979 * u ) );
+                const float  g = static_cast<float>( 0.5 - 0.5 * std::cos( ambient::PiD * u ) );
                 L[static_cast<size_t>( i )] *= g;
                 R[static_cast<size_t>( i )] *= g;
             }

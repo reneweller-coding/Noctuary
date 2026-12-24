@@ -51,7 +51,10 @@ DEFAULT_SOURCES = os.path.normpath(os.path.join(ROOT, "..", "_Sources", "IRSourc
 sys.path.insert(0, HERE)
 import ir_metrics  # noqa: E402
 
-RATE = 48000
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "family"))
+from family_constants import SAMPLE_RATE  # noqa: E402
+
+RATE = SAMPLE_RATE
 
 CREDITS = """Room impulse responses in this folder that were measured rather than generated
 ==============================================================================

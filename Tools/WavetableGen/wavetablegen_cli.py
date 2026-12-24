@@ -23,6 +23,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import wavetablegen_core as wt  # noqa: E402
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "family"))
+from family_constants import CONCERT_A, SAMPLE_RATE  # noqa: E402
+
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 TEXTURE_WORKER = os.path.normpath(os.path.join(HERE, "..", "TextureGen", "texturegen_worker.py"))
 
@@ -111,10 +114,10 @@ def cmd_preview(a):
     mono, sr = wt.read_wav_mono(a.table)
     frames = len(mono) // wt.FRAME
     table = mono[:frames * wt.FRAME].reshape(frames, wt.FRAME)
-    hz = 440.0 * 2 ** ((a.note - 69) / 12)
-    y = wt.render_preview(table, 48000, a.seconds, hz, sweep=True)
+    hz = CONCERT_A * 2 ** ((a.note - 69) / 12)
+    y = wt.render_preview(table, SAMPLE_RATE, a.seconds, hz, sweep=True)
     out = a.out or os.path.splitext(a.table)[0] + "_preview.wav"
-    sf.write(out, y, 48000)
+    sf.write(out, y, SAMPLE_RATE)
     print(f"preview {out}: {frames} frames swept at {hz:.1f} Hz")
     return 0
 

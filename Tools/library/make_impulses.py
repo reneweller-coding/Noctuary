@@ -35,7 +35,10 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "Tools", "ImpulseGen"))
 from impulsegen_core import band_split, decay_env, normalise, procedural, save  # noqa: E402
 
-SR = 48000
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "family"))
+from family_constants import SAMPLE_RATE  # noqa: E402
+
+SR = SAMPLE_RATE
 # The desktop Room holds eight seconds, the Quest four (Engine::setRoomMaxSeconds).
 MAX_SECONDS = 8.0
 

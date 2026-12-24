@@ -3036,7 +3036,7 @@ constexpr int Recent = 40;   ///< the most presets the recent list keeps per ban
 }   // namespace
 
 /** @brief A row of the list (see PresetBrowser): the play mark (held: listen), the star, the name, the group. */
-class PresetBrowser::Row final : public juce::Component
+class PresetBrowser::Row final : public juce::Component, public juce::TooltipClient
 {
 public:
     /**
@@ -3087,12 +3087,23 @@ public:
             g.fillPath( star );
         else
             g.strokePath( star, juce::PathStrokeType( 1.2f ) );
-        g.setColour( e.m_yours ? skin.family( FamilyE::ENVELOPE ) : skin.m_ink );
+        const bool nev = m_owner.never( e.m_name );
+        if ( m_owner.m_bank.m_never )
+        {   // "never again" (21.11.2026): a ring with a stroke across, red when set; the row dimmed
+            const float cy = static_cast<float>( getHeight() ) * 0.5f;
+            g.setColour( nev ? skin.m_bad : skin.m_faint );
+            g.drawEllipse( 56.0f, cy - 6.0f, 12.0f, 12.0f, nev ? 1.6f : 1.2f );
+            g.drawLine( 57.8f, cy + 4.2f, 66.2f, cy - 4.2f, nev ? 1.6f : 1.2f );
+        }
+        const int x = nameX();
+        g.setColour( ( e.m_yours ? skin.family( FamilyE::ENVELOPE ) : skin.m_ink ).withMultipliedAlpha( nev ? 0.45f : 1.0f ) );
         g.setFont( font( 14.0f ) );
-        g.drawText( e.m_name, 56, 0, getWidth() / 2 - 56, getHeight(), juce::Justification::centredLeft );
-        g.setColour( skin.m_dim );
+        g.drawText( e.m_name, x, 0, getWidth() / 2 - x, getHeight(), juce::Justification::centredLeft );
+        g.setColour( skin.m_dim.withMultipliedAlpha( nev ? 0.6f : 1.0f ) );
         g.setFont( font( 12.0f ) );
-        g.drawText( e.m_group + ( e.m_note.isNotEmpty() ? "   (" + e.m_note + ")" : juce::String() ), getWidth() / 2, 0,
+        juce::String note = e.m_note;
+        if ( nev ) note = note.isEmpty() ? juce::String( "never again" ) : note + ", never again";
+        g.drawText( e.m_group + ( note.isNotEmpty() ? "   (" + note + ")" : juce::String() ), getWidth() / 2, 0,
                     getWidth() / 2 - 12, getHeight(), juce::Justification::centredLeft );
     }
     /**
@@ -3116,6 +3127,24 @@ public:
             repaint();
             if ( m_owner.m_categories[static_cast<size_t>( m_owner.m_category )].m_kind == 1 ) m_owner.filter();
         }
+        else if ( e.x < nameX() - 4 )
+        {   // the ring, where the bank has one
+            m_owner.setNever( en.m_name, !m_owner.never( en.m_name ) );
+            repaint();
+            if ( m_owner.m_categories[static_cast<size_t>( m_owner.m_category )].m_kind == 6 ) m_owner.filter();
+        }
+    }
+    /**
+     * @brief What the marks under the mouse do.
+     * @return the tooltip
+     */
+    juce::String getTooltip() override
+    {
+        const int x = getMouseXYRelative().x;
+        if ( x < 30 && m_owner.m_bank.m_preview ) return "Hold to listen";
+        if ( x < 52 ) return "Favourite";
+        if ( x < nameX() - 4 ) return "Never again: the arrows and the journeys pass it by (click again to take it back)";
+        return {};
     }
     /** @brief Back to the sound before the listening. */
     void mouseUp( const juce::MouseEvent & ) override
@@ -3131,10 +3160,16 @@ public:
      */
     void mouseDoubleClick( const juce::MouseEvent &e ) override
     {
-        if ( e.x >= 52 ) m_owner.choose( m_row );
+        if ( e.x >= nameX() - 4 ) m_owner.choose( m_row );
     }
 
 private:
+    /**
+     * @brief Where the name begins: after the star, and after the ring where the bank offers "never again".
+     * @return its left edge, pixels
+     */
+    int nameX() const { return m_owner.m_bank.m_never ? 76 : 56; }
+
     PresetBrowser &m_owner;               ///< whose
     int            m_row = -1;            ///< the list's row
     int            m_entry = -1;          ///< the entry shown
@@ -3176,7 +3211,7 @@ public:
                 juce::Rectangle<float>( 0.0f, 0.0f, static_cast<float>( width ), static_cast<float>( height ) ),
                 skin.m_radius );
         }
-        const bool heading = c.m_kind <= 4;
+        const bool heading = c.m_kind <= 4 || c.m_kind == 6;
         g.setColour( heading ? skin.m_ink : skin.m_dim );
         g.setFont( font( heading ? 13.0f : 12.0f, heading ) );
         g.drawText( c.m_title, c.m_kind == 5 ? 18 : 6, 0, width - 20, height, juce::Justification::centredLeft );
@@ -3244,6 +3279,30 @@ void PresetBrowser::setFavourite( const juce::String &name, bool on )
     Settings::of( m_app ).setValue( "favourites." + m_bank.m_key, m_favourites.joinIntoString( "\n" ) );
 }
 
+bool PresetBrowser::never( const juce::String &name ) const
+{
+    return m_never.contains( name );
+}
+
+void PresetBrowser::setNever( const juce::String &name, bool on )
+{
+    if ( on )
+        m_never.addIfNotAlreadyThere( name );
+    else
+        m_never.removeString( name );
+    Settings::of( m_app ).setValue( "never." + m_bank.m_key, m_never.joinIntoString( "\n" ) );
+    if ( onNeverAgainChanged ) onNeverAgainChanged();
+}
+
+juce::StringArray PresetBrowser::neverAgain( const juce::String &app, const juce::String &key )
+{
+    juce::StringArray names = juce::StringArray::fromLines( Settings::of( app ).value( "never." + key ) );
+    names.trim();
+    names.removeEmptyStrings();
+    names.removeDuplicates( false );
+    return names;
+}
+
 void PresetBrowser::played( const juce::String &app, const juce::String &key, const juce::String &name )
 {
     Settings         &s = Settings::of( app );
@@ -3260,10 +3319,12 @@ void PresetBrowser::open( Bank bank )
     m_bank = std::move( bank );
     m_favourites = juce::StringArray::fromLines( Settings::of( m_app ).value( "favourites." + m_bank.m_key ) );
     m_favourites.removeEmptyStrings();
+    m_never = m_bank.m_never ? neverAgain( m_app, m_bank.m_key ) : juce::StringArray();
     m_title.setText( m_bank.m_title, juce::dontSendNotification );
     m_categories.clear();
     m_categories.push_back( { "All", 0, {} } );
     m_categories.push_back( { "Favourites", 1, {} } );
+    if ( m_bank.m_never ) m_categories.push_back( { "Never again", 6, {} } );
     m_categories.push_back( { "Recently played", 2, {} } );
     bool yours = false;
     for ( const Entry &e : m_bank.m_entries ) yours = yours || e.m_yours;
@@ -3320,6 +3381,7 @@ void PresetBrowser::filter()
         if ( c.m_kind == 1 && !favourite( e.m_name ) ) continue;
         if ( c.m_kind == 2 && !recent.contains( e.m_name ) ) continue;
         if ( c.m_kind == 3 && !e.m_yours ) continue;
+        if ( c.m_kind == 6 && !never( e.m_name ) ) continue;
         if ( c.m_kind == 4 && ( e.m_yours || e.m_section != c.m_which ) ) continue;
         if ( c.m_kind == 5 &&
              ( e.m_yours || e.m_group != c.m_which || ( c.m_section.isNotEmpty() && e.m_section != c.m_section ) ) )

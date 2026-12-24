@@ -38,7 +38,7 @@ void KFilter::prepare( double sr )
     // checked against the published numbers to sixteen digits, and it holds at any sample rate
     // because it is the analogue prototype rather than a copy of one table.
     {
-        const double f0 = 1681.974450955533, G = 3.999843853973347, Q = 0.7071752369554196;
+        const double f0 = 1681.974450955533, G = 3.999843853973347, Q = 0.7071752369554196;   // constant: BS.1770's own
         const double K = std::tan( Pi * f0 / sr );
         const double Vh = std::pow( 10.0, G / 20.0 );
         const double Vb = std::pow( Vh, 0.4996667741545416 );

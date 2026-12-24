@@ -317,7 +317,7 @@ void SourceSlot::renderRub( float *out, int n, double hz, const SlotParams &p, f
         if ( fm >= 0.45 * m_sr ) break;
         // How long this mode rings: the body's own T60, scaled by Bright for the upper modes.
         const float t60 = body.m_t60 * ( m == 0 ? 1.0f : body.m_ring[m] * ( 0.3f + 1.4f * bright ) );
-        const float r = std::exp( -6.908f / ( t60 * static_cast<float>( m_sr ) ) );   // -60 dB after t60
+        const float r = std::exp( -Ln1000 / ( t60 * static_cast<float>( m_sr ) ) );   // -60 dB after t60
         for ( int d = 0; d < 2; ++d )
         {
             const double fd = fm * ( 1.0 + ( d == 0 ? -0.5 : 0.5 ) * static_cast<double>( split ) * ( m + 1 ) );
@@ -648,7 +648,7 @@ void SourceSlot::renderDrops( float *out, int n, double hz, const SlotParams &p,
     for ( int m = 0; m < 2; ++m )
     {
         const double fm = std::min( vessel * ( m == 0 ? 1.0 : 2.32 ), 0.4 * m_sr );
-        const float  r = std::exp( -6.908f / ( ( m == 0 ? 0.9f : 0.5f ) * static_cast<float>( m_sr ) ) );
+        const float  r = std::exp( -Ln1000 / ( ( m == 0 ? 0.9f : 0.5f ) * static_cast<float>( m_sr ) ) );
         const float  th = static_cast<float>( TwoPi * fm / m_sr );
         va1[m] = 2.0f * r * std::cos( th );
         va2[m] = -r * r;
@@ -842,7 +842,7 @@ struct Reso2
 inline Reso2 reso2( double hz, double q, double sr, float gain )
 {
     const double f = std::min( std::max( hz, 20.0 ), 0.45 * sr );
-    const float  r = std::exp( static_cast<float>( -3.14159265358979 * f / ( std::max( q, 0.05 ) * sr ) ) );
+    const float  r = std::exp( static_cast<float>( -PiD * f / ( std::max( q, 0.05 ) * sr ) ) );
     Reso2        c;
     c.m_a1 = 2.0f * r * std::cos( static_cast<float>( TwoPi * f / sr ) );
     c.m_a2 = -r * r;
@@ -1017,7 +1017,7 @@ void SourceSlot::renderChime( float *out, int n, double hz, const SlotParams &p,
     for ( int m = 0; m < 5; ++m )
     {
         const double f = std::min( hz * ratios[m], 0.45 * m_sr );
-        const float  r = std::exp( -6.908f / ( t60[m] * static_cast<float>( m_sr ) ) );
+        const float  r = std::exp( -Ln1000 / ( t60[m] * static_cast<float>( m_sr ) ) );
         const float  th = static_cast<float>( TwoPi * f / m_sr );
         a1[m] = 2.0f * r * std::cos( th );
         a2[m] = -r * r;
@@ -1292,7 +1292,7 @@ void SourceSlot::renderBeacon( float *out, int n, double hz, const SlotParams &p
             const double inBit = tb - bit * bitLen;
             f = ( ( m_sigBits >> bit ) & 1u ) ? f0 * 1.25 : f0;
             const double e = std::min( inBit, bitLen - inBit ) / edge;
-            env = e >= 1.0 ? 1.0 : 0.5 - 0.5 * std::cos( 3.14159265358979 * std::max( e, 0.0 ) );
+            env = e >= 1.0 ? 1.0 : 0.5 - 0.5 * std::cos( PiD * std::max( e, 0.0 ) );
         }
         m_sigPhase += f / m_sr;
         if ( m_sigPhase >= 1.0 ) m_sigPhase -= 1.0;

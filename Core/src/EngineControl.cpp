@@ -1408,7 +1408,7 @@ void Engine::readParams()
     m_farReverb.setSendLowcut( m_sendLowcut );
     if ( m_sendLowcut > 21.0f )
     {
-        m_roomSendHpL.setQ( clampv( m_sendLowcut, 20.0f, 1000.0f ), 0.7071f, static_cast<float>( m_sr ) );
+        m_roomSendHpL.setQ( clampv( m_sendLowcut, 20.0f, 1000.0f ), SqrtHalf, static_cast<float>( m_sr ) );
         m_roomSendHpR.copyCoefficients( m_roomSendHpL );
     }
     m_nearReverb.setSpace( 0.3f, 20000.0f, g( ParamIdE::NEAR_LOWCUT ) );
@@ -1421,7 +1421,7 @@ void Engine::readParams()
     m_roomToFar = g( ParamIdE::ROOM_TO_FAR );
     m_farMidLowcut = g( ParamIdE::FAR_MID_LOWCUT );
     if ( m_farMidLowcut > 21.0f )
-        m_farMidHp.setQ( clampv( m_farMidLowcut, 20.0f, 1000.0f ), 0.7071f, static_cast<float>( m_sr ) );
+        m_farMidHp.setQ( clampv( m_farMidLowcut, 20.0f, 1000.0f ), SqrtHalf, static_cast<float>( m_sr ) );
     m_subCeiling = g( ParamIdE::SUB_CEILING );
     m_bodyLevel = g( ParamIdE::BODY_LEVEL );
     m_bodyPitch = g( ParamIdE::BODY_PITCH );

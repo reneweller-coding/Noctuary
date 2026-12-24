@@ -55,12 +55,12 @@ public:
     void prepare( double sampleRate )
     {
         m_fs = static_cast<float>( sampleRate );
-        m_split[0].setQ( 1425.0f, 0.7071f, m_fs );
+        m_split[0].setQ( 1425.0f, SqrtHalf, m_fs );
         m_split[1].copyCoefficients( m_split[0] );
-        m_split[2].setQ( 5700.0f, 0.7071f, m_fs );
+        m_split[2].setQ( 5700.0f, SqrtHalf, m_fs );
         m_split[3].copyCoefficients( m_split[2] );
-        const ToneBand shelves[2] = { { ToneBandE::HIGH_SHELF, 1800.0f, 0.7071f },
-                                      { ToneBandE::HIGH_SHELF, 6000.0f, 0.7071f } };
+        const ToneBand shelves[2] = { { ToneBandE::HIGH_SHELF, 1800.0f, SqrtHalf },
+                                      { ToneBandE::HIGH_SHELF, 6000.0f, SqrtHalf } };
         m_eq.prepare( sampleRate, shelves, 2 );
         reset();
     }

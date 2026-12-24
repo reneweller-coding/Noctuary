@@ -688,7 +688,7 @@ void Engine::setTexture( int slot, const float *L, const float *R, int n, double
     }
     removeOffset( t );
     t.m_sampleRate = sampleRate > 0.0 ? sampleRate : DefaultSampleRate;
-    t.m_baseHz = baseHz > 0.0 ? baseHz : 261.6256;
+    t.m_baseHz = baseHz > 0.0 ? baseHz : MiddleC;
     t.m_pitched = baseHz > 0.0;   // named with its pitch (29.11.2026): callers pass 0 for a clip without one
     t.m_seamless = seamless;
     t.tuneToNote();
@@ -718,7 +718,7 @@ void Engine::setTexture( int slot, const float *mono, int n, double sampleRate, 
     t.m_lr.clear();   // this buffer may have held a stereo clip: a mono one is mono again
     removeOffset( t );
     t.m_sampleRate = sampleRate > 0.0 ? sampleRate : DefaultSampleRate;
-    t.m_baseHz = baseHz > 0.0 ? baseHz : 261.6256;
+    t.m_baseHz = baseHz > 0.0 ? baseHz : MiddleC;
     t.m_pitched = baseHz > 0.0;   // named with its pitch (29.11.2026): callers pass 0 for a clip without one
     t.m_seamless = seamless;
     t.tuneToNote();
@@ -762,7 +762,7 @@ Texture Engine::makeTexture( const float *L, const float *R, int n, double sampl
     }
     removeOffset( t );
     t.m_sampleRate = sr;
-    t.m_baseHz = baseHz > 0.0 ? baseHz : 261.6256;
+    t.m_baseHz = baseHz > 0.0 ? baseHz : MiddleC;
     t.m_pitched = baseHz > 0.0;   // named with its pitch (29.11.2026): callers pass 0 for a clip without one
     t.m_seamless = seamless;
     t.tuneToNote();

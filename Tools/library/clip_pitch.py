@@ -39,6 +39,9 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "family"))
+from family_constants import CONCERT_A  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
@@ -51,7 +54,7 @@ def note_hz(name):
     if not m:
         return None
     midi = 12 * (int(m.group(2)) + 1) + NAMES.index(m.group(1))
-    return 440.0 * 2.0 ** ((midi - 69) / 12.0)
+    return CONCERT_A * 2.0 ** ((midi - 69) / 12.0)
 
 
 def a_weight(f):

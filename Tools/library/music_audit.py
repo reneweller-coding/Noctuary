@@ -58,6 +58,8 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(HERE, "..", "family"))
+from family_constants import CONCERT_A  # noqa: E402
 PACKS = os.path.join(ROOT, "Library", "Packs")
 GOLDEN = os.path.join(ROOT, "Tests", "golden", "music_audit.json")
 EXES = [os.path.join(ROOT, "build", "msvc", "Tools", "render", "Release", "ambient_brain_audit.exe"),
@@ -88,7 +90,7 @@ def load_library(packs):
 
 def cents(hz):
     """Cents above A 440: the pitch as the tuning plays it."""
-    return 1200.0 * math.log2(hz / 440.0)
+    return 1200.0 * math.log2(hz / CONCERT_A)
 
 
 def own_rubs(cs):

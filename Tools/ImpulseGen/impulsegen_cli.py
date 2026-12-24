@@ -23,6 +23,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import impulsegen_core as ig  # noqa: E402
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "family"))
+from family_constants import SAMPLE_RATE  # noqa: E402
+
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 TEXTURE_WORKER = os.path.normpath(os.path.join(HERE, "..", "TextureGen", "texturegen_worker.py"))
 # Where a hand-run experiment lands. NOT Library/: what the three designers write while
@@ -140,7 +143,7 @@ def main():
 
     def common(p):
         p.add_argument("--out-dir", default=DEFAULT_OUT)
-        p.add_argument("--sr", type=int, default=48000)
+        p.add_argument("--sr", type=int, default=SAMPLE_RATE)
 
     p = sub.add_parser("procedural"); common(p)
     p.add_argument("--name", default="room")

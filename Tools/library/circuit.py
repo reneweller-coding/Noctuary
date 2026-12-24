@@ -47,8 +47,13 @@ import functools
 import hashlib
 
 import numpy as np
+import os
+import sys
 
-SR = 48000.0
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "family"))
+from family_constants import SAMPLE_RATE  # noqa: E402
+
+SR = float(SAMPLE_RATE)
 MODELS = ("Moog", "SEM", "Prophet", "Juno", "Diode")
 LADDER_CUTOFF = 1.55
 SHARE = {"Ladder": 1.0, "LP 24": 0.7, "Notch": 0.6, "HP 12": 0.5, "LP 12": 0.2}

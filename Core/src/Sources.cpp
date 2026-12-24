@@ -55,10 +55,6 @@ const char *const SlotRatioNames[NumSlotRatios] = {
 };
 const double           SlotRatios[NumSlotRatios] = { 1.0,       9.0 / 8.0, 6.0 / 5.0, 5.0 / 4.0, 4.0 / 3.0,
                                                      3.0 / 2.0, 8.0 / 5.0, 5.0 / 3.0, 7.0 / 4.0, 2.0 };
-static constexpr float Sqrt2 =
-    1.41421356237f;   ///< sqrt(2): a copy's full weight on one channel in the equal-power pan of setBankPitch
-static constexpr float Sqrt2Inv =
-    0.70710678119f;   ///< 1 / sqrt(2): the level of a spread unison group, whose Pan is composed into the copies instead
 const char *const FollowNames[2] = { "Free", "Note" };
 
 // ---------------------------------------------------------------- wavetables
@@ -306,7 +302,7 @@ double baseHzFromName( const char *fileName )
     if ( neg ) octave = -octave;
     const int midi = ( octave + 1 ) * 12 + pc;
     if ( midi < 0 || midi > 127 ) return 0.0;
-    return 440.0 * std::pow( 2.0, ( midi - 69 ) / 12.0 );
+    return ConcertA * std::pow( 2.0, ( midi - 69 ) / 12.0 );
 }
 
 void Wavetable::spectrumAt( float pos, float *out, float transport ) const
@@ -415,7 +411,7 @@ bool Wavetable::analyse( const float *mono, int n, int frameLen )
                     m_amp[k][h - 1] = 0.0f;
                     continue;
                 }
-                const double w = 2.0 * 3.14159265358979323846 * h / frameLen;
+                const double w = TwoPiD * h / frameLen;
                 double       sr = 0.0, si = 0.0;
                 for ( int i = 0; i < frameLen; ++i )
                 {
@@ -605,8 +601,8 @@ void SourceSlot::render( float *outL, float *outR, int n, double noteHz, const S
     const bool wide = copies > 1 && ( p.m_type == SourceTypeE::HARMONIC || p.m_type == SourceTypeE::WAVETABLE );
     // Level and pan ramp across the block (equal power).
     const float angle = ( clampv( p.m_pan, -1.0f, 1.0f ) + 1.0f ) * 0.25f * Pi;
-    const float tL = wide ? p.m_level * Sqrt2Inv : p.m_level * std::cos( angle );
-    const float tR = wide ? p.m_level * Sqrt2Inv : p.m_level * std::sin( angle );
+    const float tL = wide ? p.m_level * SqrtHalf : p.m_level * std::cos( angle );
+    const float tR = wide ? p.m_level * SqrtHalf : p.m_level * std::sin( angle );
     const float sL = ( tL - m_gL ) / static_cast<float>( n ), sR = ( tR - m_gR ) / static_cast<float>( n );
 
     if ( p.m_type == SourceTypeE::NOISE )
@@ -1311,7 +1307,7 @@ void Texture::tuneToNote()
         ++count;
         // A peaking filter (RBJ) seven tenths of a semitone wide: causal, so a struck clip gets no echo before its
         // stroke, as narrow at 60 Hz as at 4 kHz, and a clip that loops runs in from its own end.
-        const double w = 2.0 * 3.14159265358979323846 * p.m_hz / m_sampleRate, sn = std::sin( w ), cs = std::cos( w );
+        const double w = TwoPiD * p.m_hz / m_sampleRate, sn = std::sin( w ), cs = std::cos( w );
         const double alpha = sn * std::sinh( 0.5 * std::log( 2.0 ) * ( 0.7 / 12.0 ) * w / sn ), amp = std::pow( 10.0, db / 40.0 );
         const double a0 = 1.0 + alpha / amp, b0 = ( 1.0 + alpha * amp ) / a0, b1 = -2.0 * cs / a0,
                      b2 = ( 1.0 - alpha * amp ) / a0, a2 = ( 1.0 - alpha / amp ) / a0;
