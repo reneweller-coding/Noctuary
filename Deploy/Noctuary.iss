@@ -78,7 +78,11 @@ en.CompStandalone=Standalone application
 en.CompVst3=VST3 plug-in (for a DAW)
 en.CompPacks=Preset library (56 packs, 14336 presets)
 en.CompJourneys=Noctuary Journeys (journeys into WAV, FLAC, Ogg Vorbis or MP3)
-en.CompContent=Sample library: the samples, wavetables and impulse responses the presets use (downloaded, %1 GB)
+en.CompContent=Sample library: the samples, wavetables and impulse responses the presets use (%1 GB; archives already here are not downloaded again)
+en.ContentMemo=Sample library:
+en.ContentLook=Looking which parts of the sample library are here already.
+en.ContentAll=all archives are here, nothing to download
+en.ContentSome=to download: %1 of %2 archives, %3 GB
 en.TaskDesktop=Create a desktop shortcut
 en.DownloadFailed=The sample library could not be downloaded:%n%n%1%n%nEverything else installs and works without it; presets that want a sample fall back to the built-in sources. You can install the library later by unpacking the content archives from the release into the Noctuary folder.%n%nInstall without the sample library?
 en.NoAvx2=This processor reports no AVX2 support.%n%nNoctuary is built for AVX2, which every x86-64 processor since 2013 has. Without it, it will not start.%n%nInstall anyway?
@@ -86,7 +90,11 @@ de.CompStandalone=Eigenstaendiges Programm
 de.CompVst3=VST3-Plugin (fuer eine DAW)
 de.CompPacks=Preset-Bibliothek (56 Pakete, 14336 Presets)
 de.CompJourneys=Noctuary Journeys (Journeys als WAV, FLAC, Ogg Vorbis oder MP3)
-de.CompContent=Sample-Bibliothek: die Samples, Wavetables und Impulsantworten der Presets (wird geladen, %1 GB)
+de.CompContent=Sample-Bibliothek: die Samples, Wavetables und Impulsantworten der Presets (%1 GB; vorhandene Archive werden nicht noch einmal geladen)
+de.ContentMemo=Sample-Bibliothek:
+de.ContentLook=Es wird nachgesehen, welche Teile der Sample-Bibliothek schon vorhanden sind.
+de.ContentAll=alle Archive sind vorhanden, nichts zu laden
+de.ContentSome=zu laden: %1 von %2 Archiven, %3 GB
 de.TaskDesktop=Verknuepfung auf dem Desktop anlegen
 de.DownloadFailed=Die Sample-Bibliothek konnte nicht geladen werden:%n%n%1%n%nAlles andere wird installiert und funktioniert auch ohne sie; Presets, die ein Sample moechten, greifen auf die eingebauten Quellen zurueck. Die Bibliothek laesst sich spaeter nachlegen, indem man die Content-Archive aus dem Release in den Noctuary-Ordner entpackt.%n%nOhne die Sample-Bibliothek installieren?
 de.NoAvx2=Dieser Prozessor meldet keine AVX2-Unterstuetzung.%n%nNoctuary ist fuer AVX2 gebaut, das jeder x86-64-Prozessor seit 2013 hat. Ohne AVX2 startet es nicht.%n%nTrotzdem installieren?
@@ -140,6 +148,8 @@ Source: "{#Stage}\Journeys\*.journey"; DestDir: "{code:LibDir}\Journeys"; \
 ; recordings the near layer plays), which is exactly what the packs' and the near bank's
 ; relative paths expect.
 #include "content-files.iss"
+; What the archives hold, for the look at what is here already (content-install.iss).
+Source: "content-list.txt"; Flags: dontcopy
 #endif
 
 [Icons]
@@ -175,55 +185,22 @@ Type: filesandordirs; Name: "{localappdata}\Noctuary\Journeys"
 Type: dirifempty;     Name: "{localappdata}\Noctuary"
 
 [Code]
+// Where the preset packs and their samples live: one folder, machine-wide or per user, so that
+// the relative paths inside the packs ("../Textures/x.wav") land where they are looked for. What
+// actually arrives there is "x.flac" -- the same audio at half the download -- and the synth looks
+// for the FLAC beside the name a pack gives, so both spellings work. Never the user's own
+// Documents\Noctuary, which is theirs and must survive an uninstall.
+function LibDir(Param: String): String;
+begin
+  if IsAdminInstallMode then
+    Result := ExpandConstant('{commonappdata}\Noctuary')
+  else
+    Result := ExpandConstant('{localappdata}\Noctuary');
+end;
+
 #if HaveContent
-var
-  DownloadPage: TDownloadWizardPage;
-  ContentOk: Boolean;
-
-// Which archives to fetch, with their hashes: generated, because both change with the package.
-#include "content-code.iss"
-
-// Guards the [Files] lines for the archives. False when the component was not chosen, or when
-// the download did not happen -- there is nothing in {tmp} to unpack then.
-function ContentDownloaded: Boolean;
-begin
-  Result := ContentOk;
-end;
-
-procedure InitializeWizard;
-begin
-  DownloadPage := CreateDownloadPage(SetupMessage(msgWizardPreparing), SetupMessage(msgPreparingDesc), nil);
-  DownloadPage.ShowBaseNameInsteadOfUrl := True;
-  ContentOk := False;
-end;
-
-// The sample library is three gigabytes over somebody else's network, and it is an extra: a
-// download that fails must not cost the instrument as well. So it is fetched here, where the
-// answer to "it did not work" can be "install the rest anyway" -- which is also what a silent
-// install does, since that is the default button.
-function NextButtonClick(CurPageID: Integer): Boolean;
-begin
-  Result := True;
-  if (CurPageID = wpReady) and WizardIsComponentSelected('packs\content') then begin
-    DownloadPage.Clear;
-    AddContentDownloads(DownloadPage);
-    DownloadPage.Show;
-    try
-      try
-        DownloadPage.Download;
-        ContentOk := True;
-      except
-        if DownloadPage.AbortedByUser then
-          Result := False
-        else
-          Result := SuppressibleMsgBox(FmtMessage(CustomMessage('DownloadFailed'), [GetExceptionMessage]),
-                                       mbError, MB_YESNO or MB_DEFBUTTON1, IDYES) = IDYES;
-      end;
-    finally
-      DownloadPage.Hide;
-    end;
-  end;
-end;
+// The sample library: which of its archives are missing, and their download.
+#include "content-install.iss"
 #endif
 
 // AVX2 is a hard requirement of the shipped binaries, and a processor without it does not fail
@@ -238,19 +215,6 @@ begin
   Result := True;
   if not IsProcessorFeaturePresent(40) then                    // PF_AVX2_INSTRUCTIONS_AVAILABLE
     Result := MsgBox(CustomMessage('NoAvx2'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES;
-end;
-
-// Where the preset packs and their samples live: one folder, machine-wide or per user, so that
-// the relative paths inside the packs ("../Textures/x.wav") land where they are looked for. What
-// actually arrives there is "x.flac" -- the same audio at half the download -- and the synth looks
-// for the FLAC beside the name a pack gives, so both spellings work. Never the user's own
-// Documents\Noctuary, which is theirs and must survive an uninstall.
-function LibDir(Param: String): String;
-begin
-  if IsAdminInstallMode then
-    Result := ExpandConstant('{commonappdata}\Noctuary')
-  else
-    Result := ExpandConstant('{localappdata}\Noctuary');
 end;
 
 function FullTypeName(Param: String): String;

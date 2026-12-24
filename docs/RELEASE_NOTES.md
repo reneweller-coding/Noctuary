@@ -1,5 +1,11 @@
 # Noctuary release notes
 
+## 2.12.0 (not released yet)
+
+**The installer fetches only what is missing** (24.12.2026). It took the whole sample library, 103 GB, whenever that was ticked,
+also when a new version brought one more archive. It looks now which archives are here already -- every recording in place and of
+its length -- and fetches the others; the last page before the installation says how many and how large.
+
 ## 2.11.0 (24.12.2026): a mixer, and more clips of one note
 
 **A mixer for everything that sounds** (23.12.2026, suggested by Barry at Maximum Movement Theatre). Mix in the header
