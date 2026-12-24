@@ -1714,6 +1714,27 @@ public:
     }
 
     /**
+     * @brief The notes the engine holds under this conductor -- its foundation and the octave over it, the ones
+     *        sounding and the ones about to -- before update(): no minor second or ninth over them (rubsOwn()).
+     *        Nothing else weighs them: an octave, a fifth, a tritone over the floor stay as likely as they were.
+     *
+     * 24.12.2026. A conductor weighed a candidate against its root and never knew that the root SOUNDS. In Empyrean's
+     * Deep-Field Baseline the root went from B to G, where the 7-limit scale on B has no fifth in tune (653 cents);
+     * the conductors, who may choose no interval that far off, settled on G# A# C# D#, pure among themselves, and the
+     * G# stood a minor ninth over the foundation for forty per cent of nine minutes.
+     * @param[in] hz  the notes, Hz (a value that is not a positive finite number is skipped)
+     * @param[in] n   how many, 0 for none; at most FloorMax are taken
+     */
+    void hearFloor( const double *hz, int n )
+    {
+        m_floorCount = 0;
+        if ( hz == nullptr ) return;
+        for ( int k = 0; k < n && m_floorCount < FloorMax; ++k )
+            if ( hz[k] > 0.0 && std::isfinite( hz[k] ) ) m_floorHz[m_floorCount++] = hz[k];
+    }
+    static constexpr int FloorMax = 4;   ///< the floor notes hearFloor() takes
+
+    /**
      * @brief Notes another instrument sounds, weighed as the other conductor's are: added to what listenTo() set, until
      *        its next call (plan E3, 20.11.2026).
      *
@@ -1840,6 +1861,8 @@ public:
      * (0.17). Only the closest rub is vetoed, the minor second and the minor ninth: a major seventh and a tritone are
      * colours a chord of this music is made of, and stay to the weights. Asked in Free mode's draw, in chooseNote()
      * and against the deja vu ring; a conductor set for clusters (Consonance under a half) keeps them.
+     *
+     * The engine's floor under the conductor counts as its own (hearFloor(), 24.12.2026).
      * @param[in] fc      the candidate, Hz
      * @param[in] p       the knobs
      * @param[in] freqOf  frequency of a MIDI note in the engine's current scale
@@ -1859,6 +1882,8 @@ public:
             if ( s.m_note >= 0 && s.m_remaining >= 0.0 &&
                  ( close( freqOf( s.m_note ) ) || sourcesRub( fc, freqOf( s.m_note ), p ) ) )
                 return true;
+        for ( int k = 0; k < m_floorCount; ++k )
+            if ( close( m_floorHz[k] ) ) return true;
         return false;
     }
 
@@ -6254,6 +6279,8 @@ private:
     int    m_heardCount = 0;        ///< of them, the last ones another instrument sounds (hearAlso()); 0 without
     double m_fadeHz[2 * Slots] = {};   ///< the notes of the engine fading out, Hz (hearFading())
     int    m_fadeCount = 0;            ///< how many of them (0 outside a crossfade)
+    double m_floorHz[FloorMax] = {};   ///< the engine's floor under the conductor, Hz (hearFloor())
+    int    m_floorCount = 0;           ///< how many of them
     mutable Rng
         m_rng;   ///< the conductor's own random stream, seeded by reset(); mutable so that chooseNote() can add its little life while const
     static constexpr int Ring = 16;   ///< places in the deja-vu ring; Loop may use fewer
