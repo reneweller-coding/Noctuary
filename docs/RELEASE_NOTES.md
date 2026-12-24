@@ -26,6 +26,9 @@ tanks, tape loops, overtone voices, singing wires, feedback, steel guitar, brass
 a clip that held a chord or a second gave way to a clean one of its own kind: 4125 of 19420 places. 75 % of them are clean
 now, before 54 %. Choirs keep theirs: many voices beat against each other, and none of sixteen tries was one note.
 The new clips are the library's 59th archive (1.8 GB); an installation from before needs it.
+An installed library does not have to be fetched again: download AmbientSynth-library-v5-part59.zip from the release
+library-v5 and unzip it into the Noctuary folder that holds Textures (C:\ProgramData\Noctuary, or %LOCALAPPDATA%\Noctuary when
+installed for one user); coming from before 2.10.0, part58 too.
 
 ## 2.10.0 (23.12.2026): in tune, and no preset too quiet
 
