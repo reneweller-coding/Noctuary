@@ -7,7 +7,8 @@ had the four sources; behind them now stand the Strike, the Foundation and the n
 Delay, Cosmos, Room, Far Reverb -- and the Master. Each fader is the knob of its own section. Everything but the Master
 has a Mute, and what sounds by itself a Solo: a source soloed also silences the Strike, the Foundation and the near
 layer (until now only the other sources), and is still heard in its room, for the spaces stay. In a narrow window the
-strips wrap.
+strips wrap. Each source has its Pan there too, a double click brings it back to the centre, and the Master a stereo
+peak meter beside its fader (24.12.2026, both after a patch by Barry at Maximum Movement Theatre).
 
 **A wavetable of its own for each source** (23.12.2026). The instrument had one table of yours, which every source set
 to User played. Wavetable... in a source now loads one for that source alone; the others keep theirs. The first one

@@ -505,6 +505,17 @@ public:
 
     /** @return the sound preset loaded, or -1 when a state named one the library no longer has */
     int soundPresetIndex() const { return m_soundIndex; }
+    /**
+     * @brief The loudest sample of the main output since the last call, for the mixer's meter (24.12.2026, after a
+     *        submitted patch).
+     * @param[in] ch  0 left, 1 right
+     * @return the peak, linear; 0 when nothing sounded
+     */
+    float takeOutputPeak( int ch )
+    {
+        return ch >= 0 && ch < 2 ? m_outPeak[static_cast<size_t>( ch )].exchange( 0.0f, std::memory_order_relaxed )
+                                 : 0.0f;
+    }
     /** @return the Cosmos preset loaded, or -1 when the program brought its own Cosmos layer */
     int cosmosPresetIndex() const { return m_cosmosIndex; }
 
@@ -1162,6 +1173,7 @@ public:
     }
 
 private:
+    std::array<std::atomic<float>, 2> m_outPeak{};   ///< the main output's peaks since takeOutputPeak(); audio writes
     /**
      * @brief The notes held right now, from MIDI, OSC and the set timeline alike.
      *

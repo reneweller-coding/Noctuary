@@ -1016,6 +1016,79 @@ NoctuaryEditor::~NoctuaryEditor()
 namespace
 {
 /**
+ * @brief A vertical level meter (24.12.2026, after a submitted patch): a bar from -60 to 0 dB that rises at once and
+ *        falls away, and a line at the last peak that holds for a second and a half.
+ */
+class LevelMeter : public juce::Component, public juce::SettableTooltipClient
+{
+public:
+    static constexpr int Hz = 30;   ///< how often push() is to be called
+    /**
+     * @brief Takes a new reading, and draws only when the bar or the line moved by a pixel.
+     * @param[in] peak  the loudest sample since the last one, linear
+     */
+    void push( float peak )
+    {
+        m_level = std::max( peak, m_level * 0.80f );   // 58 dB a second
+        if ( peak >= m_hold )
+        {
+            m_hold = peak;
+            m_holdAge = 0;
+        }
+        else if ( ++m_holdAge > Hz * 3 / 2 )
+            m_hold *= 0.92f;
+        const int bar = juce::roundToInt( yOf( m_level ) ), line = juce::roundToInt( yOf( m_hold ) );
+        if ( bar == m_barAt && line == m_lineAt ) return;
+        m_barAt = bar;
+        m_lineAt = line;
+        repaint();
+    }
+    /**
+     * @brief The bar: green, amber above -12 dB, red above -3 dB.
+     * @param[in,out] g  the graphics
+     */
+    void paint( juce::Graphics &g ) override
+    {
+        const auto r = getLocalBounds().toFloat();
+        g.setColour( ui::Bg0.brighter( 0.08f ) );
+        g.fillRoundedRectangle( r, 2.0f );
+        const float top = yOf( m_level );
+        const float amber = yOf( juce::Decibels::decibelsToGain( -12.0f ) );
+        const float red = yOf( juce::Decibels::decibelsToGain( -3.0f ) );
+        auto        band = [&]( float lower, float upper, juce::uint32 colour )
+        {
+            const float t = std::max( top, upper );
+            if ( t >= lower ) return;
+            g.setColour( juce::Colour( colour ) );
+            g.fillRect( r.getX() + 1.0f, t, r.getWidth() - 2.0f, lower - t );
+        };
+        band( r.getBottom(), amber, 0xff3fa66a );
+        band( amber, red, 0xffd4a02a );
+        band( red, r.getY(), 0xffc2453a );
+        if ( m_hold <= 0.001f ) return;
+        g.setColour( juce::Colours::white.withAlpha( 0.8f ) );
+        g.fillRect( r.getX() + 1.0f, std::min( yOf( m_hold ), r.getBottom() - 1.5f ), r.getWidth() - 2.0f, 1.5f );
+    }
+
+private:
+    /**
+     * @brief Where a level stands in the meter.
+     * @param[in] level  linear
+     * @return the height, from the component's top; over 0 dB the top
+     */
+    float yOf( float level ) const
+    {
+        const float db = std::min( 0.0f, juce::Decibels::gainToDecibels( level, -60.0f ) );
+        return static_cast<float>( getHeight() ) * -db / 60.0f;
+    }
+    float m_level = 0.0f;   ///< the bar, linear
+    float m_hold = 0.0f;    ///< the peak line, linear
+    int   m_holdAge = 0;    ///< readings since the peak line was set
+    int   m_barAt = -1;     ///< the bar as it was drawn, pixels
+    int   m_lineAt = -1;    ///< the line as it was drawn, pixels
+};
+
+/**
  * @brief The mixer (18.12.2026, after a submitted patch; the parts behind the sources 23.12.2026): a strip for each
  *        of the four sources, for the Strike, the Foundation and the near layer, for the five spaces, and the
  *        Master -- its name, what it plays, its level as a fader, Mute and, for what sounds by itself, Solo.
@@ -1024,6 +1097,8 @@ namespace
  * Mute and Solo are not parameters: they are the processor's (NoctuaryProcessor::setSourceMute), so they leave the
  * Role alone, outlast the window and the editor, and are never saved. The buttons read the processor eight times a
  * second, so they show what the engine is doing whoever set it. In a window too narrow for a row the strips wrap.
+ * Since 24.12.2026 (after a submitted patch) each source has its Pan over the fader, and the Master a stereo peak meter
+ * beside it.
  */
 class MixerPanel : public juce::Component, private juce::Timer
 {
@@ -1091,7 +1166,31 @@ public:
                   { static_cast<juce::Component *>( &s.m_name ), static_cast<juce::Component *>( &s.m_type ),
                     static_cast<juce::Component *>( &s.m_level ) } )
                 addAndMakeVisible( c );
-            if ( p.m_bit < 0 ) continue;
+            if ( k < ambient::Slots )
+            {
+                static constexpr ParamIdE pans[ambient::Slots] = { ParamIdE::SRC1_PAN, ParamIdE::SRC2_PAN,
+                                                                   ParamIdE::SRC3_PAN, ParamIdE::SRC4_PAN };
+                s.m_pan.setSliderStyle( juce::Slider::RotaryHorizontalVerticalDrag );
+                s.m_pan.setTextBoxStyle( juce::Slider::NoTextBox, true, 0, 0 );
+                s.m_pan.setPopupDisplayEnabled( true, true, this );
+                s.m_pan.getProperties().set( "bipolar", true );   // the arc grows from the centre
+                s.m_pan.setTooltip( "Pan: where " + juce::String( p.m_name ) +
+                                    " stands between left and right. A double click brings it back to the centre." );
+                s.m_panAttach = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(
+                    proc.m_apvts, paramDesc( pans[k] ).m_key, s.m_pan );
+                s.m_pan.setDoubleClickReturnValue( true, 0.0 );   // the attachment set the default, 0.3 to a side
+                addAndMakeVisible( s.m_pan );
+            }
+            if ( p.m_bit < 0 )
+            {
+                for ( LevelMeter &meter : m_meters )
+                {
+                    meter.setTooltip( "The output's peaks, left and right: amber from -12 dB, red from -3 dB; the line "
+                                      "holds the last peak for a second and a half." );
+                    addAndMakeVisible( meter );
+                }
+                continue;
+            }
             const int bit = p.m_bit;
             s.m_mute.setColour( juce::TextButton::buttonOnColourId, juce::Colour( 0xffa8483c ) );
             s.m_mute.setTooltip( "Mute: " + juce::String( p.m_name ) +
@@ -1116,7 +1215,7 @@ public:
             addAndMakeVisible( s.m_solo );
         }
         refresh();
-        startTimerHz( 8 );
+        startTimerHz( LevelMeter::Hz );
     }
     /** @brief Stops the clock and lets go of the look and feel. */
     ~MixerPanel() override
@@ -1130,6 +1229,12 @@ public:
      * @return its fader
      */
     juce::Slider &fader( int k ) { return m_strips[static_cast<size_t>( k )].m_level; }
+    /**
+     * @brief A source's Pan, for the editor's undo hook.
+     * @param[in] k  the source, 0 .. ambient::Slots - 1
+     * @return its knob
+     */
+    juce::Slider &pan( int k ) { return m_strips[static_cast<size_t>( k )].m_pan; }
     /**
      * @brief The window's fill, and a line before each group: the sources, what else sounds, the spaces, the Master.
      * @param[in,out] g  the graphics
@@ -1157,6 +1262,12 @@ public:
             s.m_name.setBounds( s.m_bounds.withHeight( 20 ).reduced( 1, 0 ) );
             auto r = s.m_bounds.reduced( 4, 0 ).withTrimmedTop( 20 );
             s.m_type.setBounds( r.removeFromTop( 16 ) );
+            // The sources' Pan; in a row with a source every strip leaves its place, so that the faders stand level.
+            if ( ( k / cols ) * cols < ambient::Slots )
+            {
+                const auto pan = r.removeFromTop( 42 );
+                if ( k < ambient::Slots ) s.m_pan.setBounds( pan.withSizeKeepingCentre( 38, 38 ) );
+            }
             auto buttons = r.removeFromBottom( 30 ).reduced( 0, 2 );
             if ( s.m_solo.isVisible() )
             {
@@ -1165,7 +1276,14 @@ public:
             }
             else
                 s.m_mute.setBounds( buttons.reduced( buttons.getWidth() / 4 + 1, 0 ) );
-            s.m_level.setBounds( r.reduced( 2, 4 ) );
+            auto level = r.reduced( 2, 4 );
+            if ( k == Count - 1 )
+            {
+                auto meters = level.removeFromRight( 21 ).reduced( 0, 6 );
+                m_meters[0].setBounds( meters.removeFromLeft( 9 ) );
+                m_meters[1].setBounds( meters.removeFromRight( 9 ) );
+            }
+            s.m_level.setBounds( level );
         }
     }
 
@@ -1177,9 +1295,11 @@ private:
         juce::Label          m_name;          ///< "Source 1" ...
         juce::Label          m_type;          ///< its type, and its role when that is not All
         juce::Slider         m_level;         ///< its level
+        juce::Slider         m_pan;           ///< a source's Pan; not shown for the others
         juce::TextButton     m_mute{ "M" };   ///< Mute
         juce::TextButton     m_solo{ "S" };   ///< Solo; not shown for a space
         std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> m_attach;   ///< the level's link
+        std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> m_panAttach;   ///< the Pan's link
         juce::RangedAudioParameter *m_role = nullptr;                                     ///< its Role, for the label
         juce::RangedAudioParameter *m_typeParam = nullptr;                                ///< its Type, for the label
     };
@@ -1208,11 +1328,18 @@ private:
             if ( text != s.m_type.getText() ) s.m_type.setText( text, juce::dontSendNotification );
         }
     }
-    /** @brief The clock that keeps refresh() going. */
-    void timerCallback() override { refresh(); }
+    /** @brief The clock: the meters at every tick, refresh() at every fourth; nothing while the window is closed. */
+    void timerCallback() override
+    {
+        if ( !isShowing() ) return;
+        for ( int ch = 0; ch < 2; ++ch ) m_meters[static_cast<size_t>( ch )].push( m_proc.takeOutputPeak( ch ) );
+        if ( ++m_tick % 4 == 0 ) refresh();
+    }
 
     NoctuaryProcessor       &m_proc;     ///< the parameters, and Mute and Solo
     std::array<Strip, Count> m_strips;   ///< the strips, in the order of parts()
+    std::array<LevelMeter, 2> m_meters;     ///< the output's peaks, left and right, beside the Master's fader
+    int                       m_tick = 0;   ///< the clock's ticks
 };
 
 /** @brief The mixer's window: closing it hides it, so it keeps its place for the next time; the editor owns it. */
@@ -1231,8 +1358,8 @@ public:
         m_panel = new MixerPanel( proc, laf );
         setContentOwned( m_panel, false );
         setResizable( true, false );
-        setResizeLimits( 300, 240, 1600, 1000 );
-        centreWithSize( 960, 380 );
+        setResizeLimits( 300, 280, 1600, 1000 );
+        centreWithSize( 960, 420 );
     }
     /** @brief Hides the window; the editor keeps it. */
     void closeButtonPressed() override { setVisible( false ); }
@@ -1250,6 +1377,12 @@ void NoctuaryEditor::toggleMixer()
             juce::Slider &f = w->m_panel->fader( k );
             m_undoHook.m_names[&f] = juce::String( MixerPanel::parts()[static_cast<size_t>( k )].m_name ) + " Level";
             f.addMouseListener( &m_undoHook, false );
+        }
+        for ( int k = 0; k < ambient::Slots; ++k )
+        {
+            juce::Slider &pan = w->m_panel->pan( k );
+            m_undoHook.m_names[&pan] = "Source " + juce::String( k + 1 ) + " Pan";
+            pan.addMouseListener( &m_undoHook, false );
         }
         m_mixer = std::move( w );
     }

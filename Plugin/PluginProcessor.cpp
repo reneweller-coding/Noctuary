@@ -1065,6 +1065,14 @@ void NoctuaryProcessor::renderBlock( juce::AudioBuffer<float> &buffer, juce::Mid
         buffer.addFrom( 0, 0, m_scratch, 1, 0, n );
         buffer.applyGain( 0, 0, n, 0.5f );
     }
+    // The mixer's meter (24.12.2026): the peaks of the two channels as they were made, whatever the bus folds them to,
+    // kept until they are read. A reader in between two of these lines costs a tick of the meter, nothing else.
+    for ( int ch = 0; ch < 2; ++ch )
+    {
+        std::atomic<float> &kept = m_outPeak[static_cast<size_t>( ch )];
+        const float         peak = m_scratch.getMagnitude( ch, 0, n );
+        if ( peak > kept.load( std::memory_order_relaxed ) ) kept.store( peak, std::memory_order_relaxed );
+    }
     for ( int ch = mainChannels; ch < buffer.getNumChannels(); ++ch ) buffer.clear( ch, 0, n );
     if ( m_planesOn )
         for ( int b = 1; b < getBusCount( false ) && b - 1 < ambient::Engine::NumStems; ++b )
