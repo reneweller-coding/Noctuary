@@ -1328,11 +1328,13 @@ private:
             if ( text != s.m_type.getText() ) s.m_type.setText( text, juce::dontSendNotification );
         }
     }
-    /** @brief The clock: the meters at every tick, refresh() at every fourth; nothing while the window is closed. */
+    /** @brief The clock: the meters at every tick, refresh() at every fourth. While the window is closed the peaks are
+     *         read and dropped, or the next opening would show the loudest of all that time. */
     void timerCallback() override
     {
+        const float peaks[2] = { m_proc.takeOutputPeak( 0 ), m_proc.takeOutputPeak( 1 ) };
         if ( !isShowing() ) return;
-        for ( int ch = 0; ch < 2; ++ch ) m_meters[static_cast<size_t>( ch )].push( m_proc.takeOutputPeak( ch ) );
+        for ( size_t ch = 0; ch < 2; ++ch ) m_meters[ch].push( peaks[ch] );
         if ( ++m_tick % 4 == 0 ) refresh();
     }
 
