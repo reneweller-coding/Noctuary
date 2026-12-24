@@ -1,6 +1,6 @@
 # Noctuary release notes
 
-## 2.11.0 (not released yet)
+## 2.11.0 (24.12.2026): a mixer, and more clips of one note
 
 **A mixer for everything that sounds** (23.12.2026, suggested by Barry at Maximum Movement Theatre). Mix in the header
 had the four sources; behind them now stand the Strike, the Foundation and the near layer, then the spaces -- Cloud,
@@ -21,10 +21,11 @@ in 26 of the 132 Bohlen-Pierce presets a conductor was set to a Consonance under
 smallest step is a semitone and a half that was a rub at most changes. It is raised above a half. Over 60 of these presets
 two notes rub 0.8 % of the time, before 4.4 %.
 
-**More clips of one note** (23.12.2026). 309 new ones in twelve more kinds of sound -- analog pads, bowed metal, gongs, pipes and
+**More clips of one note** (23.12.2026). 298 new ones in twelve more kinds of sound -- analog pads, bowed metal, gongs, pipes and
 tanks, tape loops, overtone voices, singing wires, feedback, steel guitar, brass, sub drones and chant --, and in 3520 presets
 a clip that held a chord or a second gave way to a clean one of its own kind: 4125 of 19420 places. 75 % of them are clean
 now, before 54 %. Choirs keep theirs: many voices beat against each other, and none of sixteen tries was one note.
+The new clips are the library's 59th archive (1.8 GB); an installation from before needs it.
 
 ## 2.10.0 (23.12.2026): in tune, and no preset too quiet
 
