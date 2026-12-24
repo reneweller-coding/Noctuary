@@ -4,14 +4,14 @@
 journey Weather Station: Journey
 cyclic on
 Lightning Record | 3:00-6:00 | 0:30-1:15
-Pressure Bloom | 3:00-6:00 | 0:30-1:15
-Transformer Basin | 1:30-3:00 | 0:20-0:45
-Lightning Chart | 3:00-6:00 | 0:30-1:15
 Squall Chart | 3:00-6:00 | 0:30-1:15
-Pressure Station | 6:00-10:00 | 0:45-1:30
-Downdraft Report | 3:00-6:00 | 0:30-1:15
-Mast Night | 6:00-10:00 | 0:45-1:30
+Lightning Chart | 1:30-3:00 | 0:20-0:45
+Storm Span | 3:00-6:00 | 0:30-1:15
+Gale Chart | 3:00-6:00 | 0:30-1:15
 Cyclone Report | 1:30-3:00 | 0:20-0:45
-Pylon Log | 6:00-10:00 | 0:45-1:30
-Storm Span | 1:30-3:00 | 0:20-0:45
+Transformer Basin | 3:00-6:00 | 0:30-1:15
+Transformer Station | 6:00-10:00 | 0:45-1:30
+Pylon Log | 3:00-6:00 | 0:30-1:15
+Mast Night | 6:00-10:00 | 0:45-1:30
+Downdraft Report | 3:00-6:00 | 0:30-1:15
 Cyclone Station | 3:00-6:00 | 0:30-1:15

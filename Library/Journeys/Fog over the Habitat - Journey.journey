@@ -3,15 +3,15 @@
 # group: Space: Stations & Ships
 journey Fog over the Habitat: Journey
 cyclic on
-Foghorn Bed | 1:30-3:00 | 0:20-0:45
+Foghorn Bed | 3:00-6:00 | 0:30-1:15
 Container Ward | 3:00-6:00 | 0:30-1:15
-Drainage Bed | 1:30-3:00 | 0:20-0:45
-Quayside Hollow | 3:00-6:00 | 0:30-1:15
-Streetlamp Interval | 1:30-3:00 | 0:20-0:45
-Drainage City | 6:00-10:00 | 0:45-1:30
+Drainage Span | 3:00-6:00 | 0:30-1:15
 Container Waterfront | 3:00-6:00 | 0:30-1:15
 Overcast Descent | 3:00-6:00 | 0:30-1:15
 Wharfside City | 6:00-10:00 | 0:45-1:30
 Gasworks Vigil | 3:00-6:00 | 0:30-1:15
 Foghorn Reach | 6:00-10:00 | 0:45-1:30
-Drainage Span | 3:00-6:00 | 0:30-1:15
+Quayside Hollow | 1:30-3:00 | 0:20-0:45
+Streetlamp Interval | 3:00-6:00 | 0:30-1:15
+Drainage City | 6:00-10:00 | 0:45-1:30
+Drainage Bed | 1:30-3:00 | 0:20-0:45

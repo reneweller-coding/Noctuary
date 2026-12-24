@@ -11,9 +11,11 @@ without knowing. So in every pack preset (and built-in) a clip that is not one n
     poor   over 0.50: these give way
 
 Only in a category that has the clips for it, at least MinClean clean ones and MinShare of the whole: strings, organs,
-guitars, winds, flutes, glass. Gongs, choirs, water tones, wires, hulls keep theirs -- a partial off the harmonic row is
+guitars, winds, flutes, glass. Choirs, water tones, hulls keep theirs -- a partial off the harmonic row is
 what they are, and five clean gongs for 480 slots would be the end of the gongs. Ice, bells and singing bowls had as few
-and were made anew on 22.12.2026 (clips from number 06001 on; _Sources/StableAudio3/clean_gen.py), one note to a clip.
+and were made anew on 22.12.2026 (clips from number 06001 on; _Sources/StableAudio3/clean_gen.py), one note to a clip;
+on 23.12.2026 twelve more kinds, gongs and wires among them (from 10001 on; clean_gen2.py). Choirs keep theirs: of
+sixteen tries none was one note, voices beat against each other.
 The stand-in is the nearest in pitch (an octave at most) and brightness, drawn by the preset's name; none sounds in more
 than MaxUse slots, and none twice in one preset.
 
@@ -51,6 +53,10 @@ def kind(name):
 Clean, Poor = 0.383, 0.50        # the scores of a clip that may stand in, and of one that gives way
 MinClean, MinShare = 14, 0.14    # what a category must hold for it
 MaxUse, MaxStep = 25, 12         # slots a stand-in may fill, its own included; semitones it may lie away
+MaxGap = 1.5                     # seconds of silence inside a stand-in (clip_catalog.py's MAX_GAP_TEXTURE)
+# Presets that keep the clips they have: measured with the stand-ins on 24.12.2026 they were silent most of the time
+# (measure_packs.silent_gap over eight decibels, before 0.7 and 0.6) -- the one gong rang once and nothing followed.
+Keep = frozenset(("Cairn Basin", "Katabatic Bloom"))
 
 
 def score(r):
@@ -70,6 +76,7 @@ class Swapper:
             pitch = {n: r for n, r in json.load(f).items() if r}
         with open(os.path.join(ROOT, "Library", "tonality.json"), encoding="utf-8") as f:
             ton = json.load(f)["clips"]
+        self.gap = {os.path.basename(k): v.get("gap", 0.0) for k, v in ton.items()}
         self.bright = {os.path.basename(k): math.log2(max(60.0, v.get("centroid", 500.0))) for k, v in ton.items()}
         self.score = {n: score(r) for n, r in pitch.items() if r["tonal"] >= 0.15 and r["peaks"] > 0}
         by = collections.defaultdict(list)
@@ -78,6 +85,7 @@ class Swapper:
         self.best = {}
         for k, v in by.items():
             clean = sorted(n for n in v if self.score.get(n, 9.0) <= Clean and pitch[n]["other"] == 0)
+            clean = [n for n in clean if self.gap.get(n, 0.0) <= MaxGap]
             if len(clean) >= MinClean and len(clean) >= MinShare * len(v):
                 self.best[k] = clean
         self.used = collections.Counter(n for n in uses if n in self.score)
@@ -120,7 +128,7 @@ def rewrite(text, swap, count):
             count["clips"] += 1
             count["changed"] += new != m.group(1)
             return "Textures/" + new
-        out.append(CLIP.sub(sub, line))
+        out.append(line if preset in Keep else CLIP.sub(sub, line))
     return "\n".join(out)
 
 

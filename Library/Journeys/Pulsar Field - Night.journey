@@ -3,15 +3,15 @@
 # group: Abyss
 journey Pulsar Field: Night
 cyclic on
-Magnetar Field | 10:00-15:00 | 1:30-2:30
+Magnetar Field | 6:00-10:00 | 1:00-2:00
 Telescope Basin | 3:00-6:00 | 0:45-1:30
 Redshift Field | 6:00-10:00 | 1:00-2:00
 Wavelength Vigil | 10:00-15:00 | 1:30-2:30
 Millisecond Band | 6:00-10:00 | 1:00-2:00
 Radiant Bed | 6:00-10:00 | 1:00-2:00
-Millisecond Drift | 10:00-15:00 | 1:30-2:30
-Redshift Expanse | 3:00-6:00 | 0:45-1:30
-Neutron Basin | 6:00-10:00 | 1:00-2:00
-Wavelength Threshold | 6:00-10:00 | 1:00-2:00
+Synchrotron Field | 10:00-15:00 | 1:30-2:30
 Wavelength Source | 3:00-6:00 | 0:45-1:30
 Sidereal Span | 6:00-10:00 | 1:00-2:00
+Neutron Basin | 6:00-10:00 | 1:00-2:00
+Redshift Expanse | 3:00-6:00 | 0:45-1:30
+Millisecond Drift | 10:00-15:00 | 1:30-2:30

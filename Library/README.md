@@ -11,7 +11,7 @@ with the same names, which is why a pack can name a sample that has not been ren
 ```
 Library/
   Packs/*.ambientpack      60 files, 256 presets each                    (in git)
-  Textures/*.flac          6074 tonal clips from Stable Audio 3 medium: <category>-<id>_<Note>.flac,
+  Textures/*.flac          6383 tonal clips from Stable Audio 3 medium: <category>-<id>_<Note>.flac,
                            49 categories, 24-bit 44.1 kHz stereo, 13-135 s, peak -1 dBFS
   FieldRecordings/*.flac   2938 seamless loops: fr-<category>-<id>_loop.flac, 36 categories, 40-115 s
   Wavetables/<shelf>/*.wav + .json   2191 tables on three shelves (Tools/library/wavetable_folders.py):

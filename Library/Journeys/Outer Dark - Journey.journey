@@ -4,14 +4,14 @@
 journey Outer Dark: Journey
 cyclic on
 Azimuth Light | 1:30-3:00 | 0:20-0:45
-Sextant Passage | 3:00-6:00 | 0:30-1:15
-Ionosphere Basin | 3:00-6:00 | 0:30-1:15
-Tweek Resonance | 6:00-10:00 | 0:45-1:30
+Telemetry Signal | 3:00-6:00 | 0:30-1:15
+Hibernation Signal | 6:00-10:00 | 0:45-1:30
 Heliacal Descent | 3:00-6:00 | 0:30-1:15
-Ozone Storm | 1:30-3:00 | 0:20-0:45
+Tweek Resonance | 6:00-10:00 | 0:45-1:30
+Ionosphere Basin | 1:30-3:00 | 0:20-0:45
+Ozone Storm | 3:00-6:00 | 0:30-1:15
 Resonance Signal | 6:00-10:00 | 0:45-1:30
 Cavity Threshold | 3:00-6:00 | 0:30-1:15
-Telemetry Signal | 3:00-6:00 | 0:30-1:15
-Orbital Descent | 3:00-6:00 | 0:30-1:15
+Ionosphere Descent | 3:00-6:00 | 0:30-1:15
 Aeon Reach | 1:30-3:00 | 0:20-0:45
-Ionosphere Descent | 6:00-10:00 | 0:45-1:30
+Orbital Descent | 3:00-6:00 | 0:30-1:15

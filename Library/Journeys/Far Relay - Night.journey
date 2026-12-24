@@ -3,15 +3,15 @@
 # group: Space: The Packs
 journey Far Relay: Night
 cyclic on
-Vela Signal | 6:00-10:00 | 1:00-2:00
+Starfield Bed | 6:00-10:00 | 1:00-2:00
+Vela Signal | 10:00-15:00 | 1:30-2:30
 Vela Beacon | 6:00-10:00 | 1:00-2:00
-Corona Belt | 3:00-6:00 | 0:45-1:30
 Quasar Reach | 10:00-15:00 | 1:30-2:30
-Hyades Transit | 3:00-6:00 | 0:45-1:30
 Deneb Span | 6:00-10:00 | 1:00-2:00
-Zenith Array | 10:00-15:00 | 1:30-2:30
-Pulsar Expanse | 6:00-10:00 | 1:00-2:00
-Quasar Veil | 10:00-15:00 | 1:30-2:30
-Zenith Band | 3:00-6:00 | 0:45-1:30
-Carina Passage | 6:00-10:00 | 1:00-2:00
+Hyades Transit | 3:00-6:00 | 0:45-1:30
 Quasar Passage | 6:00-10:00 | 1:00-2:00
+Pulsar Expanse | 10:00-15:00 | 1:30-2:30
+Quasar Veil | 6:00-10:00 | 1:00-2:00
+Zenith Band | 3:00-6:00 | 0:45-1:30
+Vela Bloom | 6:00-10:00 | 1:00-2:00
+Carina Passage | 3:00-6:00 | 0:45-1:30

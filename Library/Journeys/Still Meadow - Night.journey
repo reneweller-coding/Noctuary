@@ -3,15 +3,15 @@
 # group: Albion
 journey Still Meadow: Night
 cyclic on
-Dusk Span | 3:00-6:00 | 0:45-1:30
-Wold Reach | 6:00-10:00 | 1:00-2:00
-Cowslip Threshold | 10:00-15:00 | 1:30-2:30
-Bramble Expanse | 6:00-10:00 | 1:00-2:00
-Brook Drift | 3:00-6:00 | 0:45-1:30
-Dusk Bed | 10:00-15:00 | 1:30-2:30
-Barley Reach | 6:00-10:00 | 1:00-2:00
-Dusk Air | 3:00-6:00 | 0:45-1:30
-Heron Hour | 10:00-15:00 | 1:30-2:30
-Dusk Hour | 6:00-10:00 | 1:00-2:00
+Brook Drift | 6:00-10:00 | 1:00-2:00
+Dusk Span | 6:00-10:00 | 1:00-2:00
+Hazel Passage | 3:00-6:00 | 0:45-1:30
 Bramble Stillness | 6:00-10:00 | 1:00-2:00
-Hazel Passage | 6:00-10:00 | 1:00-2:00
+Cowslip Threshold | 6:00-10:00 | 1:00-2:00
+Bramble Expanse | 10:00-15:00 | 1:30-2:30
+Dusk Bed | 6:00-10:00 | 1:00-2:00
+Barley Reach | 6:00-10:00 | 1:00-2:00
+Loam Descent | 10:00-15:00 | 1:30-2:30
+Dusk Hour | 6:00-10:00 | 1:00-2:00
+Heron Hour | 10:00-15:00 | 1:30-2:30
+Dusk Air | 3:00-6:00 | 0:45-1:30

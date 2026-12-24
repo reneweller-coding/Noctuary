@@ -3,15 +3,15 @@
 # group: Space: Signals from the Deep
 journey Relay Station: Journey
 cyclic on
-Andromeda Veil | 3:00-6:00 | 0:30-1:15
-Parsec Passage | 3:00-6:00 | 0:30-1:15
-Corona Basin | 6:00-10:00 | 0:45-1:30
-Lyra Drift | 3:00-6:00 | 0:30-1:15
-Vela Drift | 6:00-10:00 | 0:45-1:30
-Zenith Dock | 3:00-6:00 | 0:30-1:15
-Cepheid Drift | 1:30-3:00 | 0:20-0:45
-Parsec Pulse | 3:00-6:00 | 0:30-1:15
+Lyra Expanse | 3:00-6:00 | 0:30-1:15
+Corona Array | 3:00-6:00 | 0:30-1:15
+Altair Basin | 6:00-10:00 | 0:45-1:30
+Deneb Array | 3:00-6:00 | 0:30-1:15
 Ion Bloom | 3:00-6:00 | 0:30-1:15
-Corona Array | 6:00-10:00 | 0:45-1:30
-Lyra Signal | 3:00-6:00 | 0:30-1:15
+Cepheid Drift | 1:30-3:00 | 0:20-0:45
+Zenith Dock | 3:00-6:00 | 0:30-1:15
+Ion Drift | 6:00-10:00 | 0:45-1:30
+Corona Basin | 3:00-6:00 | 0:30-1:15
+Lyra Signal | 6:00-10:00 | 0:45-1:30
+Altair Band | 3:00-6:00 | 0:30-1:15
 Corona Bed | 1:30-3:00 | 0:20-0:45

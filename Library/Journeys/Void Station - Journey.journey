@@ -3,15 +3,15 @@
 # group: Space: The Packs
 journey Void Station: Journey
 cyclic on
-Pneumatic Signal | 1:30-3:00 | 0:20-0:45
-Pneumatic District | 6:00-10:00 | 0:45-1:30
-Sodium City | 3:00-6:00 | 0:30-1:15
-Skyline Hollow | 6:00-10:00 | 0:45-1:30
-Megastructure City | 3:00-6:00 | 0:30-1:15
+Pneumatic Signal | 3:00-6:00 | 0:30-1:15
 Substation Expanse | 3:00-6:00 | 0:30-1:15
 Grid Expanse | 6:00-10:00 | 0:45-1:30
-Overpass Level | 1:30-3:00 | 0:20-0:45
+Skyline Hollow | 3:00-6:00 | 0:30-1:15
+Megastructure City | 3:00-6:00 | 0:30-1:15
+Overpass Signal | 6:00-10:00 | 0:45-1:30
+Sodium Vigil | 1:30-3:00 | 0:20-0:45
 Tower Passage | 3:00-6:00 | 0:30-1:15
+Overpass Level | 1:30-3:00 | 0:20-0:45
+Megastructure Bed | 6:00-10:00 | 0:45-1:30
 Neon Signal | 3:00-6:00 | 0:30-1:15
 Conduit Hollow | 1:30-3:00 | 0:20-0:45
-Megastructure Bed | 6:00-10:00 | 0:45-1:30

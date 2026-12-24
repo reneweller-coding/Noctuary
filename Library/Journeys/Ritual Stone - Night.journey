@@ -3,15 +3,15 @@
 # group: Rites
 journey Ritual Stone: Night
 cyclic on
-Sepulchre Span | 3:00-6:00 | 0:45-1:30
 Apse Signal | 6:00-10:00 | 1:00-2:00
-Tallow Descent | 3:00-6:00 | 0:45-1:30
-Shroud Signal | 6:00-10:00 | 1:00-2:00
-Litany Interval | 3:00-6:00 | 0:45-1:30
-Lament Crossing | 6:00-10:00 | 1:00-2:00
-Shroud Bed | 10:00-15:00 | 1:30-2:30
-Litany Passage | 6:00-10:00 | 1:00-2:00
+Shroud Signal | 3:00-6:00 | 0:45-1:30
+Litany Interval | 6:00-10:00 | 1:00-2:00
+Lament Crossing | 3:00-6:00 | 0:45-1:30
+Penance Bloom | 6:00-10:00 | 1:00-2:00
 Crypt Choir | 10:00-15:00 | 1:30-2:30
-Censer Reach | 6:00-10:00 | 1:00-2:00
-Tallow Hollow | 10:00-15:00 | 1:30-2:30
+Litany Passage | 6:00-10:00 | 1:00-2:00
+Shroud Bed | 10:00-15:00 | 1:30-2:30
+Relic Hollow | 3:00-6:00 | 0:45-1:30
+Vesper Veil | 10:00-15:00 | 1:30-2:30
+Lament Hollow | 6:00-10:00 | 1:00-2:00
 Censer Rite | 6:00-10:00 | 1:00-2:00

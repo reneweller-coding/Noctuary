@@ -3,15 +3,15 @@
 # group: Space: Stations & Ships
 journey Dark Station Hours: Journey
 cyclic on
-Pneumatic Signal | 3:00-6:00 | 0:30-1:15
-Sodium Bloom | 3:00-6:00 | 0:30-1:15
-Arcology Basin | 1:30-3:00 | 0:20-0:45
-Pneumatic Bed | 3:00-6:00 | 0:30-1:15
-Plasma Light | 3:00-6:00 | 0:30-1:15
-Plasma Stars | 6:00-10:00 | 0:45-1:30
-Tramline Signal | 3:00-6:00 | 0:30-1:15
-Skyline Threshold | 6:00-10:00 | 0:45-1:30
-Filament Drift | 3:00-6:00 | 0:30-1:15
+Pneumatic Signal | 1:30-3:00 | 0:20-0:45
 Plasma Signal | 3:00-6:00 | 0:30-1:15
 Neon Hollow | 6:00-10:00 | 0:45-1:30
+Pneumatic Descent | 3:00-6:00 | 0:30-1:15
 Megastructure Bloom | 1:30-3:00 | 0:20-0:45
+Filament Level | 3:00-6:00 | 0:30-1:15
+Plasma Light | 3:00-6:00 | 0:30-1:15
+Tramline Signal | 6:00-10:00 | 0:45-1:30
+Sodium City | 3:00-6:00 | 0:30-1:15
+Tramline Descent | 1:30-3:00 | 0:20-0:45
+Neon Stars | 3:00-6:00 | 0:30-1:15
+Filament Drift | 6:00-10:00 | 0:45-1:30

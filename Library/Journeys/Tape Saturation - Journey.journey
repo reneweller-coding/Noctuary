@@ -3,15 +3,15 @@
 # group: Radiance
 journey Tape Saturation: Journey
 cyclic on
-Degrade Hollow | 1:30-3:00 | 0:20-0:45
-Fracture Descent | 3:00-6:00 | 0:30-1:15
-Grit Nave | 3:00-6:00 | 0:30-1:15
-Fracture Organ | 3:00-6:00 | 0:30-1:15
-Overload Veil | 1:30-3:00 | 0:20-0:45
+Degrade Hollow | 3:00-6:00 | 0:30-1:15
+Fuse Basin | 3:00-6:00 | 0:30-1:15
+Fuse Signal | 6:00-10:00 | 0:45-1:30
+Fuse Hymn | 3:00-6:00 | 0:30-1:15
+Grit Nave | 1:30-3:00 | 0:20-0:45
+Overload Veil | 3:00-6:00 | 0:30-1:15
 Shatter Hymn | 3:00-6:00 | 0:30-1:15
-Smear Bloom | 3:00-6:00 | 0:30-1:15
-Rupture Vigil | 3:00-6:00 | 0:30-1:15
-Fuse Hymn | 6:00-10:00 | 0:45-1:30
-Smear Threshold | 3:00-6:00 | 0:30-1:15
-Rupture Field | 6:00-10:00 | 0:45-1:30
-Grit Descent | 3:00-6:00 | 0:30-1:15
+Grit Descent | 6:00-10:00 | 0:45-1:30
+Rupture Field | 3:00-6:00 | 0:30-1:15
+Crush Drift | 3:00-6:00 | 0:30-1:15
+Smear Threshold | 6:00-10:00 | 0:45-1:30
+Rupture Vigil | 1:30-3:00 | 0:20-0:45

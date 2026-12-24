@@ -3,15 +3,15 @@
 # group: Space: Moons & Planets
 journey Planetary Drift: Night
 cyclic on
-Meridian Circle | 6:00-10:00 | 1:00-2:00
-Corona Signal | 3:00-6:00 | 0:45-1:30
-Prism Basin | 6:00-10:00 | 1:00-2:00
+Zodiac Vigil | 6:00-10:00 | 1:00-2:00
+Meridian Circle | 10:00-15:00 | 1:30-2:30
 Gaia Veil | 3:00-6:00 | 0:45-1:30
-Meridian Ocean | 10:00-15:00 | 1:30-2:30
+Prism Basin | 6:00-10:00 | 1:00-2:00
+Celestial Drift | 10:00-15:00 | 1:30-2:30
 Orbital Gate | 6:00-10:00 | 1:00-2:00
 Harmonic Field | 6:00-10:00 | 1:00-2:00
-Gaia Bed | 6:00-10:00 | 1:00-2:00
-Harmonic Sphere | 3:00-6:00 | 0:45-1:30
-Firmament Passage | 10:00-15:00 | 1:30-2:30
-Orbital Bed | 6:00-10:00 | 1:00-2:00
-Azimuth Bed | 10:00-15:00 | 1:30-2:30
+Gaia Bed | 3:00-6:00 | 0:45-1:30
+Harmonic Sphere | 6:00-10:00 | 1:00-2:00
+Azimuth Bed | 6:00-10:00 | 1:00-2:00
+Meridian Beam | 10:00-15:00 | 1:30-2:30
+Zodiac Circle | 6:00-10:00 | 1:00-2:00

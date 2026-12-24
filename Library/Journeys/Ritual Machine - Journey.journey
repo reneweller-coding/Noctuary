@@ -3,15 +3,15 @@
 # group: Rites
 journey Ritual Machine: Journey
 cyclic on
-Engine Interval | 1:30-3:00 | 0:20-0:45
-Hammer Hollow | 6:00-10:00 | 0:45-1:30
-Furnace Interval | 3:00-6:00 | 0:30-1:15
-Smoke Threshold | 6:00-10:00 | 0:45-1:30
-Anvil Hollow | 1:30-3:00 | 0:20-0:45
-Piston Span | 3:00-6:00 | 0:30-1:15
-Bellows Field | 1:30-3:00 | 0:20-0:45
-Furnace Signal | 3:00-6:00 | 0:30-1:15
-Furnace Loop | 6:00-10:00 | 0:45-1:30
-Piston Vigil | 3:00-6:00 | 0:30-1:15
+Engine Interval | 3:00-6:00 | 0:30-1:15
 Lever Signal | 3:00-6:00 | 0:30-1:15
-Hammer Descent | 3:00-6:00 | 0:30-1:15
+Smoke Passage | 1:30-3:00 | 0:20-0:45
+Smoke Mass | 3:00-6:00 | 0:30-1:15
+Furnace Signal | 6:00-10:00 | 0:45-1:30
+Piston Bloom | 3:00-6:00 | 0:30-1:15
+Bellows Field | 1:30-3:00 | 0:20-0:45
+Piston Basin | 3:00-6:00 | 0:30-1:15
+Hammer Descent | 6:00-10:00 | 0:45-1:30
+Siren Veil | 3:00-6:00 | 0:30-1:15
+Chain Reach | 1:30-3:00 | 0:20-0:45
+Furnace Loop | 6:00-10:00 | 0:45-1:30

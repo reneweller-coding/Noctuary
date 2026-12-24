@@ -1,6 +1,6 @@
 # Noctuary library stamp: when these packs last changed (UTC) and a hash of them. Written by the build
 # (cmake/LibraryStamp.cmake) whenever the packs change; copy it along with the packs. The program compares it
 # with the stamp it was built with and says so in its status line when this library is older.
-date=2026-12-23 18:34
+date=2026-12-24 05:45
 packs=60
-hash=7330ca9d3f6e118b967a22d8cd3ebe56eb8a4785
+hash=93bc1ff3febbd913a1da94a3ef003fb358412cec

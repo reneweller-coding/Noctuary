@@ -20,6 +20,11 @@ in 26 of the 132 Bohlen-Pierce presets a conductor was set to a Consonance under
 smallest step is a semitone and a half that was a rub at most changes. It is raised above a half. Over 60 of these presets
 two notes rub 0.8 % of the time, before 4.4 %.
 
+**More clips of one note** (23.12.2026). 309 new ones in twelve more kinds of sound -- analog pads, bowed metal, gongs, pipes and
+tanks, tape loops, overtone voices, singing wires, feedback, steel guitar, brass, sub drones and chant --, and in 3520 presets
+a clip that held a chord or a second gave way to a clean one of its own kind: 4125 of 19420 places. 75 % of them are clean
+now, before 54 %. Choirs keep theirs: many voices beat against each other, and none of sixteen tries was one note.
+
 ## 2.10.0 (23.12.2026): in tune, and no preset too quiet
 
 **In tune with itself** (22.12.2026). Purity under 1 tempers the scale's degrees towards 12-TET. It had tempered the key

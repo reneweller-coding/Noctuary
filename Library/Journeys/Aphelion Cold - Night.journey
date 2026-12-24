@@ -3,14 +3,14 @@
 # group: Space: Sun & Comets
 journey Aphelion Cold: Night
 cyclic on
-Coma Orbit | 6:00-10:00 | 1:00-2:00
+Aphelion Song | 6:00-10:00 | 1:00-2:00
+Philae Bloom | 6:00-10:00 | 1:00-2:00
+Coma Orbit | 3:00-6:00 | 0:45-1:30
 Outgassing Glow | 6:00-10:00 | 1:00-2:00
 Iontail Chatter | 6:00-10:00 | 1:00-2:00
-Aphelion Song | 3:00-6:00 | 0:45-1:30
-Philae Bloom | 6:00-10:00 | 1:00-2:00
-Visitor Voice | 10:00-15:00 | 1:30-2:30
-Outgassing Basin | 6:00-10:00 | 1:00-2:00
 Sublimation Basin | 10:00-15:00 | 1:30-2:30
+Outgassing Basin | 6:00-10:00 | 1:00-2:00
+Visitor Voice | 10:00-15:00 | 1:30-2:30
 Wanderer Interval | 6:00-10:00 | 1:00-2:00
 Dusttail Veil | 6:00-10:00 | 1:00-2:00
 Jetstream Chatter | 10:00-15:00 | 1:30-2:30

@@ -5,13 +5,13 @@ journey Cruise Phase: Night
 cyclic on
 Tether Cycle | 6:00-10:00 | 1:00-2:00
 Voyager Reach | 3:00-6:00 | 0:45-1:30
+Transit Orbit | 10:00-15:00 | 1:30-2:30
 Tether Silence | 6:00-10:00 | 1:00-2:00
 Perihelion Threshold | 6:00-10:00 | 1:00-2:00
 Voyager Passage | 10:00-15:00 | 1:30-2:30
-Tether Passage | 6:00-10:00 | 1:00-2:00
-Wormhole Cycle | 10:00-15:00 | 1:30-2:30
-Starboard Signal | 6:00-10:00 | 1:00-2:00
+Module Basin | 3:00-6:00 | 0:45-1:30
+Payload Bed | 6:00-10:00 | 1:00-2:00
 Starboard Veil | 3:00-6:00 | 0:45-1:30
-Wormhole Field | 6:00-10:00 | 1:00-2:00
-Payload Bed | 3:00-6:00 | 0:45-1:30
-Sextant Veil | 10:00-15:00 | 1:30-2:30
+Tether Passage | 6:00-10:00 | 1:00-2:00
+Relay Silence | 10:00-15:00 | 1:30-2:30
+Sextant Veil | 6:00-10:00 | 1:00-2:00

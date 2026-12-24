@@ -3,15 +3,15 @@
 # group: Space: Sun & Comets
 journey Aphelion Cold: Journey
 cyclic on
-Jetstream Hollow | 3:00-6:00 | 0:30-1:15
-Volatile Vigil | 6:00-10:00 | 0:45-1:30
+Jetstream Hollow | 6:00-10:00 | 0:45-1:30
+Kuiper Signal | 3:00-6:00 | 0:30-1:15
+Jetstream Expanse | 6:00-10:00 | 0:45-1:30
+Apparition Return | 1:30-3:00 | 0:20-0:45
+Visitor Signal | 3:00-6:00 | 0:30-1:15
+Sungrazer Tail | 1:30-3:00 | 0:20-0:45
+Comet Glow | 3:00-6:00 | 0:30-1:15
+Comet Chatter | 6:00-10:00 | 0:45-1:30
 Kuiper Song | 3:00-6:00 | 0:30-1:15
 Coma Song | 1:30-3:00 | 0:20-0:45
 Jetstream Chatter | 3:00-6:00 | 0:30-1:15
-Jetstream Expanse | 6:00-10:00 | 0:45-1:30
-Volatile Return | 3:00-6:00 | 0:30-1:15
-Visitor Signal | 3:00-6:00 | 0:30-1:15
-Apparition Return | 1:30-3:00 | 0:20-0:45
-Comet Glow | 3:00-6:00 | 0:30-1:15
-Comet Chatter | 6:00-10:00 | 0:45-1:30
-Aphelion Glow | 1:30-3:00 | 0:20-0:45
+Aphelion Glow | 3:00-6:00 | 0:30-1:15

@@ -3,15 +3,15 @@
 # group: Space: Stations & Ships
 journey Micrometeoroid Rain: Night
 cyclic on
-Transit Interval | 6:00-10:00 | 1:00-2:00
-Voyager Field | 3:00-6:00 | 0:45-1:30
-Exoplanet Expanse | 6:00-10:00 | 1:00-2:00
-Relay Expanse | 10:00-15:00 | 1:30-2:30
-Transit Vigil | 6:00-10:00 | 1:00-2:00
-Lagrange Basin | 10:00-15:00 | 1:30-2:30
+Exoplanet Expanse | 3:00-6:00 | 0:45-1:30
+Voyager Field | 6:00-10:00 | 1:00-2:00
+Transit Vigil | 10:00-15:00 | 1:30-2:30
+Lagrange Basin | 6:00-10:00 | 1:00-2:00
+Capsule Expanse | 10:00-15:00 | 1:30-2:30
+Hibernation Basin | 6:00-10:00 | 1:00-2:00
 Starboard Log | 3:00-6:00 | 0:45-1:30
 Probe Basin | 6:00-10:00 | 1:00-2:00
-Hibernation Basin | 6:00-10:00 | 1:00-2:00
 Heliosphere Reach | 3:00-6:00 | 0:45-1:30
+Starboard Bloom | 6:00-10:00 | 1:00-2:00
 Sextant Passage | 6:00-10:00 | 1:00-2:00
 Ecliptic Sleep | 10:00-15:00 | 1:30-2:30

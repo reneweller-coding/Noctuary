@@ -3,6 +3,7 @@
 # group: Space: Moons & Planets
 journey Galilean Moons: Night
 cyclic on
+Seismometer Basin | 6:00-10:00 | 1:00-2:00
 Apennine Ringing | 3:00-6:00 | 0:45-1:30
 Regolith Bell | 10:00-15:00 | 1:30-2:30
 Basalt Dust | 6:00-10:00 | 1:00-2:00
@@ -13,5 +14,4 @@ Basalt Drift | 3:00-6:00 | 0:45-1:30
 Highland Drift | 10:00-15:00 | 1:30-2:30
 Gaia Light | 6:00-10:00 | 1:00-2:00
 Harmonic Vigil | 6:00-10:00 | 1:00-2:00
-Firmament Sphere | 3:00-6:00 | 0:45-1:30
 Mare Passage | 6:00-10:00 | 1:00-2:00

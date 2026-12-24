@@ -2335,8 +2335,8 @@ they exist. Each pack becomes one family after the built-in ones.
 preset's own sample and wavetable when it applies it, through
 `presetFilePath(index, 0|1)`.
 
-`Library/` holds a generated library of 14336 presets in 56 packs, with 9012
-clips (6074 tonal in Textures, 2938 environments in FieldRecordings), 2191
+`Library/` holds a generated library of 14336 presets in 56 packs, with 9321
+clips (6383 tonal in Textures, 2938 environments in FieldRecordings), 2191
 wavetables on three shelves and 1100 impulse responses (see
 `Library/README.md` and `Tools/library/`). Its descriptors and map positions
 are measured, not estimated: `Tools/library/measure_packs.py` renders every one

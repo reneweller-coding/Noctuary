@@ -3,15 +3,15 @@
 # group: Space: Stations & Ships
 journey Between the Stars: Journey
 cyclic on
-Grid Descent | 3:00-6:00 | 0:30-1:15
-Substation Veil | 1:30-3:00 | 0:20-0:45
+Grid Descent | 1:30-3:00 | 0:20-0:45
+Substation Veil | 3:00-6:00 | 0:30-1:15
 Megastructure Vigil | 6:00-10:00 | 0:45-1:30
-Tower Passage | 3:00-6:00 | 0:30-1:15
-Grid Reach | 1:30-3:00 | 0:20-0:45
 Grid Light | 3:00-6:00 | 0:30-1:15
 Overpass Level | 1:30-3:00 | 0:20-0:45
-Arc Basin | 3:00-6:00 | 0:30-1:15
+Tower Passage | 3:00-6:00 | 0:30-1:15
+Grid Reach | 1:30-3:00 | 0:20-0:45
+Sodium Vigil | 3:00-6:00 | 0:30-1:15
+Conduit District | 3:00-6:00 | 0:30-1:15
 Skyline Void | 6:00-10:00 | 0:45-1:30
 Neon Signal | 3:00-6:00 | 0:30-1:15
-Pneumatic Basin | 1:30-3:00 | 0:20-0:45
 Megastructure Bed | 6:00-10:00 | 0:45-1:30

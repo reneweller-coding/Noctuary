@@ -4,14 +4,14 @@
 journey Station Alarm: Journey
 cyclic on
 Streetlamp Reach | 3:00-6:00 | 0:30-1:15
-Gasworks Threshold | 1:30-3:00 | 0:20-0:45
-Rustbelt Interval | 3:00-6:00 | 0:30-1:15
-Wharfside Expanse | 6:00-10:00 | 0:45-1:30
+Drainage Hollow | 6:00-10:00 | 0:45-1:30
+Seawall Dusk | 1:30-3:00 | 0:20-0:45
+Overcast Veil | 3:00-6:00 | 0:30-1:15
 Breakwater Dusk | 3:00-6:00 | 0:30-1:15
-Overcast Veil | 1:30-3:00 | 0:20-0:45
-Seawall Dusk | 3:00-6:00 | 0:30-1:15
+Wharfside Expanse | 3:00-6:00 | 0:30-1:15
+Rustbelt Interval | 1:30-3:00 | 0:20-0:45
+Foghorn Dusk | 6:00-10:00 | 0:45-1:30
+Wharfside City | 3:00-6:00 | 0:30-1:15
 Fog Field | 6:00-10:00 | 0:45-1:30
 Seawall Channel | 3:00-6:00 | 0:30-1:15
-Wharfside City | 3:00-6:00 | 0:30-1:15
-Foghorn Dusk | 6:00-10:00 | 0:45-1:30
 Tugboat Basin | 1:30-3:00 | 0:20-0:45

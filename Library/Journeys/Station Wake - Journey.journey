@@ -3,15 +3,15 @@
 # group: Space: Stations & Ships
 journey Station Wake: Journey
 cyclic on
-Arcology District | 1:30-3:00 | 0:20-0:45
+Arcology District | 3:00-6:00 | 0:30-1:15
+Neon Stars | 3:00-6:00 | 0:30-1:15
 Neon Vigil | 3:00-6:00 | 0:30-1:15
-Neon Stars | 1:30-3:00 | 0:20-0:45
 Monorail Bloom | 6:00-10:00 | 0:45-1:30
 Grid Expanse | 3:00-6:00 | 0:30-1:15
 Skyline Hollow | 6:00-10:00 | 0:45-1:30
-Megastructure Veil | 3:00-6:00 | 0:30-1:15
+Monorail Signal | 1:30-3:00 | 0:20-0:45
+Megastructure Veil | 6:00-10:00 | 0:45-1:30
+Overpass Signal | 3:00-6:00 | 0:30-1:15
 Megastructure City | 3:00-6:00 | 0:30-1:15
-Overpass Signal | 1:30-3:00 | 0:20-0:45
-Arc Interval | 3:00-6:00 | 0:30-1:15
-Skyline Reach | 6:00-10:00 | 0:45-1:30
-Arcology Descent | 3:00-6:00 | 0:30-1:15
+Monorail Reach | 6:00-10:00 | 0:45-1:30
+Arcology Descent | 1:30-3:00 | 0:20-0:45
