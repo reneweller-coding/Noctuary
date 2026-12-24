@@ -1,10 +1,12 @@
 # Noctuary release notes
 
-## 2.12.0 (not released yet)
+## 2.12.0 (24.12.2026): the installer fetches only what is missing
 
-**The installer fetches only what is missing** (24.12.2026). It took the whole sample library, 103 GB, whenever that was ticked,
-also when a new version brought one more archive. It looks now which archives are here already -- every recording in place and of
-its length -- and fetches the others; the last page before the installation says how many and how large.
+**Tick the sample library and the setup fetches what you do not have.** It took the whole of it until now, 103 GB, also when a new
+version brought a single archive. It looks first which archives are here already -- every recording in place and of its
+length -- and fetches the others; the last page before the installation says how many they are and how large. Whoever comes
+from a version before 2.11.0 gets the archives added since that way, too. If one cannot be fetched, the rest is
+installed all the same, and the next run fetches it.
 
 **Inside** (24.12.2026): the files shared with Empyrean and Zodiacal have one home each and are copied by a script, and the sample
 rate, the reference pitch and pi are each written in one place. The sound is the same: renders before and after differ by
