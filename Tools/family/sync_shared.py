@@ -40,6 +40,7 @@ SHARED = (
     ("Core/include/@/Effects.h", "noctuary", ALL), ("Core/src/Effects.cpp", "noctuary", ALL),
     ("Core/include/@/Tame.h", "noctuary", ("empyrean",)),
     ("Core/include/@/Convolution.h", "noctuary", ("zodiacal",)), ("Core/src/Convolution.cpp", "noctuary", ("zodiacal",)),
+    ("Core/include/@/Near.h", "noctuary", ("zodiacal",)),   # Empyrean builds Noctuary's own (sync_near.py)
     ("Core/include/@/Limiter.h", "empyrean", ("zodiacal",)), ("Core/src/Limiter.cpp", "empyrean", ("zodiacal",)),
     ("Core/include/@/Route.h", "empyrean", ("zodiacal",)), ("Core/src/Route.cpp", "empyrean", ("zodiacal",)),
     ("Core/include/@/Sun.h", "empyrean", ("zodiacal",)), ("Core/src/Sun.cpp", "empyrean", ("zodiacal",)),

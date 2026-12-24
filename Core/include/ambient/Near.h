@@ -109,8 +109,8 @@ struct NearInputs
     bool   m_releasing = false;    ///< a conductor's voice is letting go right now
     int    m_frameCentre = -1;     ///< the conductor's harmonic frame: its centre, MIDI; -1 without one (25.11.2026)
     int    m_frameChord = 0;       ///< the frame's chord above the centre, bit k for k semitones
-    double m_fadeHz[24] = {};      ///< a crossfade's leaving engine: its sounding notes, Hz (27.11.2026)
-    int    m_fadeCount = 0;        ///< how many (0 outside a crossfade)
+    double m_fadeHz[24] = {};      ///< the notes that leave and still sound, Hz: a crossfade's leaving engine (27.11.2026), Zodiacal's tails
+    int    m_fadeCount = 0;        ///< how many (0: none)
     double m_sourceRatio = 1.0;    ///< what the near source plays a note at: its ratio and octave (27.11.2026)
 };
 

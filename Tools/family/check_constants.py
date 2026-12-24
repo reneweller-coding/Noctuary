@@ -22,6 +22,10 @@ NUMBERS = (
     ("ConcertA", r"\b440(?:\.0*)?f?\b(?=.*(?:- ?69|/ ?12))|(?:- ?69|69(?:\.0)? \+).*\b440(?:\.0*)?f?\b"
      r"|log2f?\(.*/ ?440(?:\.0*)?f?\b"),
 )
+#: a constant's name given to something else in C++: a second definition, or (24.12.2026, a slip that left Empyrean's
+#: moving pictures standing still) one made of itself, "const float Pi = Pi;"
+AGAIN = re.compile(r"\b(?:const|constexpr|float|double|auto)\b[^;=()]*\b(Pi|PiD|TwoPi|TwoPiD|Sqrt2|Sqrt2D|SqrtHalf|SqrtHalfD|Ln1000"
+                   r"|Ln1000D|SpeedOfSound|DefaultSampleRate|MiddleC|ConcertA|MixGateDb|PlayedLufs)\s*=[^=]")
 PYTHON = ("DefaultSampleRate", "MiddleC", "ConcertA")   # Python has pi of its own (math.pi)
 
 
@@ -48,6 +52,10 @@ def main():
                     continue
                 code = re.sub(r'"(?:[^"\\]|\\.)*"' + (r"|'(?:[^'\\]|\\.)*'" if py else ""), '""', line)
                 code = re.sub(r"\s#.*" if py else r"//.*", "", code)
+                again = None if py else AGAIN.search(code)
+                if again:
+                    found += 1
+                    print("%s:%d: %s  -> %s is Constants.h's name" % (name, i, line.strip()[:110], again.group(1)))
                 for constant, number in NUMBERS:
                     if (not py or constant in PYTHON) and re.search(number, code):
                         found += 1

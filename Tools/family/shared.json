@@ -16,13 +16,14 @@
  "Core/include/@/Tame.h": "a8536ef8fd7a16470ee77628d4741e646c889f23d3e9b4f4370fe8827d9bbf28",
  "Core/include/@/Convolution.h": "a941ef41c5eb14986f983931678909a2101e78c992d01255051a36e2c5ce9797",
  "Core/src/Convolution.cpp": "cdb01b264d872fa007b5131d11ac394002ee6579202046e01310793391141dab",
+ "Core/include/@/Near.h": "3b5850cf24e96e6ad22f56e281a2285e239fcd1f74fdc4f4157091fe936ccc65",
  "Plugin/Frame.h": "3c90e8fcfaeb49df63f467adfc8e5cafed328e088edd03b828fc5e541489b174",
  "Plugin/Frame.cpp": "6af390d0a306c5b0cfee379fe3f3c7a03ea7f590f8d0882a735699699d7f1d8a",
  "Plugin/JamNotes.h": "7840877a9d9dfdf0d49d94e5471991b9aa6bf7687b82473446405490f5f50be4",
  "Plugin/Jam.h": "0b4339beccfb4ab2b23db8d3dc512dd3856bcf4bb58fc294c6721b4f2851675d",
  "Plugin/Jam.cpp": "697869ad04eaf28a941bab121ccf422039ff2c62623dc5e3da44375c828705ba",
  "Tests/TestRate.h": "e8cedd862914a27ef037b5dca96364be3ed7c1f9248be20bb21ad106d341d224",
- "Tools/family/sync_shared.py": "c8955cc04bf844e460c493326dc0709808d8a6b2767ac33c3e958c1a1e2bb35d",
- "Tools/family/check_constants.py": "1357708c900c20aed3323ea576a14d8a6f1a1de7c414f61fd42822facd4a6366",
+ "Tools/family/sync_shared.py": "eaffa2fee8099f4978e0383faf6c1d89d439cfb877bb4c7be887d7966f910cfa",
+ "Tools/family/check_constants.py": "22e80206aae675c22a2c34efa10b046a6382bfa5992f23d547c8ff6ffd415878",
  "Tools/family/family_constants.py": "689a605bbccaedd25bd779857b7e740397fc95c8be936cc95d6d05a491251e50"
 }
