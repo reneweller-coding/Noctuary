@@ -47,6 +47,8 @@
 #include "ambient/Cast.h"
 #include "ambient/NameList.h"
 #include "ambient/NightDirector.h"
+#include "ambient/LibraryFiles.h"
+#include "ambient/PresetSearch.h"
 #include "ambient/Gesture.h"
 #include "ambient/Osc.h"
 #include "ambient/Menu.h"
@@ -14711,6 +14713,221 @@ void testNightDirector()
 }
 
 /**
+ * @brief The search by what a preset sounds like (25.12.2026): against the packs in the source tree, counted a second
+ *        time by going through the file names.
+ *
+ * "piano" found none of 15,360 presets. Checked: as many are found by a recording as name one ("rain" without the
+ * grain textures, which hold the letters); a German word finds what the English one does; several words are and; a name
+ * comes before a recording and a recording before a phrase; what the old search found by a name is still found; the
+ * index is built and a word answered in no time to speak of.
+ */
+void testPresetSearch()
+{
+    std::printf( "\n--- the search by what a preset sounds like ---\n" );
+    std::error_code ec;
+    if ( !std::filesystem::is_directory( AMBIENT_TEST_PACKS, ec ) )
+    {
+        std::printf( "  [probe] no packs at %s: skipped\n", AMBIENT_TEST_PACKS );
+        return;
+    }
+    clearPresetPacks();
+    loadPresetPacksIn( AMBIENT_TEST_PACKS );
+    auto       clock = [] { return std::chrono::steady_clock::now(); };
+    auto       ms = []( auto a, auto b ) { return std::chrono::duration<double, std::milli>( b - a ).count(); };
+    const auto t0 = clock();
+    const PresetSearch &s = PresetSearch::index();
+    const double        built = ms( t0, clock() );
+    std::printf( "  [probe] %d presets of %d packs, %d texts, built in %.1f ms\n", numPresets(), numPresetPacks(),
+                 s.terms(), built );
+    CHECK( &PresetSearch::index() == &s && built < 2000.0, "preset search: the index is built once, quickly" );
+    // the recordings by their file names: a family that has the word where one of its words begins
+    auto named = []( const std::string &word )
+    {
+        std::set<int> out;
+        for ( int i = 0; i < numPresets(); ++i )
+        {
+            const std::string files = presetFilePath( i, 0 );
+            for ( size_t at = files.find( word ); at != std::string::npos; at = files.find( word, at + 1 ) )
+                if ( at > 0 && ( files[at - 1] == '-' || files[at - 1] == '/' || files[at - 1] == '\\' ) )
+                {
+                    out.insert( i );
+                    break;
+                }
+        }
+        return out;
+    };
+    auto in = [&s]( const std::string &words, std::uint32_t where )
+    {
+        std::set<int> out;
+        for ( const FoundPresetS &f : s.find( words ) )
+            if ( ( f.m_in & where ) != 0 ) out.insert( f.m_preset );
+        return out;
+    };
+    double slowest = 0.0;
+    for ( const char *word : { "piano", "guitar", "flute", "harp", "choir", "rain", "organ", "bell", "bowl", "brass" } )
+    {
+        const auto          a = clock();
+        const auto          found = s.find( word );
+        const double        took = ms( a, clock() );
+        const std::set<int> want = named( word ), got = in( word, IN_RECORDING );
+        slowest = std::max( slowest, took );
+        std::printf( "  [probe] %-7s %5d found, %4d by the name, %4d by a recording (%d name one), %.2f ms\n", word,
+                     static_cast<int>( found.size() ), static_cast<int>( in( word, IN_NAME ).size() ),
+                     static_cast<int>( got.size() ), static_cast<int>( want.size() ), took );
+        CHECK( got == want && want.size() > 100, "preset search: found by a recording as often as one is named" );
+        // the order: names, then recordings, then what is only written about it
+        int  rank = 0;
+        bool ordered = true;
+        for ( const FoundPresetS &f : found )
+        {
+            const int r = ( f.m_in & IN_NAME ) != 0 ? 0 : ( f.m_in & IN_RECORDING ) != 0 ? 1 : 2;
+            ordered = ordered && r >= rank;
+            rank = r;
+        }
+        CHECK( ordered, "preset search: the names first, then the recordings, then the rest" );
+        CHECK( std::is_sorted( found.begin(), found.end(),
+                               []( const FoundPresetS &x, const FoundPresetS &y ) { return x.m_fit > y.m_fit; } ),
+               "preset search: the best first" );
+    }
+    std::printf( "  [probe] the slowest word: %.2f ms\n", slowest );
+    CHECK( slowest < 200.0, "preset search: a word is answered while one types" );
+    const std::pair<const char *, const char *> german[] = {
+        { "Klavier", "piano" },      { "Regen", "rain" }, { "Glocken", "bell" },      { "Chor", "choir" },
+        { "Fl\xc3\xb6te", "flute" }, { "Harfe", "harp" }, { "Gitarre", "guitar" },    { "Orgel", "organ" },
+        { "Meer", "sea" },           { "wind", "wind" },  { "H\xc3\xb6hle", "cave" }, { "Floete", "flute" }
+    };
+    for ( const auto &[de, en] : german )
+    {
+        const std::set<int> got = in( de, IN_RECORDING ), want = named( en );
+        std::printf( "  [probe] %-8s %4d by a recording, %4d name \"%s\"\n", de, static_cast<int>( got.size() ),
+                     static_cast<int>( want.size() ), en );
+        CHECK( !want.empty() && std::includes( got.begin(), got.end(), want.begin(), want.end() ),
+               "preset search: a German word finds what the English one does" );
+    }
+    CHECK( in( "Klavi", IN_RECORDING ) == named( "piano" ), "preset search: and while it is being typed" );
+    // and
+    std::set<int> both;
+    for ( int i : in( "piano", ~0u ) )
+        if ( in( "rain", ~0u ).count( i ) > 0 ) both.insert( i );
+    CHECK( in( "piano rain", ~0u ) == both && !both.empty() && in( "piano in the rain", ~0u ) == both &&
+               !in( "Klavier im Regen", IN_RECORDING ).empty(),
+           "preset search: several words are and, the little ones narrow nothing" );
+    // nothing the old search found by a name is lost
+    int lost = 0;
+    for ( const char *word : { "glow", "deep", "station", "ight", "garden" } )
+    {
+        const std::set<int> found = in( word, ~0u );
+        for ( int i = 0; i < numPresets(); ++i )
+        {
+            std::string name = preset( i ).m_name;
+            for ( char &c : name ) c = static_cast<char>( std::tolower( static_cast<unsigned char>( c ) ) );
+            lost += name.find( word ) != std::string::npos && found.count( i ) == 0;
+        }
+    }
+    CHECK( lost == 0, "preset search: a part of a name still finds it" );
+    CHECK( static_cast<int>( s.find( "" ).size() ) == numPresets() && s.find( "zzqx" ).empty(),
+           "preset search: nothing typed is every preset, nonsense none" );
+    // why
+    for ( const char *word : { "piano", "Regen", "cathedral", "choir rain" } )
+        for ( const FoundPresetS &f : s.find( word ) )
+            if ( ( f.m_in & IN_NAME ) == 0 )
+            {
+                std::printf( "  [probe] %s: %s -- %s\n", word, preset( f.m_preset ).m_name,
+                             s.why( f.m_preset, word ).c_str() );
+                CHECK( !s.why( f.m_preset, word ).empty(), "preset search: a row says why it was found" );
+                break;
+            }
+    CHECK( s.why( s.find( "glass" ).front().m_preset, "glass" ).empty(), "preset search: a name needs no reason" );
+    // A night of the list: only what the search shows (the browser hands its list to makeNight).
+    NightRequest          r;
+    std::set<std::string> names;
+    for ( int i : in( "Regen", ~0u ) ) names.insert( preset( i ).m_name );
+    r.m_available = [&names]( const std::string &n ) { return names.count( n ) > 0; };
+    const NightPlan night = composeNight( r );
+    int             outside = 0;
+    for ( const NightStep &st : night.m_steps ) outside += names.count( nightRowName( st.m_row ) ) == 0;
+    std::printf( "  [probe] a night of rain: %d presets of %d, %d of another kind\n",
+                 static_cast<int>( night.m_steps.size() ), night.m_candidates, outside );
+    CHECK( night.m_steps.size() > 20 && outside == 0, "preset search: a night of the list takes only what it shows" );
+    clearPresetPacks();
+    CHECK( static_cast<int>( PresetSearch::index().find( "" ).size() ) == numPresets(),
+           "preset search: built anew when the packs change" );
+}
+
+/**
+ * @brief What of the library is on the disk (25.12.2026): a small library in a temporary folder.
+ *
+ * A .wav named and a .flac there is there; an empty file is not; before the first look and for a preset without files
+ * everything is playable; a file that arrives is found by the next look; the line names what is missing in words. Then
+ * the journey: a step whose preset is not playable is passed over as a never-again one is.
+ */
+void testLibraryFiles()
+{
+    std::printf( "\n--- what of the library is on the disk ---\n" );
+    std::error_code             ec;
+    const std::filesystem::path root = std::filesystem::temp_directory_path() / "noctuary_libraryfiles";
+    std::filesystem::remove_all( root, ec );
+    for ( const char *d : { "Packs", "Textures", "FieldRecordings", "Impulses", "Wavetables" } )
+        std::filesystem::create_directories( root / d, ec );
+    auto put = [&root]( const char *name, const char *text )
+    {
+        std::ofstream f( root / name, std::ios::binary );
+        f << text;
+    };
+    put( "Textures/piano-00012_C4.flac", "x" );
+    put( "Textures/choir-00300_A3.flac", "" );   // a fetch that broke off
+    put( "FieldRecordings/fr-rain-roof-0007_loop.flac", "x" );
+    put( "Impulses/hall_003.wav", "x" );
+    {
+        std::ofstream f( root / "Packs" / "Files-Test.ambientpack" );
+        f << "format 2\npack Files Test\n"
+          << "Files Alpha|brain_density=3\n"
+          << "Files Beta|brain_density=3||../Textures/piano-00012_C4.wav;;../FieldRecordings/fr-rain-roof-0007_loop.wav"
+             "||../Impulses/hall_003.wav\n"
+          << "Files Gamma|brain_density=3||../Textures/piano-00012_C4.wav;../Textures/choir-00300_A3.wav"
+             "|../Wavetables/akwf_eorgan_0003.wav|../Impulses/cathedral_001.wav\n"
+          << "Files Delta|brain_density=3||../FieldRecordings/fr-rain-roof-0009_loop.wav\n";
+    }
+    clearPresetPacks();
+    CHECK( loadPresetPacksIn( ( root / "Packs" ).string().c_str() ) == 1, "library files: the pack loads" );
+    const int    a = builtinPresetCount(), b = a + 1, c = a + 2, d = a + 3;
+    LibraryCheck check;
+    CHECK( check.playable( a ) && check.playable( c ) && check.playable( d ) && check.unplayable() == 0 &&
+               check.missing( c ).empty() && check.looks() == 0,
+           "library files: before the first look everything counts as here" );
+    check.look();   // on its thread
+    for ( int k = 0; k < 500 && check.looks() == 0; ++k )
+        std::this_thread::sleep_for( std::chrono::milliseconds( 10 ) );
+    std::printf( "  [probe] %s: %s\n  [probe] %s: %s\n", preset( c ).m_name, check.missing( c ).c_str(),
+                 preset( d ).m_name, check.missing( d ).c_str() );
+    CHECK( check.looks() == 1 && check.unplayable() == 2, "library files: two of the four miss something" );
+    CHECK( check.playable( a ) && check.playable( b ) && check.playable( 0 ),
+           "library files: a .flac stands for its .wav" );
+    CHECK( !check.playable( c ) && check.missing( c ) ==
+                                       "3 of its 4 files are not on this computer: choir, a wavetable, "
+                                       "the room cathedral",
+           "library files: what is missing in words, an empty file among it" );
+    CHECK( check.missing( d ) == "its file is not on this computer: rain on a roof", "library files: the only one" );
+    CHECK( check.missing( b ).empty() && check.missing( -1 ).empty() && check.missing( 1 << 20 ).empty(),
+           "library files: nothing to say of what is whole or unknown" );
+    put( "FieldRecordings/fr-rain-roof-0009_loop.flac", "x" );
+    check.lookNow();
+    CHECK( check.playable( d ) && check.unplayable() == 1 && check.looks() == 2,
+           "library files: one that came is found" );
+    // names in words
+    CHECK( libraryFileName( "Library/Textures/steel-guitar-05258_A#4.flac", 0 ).m_show == "steel guitar" &&
+               libraryFileName( "fr-sea-0012_loop.flac", 0 ).m_kind == LibraryKindE::FIELD &&
+               libraryFileName( "akwf_epiano_0002.wav", 1 ).m_show == "electric piano" &&
+               libraryFileName( "akwf_0007_0001.wav", 1 ).m_words.empty() &&
+               libraryFileName( "harmonic_0001.wav", 1 ).m_words.empty() &&
+               libraryFileName( "room_bunker_00.wav", 2 ).m_show == "bunker" &&
+               libraryFileName( "C:\\Mine\\My Kettle 3.wav", 0 ).m_show == "my kettle",
+           "library files: a file's name in words" );
+    clearPresetPacks();
+    std::filesystem::remove_all( root, ec );
+}
+
+/**
  * @brief Never again for sound presets (20.11.2026, plan C2): the file, and every journey passing over them.
  *
  * The file: written and read back the same (names with umlauts too), in one step (no .new left beside it); a missing
@@ -15739,6 +15956,8 @@ int main( int argc, char **argv )
         { "testNearTaste", testNearTaste },
         { "testNightDirector", testNightDirector },
         { "testNeverAgain", testNeverAgain },
+        { "testPresetSearch", testPresetSearch },
+        { "testLibraryFiles", testLibraryFiles },
         { "testNoteTension", testNoteTension },
         { "testInTune", testInTune },
         { "testSourceMixer", testSourceMixer },

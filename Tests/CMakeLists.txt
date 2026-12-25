@@ -1,5 +1,7 @@
 add_executable(ambient_selftest selftest.cpp)
 target_link_libraries(ambient_selftest PRIVATE NoctuaryCore)
+# The packs of the source tree, for the search's counts (25.12.2026); a machine without them skips those.
+target_compile_definitions(ambient_selftest PRIVATE AMBIENT_TEST_PACKS="${CMAKE_SOURCE_DIR}/Library/Packs")
 if(MSVC)
     target_compile_options(ambient_selftest PRIVATE /W4 /permissive- /utf-8)
     target_compile_definitions(ambient_selftest PRIVATE _CRT_SECURE_NO_WARNINGS)
