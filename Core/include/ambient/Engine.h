@@ -445,12 +445,16 @@ public:
      * @param[in] leaving  the engine that is leaving
      */
     void walkWith( const Engine &leaving );
-    /** @brief From the middle on: this engine leads; its bass comes in as after a change of the bass's tone. */
-    void leadOn()
+    /**
+     * @brief From the middle on: this engine leads; its bass comes in as after a change of the bass's tone.
+     * @param[in] bass  the leaving engine sounded a note under ClusterBrain::BassHz: this one's conductor takes it over
+     */
+    void leadOn( bool bass = false )
     {
         if ( m_stepPart != StepPartE::FOLLOWS ) return;
         m_stepPart = StepPartE::NONE;
         if ( m_threadTaken ) m_brain.leadThread();   // the harmony opens as this tuning plays it
+        m_bassComes = bass;
     }
     /**
      * @brief From the middle on, the engine that is leaving: no new note and no near event, the bass goes, and the
@@ -2952,6 +2956,7 @@ private:
     ClusterBrain::Thread m_thread;                         ///< the leaving conductor's harmony, this block's
     bool                 m_threadWanted = false;           ///< still to be followed: nothing has been refused
     bool                 m_threadTaken = false;            ///< followed at the last block
+    bool                 m_bassComes = false;              ///< the bass is this engine's now, no conductor asked yet
     bool                 m_stepHolds[2] = { false, false };   ///< a conductor that has only the bass to play waits
     /** @brief The family jam: the first conductor's root moved onto the leader's pitch class (setJam), the nearest. */
     void followJamRoot();

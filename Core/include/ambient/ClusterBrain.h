@@ -1393,6 +1393,7 @@ public:
         m_answerSeen = 1.0e9;
         m_settled = false;
         m_ringingOut = false;
+        m_bassLeft = 0.0;
         m_threadSerial = m_threadCentre = -1;
         m_threadMode = m_threadChord = 0;
     }
@@ -1603,6 +1604,33 @@ public:
                 for ( int k = 0; k < n; ++k ) under += row[k] < note ? 1 : 0;
                 left = seconds * static_cast<double>( under ) / static_cast<double>( std::max( 1, count ) );
             } );
+    }
+    /**
+     * @brief The bass has changed hands: a voice under BassHz is this conductor's next note, chosen by its own rules.
+     *
+     * Left to the draw it came when the conductor happened to reach that low again, and the chord it had filled
+     * meanwhile left it no room: a minute and a half without a bass in one of six steps measured, and the arriving
+     * preset 3 dB quieter for it. Given up after BassWaitSeconds, or as soon as one sounds.
+     */
+    void askBass()
+    {
+        m_bassLeft = BassWaitSeconds;
+        m_bassTry = 0.0;
+    }
+    /**
+     * @brief How much of the bass a register reaches.
+     * @param[in] p       the knobs
+     * @param[in] freqOf  frequency of a MIDI note in the engine's current scale
+     * @return its keys under BassHz
+     * @tparam FreqFn  callable `double(int note)`
+     */
+    template <class FreqFnT>
+    static int bassRoom( const BrainParams &p, FreqFnT &&freqOf )
+    {
+        const int low = std::min( p.m_low, p.m_high ), high = std::max( p.m_low, p.m_high );
+        int       room = 0;
+        while ( low + room <= high && freqOf( low + room ) < BassHz ) ++room;
+        return room;
     }
     /** @brief Whether ringOut() was asked for: the foreground keeps out of it too. @return true until reset() */
     bool ringingOut() const { return m_ringingOut; }
@@ -2673,6 +2701,7 @@ public:
         }
         stepFrame( dt, p, freqOf );   // the chord in force and its changes (25.11.2026)
         answerClock( p );             // a follower answers its leader (27.11.2026)
+        if ( m_bassLeft > 0.0 ) beginBass( dt, p, freqOf, emit );   // (25.12.2026)
         if ( p.m_mode == BrainModeE::CHORDS )
         {
             updateChords( dt, p, freqOf, emit );
@@ -3561,6 +3590,41 @@ private:
                 emit( BrainEvent{ BrainEvent::TypeE::NOTE_ON, note, s.m_vel } );
                 return;
             }
+    }
+
+    /**
+     * @brief The bass askBass() wants: one voice under BassHz, once a second looked for and begun as any other note.
+     * @param[in] dt      seconds since the last call
+     * @param[in] p       the knobs
+     * @param[in] freqOf  frequency of a MIDI note in the engine's current scale
+     * @param[in] emit    receives the NoteOn
+     * @tparam FreqFn  callable `double(int note)`
+     * @tparam EmitFn  callable `void(const BrainEvent&)`
+     */
+    template <class FreqFnT, class EmitFnT>
+    void beginBass( double dt, const BrainParams &p, FreqFnT &&freqOf, EmitFnT &&emit )
+    {
+        m_bassLeft -= dt;
+        m_bassTry -= dt;
+        // the foreground speaks, a planned rest, or an onset a moment ago: later
+        if ( m_bassTry > 0.0 || m_onsetHold || m_silenceLeft > 0.0 || ( m_sinceOn > 0.03 && m_sinceOn < 1.2 ) ) return;
+        m_bassTry = 1.0;
+        bool sounds = false;
+        for ( const auto &s : m_slots ) sounds = sounds || ( s.m_note >= 0 && freqOf( s.m_note ) < BassHz );
+        for ( int i = 0; i < m_otherCount; ++i ) sounds = sounds || ( m_otherHz[i] > 0.0 && m_otherHz[i] < BassHz );
+        const int room = bassRoom( p, freqOf );
+        if ( sounds || room == 0 )
+        {
+            m_bassLeft = 0.0;
+            return;
+        }
+        const int low = std::min( p.m_low, p.m_high ), note = chooseNote( -1, low, low + room - 1, p, freqOf );
+        if ( note < 0 ) return;   // nothing its rules allow there now
+        m_bassLeft = 0.0;
+        remember( note );
+        if ( p.m_memory > 0.0f ) rememberChord( chordKey( -1, freqOf ) );
+        startIn( note, p, emit );
+        if ( p.m_memory > 0.0f ) rememberChord( chordKey( -1, freqOf ) );
     }
 
     /**
@@ -6559,6 +6623,9 @@ private:
     /** @brief Hold Onsets and Hold Root, as the near layer last set them. */
     bool m_onsetHold = false, m_rootHold = false;   ///< the foreground's asks (holdOnsets, holdRoot)
     bool m_ringingOut = false;                      ///< on its way out of a step (ringOut)
+    static constexpr double BassWaitSeconds = 30.0;   ///< how long askBass() looks for a note
+    double                  m_bassLeft = 0.0;         ///< of that, still to go; 0: not asked
+    double                  m_bassTry = 0.0;          ///< seconds to the next look
     int      m_threadSerial = -1;                   ///< the chord last taken from another (takeThread)
     int      m_threadCentre = -1;                   ///< the root last taken from another (takeThread)
     uint16_t m_threadMode = 0;                      ///< the other's mode as this tuning has it (leadThread)

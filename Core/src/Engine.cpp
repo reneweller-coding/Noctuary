@@ -282,7 +282,7 @@ void Engine::prepare( double sampleRate, int maxBlockSize )
     m_lastRootPc = -1;
     m_lastPeriodKeys = 12;
     m_stepPart = StepPartE::NONE;   // a step in flight has ended with the buffers it was fading (25.12.2026)
-    m_threadWanted = m_threadTaken = false;
+    m_threadWanted = m_threadTaken = m_bassComes = false;
     m_subDuck = 1.0f;
     readParams();
     m_brain.reset( m_rng.fork(), m_rootNote - 12 );   // the brain's root lives an octave below the key root
@@ -295,7 +295,7 @@ void Engine::reset()
     for ( auto &v : m_voices ) v.kill();
     for ( auto &h : m_midiHeld ) h = false;
     m_stepPart = StepPartE::NONE;   // out of any step (25.12.2026)
-    m_threadWanted = m_threadTaken = false;
+    m_threadWanted = m_threadTaken = m_bassComes = false;
     m_stepHolds[0] = m_stepHolds[1] = false;
     m_subDuck = 1.0f;
     m_brain.reset( m_rng.fork(), m_rootNote - 12 );

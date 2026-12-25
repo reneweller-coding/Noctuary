@@ -15925,7 +15925,7 @@ void testAlbumStep()
             if ( hz[k] < 0.995 * ClusterBrain::BassHz ) ++low;
         return n;
     };
-    int steps = 0, followed = 0, rootWent = 0, lowEarly = 0, rises = 0, left = 0, cut = 0;
+    int steps = 0, followed = 0, rootWent = 0, lowEarly = 0, rises = 0, left = 0, cut = 0, bassLeft = 0, bassTaken = 0;
     for ( const int from : { 3, 77, 114, 188 } )
     {
         auto a = std::make_unique<Engine>(), b = std::make_unique<Engine>();
@@ -15942,7 +15942,7 @@ void testAlbumStep()
         StepFade f;
         f.begin( true );
         int  before = 0, last = 0, rootSame = 0, rootBlocks = 0;
-        bool arrived = false;
+        bool arrived = false, hadBass = false, hasBass = false;
         for ( int i = 0; i < static_cast<int>( 40.0 * sr / block ) && !arrived; ++i )
         {
             f.lead( *a, *b, fade );
@@ -15958,7 +15958,10 @@ void testAlbumStep()
                 ++rootBlocks;
                 rootSame += ( a->brainRoot() - b->brainRoot() ) % 12 == 0 ? 1 : 0;
                 before = nA;
+                hadBass = lowA > 0;
             }
+            else if ( f.position() > 0.52f )
+                hasBass = hasBass || lowB > 0;
             if ( f.position() > 0.52f ) rises += nA > last ? 1 : 0;
             last = nA;
         }
@@ -15967,12 +15970,16 @@ void testAlbumStep()
         rootWent += b->brainRoot() >= 0 ? 1 : 0;
         left += last;
         cut += arrived ? 0 : 1;
-        std::printf( "  [probe] step %3d -> %3d: root together %d of %d blocks, %d notes at the middle, %d at the end\n",
-                     from, to, rootSame, rootBlocks, before, last );
+        bassLeft += hadBass ? 1 : 0;
+        bassTaken += hadBass && hasBass ? 1 : 0;
+        std::printf( "  [probe] step %3d -> %3d: root together %d of %d blocks, %d notes at the middle, %d at the end, "
+                     "bass %s, then %s\n",
+                     from, to, rootSame, rootBlocks, before, last, hadBass ? "yes" : "no", hasBass ? "yes" : "no" );
     }
     CHECK( steps == 4 && cut == 0, "every step arrives" );
     CHECK( followed >= 1, "the arriving preset takes the harmony up where its tuning holds it" );
     CHECK( lowEarly == 0, "one bass: the arriving preset has none before the middle" );
+    CHECK( bassLeft == 0 || bassTaken > 0, "and takes the bass over there" );
     CHECK( rises == 0, "the leaving preset begins nothing after the middle" );
     CHECK( left == 0, "and has let its voices go before the end" );
     CHECK( rootWent == steps, "the arriving conductor has a root of its own" );

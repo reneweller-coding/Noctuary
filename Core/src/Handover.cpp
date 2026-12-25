@@ -111,8 +111,9 @@ void StepFade::stop()
 
 void StepFade::lead( Engine &out, Engine &in, double seconds )
 {
-    float leaving[2 * ClusterBrain::Slots];
-    in.setFadeHeard( leaving, out.jamNotes( leaving, 2 * ClusterBrain::Slots ) );
+    float     leaving[2 * ClusterBrain::Slots];
+    const int count = out.jamNotes( leaving, 2 * ClusterBrain::Slots );
+    in.setFadeHeard( leaving, count );
     if ( m_fresh ) out.leadOn();   // it may have been arriving itself when this step came
     m_fresh = false;
     if ( !m_album ) return;
@@ -124,7 +125,7 @@ void StepFade::lead( Engine &out, Engine &in, double seconds )
     }
     else if ( !early && m_walking )
     {
-        in.leadOn();
+        in.leadOn( std::any_of( leaving, leaving + count, []( float hz ) { return hz > 0.0f && hz < ClusterBrain::BassHz; } ) );
         out.ringOut( AlbumRingOut * seconds );
         m_walking = false;
     }

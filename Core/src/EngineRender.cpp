@@ -71,6 +71,14 @@ void Engine::ringOut( double seconds )
 void Engine::followStep()
 {
     m_stepHolds[0] = m_stepHolds[1] = false;
+    if ( m_bassComes )
+    {   // the bass has changed hands: to the conductor whose register reaches further into it
+        m_bassComes = false;
+        auto      hz = [this]( int note ) { return frequencyOf( note ); };
+        const int first = m_bp.m_on ? ClusterBrain::bassRoom( m_bp, hz ) : 0;
+        const int second = m_bp2.m_on ? ClusterBrain::bassRoom( m_bp2, hz ) : 0;
+        if ( first + second > 0 ) ( second > first ? m_brain2 : m_brain ).askBass();
+    }
     if ( m_stepPart != StepPartE::FOLLOWS ) return;
     auto freqOf = [this]( int note ) { return frequencyOf( note ); };
     if ( m_threadWanted )
