@@ -86,6 +86,7 @@ private:
     };
     static constexpr double PieceSeconds = 5.0;   ///< a piece's length
     static constexpr double RingSeconds = 20.0;   ///< how far the audio thread can be ahead of the packing
+    /** @brief The tape's thread: packs what the ring holds and does what ask() brings. */
     void run() override;
     /** @brief Takes whole pieces out of the ring, and with @p cut all there is. @param[in] cut  all */
     void drain( bool cut );
@@ -117,15 +118,18 @@ private:
     std::atomic<bool>                   m_running{ false };     ///< push() takes blocks
     std::atomic<int>                    m_minutes{ 0 };         ///< minutes kept
     std::atomic<bool>                   m_recording{ false };   ///< a recording runs
-    std::atomic<double>                 m_keptSeconds{ 0.0 }, m_recordedSeconds{ 0.0 };   ///< for the panel
+    std::atomic<double>                 m_keptSeconds{ 0.0 };       ///< seconds kept, for the panel
+    std::atomic<double>                 m_recordedSeconds{ 0.0 };   ///< seconds recorded, for the panel
     std::atomic<int>                    m_dropped{ 0 };   ///< samples the packing was too slow for
     juce::AudioBuffer<float>            m_ring;           ///< the audio thread writes it, the tape's thread reads it
-    std::atomic<std::int64_t>           m_ringIn{ 0 }, m_ringOut{ 0 };   ///< samples ever written and read
+    std::atomic<std::int64_t>           m_ringIn{ 0 };    ///< samples ever written into the ring
+    std::atomic<std::int64_t>           m_ringOut{ 0 };   ///< samples ever read from it
     juce::AudioBuffer<float>            m_piece;                         ///< a piece on its way (the tape's thread)
     std::deque<Packed>                  m_kept;           ///< the last minutes (the tape's thread)
     std::int64_t                        m_keptSamples = 0;   ///< their length (the tape's thread)
     std::unique_ptr<juce::AudioFormatWriter> m_writer;       ///< the recording's (the tape's thread)
-    std::int64_t                             m_written = 0, m_flushed = 0;   ///< samples in it, and at the last flush
+    std::int64_t                             m_written = 0;   ///< samples in it
+    std::int64_t                             m_flushed = 0;   ///< samples in it at the last flush
     juce::CriticalSection                    m_asks;      ///< guards m_work and m_problem
     std::vector<std::function<void()>>       m_work;      ///< what the message thread asked for
     juce::String                             m_problem;   ///< what went wrong with the recording

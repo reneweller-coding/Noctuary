@@ -6559,8 +6559,10 @@ private:
     /** @brief Hold Onsets and Hold Root, as the near layer last set them. */
     bool m_onsetHold = false, m_rootHold = false;   ///< the foreground's asks (holdOnsets, holdRoot)
     bool m_ringingOut = false;                      ///< on its way out of a step (ringOut)
-    int  m_threadSerial = -1, m_threadCentre = -1;  ///< the chord and the root last taken from another (takeThread)
-    uint16_t m_threadMode = 0, m_threadChord = 0;   ///< its mode and chord as this tuning has them (leadThread)
+    int      m_threadSerial = -1;                   ///< the chord last taken from another (takeThread)
+    int      m_threadCentre = -1;                   ///< the root last taken from another (takeThread)
+    uint16_t m_threadMode = 0;                      ///< the other's mode as this tuning has it (leadThread)
+    uint16_t m_threadChord = 0;                     ///< its chord as this tuning has it (leadThread)
     // ---- root and long form
     int    m_homeRoot = 48;   ///< the root the night began on
     double m_age = 0.0;       ///< seconds since the conductor was reset

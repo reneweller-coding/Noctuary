@@ -45,11 +45,17 @@ public:
     void paint( juce::Graphics &g ) override;
 
 private:
+    /** @brief The seconds are over. */
     void timerCallback() override { setVisible( false ); }
-    juce::Colour m_back, m_ink;   ///< its colours
+    juce::Colour m_back;   ///< its ground
+    juce::Colour m_ink;    ///< its text's colour
     juce::String m_text;          ///< the line
 };
 
+/**
+ * @brief The listener's desk of an instrument: the sleep timer, the night's curve and quiet listening behind the last
+ *        limiter, the tape, the rating keys, and the list of what the night played.
+ */
 class NightDesk final : private juce::Timer
 {
 public:
@@ -144,6 +150,7 @@ private:
         juce::String m_name;   ///< the preset
         juce::String m_note;   ///< "kept 03:12.flac"
     };
+    /** @brief Once a second: what plays now, and whether the listener is asleep. */
     void timerCallback() override;
     /** @brief The night's list written anew. */
     void writeList() const;

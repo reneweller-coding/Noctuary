@@ -1212,10 +1212,10 @@ private:
     juce::AudioBuffer<float> m_scratch;   ///< the live engine renders into this; the host's buffer is filled from it
     /** @brief The loaded Scala file's text, kept for the state and for a new engine (carryUserData). */
     juce::String m_scalaText, m_userScaleName;   ///< the name the tuning box shows for the loaded scale (in the state)
-    /** @brief The recording behind each source slot; the paths travel in the state and the files are read again on load. */
     juce::StringArray m_missingFiles;    ///< what the preset names and the disk does not have (missingFiles())
     ambient::StepAuto m_stepAuto;        ///< Near Auto through a journey, and the player's own setting after it
     int               m_stepNear = -1;   ///< the near preset the step being applied names, or -1
+    /** @brief The recording behind each source slot; the paths travel in the state and the files are read again on load. */
     juce::File m_textureFile[ambient::Slots], m_wavetableFile, m_impulseFile,
         m_impulseBFile;                           ///< room B's file, empty when there is none
     juce::File m_slotTableFile[ambient::Slots];   ///< each source's own wavetable's file, empty when it has none
