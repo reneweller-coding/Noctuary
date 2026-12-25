@@ -100,8 +100,10 @@ jobs:
           Journeys/        the journeys: copy both folders into ~/Documents/Noctuary/ -- the standalone
                            and the plugin read ~/Documents/Noctuary/Packs (and /usr/share/Noctuary/Packs).
 
-          The sample library the packs name is a separate download (the release "library-v5"); unzip its archives
-          into ~/Documents/Noctuary/ as well. Without it the presets fall back to the built-in sources.
+          The sample library the packs name is a separate download: the starter, one archive of 2 GB with all that some
+          presets of every pack need (the release "library-starter-1"), or the full 103 GB (the release "library-v5");
+          unzip into ~/Documents/Noctuary/ as well. The browser dims the presets whose recordings are not there, and
+          their sources stay silent; the 256 built-in presets need none.
 
           Needs: a 64-bit processor with AVX2 (every x86-64 since 2013), glibc 2.35 or newer (Ubuntu 22.04,
           Debian 12, Fedora 36 and later), X11 or XWayland, and the libraries every desktop has: libasound2,

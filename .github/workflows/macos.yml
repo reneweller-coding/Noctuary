@@ -99,8 +99,10 @@ jobs:
           Journeys/       the journeys: copy both folders into ~/Documents/Noctuary/ -- the app and the plugin
                           read ~/Documents/Noctuary/Packs and ~/Documents/Noctuary/Journeys.
           The sample library the packs name (Textures, FieldRecordings, Wavetables, Impulses, Archive) is a separate
-          download on the release "library-v5" of github.com/reneweller-coding/Noctuary; unzip its archives into
-          ~/Documents/Noctuary/ as well. Without it the presets fall back to the built-in sources and still play.
+          download from github.com/reneweller-coding/Noctuary: the starter, one archive of 2 GB with all that some
+          presets of every pack need (the release "library-starter-1"), or the full 103 GB (the release "library-v5");
+          unzip into ~/Documents/Noctuary/ as well. The browser dims the presets whose recordings are not there, and
+          their sources stay silent; the 256 built-in presets need none.
           EOF
           sed -i '' 's/^          //' "$out/README-macOS.txt"
           (cd dist && ditto -c -k --sequesterRsrc --keepParent "Noctuary" "Noctuary-$version-macOS.zip")

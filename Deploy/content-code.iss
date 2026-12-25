@@ -2,6 +2,8 @@
 // Content package v5: 59 archives, 103.06 GB.
 procedure AddContentDownloads(Page: TDownloadWizardPage);
 begin
+  if ContentWanted('AmbientSynth-library-starter-1.zip') then
+    Page.Add('{#StarterBaseUrl}/AmbientSynth-library-starter-1.zip', 'AmbientSynth-library-starter-1.zip', 'd3d46272d9e520a3c6759b4c3120ea9cb37acbc6c190592c821eef7e930bc2d0');
   if ContentWanted('AmbientSynth-library-v5-part1.zip') then
     Page.Add('{#ContentBaseUrl}/AmbientSynth-library-v5-part1.zip', 'AmbientSynth-library-v5-part1.zip', 'e2ea95467f9501119ca7bd360492c5b33c842f09a49d7cc5628410b1fc02b79d');
   if ContentWanted('AmbientSynth-library-v5-part2.zip') then

@@ -73,6 +73,21 @@ def _prompts(name):
     return out
 
 
+def unusable(rel, measured, silent=()):
+    """Why a clip is kept out (silent, dc, gap, seam), by its measurement in tonality.json; empty when nothing is wrong."""
+    field = rel.startswith("FieldRecordings/")
+    if rel in silent:
+        return "silent"
+    if measured:
+        if measured.get("dc", 0.0) > MAX_DC:
+            return "dc"
+        if measured.get("gap", 0.0) > (MAX_GAP_FIELD if field else MAX_GAP_TEXTURE):
+            return "gap"
+        if field and measured.get("seam", 0.0) > MAX_SEAM_LOOP:
+            return "seam"
+    return ""
+
+
 _CLIPS = None
 
 
@@ -107,23 +122,13 @@ def clips(root=LIBRARY):
             nm = NOTE_RE.search(name) if kind == "texture" else None
             token = nm.group(1) if nm else None
             meas = tonality.get(rel)
-            why = ""
-            if rel in silent:
-                why = "silent"
-            elif meas:
-                if meas.get("dc", 0.0) > MAX_DC:
-                    why = "dc"
-                elif meas.get("gap", 0.0) > (MAX_GAP_FIELD if kind == "field" else MAX_GAP_TEXTURE):
-                    why = "gap"
-                elif kind == "field" and meas.get("seam", 0.0) > MAX_SEAM_LOOP:
-                    why = "seam"
             out.append({
                 "rel": rel, "kind": kind, "id": m.group(1) if m else "",
                 "category": row.get("category", name.split("-")[0] if kind == "texture" else ""),
                 "gesture": row.get("gesture", ""), "harmony": row.get("harmony", ""), "world": row.get("world", ""),
                 "texture": row.get("texture", ""), "engines": tuple(row.get("engines", ())),
                 "targets": tuple(key(t) for t in row.get("style_targets", ())),
-                "note": token, "midi": note_midi(token), "measure": meas, "unusable": why,
+                "note": token, "midi": note_midi(token), "measure": meas, "unusable": unusable(rel, meas, silent),
             })
     _CLIPS = out
     return out

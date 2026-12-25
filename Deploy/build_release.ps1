@@ -72,6 +72,9 @@ if (-not $Version) {
     $Version = $m.Matches[0].Groups[1].Value
 }
 Write-Host "Noctuary $Version" -ForegroundColor Cyan
+# The starter library the setup offers first (Tools/library/make_starter.py): its archive and its release's tag.
+$starter = Get-Content (Join-Path $root "Deploy\starter.json") -Raw | ConvertFrom-Json
+$starterTag = $starter.tag
 
 $intel = $Toolchain -eq "intel"
 # A tree of its own per compiler: the two produce different objects from the same sources, and
@@ -310,8 +313,11 @@ Start it and wait: the conductor begins a piece within a few seconds. Point at a
 read what it does; Help (or F1) opens the manual. The standalone comes back the way you left it
 -- the Recall button in the header turns that off.
 
-The preset library that the packs name (samples, wavetables and impulse responses) is a separate
-download; presets that cannot find their sample fall back to the built-in sources and still play.
+What the packs name (samples, wavetables and impulse responses) is a separate download, which the setup makes: the
+starter library, one archive of 2 GB (the release "$starterTag"), or the full one of 103 GB (the release
+"$ContentTag"). By hand: unpack the archives into the folder that holds Packs. The 256 built-in presets
+need none of it. A preset whose recordings are not here is dimmed in the browser, which says what is
+missing; the sources that would play them stay silent.
 
 $(Get-Content (Join-Path $root "LICENSE") -TotalCount 1)
 "@ | Set-Content (Join-Path $stage "README.txt") -Encoding utf8
@@ -360,6 +366,10 @@ if (-not $NoSetup) {
     Write-Host "  sample library from $contentUrl"
     & $iscc "/DVersion=$Version" "/DContentBaseUrl=$contentUrl" (Join-Path $root "Deploy\Noctuary.iss")
     if ($LASTEXITCODE -ne 0) { throw "the installer failed to build" }
+    # What the setup fetches by default has to be there before the setup is given out (25.12.2026).
+    $starterUrl = "https://github.com/reneweller-coding/Noctuary/releases/download/$starterTag/$($starter.name)"
+    try { Invoke-WebRequest -Uri $starterUrl -Method Head -UseBasicParsing -TimeoutSec 20 | Out-Null }
+    catch { Write-Host "  WARNING: the starter library is not at $starterUrl yet -- upload it before this setup" -ForegroundColor Yellow }
     $setup = Join-Path $out "Noctuary-$Version-Setup.exe"
     Invoke-Sign $setup
     Write-Host ("  setup: {0:N1} MB" -f ((Get-Item $setup).Length / 1MB)) -ForegroundColor Green

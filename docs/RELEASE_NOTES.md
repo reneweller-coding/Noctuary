@@ -1,5 +1,26 @@
 # Noctuary release notes
 
+## Next: the search finds a sound, and a library of 2 GB to begin with
+
+**The search finds what a preset sounds like** (25.12.2026). It knew the names only: "piano" found none of the 15,360
+presets in the packs, although 691 of them play a recording of one. The browser and Ctrl+K look now in the recordings a
+preset plays, its wavetable and its room, the foreground it brings, what was measured of it, the two phrases on its card,
+its group and its pack, in English and in German: piano or Klavier (692), Regen (535), choir, Glocke, Meer, cathedral.
+Several words mean and: "Klavier Regen". The names come first, then the recordings, a preset of nothing but pianos before
+one with a single piano, and behind each stands why it was found. "Night of these ..." under the list has the night
+director make a night of what the list shows, and nothing else.
+
+**A starter library of 2 GB.** The setup fetched 103 GB or nothing. A new installation gets 2 GB now, unless you choose
+otherwise: every recording, wavetable and room of 975 presets, 13 or more out of each of the 60 packs, from all parts of
+the map; with the 256 built-in ones 1,231 presets play completely. The full library is the second choice, and can be
+fetched later by running the setup again; it comes in its own archives, so the 2 GB are fetched once more inside them.
+An installation from before keeps what it has and is asked for nothing.
+
+**What is not on the disk is said.** A preset whose recordings are not here is dimmed in the browser, its card and the
+line at the top name what is missing ("2 of its 5 files are not on this computer: choir, rain on a roof"), and "only
+what I can play" hides all of them. The night director takes none, every journey passes over them, and the Journey box says how many steps
+are left.
+
 ## 2.12.0 (24.12.2026): the installer fetches only what is missing
 
 **Tick the sample library and the setup fetches what you do not have.** It took the whole of it until now, 103 GB, also when a new
