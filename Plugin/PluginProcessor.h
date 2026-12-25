@@ -708,7 +708,7 @@ public:
     /** @} */
     /** @brief The listener's desk (NightDesk.h). @return the desk; there for the processor's life */
     frame::NightDesk &desk() { return *m_desk; }
-    /** @brief How long the journey under way still lasts. @return seconds; negative without one, or when it goes round */
+    /** @brief How long until the last step of the journey under way is over. @return seconds; negative without one */
     double nightLeft() const;
 
     /**

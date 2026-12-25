@@ -184,7 +184,7 @@ void JourneyTimeline::paint( juce::Graphics &g )
     {
         juce::String head = juce::String( j.m_name ) + "   " + juce::String( static_cast<int>( j.m_steps.size() ) ) +
                             " steps, about " + juce::String( ambient::Journey::timeText( j.meanLength() ) ) +
-                            ( j.m_cyclic ? ", then again" : "" );
+                            ( m_proc.desk().goesRound( j.m_cyclic ) ? ", then again" : "" );
         if ( running )
             head << "   -- step " << ( player.step() + 1 ) << ", "
                  << juce::String( ambient::Journey::timeText( player.remaining() ) )

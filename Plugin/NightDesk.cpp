@@ -61,6 +61,7 @@ NightDesk::NightDesk( Host host, bool remembers ) : m_host( std::move( host ) ),
         const Settings &s = Settings::of( m_host.m_app );
         m_quiet.store( juce::jlimit( 0.0f, ambient::QuietShelf::MostDb, s.value( "quietListening", "0" ).getFloatValue() ) );
         m_curve = juce::jlimit( 0, static_cast<int>( ambient::NightCurve::MostDb ), s.value( "nightCurve", "0" ).getIntValue() );
+        m_round = juce::jlimit( -1, 1, s.value( "journeysGoRound", "-1" ).getIntValue() );
         m_fadeMinutes = juce::jlimit( 1, 120, s.value( "sleepFade", "30" ).getIntValue() );
         if ( m_host.m_standalone ) readList();
         // Kept by the standalone from the start; in a project the host records, so there it is asked for.
@@ -111,6 +112,15 @@ void NightDesk::setCurve( int db )
     m_curve = juce::jlimit( 0, static_cast<int>( ambient::NightCurve::MostDb ), db );
     remember( "nightCurve", juce::String( m_curve ) );
     m_nightOn = false;   // taken up anew at the next tick, from where the night stands
+}
+
+void NightDesk::setGoesRound( bool on )
+{
+    m_round = on == m_host.m_goesRound ? -1 : on ? 1 : 0;   // back at the start: a composed night keeps its morning
+    remember( "journeysGoRound", juce::String( m_round ) );
+    if ( m_host.m_roundChanged ) m_host.m_roundChanged();
+    m_nightOn = false;   // the curve learns of the end, or that there is none
+    say( on ? "Journeys begin again at their end" : "Journeys end after their last step, which plays on" );
 }
 
 void NightDesk::setSleep( int minutes )
@@ -308,7 +318,8 @@ void NightDesk::timerCallback()
             const bool fresh = m_nightSince <= 0.0;
             if ( fresh ) m_nightSince = now;
             const double gone = ( now - m_nightSince ) * 0.001, left = m_host.m_nightLeft ? m_host.m_nightLeft() : -1.0;
-            m_bedtime.startNight( m_curve, left >= 0.0 ? gone + left : -1.0, gone );
+            const bool   round = m_host.m_journeyRound && m_host.m_journeyRound();   // no morning to come back up for
+            m_bedtime.startNight( m_curve, left >= 0.0 && !round ? gone + left : -1.0, gone );
         }
         else
         {
@@ -407,6 +418,8 @@ void NightDesk::fillMenu( juce::PopupMenu &menu )
         for ( const auto &d : Depths )
             curve.addItem( d.second, true, m_curve == d.first, [this, k = d.first] { setCurve( k ); } );
         night.addSubMenu( "Night curve of a journey", curve, true, nullptr, m_curve > 0 );
+        const bool round = goesRound( m_host.m_goesRound );
+        night.addItem( "Journeys begin again at their end", true, round, [this, round] { setGoesRound( !round ); } );
     }
     {
         juce::PopupMenu quiet;

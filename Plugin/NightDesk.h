@@ -66,7 +66,10 @@ public:
         bool                          m_standalone = false;   ///< it plays by itself: the night is written down
         std::function<juce::String()> m_playing;    ///< the preset that plays, "" for none
         std::function<bool()>         m_journeyRuns;   ///< whether a journey is under way
-        std::function<double()>       m_nightLeft;     ///< seconds until the journey ends, negative when it does not
+        std::function<double()>       m_nightLeft;     ///< seconds until its last step is over, negative without one
+        std::function<bool()>         m_journeyRound;  ///< whether it begins again then
+        std::function<void()>         m_roundChanged;  ///< asks goesRound() again for the journey under way
+        bool                          m_goesRound = true;   ///< what the built-in journeys do by themselves
         std::function<void()>         m_sleep;   ///< the sleep timer is through: stop playing (the output is silent)
         std::function<void( const juce::String & )>      m_play;    ///< bring a preset up
         std::function<int( const juce::String & )>       m_verdict; ///< 1 liked, -1 never again, 0 neither
@@ -115,7 +118,7 @@ public:
     Tape &tape() { return m_tape; }
     /**
      * @brief Sets the sleep timer.
-     * @param[in] minutes  until silence; 0 no timer; negative: at the journey's end
+     * @param[in] minutes  until silence; 0 no timer; negative: at the journey's end (one that goes round: of this pass)
      */
     void setSleep( int minutes );
     /** @brief The sleep timer and the night as they stand, for a process that takes over (Relaunch.h). @return a line */
@@ -133,6 +136,14 @@ public:
     float quiet() const { return m_quiet.load( std::memory_order_relaxed ); }
     /** @brief Sets quiet listening. @param[in] db  0 .. 12 */
     void setQuiet( float db );
+    /**
+     * @brief Whether a journey begins again at its end: what the listener chose for all of them, or its own word.
+     * @param[in] own  what the journey says
+     * @return true: round and round
+     */
+    bool goesRound( bool own ) const { return m_round < 0 ? own : m_round > 0; }
+    /** @brief Chooses that for every journey, the one under way too. @param[in] on  true: round and round */
+    void setGoesRound( bool on );
     /** @brief The night's curve. @return its depth, dB, 0 .. 9 */
     int curve() const { return m_curve; }
     /** @brief Sets the night's curve. @param[in] db  0 .. 9 */
@@ -172,6 +183,7 @@ private:
     ambient::Bedtime    m_bedtime;              ///< the timer and the curve
     std::atomic<float>  m_quiet{ 0.0f };        ///< quiet listening, dB
     int                 m_curve = 0;            ///< the night's curve, dB
+    int                 m_round = -1;           ///< journeys: 1 round and round, 0 once through, -1 (at first) as each says
     int                 m_fadeMinutes = 30;     ///< the sleep timer's fade
     bool                m_sleepAtEnd = false;   ///< the timer waits for the journey's end
     bool                m_told = false;         ///< the instrument was told to stop at the last tick

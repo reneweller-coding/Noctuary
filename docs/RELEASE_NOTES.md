@@ -1,11 +1,12 @@
 # Noctuary release notes
 
-## Next: a night's listening, a search that knows how a preset sounds, and 2 GB to begin with
+## 2.13.0 (25.12.2026): a night's listening, a search that knows how a preset sounds, and 2 GB to begin with
 
 **The sleep timer and the night's curve** (Settings, Night and listening). Silence in a quarter of an hour to eight hours,
 or with the end of the journey, faded over the last half hour or what you choose; then the instrument stands still. A
 journey of three hours or more can sink by 3, 6 or 9 dB after its first hour and a quarter and come back before its end,
-as Robert Rich's sleep concerts do (6 dB on average over three of them). It starts even.
+as Robert Rich's sleep concerts do (6 dB on average over three of them). It starts even. A night of the night director
+has an end; the built-in journeys begin again, unless you choose there that they end as well.
 
 **The last ten minutes are kept.** The standalone always has them in memory; F8 writes them to a FLAC file. Recordings
 can be FLAC as well as WAV, can begin with the minutes kept, survive a crash to within half a minute, and say when the

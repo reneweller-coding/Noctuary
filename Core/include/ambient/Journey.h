@@ -392,6 +392,12 @@ public:
         m_running = false;
         m_pending = false;
     }
+    /**
+     * @brief Makes the journey under way begin again at its end, or end there: the listener's word over the file's
+     *        (NightDesk::goesRound()). Counts from its next step on; start() takes the journey's own again.
+     * @param[in] on  true: round and round
+     */
+    void setCyclic( bool on ) { m_journey.m_cyclic = on; }
     /** @brief Whether a journey is under way: started, not stopped, and not run off the end of a non-cyclic one. @return true while running */
     bool running() const { return m_running; }
     /** @brief The index of the current step. @return 0 .. steps - 1, or -1 before the first has begun */

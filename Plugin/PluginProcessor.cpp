@@ -1097,7 +1097,7 @@ void NoctuaryProcessor::stopRecording()
 double NoctuaryProcessor::nightLeft() const
 {
     const ambient::Journey &j = m_journeyPlayer.journey();
-    if ( !m_journeyPlayer.running() || j.m_cyclic ) return -1.0;
+    if ( !m_journeyPlayer.running() ) return -1.0;
     double left = std::max( 0.0, m_journeyPlayer.remaining() );
     for ( size_t k = static_cast<size_t>( m_journeyPlayer.step() + 1 ); k < j.m_steps.size(); ++k )
         left += 0.5 * ( j.m_steps[k].m_dwellLo + j.m_steps[k].m_dwellHi );
@@ -1112,6 +1112,8 @@ void NoctuaryProcessor::openDesk()
     h.m_playing = [this] { return m_userPresetName.isNotEmpty() ? m_userPresetName : m_soundName; };
     h.m_journeyRuns = [this] { return m_journeyPlayer.running(); };
     h.m_nightLeft = [this] { return nightLeft(); };
+    h.m_journeyRound = [this] { return m_journeyPlayer.journey().m_cyclic; };
+    h.m_roundChanged = [this] { m_journeyPlayer.setCyclic( m_desk->goesRound( m_journey.m_cyclic ) ); };
     h.m_sleep = [this] { panic(); };   // silent already: the engines are emptied and stand still until somebody plays
     auto index = []( const juce::String &name )
     {
@@ -1880,6 +1882,7 @@ bool NoctuaryProcessor::startJourney( const ambient::Journey &j )
     // passed over (20.11.2026), and those whose recordings are not here (25.12.2026).
     passOver( m_journey );
     m_journeyPlayer.start( m_journey, static_cast<uint64_t>( juce::Time::currentTimeMillis() ) | 1ull, 0 );
+    m_journeyPlayer.setCyclic( m_desk->goesRound( m_journey.m_cyclic ) );
     m_journeyLastTick = 0.0;
     journeyTick();   // the first step begins now
     return true;
