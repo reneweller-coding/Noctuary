@@ -44,6 +44,8 @@
 #include "ambient/Filter.h"
 #include "ambient/Score.h"
 #include "ambient/Journey.h"
+#include "ambient/Handover.h"
+#include "ambient/Listening.h"
 #include "ambient/Cast.h"
 #include "ambient/NameList.h"
 #include "ambient/NightDirector.h"
@@ -15628,6 +15630,171 @@ void testSourceMixer()
 }
 
 /**
+ * @brief A journey's step (Handover.h, 25.12.2026) as its three programs play it, over pairs of the built-in presets: the
+ *        key, the harmony taken up, one bass, nothing begun by the preset that leaves after the middle, its voices gone
+ *        one by one and never cut; and Near Auto given back.
+ */
+void testAlbumStep()
+{
+    constexpr double sr = DefaultSampleRate, fade = 24.0;
+    constexpr int    block = 480;
+    std::vector<float> l( block ), r( block ), ol( block ), oR( block );
+    // the notes under 100 Hz and all of them, as the conductors sound them
+    auto notes = []( const Engine &e, int &low )
+    {
+        float     hz[2 * ClusterBrain::Slots];
+        const int n = e.jamNotes( hz, 2 * ClusterBrain::Slots );
+        low = 0;
+        for ( int k = 0; k < n; ++k )
+            if ( hz[k] < 0.995 * ClusterBrain::BassHz ) ++low;
+        return n;
+    };
+    int steps = 0, followed = 0, rootWent = 0, lowEarly = 0, rises = 0, left = 0, cut = 0;
+    for ( const int from : { 3, 77, 114, 188 } )
+    {
+        auto a = std::make_unique<Engine>(), b = std::make_unique<Engine>();
+        a->prepare( sr, block );
+        b->prepare( sr, block );
+        const int to = ( from + 17 ) % 256;
+        a->applyPreset( from );
+        for ( int i = 0; i < static_cast<int>( 20.0 * sr / block ); ++i ) a->process( ol.data(), oR.data(), block );
+        carrySettings( *a, *b );
+        b->applyPreset( to );
+        keepKey( *b, stepKey( *a ) );
+        b->reset();
+        handOver( *a, *b );
+        StepFade f;
+        f.begin( true );
+        int  before = 0, last = 0, rootSame = 0, rootBlocks = 0;
+        bool arrived = false;
+        for ( int i = 0; i < static_cast<int>( 40.0 * sr / block ) && !arrived; ++i )
+        {
+            f.lead( *a, *b, fade );
+            b->process( l.data(), r.data(), block );
+            a->process( ol.data(), oR.data(), block );
+            arrived = f.mix( l.data(), r.data(), ol.data(), oR.data(), block, sr, fade );
+            int       lowA = 0, lowB = 0;
+            const int nA = notes( *a, lowA );
+            notes( *b, lowB );
+            if ( f.position() > 0.02f && f.position() < 0.48f )
+            {
+                lowEarly += lowB > 0 ? 1 : 0;
+                ++rootBlocks;
+                rootSame += ( a->brainRoot() - b->brainRoot() ) % 12 == 0 ? 1 : 0;
+                before = nA;
+            }
+            if ( f.position() > 0.52f ) rises += nA > last ? 1 : 0;
+            last = nA;
+        }
+        ++steps;
+        followed += rootSame > rootBlocks * 9 / 10 ? 1 : 0;
+        rootWent += b->brainRoot() >= 0 ? 1 : 0;
+        left += last;
+        cut += arrived ? 0 : 1;
+        std::printf( "  [probe] step %3d -> %3d: root together %d of %d blocks, %d notes at the middle, %d at the end\n",
+                     from, to, rootSame, rootBlocks, before, last );
+    }
+    CHECK( steps == 4 && cut == 0, "every step arrives" );
+    CHECK( followed >= 1, "the arriving preset takes the harmony up where its tuning holds it" );
+    CHECK( lowEarly == 0, "one bass: the arriving preset has none before the middle" );
+    CHECK( rises == 0, "the leaving preset begins nothing after the middle" );
+    CHECK( left == 0, "and has let its voices go before the end" );
+    CHECK( rootWent == steps, "the arriving conductor has a root of its own" );
+
+    StepAuto sw;
+    CHECK( sw.step( "", true ) && !sw.step( "keep", true ) && !sw.step( "A Bell", false ) && sw.step( "", false ),
+           "Near Auto comes back after a step that names or keeps its near preset" );
+    CHECK( sw.step( "auto", false ) && !sw.leave( true ) && !sw.moved(), "and is off again after one that wanted it" );
+    CHECK( !sw.step( "keep", true ) && sw.step( "", true ) && sw.leave( true ), "a hand on the switch has the last word" );
+}
+
+/** @brief What stands behind the instrument for the listener (Listening.h): nothing at zero, the shelf, the night, the timer. */
+void testListening()
+{
+    constexpr double sr = DefaultSampleRate;
+    constexpr int    n = 480;
+    auto tone = [&]( double hz, int from, std::vector<float> &x )
+    {
+        for ( int i = 0; i < n; ++i )
+            x[static_cast<size_t>( i )] = static_cast<float>( 0.5 * std::sin( TwoPiD * hz * ( from + i ) / sr ) );
+    };
+    std::vector<float> l( n ), r( n ), was( n );
+    {
+        QuietShelf s;
+        Bedtime    b;
+        s.prepare( sr );
+        b.prepare( sr );
+        bool same = true;
+        for ( int k = 0; k < 200; ++k )
+        {
+            tone( 440.0, k * n, l );
+            r = was = l;
+            s.process( l.data(), r.data(), n, 0.0f );
+            b.process( l.data(), r.data(), n );
+            same = same && l == was && r == was;
+        }
+        CHECK( same, "at their zero the shelf and the night leave the sound as it is, to the bit" );
+    }
+    auto shelfDb = [&]( double hz )
+    {
+        QuietShelf s;
+        s.prepare( sr );
+        double in = 0.0, out = 0.0;
+        for ( int k = 0; k < 600; ++k )
+        {
+            tone( hz, k * n, l );
+            r = was = l;
+            s.process( l.data(), r.data(), n, 10.0f );
+            if ( k >= 400 )
+                for ( int i = 0; i < n; ++i )
+                {
+                    in += was[static_cast<size_t>( i )] * was[static_cast<size_t>( i )];
+                    out += l[static_cast<size_t>( i )] * l[static_cast<size_t>( i )];
+                }
+        }
+        return 10.0 * std::log10( out / in );
+    };
+    const double d30 = shelfDb( 30.0 ), d60 = shelfDb( 60.0 ), d250 = shelfDb( 250.0 ), d1k = shelfDb( 1000.0 );
+    std::printf( "  [probe] quiet listening at 10 dB: 30 Hz %.1f, 60 Hz %.1f, 250 Hz %.1f, 1 kHz %.1f dB\n", d30, d60, d250, d1k );
+    CHECK( d30 > -1.2 && d30 < 0.05 && d60 > -3.0 && d1k < -9.0 && d1k > -10.1 && d250 > d1k + 2.0,
+           "the shelf keeps the bass and takes the rest down" );
+
+    bool   gentle = true;
+    double low = 0.0;
+    for ( double t = 0.0; t < 8.0 * 3600.0; t += 30.0 )
+    {
+        const double g = NightCurve::db( t, 6.0, 8.0 * 3600.0 );
+        gentle = gentle && std::fabs( NightCurve::db( t + 30.0, 6.0, 8.0 * 3600.0 ) - g ) <= 0.1 + 1e-9;
+        low = std::min( low, g );
+    }
+    CHECK( gentle && std::fabs( low + 6.0 ) < 1e-6 && NightCurve::db( 4000.0, 6.0, 8.0 * 3600.0 ) == 0.0 &&
+               NightCurve::db( 8.0 * 3600.0, 6.0, 8.0 * 3600.0 ) > -1e-9 && NightCurve::db( 9000.0, 6.0, 7200.0 ) == 0.0,
+           "the night's curve: level for the first hour, six decibels down, back in the morning, none in an evening" );
+
+    Bedtime b;
+    b.prepare( sr );
+    b.sleepIn( 60.0, 30.0 );
+    float before = 1.0f, most = 0.0f, at29 = 0.0f, at45 = 0.0f;
+    for ( int k = 0; k < 7500; ++k )
+    {
+        std::fill( l.begin(), l.end(), 0.5f );
+        r = l;
+        b.process( l.data(), r.data(), n );
+        most = std::max( most, std::fabs( b.gain() - before ) );
+        before = b.gain();
+        if ( k == 2900 ) at29 = b.gain();
+        if ( k == 4500 ) at45 = b.gain();
+    }
+    std::printf( "  [probe] sleep timer of 60 s, fading over 30: gain %.3f at 29 s, %.3f at 45 s, %.6f at 75 s\n",
+                 static_cast<double>( at29 ), static_cast<double>( at45 ), static_cast<double>( b.gain() ) );
+    CHECK( at29 > 0.999f && at45 < 0.4f && at45 > 0.05f && b.asleep() && b.gain() < 1.0e-4f && most < 0.01f,
+           "the sleep timer: untouched before its fade, halfway in the middle, silent at its end, no step" );
+    b.stayAwake();
+    for ( int k = 0; k < 1500; ++k ) b.process( l.data(), r.data(), n );
+    CHECK( !b.asleep() && b.gain() > 0.999f, "taken back, the sound returns" );
+}
+
+/**
  * @brief Runs the test functions in turn -- all of them, or those the arguments pick -- and reports.
  *
  * The order is deliberate only in that the near layer goes first (it switches stdout to
@@ -15742,6 +15909,8 @@ int main( int argc, char **argv )
         { "testNoteTension", testNoteTension },
         { "testInTune", testInTune },
         { "testSourceMixer", testSourceMixer },
+        { "testAlbumStep", testAlbumStep },
+        { "testListening", testListening },
     };
     const int count = static_cast<int>( sizeof( tests ) / sizeof( tests[0] ) );
     std::vector<bool> pick( static_cast<size_t>( count ), true );

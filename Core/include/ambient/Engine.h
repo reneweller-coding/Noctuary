@@ -436,6 +436,30 @@ public:
         for ( int k = 0; k < m_fadeHeardCount; ++k ) m_fadeHeard[k] = static_cast<double>( hz[k] );
     }
     /**
+     * @name A step as on an album (25.12.2026, Handover.h)
+     * Audio thread, before process(), from StepFade::lead().
+     * @{ */
+    /**
+     * @brief Up to the middle of the fade, every block: this engine follows the harmony of the one that is leaving
+     *        where its tuning holds it (ClusterBrain::takeThread), and leaves the bass and the foreground to it.
+     * @param[in] leaving  the engine that is leaving
+     */
+    void walkWith( const Engine &leaving );
+    /** @brief From the middle on: this engine leads; its bass comes in as after a change of the bass's tone. */
+    void leadOn()
+    {
+        if ( m_stepPart != StepPartE::FOLLOWS ) return;
+        m_stepPart = StepPartE::NONE;
+        if ( m_threadTaken ) m_brain.leadThread();   // the harmony opens as this tuning plays it
+    }
+    /**
+     * @brief From the middle on, the engine that is leaving: no new note and no near event, the bass goes, and the
+     *        voices go one after another, the lowest first. Until reset().
+     * @param[in] seconds  over how long
+     */
+    void ringOut( double seconds );
+    /** @} */
+    /**
      * @brief The notes both conductors sound now, in Hz, as another conductor would hear them (plan E3): the first's,
      *        then the second's while it is on (ClusterBrain::soundingHz). What a leader of the family jam sends.
      * @param[out] hz   receives the notes
@@ -614,6 +638,8 @@ public:
      * @param[in] slot  0 .. Slots - 1
      */
     void clearUserWavetable( int slot );
+    /** @brief The shared table and every source's own taken away: the built-in one again. Message thread. */
+    void clearUserWavetables();
     /**
      * @brief The shared table and every source's own from another engine, as they were last set there. Message thread.
      * @param[in] from  the engine that is playing
@@ -814,6 +840,13 @@ public:
     {
         m_room.setImpulseB( L, R, n, sampleRate );
         m_hasImpulseB = true;
+    }
+    /** @brief The loaded room gone: the generated hall again, as an engine begins. Message thread. */
+    void clearImpulse()
+    {
+        if ( !m_userImpulse ) return;
+        m_room.generateDefault( static_cast<uint64_t>( m_seed ) + 7 );
+        m_userImpulse = false;
     }
     /** @brief Whether a second impulse is loaded. @return true when Room Morph has something to go to */
     bool hasImpulseB() const { return m_hasImpulseB; }
@@ -1729,7 +1762,8 @@ private:
             }
         }
         in.m_excitation = m_brain.excitation();
-        in.m_silence = m_brain.inSilence();
+        // one soloist at a time: neither preset of an album step begins a near event while the other one has the lead
+        in.m_silence = m_brain.inSilence() || m_stepPart != StepPartE::NONE;
         in.m_rootAge = m_brain.rootAgeSeconds();
         in.m_bpm = m_bpm;
         in.m_sinceOnset = m_brain.sinceOnset();
@@ -1754,10 +1788,11 @@ private:
         // What the foreground asks of the background: no new onset while a Note or a Phrase
         // speaks (and for a moment after), the root held and the pace halved under a sequence.
         const bool onsets = m_near.holding(), seq = m_near.sequenceRunning();
-        m_brain.holdOnsets( onsets );
-        m_brain2.holdOnsets( onsets );
-        m_brain.holdRoot( seq );
-        m_brain2.holdRoot( seq );
+        m_brain.holdOnsets( onsets || m_stepHolds[0] );
+        m_brain2.holdOnsets( onsets || m_stepHolds[1] );
+        const bool follows = m_stepPart == StepPartE::FOLLOWS && m_threadTaken;   // the root is the leaving engine's
+        m_brain.holdRoot( seq || follows );
+        m_brain2.holdRoot( seq || follows );
     }
     /** @} */
     /**
@@ -2904,6 +2939,20 @@ private:
     int    m_jamHeardCount = 0;                       ///< how many; 0 unless a follower hears the leader
     double m_fadeHeard[2 * ClusterBrain::Slots] = {};   ///< a crossfade's leaving notes, Hz (setFadeHeard)
     int    m_fadeHeardCount = 0;                        ///< how many; 0 outside a crossfade
+    /** @brief This engine's part in an album step (walkWith, ringOut). */
+    enum class StepPartE
+    {
+        NONE,       ///< no step, or this engine leads
+        FOLLOWS,    ///< arriving, before the middle
+        RINGS_OUT   ///< leaving, after it
+    };
+    /** @brief The arriving engine's block of an album step: the thread taken up, both conductors kept over the bass. */
+    void                 followStep();
+    StepPartE            m_stepPart = StepPartE::NONE;     ///< this engine's part
+    ClusterBrain::Thread m_thread;                         ///< the leaving conductor's harmony, this block's
+    bool                 m_threadWanted = false;           ///< still to be followed: nothing has been refused
+    bool                 m_threadTaken = false;            ///< followed at the last block
+    bool                 m_stepHolds[2] = { false, false };   ///< a conductor that has only the bass to play waits
     /** @brief The family jam: the first conductor's root moved onto the leader's pitch class (setJam), the nearest. */
     void followJamRoot();
     std::atomic<float> m_arcValue{ 0.0f };    ///< the arc times its Amount, for arcValue()

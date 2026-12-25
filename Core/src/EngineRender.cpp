@@ -47,6 +47,58 @@ namespace ambient
 
 // ---------------------------------------------------------------- audio
 
+void Engine::walkWith( const Engine &leaving )
+{
+    if ( m_stepPart != StepPartE::FOLLOWS )
+    {
+        m_stepPart = StepPartE::FOLLOWS;
+        m_threadWanted = true;
+        m_threadTaken = false;
+        m_subDuck = 0.0f;   // the bass is the leaving engine's: this one's has not begun
+    }
+    if ( m_threadWanted )
+        m_thread = leaving.m_brain.thread( [&leaving]( int note ) { return leaving.frequencyOf( note ); } );
+}
+
+void Engine::ringOut( double seconds )
+{
+    if ( m_stepPart == StepPartE::RINGS_OUT ) return;
+    m_stepPart = StepPartE::RINGS_OUT;
+    m_brain.ringOut( seconds );
+    m_brain2.ringOut( seconds );
+}
+
+void Engine::followStep()
+{
+    m_stepHolds[0] = m_stepHolds[1] = false;
+    if ( m_stepPart != StepPartE::FOLLOWS ) return;
+    auto freqOf = [this]( int note ) { return frequencyOf( note ); };
+    if ( m_threadWanted )
+    {
+        const bool had = m_threadTaken;
+        m_threadTaken = m_brain.takeThread( m_thread, std::max( 0, 60 + m_lastRootPc - m_lastPeriodKeys ), m_bp,
+                                            freqOf ) == ClusterBrain::ThreadE::FOLLOWED;
+        if ( had && !m_threadTaken ) m_brain.leadThread();   // it went where this tuning cannot: on from here alone
+        m_threadWanted = m_threadTaken;   // refused once, this step is not asked again: its own harmony goes on
+    }
+    BrainParams *both[2] = { &m_bp, &m_bp2 };
+    for ( int k = 0; k < 2; ++k )
+    {
+        BrainParams &b = *both[k];
+        const int    top = std::max( b.m_low, b.m_high );
+        int          low = std::min( b.m_low, b.m_high );
+        while ( low < top && freqOf( low ) < ClusterBrain::BassHz ) ++low;
+        constexpr int Room = 7;   // under a fifth of range left it is a bass player: it waits for its turn
+        if ( top - low < Room )
+            m_stepHolds[k] = true;
+        else
+        {
+            b.m_low = low;
+            b.m_high = top;
+        }
+    }
+}
+
 /**
  * @brief Message thread, before this engine is heard: take a cluster over from the one that is leaving.
  *
@@ -85,6 +137,7 @@ void Engine::takeAdoption()
         for ( int i = 0; i < m_adoptCount[w]; ++i )
         {
             const double here = frequencyOf( m_adoptNote[w][i] ), there = m_adoptHz[w][i];
+            if ( m_stepPart == StepPartE::FOLLOWS && here < ClusterBrain::BassHz ) continue;   // one bass: not yet
             if ( here > 0.0 && there > 0.0 && std::fabs( 1200.0 * std::log2( here / there ) ) <= 15.0 )
             {
                 keep[k] = m_adoptNote[w][i];
@@ -333,6 +386,7 @@ void Engine::process( float *L, float *R, int n )
     stepModulation( static_cast<float>( n / m_sr ) );
     stepCast();   // a guest asked for takes its place where it is free (27.11.2026)
     readParams();
+    followStep();           // an album step's harmony, before its common tones (25.12.2026)
     takeAdoption();         // a crossfade's common tones, now that the tuning is read (28.11.2026)
     publishCastPicture();   // the Cast page's picture (27.11.2026)
     // Transpose glides: an octave in two seconds, whichever way, and stops exactly on the ratio.
@@ -1724,7 +1778,8 @@ void Engine::renderChunk( float *L, float *R, int n )
         // down to a sixteenth in about two seconds, change while they are down and return in about five. Nothing
         // happens, to the bit, while the bass stays where it is.
         {
-            const float aim = m_subWalk != m_subWalkWanted ? 0.06f : 1.0f;
+            // (an album step has one bass: the arriving engine's waits for the middle, the leaving one's goes there)
+            const float aim = m_stepPart != StepPartE::NONE ? 0.0f : m_subWalk != m_subWalkWanted ? 0.06f : 1.0f;
             if ( aim != 1.0f || m_subDuck != 1.0f )
             {
                 const float tau = aim < m_subDuck ? 0.9f : 2.0f;

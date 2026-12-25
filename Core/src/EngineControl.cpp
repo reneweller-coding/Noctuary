@@ -1676,7 +1676,7 @@ void Engine::readParams()
     {
         m_lastRootPc = rootPc;
         m_lastPeriodKeys = m_periodKeys;
-        m_brain.setRoot( 60 + rootPc - m_periodKeys );
+        m_brain.setKey( 60 + rootPc - m_periodKeys );   // and home with it (25.12.2026)
     }
     // ---- the near layer (13.09.2026)
     m_rolesUsed = false;

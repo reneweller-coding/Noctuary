@@ -41,6 +41,7 @@
 #include "ambient/Score.h"
 #include "ambient/Journey.h"
 #include "ambient/Cast.h"
+#include "ambient/Handover.h"
 #include "ambient/NameList.h"
 #include "ambient/Cosmos.h"         // Fft, for the tonal probe
 #include "ambient/ClusterBrain.h"   // peakRoughness: one Plomp-Levelt curve for the conductor and the map
@@ -762,6 +763,7 @@ static int runOnce( int argc, char **argv )
     bool                            nearAuto = false;
     Journey                         journey;
     bool                            haveJourney = false;
+    std::string                     firstNear;   // the near field of the step the rendering begins on
     uint64_t                        journeySeed = 1;
     std::vector<std::string>        journeyNever;   // presets the journey passes over (--never-again)
     loadDefaultPresetPacks();   // $AMBIENT_PACKS or ~/Documents/Noctuary/Packs; --packs adds more
@@ -781,8 +783,8 @@ static int runOnce( int argc, char **argv )
     std::unique_ptr<Engine> engineB;
     Engine                 *liveEngine = &engine;     // the one the instrument is
     Engine                 *fadingEngine = nullptr;   // the one on its way out, or none
-    double                  fadePos = 0.0;            // 0 .. 1 across the crossfade
-    double                  fadeSeconds = 0.0, fadeHead = 0.0;
+    StepFade                stepFade;                 // the crossfade's clock and what the two presets do meanwhile
+    double                  fadeSeconds = 0.0;
     auto                    live = [&]() -> Engine                    &{ return *liveEngine; };
 
     // The arrival repairs of plan F1b (20.11.2026), all four by default since Rene heard them: AMBIENT_BRAIN_ARRIVE=N,
@@ -1366,9 +1368,19 @@ static int runOnce( int argc, char **argv )
                                      perSlot ? ( " " + std::to_string( slot + 1 ) ).c_str() : "", one.c_str() );
                     }
                     else
+                    {   // its place is empty, as in the plugin (25.12.2026): the preset before had gone on in it
                         std::fprintf( stderr, "preset texture missing: %s\n", one.c_str() );
+                        for ( int k = perSlot ? slot : 0; k < ( perSlot ? slot + 1 : ambient::Slots ); ++k )
+                            engine.clearTexture( k );
+                    }
                 }
-                if ( semi == std::string::npos ) break;
+                else if ( perSlot )
+                    engine.clearTexture( slot );   // the per-slot form names every slot
+                if ( semi == std::string::npos )
+                {
+                    for ( int k = slot + 1; perSlot && k < ambient::Slots; ++k ) engine.clearTexture( k );
+                    break;
+                }
                 start = semi + 1;
             }
         }
@@ -1379,7 +1391,10 @@ static int runOnce( int argc, char **argv )
                  engine.loadUserWavetable( mono.data(), static_cast<int>( mono.size() ), cycle ) )
                 std::printf( "preset wavetable: %s (%d frames)\n", tab, engine.userWavetableFrames() );
             else
+            {
                 std::fprintf( stderr, "preset wavetable missing or unusable: %s\n", tab );
+                engine.clearUserWavetables();
+            }
         }
         // ...and its rooms. The render tool read the sample and the wavetable and never the impulse,
         // so every measurement of the library -- loudness, the map, what a preset sounds like --
@@ -1403,7 +1418,10 @@ static int runOnce( int argc, char **argv )
                 }
             }
             else
+            {
                 std::fprintf( stderr, "preset impulse missing: %s\n", imp );
+                if ( roomsNow ) engine.clearImpulse();
+            }
         }
         if ( impB && *impB && ( roomsNow || irBChannels.empty() ) )
         {
@@ -1452,6 +1470,7 @@ static int runOnce( int argc, char **argv )
             engine.applyPreset( idx );
             presetIndex = idx;
             loadPresetMedia( engine, idx, false );
+            firstNear = st.m_nearPreset;
             std::printf( "journey step 1: %s (%s)\n", st.m_preset.c_str(),
                          Journey::timeText( journeyPlayer.remaining() ).c_str() );
         }
@@ -1505,28 +1524,45 @@ static int runOnce( int argc, char **argv )
     // than a block, because a journey has to do this again at every step -- the plugin's program
     // change brings a foreground, so a step of a journey rendered here has to bring the same one
     // or the offline take is not the take you heard (13.09.2026).
+    auto applyNear = [&]( Engine &e, int pick )
+    {   // a near preset with its clips; one that names none, or one not found, takes away the clip that was loaded
+        e.applyNearPreset( pick );
+        const Preset     &np = nearPreset( pick );
+        const std::string got =
+            np.m_texture != nullptr && *np.m_texture != 0 ? resolveLibraryFile( np.m_texture ) : std::string();
+        if ( got.empty() || !loadNearClips( e, got ) ) e.clearNearTexture();
+    };
     auto applyNearAutoTo = [&]( Engine &e, int idx, bool announce )
     {
         if ( !nearAuto || idx < 0 ) return;
         const int pack = presetPack( idx );
         float     factor = 1.0f;
         const int pick = pack >= 0 ? nearAutoPick( presetPackName( pack ), preset( idx ).m_name, factor ) : -1;
-        if ( pick > 0 )
-        {
-            e.applyNearPreset( pick );
+        if ( pick >= 0 )
+        {   // (0, Near Off, too: a journey's step to a preset without a foreground had kept the one before it)
+            applyNear( e, pick );
             const Preset &np = nearPreset( pick );
-            if ( np.m_texture != nullptr && *np.m_texture != 0 )
-            {
-                const std::string got = resolveLibraryFile( np.m_texture );
-                if ( !got.empty() ) loadNearClips( e, got );
-            }
             e.setParam( ParamIdE::FORE_RATE, clampv( e.getParam( ParamIdE::FORE_RATE ) * factor, 10.0f, 900.0f ) );
             if ( announce ) std::printf( "near auto: %s (Every x%.2f)\n", np.m_name, factor );
         }
         else if ( announce )
             std::printf( "near auto: none for this preset\n" );
     };
-    applyNearAutoTo( engine, presetIndex, true );
+    // A journey's step says what becomes of the foreground (near=auto, keep or a name; Handover.h, StepAuto).
+    StepAuto stepAuto;
+    auto     applyStepNear = [&]( Engine &e, int idx, const std::string &near, bool announce )
+    {
+        nearAuto = stepAuto.step( near, nearAuto );
+        if ( !near.empty() && near != "auto" && near != "keep" )
+            for ( int i = 0; i < numNearPresets(); ++i )
+                if ( near == nearPreset( i ).m_name )
+                {
+                    applyNear( e, i );
+                    return;
+                }
+        applyNearAutoTo( e, idx, announce );
+    };
+    applyStepNear( engine, presetIndex, haveJourney ? firstNear : std::string(), true );
     engine.prepare( sr, block );
     if ( !irChannels.empty() )
     {   // after prepare: the convolver's buffers exist now
@@ -1599,23 +1635,17 @@ static int runOnce( int argc, char **argv )
     // would not fit in what is left to render) is a cut on the engine that is playing, which is
     // what this tool always did.
     std::vector<float> fadeL( static_cast<size_t>( block ) ), fadeR( static_cast<size_t>( block ) );
-    auto               beginJourneyStep = [&]( int idx, double fade )
+    auto               beginJourneyStep = [&]( int idx, double fade, const std::string &near )
     {
         Engine &out = live();
-        // The step comes in the key of the one before it or a fifth or a fourth from it (Journey.h, journeyKey;
-        // 27.11.2026), as in the plugin.
-        const int from = clampv( static_cast<int>( std::lround( out.getParam( ParamIdE::ROOT_NOTE ) ) ), 0, 11 );
-        auto      keepKey = [from]( Engine &e )
-        {
-            const int own = clampv( static_cast<int>( std::lround( e.getParam( ParamIdE::ROOT_NOTE ) ) ), 0, 11 );
-            e.setParam( ParamIdE::ROOT_NOTE, static_cast<float>( journeyKey( from, own ) ) );
-        };
+        // The step comes in the key of the one before it or a fifth or a fourth from it (27.11.2026; Handover.h).
+        const int from = stepKey( out );
         if ( fade < 0.05 )
         {
             out.applyPreset( idx );
-            keepKey( out );
+            keepKey( out, from );
             loadPresetMedia( out, idx, true );
-            applyNearAutoTo( out, idx, false );
+            applyStepNear( out, idx, near, false );
             applyCast( out, idx, journeyPlayer.step() );
             return;
         }
@@ -1640,10 +1670,10 @@ static int runOnce( int argc, char **argv )
         // the engine that is playing did, and is how --set survives a step.
         for ( int i = 0; i < NumParams; ++i )
             in.setParam( static_cast<ParamIdE>( i ), out.getParam( static_cast<ParamIdE>( i ) ) );
-        in.setNearGuard( out.nearGuard() );   // the near preset's night guard goes with it (Auto may bring another)
+        carrySettings( out, in );   // the near preset's night guard goes with it (Auto may bring another)
         in.applyPreset( idx );
-        keepKey( in );
-        applyNearAutoTo( in, idx, false );
+        keepKey( in, from );
+        applyStepNear( in, idx, near, false );
         in.setClockHourOverride( clockHour );
         in.prepare( sr, block );
         // After prepare, in this order: the command line's room (the convolver's buffers exist
@@ -1658,22 +1688,7 @@ static int runOnce( int argc, char **argv )
         applyCast( in, idx, journeyPlayer.step() );
         // The conductor takes the chord over from the one it is replacing: a crossfade is meant to
         // change the instrument and not the music. With nothing to inherit it fills instead.
-        {
-            int   cn[ClusterBrain::Slots];
-            float cv[ClusterBrain::Slots];
-            for ( int which = 0; which < 2; ++which )
-            {
-                const bool second = which == 1;
-                const int  n = out.soundingCluster( cn, cv, second );
-                double     hz[ClusterBrain::Slots];   // only the common tones go over (28.11.2026)
-                for ( int i = 0; i < n; ++i ) hz[i] = out.frequencyOf( cn[i] );
-                if ( n > 0 )
-                    in.adoptCluster( cn, cv, n, second, hz );
-                else if ( !second )
-                    in.requestBrainFill();
-            }
-            in.adoptNear( out.nearState() );
-        }
+        handOver( out, in );
         for ( int n : notes ) in.noteOn( n, 0.8f );   // a chord held by hand is held on the new one too
         // The stems follow the instrument, so they are the new engine's from here; the one going
         // out would otherwise add its own into the same buffers under no gain at all.
@@ -1684,8 +1699,7 @@ static int runOnce( int argc, char **argv )
         }
         liveEngine = &in;
         fadingEngine = &out;
-        fadePos = 0.0;
-        fadeHead = 0.0;
+        stepFade.begin( true );
         fadeSeconds = fade;
     };
 
@@ -1820,7 +1834,7 @@ static int runOnce( int argc, char **argv )
                     // ten-minute render would leave the file on the crossfade rather than on the
                     // step, which is not what the journey says.
                     const double left = static_cast<double>( total - done ) / sr;
-                    beginJourneyStep( idx, std::min( fade, std::max( 0.0, left - 1.0 ) ) );
+                    beginJourneyStep( idx, std::min( fade, std::max( 0.0, left - 1.0 ) ), st.m_nearPreset );
                     std::printf( "journey step %d at %s: %s (fade %s, %s)\n", journeyPlayer.step() + 1,
                                  Journey::timeText( static_cast<double>( done ) / sr ).c_str(), st.m_preset.c_str(),
                                  Journey::timeText( fade ).c_str(),
@@ -1836,11 +1850,10 @@ static int runOnce( int argc, char **argv )
             noteTap.clear();
             live().setNoteTap( &noteTap );
         }
-        {   // a crossfade: what the leaving engine sounds, for the arriving conductors (as the plugin, 27.11.2026)
-            float     leaving[2 * ClusterBrain::Slots];
-            const int k = fadingEngine != nullptr ? fadingEngine->jamNotes( leaving, 2 * ClusterBrain::Slots ) : 0;
-            live().setFadeHeard( leaving, k );
-        }
+        if ( fadingEngine != nullptr )   // a crossfade: what the leaving engine sounds and where its harmony is
+            stepFade.lead( *fadingEngine, live(), fadeSeconds );
+        else
+            live().setFadeHeard( nullptr, 0 );
         live().process( L.data(), R.data(), n );
         if ( noteLog )
         {
@@ -1882,34 +1895,8 @@ static int runOnce( int argc, char **argv )
         }
         if ( fadingEngine != nullptr )
         {
-            // The ramp waits for the arriving preset to be audible, up to eight seconds, exactly as
-            // the plugin's does: the library's median attack is eighteen seconds, and a fade that
-            // began while the new engine was still silent would be over before it spoke.
-            const double t0 = fadePos;
-            bool         ramping = t0 > 0.0;
-            if ( !ramping )
-            {
-                double e = 0.0;
-                for ( int i = 0; i < n; ++i )
-                    e += static_cast<double>( L[static_cast<size_t>( i )] ) * L[static_cast<size_t>( i )] +
-                         static_cast<double>( R[static_cast<size_t>( i )] ) * R[static_cast<size_t>( i )];
-                fadeHead += n / sr;
-                ramping = std::sqrt( e / ( 2.0 * n ) ) > 1.0e-3 || fadeHead >= 8.0;
-            }
-            const double t1 = ramping ? std::min( 1.0, t0 + n / ( sr * std::max( fadeSeconds, 0.25 ) ) ) : 0.0;
             fadingEngine->process( fadeL.data(), fadeR.data(), n );
-            for ( int i = 0; i < n; ++i )
-            {
-                const double t = t0 + ( t1 - t0 ) * ( i + 1.0 ) / n;
-                const float  gIn = static_cast<float>( std::sin( 0.5 * PiD * t ) );
-                const float  gOut = static_cast<float>( std::cos( 0.5 * PiD * t ) );
-                L[static_cast<size_t>( i )] =
-                    L[static_cast<size_t>( i )] * gIn + fadeL[static_cast<size_t>( i )] * gOut;
-                R[static_cast<size_t>( i )] =
-                    R[static_cast<size_t>( i )] * gIn + fadeR[static_cast<size_t>( i )] * gOut;
-            }
-            fadePos = t1;
-            if ( t1 >= 1.0 )
+            if ( stepFade.mix( L.data(), R.data(), fadeL.data(), fadeR.data(), n, sr, fadeSeconds ) )
             {
                 fadingEngine->allNotesOff();
                 fadingEngine->reset();

@@ -23,8 +23,10 @@
  * @author Rene Weller
  */
 #include "RenderKit.h"
+#include "ambient/Cast.h"
 #include "ambient/ClusterBrain.h"
 #include "ambient/Engine.h"
+#include "ambient/Handover.h"
 #include "ambient/Journey.h"
 #include "ambient/NameList.h"
 #include "ambient/NightDirector.h"
@@ -212,26 +214,28 @@ void nearAuto( Engine &e, int idx )
 
 /**
  * @brief A journey's step's sound preset and near layer, in the instrument's order (NoctuaryProcessor::journeyTick,
- *        setCurrentProgram): "keep" turns Auto off before the preset could bring its own foreground; the preset applied
- *        whole; Auto's foreground (fore_auto); a near preset's name over it, Auto off ("auto" or nothing leaves it to
- *        Auto).
+ *        setCurrentProgram): Near Auto as the step wants it (StepAuto); the preset applied whole, in a key that goes
+ *        with the one before it; the near preset the step names, or Auto's.
  * @param[in,out] e     the engine the step is on
  * @param[in]     idx   the sound preset
  * @param[in]     want  the step's near field
+ * @param[in]     from  the key of the step before it, or -1 for the first
+ * @param[in,out] automatic  the journey's Near Auto
  */
-void applyStep( Engine &e, int idx, const std::string &want )
+void applyStep( Engine &e, int idx, const std::string &want, int from, ambient::StepAuto &automatic )
 {
-    if ( want == "keep" ) e.setParam( ParamIdE::FORE_AUTO, 0.0f );
+    const bool on = automatic.step( want, e.getParam( ParamIdE::FORE_AUTO ) >= 0.5f );
+    e.setParam( ParamIdE::FORE_AUTO, on ? 1.0f : 0.0f );
     e.applyPreset( idx );
+    if ( from >= 0 ) ambient::keepKey( e, from );
+    if ( !want.empty() && want != "auto" && want != "keep" )
+        for ( int i = 0; i < ambient::numNearPresets(); ++i )
+            if ( want == ambient::nearPreset( i ).m_name )
+            {
+                applyNear( e, i );
+                return;
+            }
     nearAuto( e, idx );
-    if ( want.empty() || want == "auto" || want == "keep" ) return;
-    for ( int i = 0; i < ambient::numNearPresets(); ++i )
-        if ( want == ambient::nearPreset( i ).m_name )
-        {
-            e.setParam( ParamIdE::FORE_AUTO, 0.0f );
-            applyNear( e, i );
-            return;
-        }
 }
 
 /**
@@ -293,7 +297,8 @@ public:
             return;
         }
         // The first step like --preset: applied, its media read, its rooms set once the engine is prepared.
-        applyStep( *m_live, idx, st.m_nearPreset );
+        applyStep( *m_live, idx, st.m_nearPreset, -1, m_auto );
+        castStep( *m_live, idx );
         loadMedia( *m_live, idx, false );
         m_live->prepare( Rate, EngineBlock );
         setRooms( *m_live );
@@ -328,6 +333,10 @@ public:
             m_live->setClockHourOverride( hour );
             if ( m_fading != nullptr ) m_fading->setClockHourOverride( hour );
             float *L = left + at, *R = right + at;
+            if ( m_fading != nullptr )   // what the leaving engine sounds and where its harmony is (Handover.h)
+                m_stepFade.lead( *m_fading, *m_live, m_fadeSeconds );
+            else
+                m_live->setFadeHeard( nullptr, 0 );
             m_live->process( L, R, n );
             if ( m_fading != nullptr ) crossfade( L, R, n );
             at += n;
@@ -413,15 +422,17 @@ private:
                     else
                         e.setTexture( mono.data(), rp, static_cast<int>( mono.size() ), rate, base, seamless );
                 }
-                else if ( perSlot )
-                    e.clearTexture( slot );   // the per-slot form names every slot: one it leaves empty has nothing
+                else   // the per-slot form names every slot: one it leaves empty has nothing, nor has one not found
+                    for ( int k = perSlot ? slot : 0; k < ( perSlot ? slot + 1 : ambient::Slots ); ++k )
+                        e.clearTexture( k );
             }
         }
         if ( tab && *tab )
         {
             int cycle = 0;
-            if ( ambient::readWavetableFile( tab, mono, cycle ) )
-                e.loadUserWavetable( mono.data(), static_cast<int>( mono.size() ), cycle );
+            if ( !ambient::readWavetableFile( tab, mono, cycle ) ||
+                 !e.loadUserWavetable( mono.data(), static_cast<int>( mono.size() ), cycle ) )
+                e.clearUserWavetables();
         }
         const char                     *imp = ambient::presetFilePath( idx, 2 );
         const char                     *impB = ambient::presetFilePath( idx, 3 );
@@ -432,6 +443,11 @@ private:
             m_ir = std::move( ch );
             m_irRate = r2;
             if ( roomsNow ) setRoom( e, false );
+        }
+        else if ( imp && *imp )
+        {   // a room not found: the generated hall, not the room of the step before
+            m_ir.clear();
+            if ( roomsNow ) e.clearImpulse();
         }
         if ( impB && *impB && ambient::readWavChannels( impB, chB, r2 ) && !chB.empty() )
         {
@@ -481,9 +497,11 @@ private:
      */
     void beginStep( int idx, double fade, const std::string &near )
     {
+        const int from = ambient::stepKey( *m_live );
         if ( fade < 0.05 )
         {   // a cut: the preset on the engine that plays
-            applyStep( *m_live, idx, near );
+            applyStep( *m_live, idx, near, from, m_auto );
+            castStep( *m_live, idx );
             loadMedia( *m_live, idx, true );
             return;
         }
@@ -502,58 +520,37 @@ private:
         in.copyUserTables( out );
         if ( const std::vector<ambient::Texture> *pool = out.displayNearPool() ) in.setNearTextures( *pool );
         setRooms( in );
-        applyStep( in, idx, near );
+        ambient::carrySettings( out, in );
+        applyStep( in, idx, near, from, m_auto );
+        castStep( in, idx );
         loadMedia( in, idx, true );
-        {   // the conductor's chord taken over (a crossfade changes the instrument, not the music)
-            int   cn[ambient::ClusterBrain::Slots];
-            float cv[ambient::ClusterBrain::Slots];
-            for ( int which = 0; which < 2; ++which )
-            {
-                const bool second = which == 1;
-                const int  n = out.soundingCluster( cn, cv, second );
-                if ( n > 0 )
-                    in.adoptCluster( cn, cv, n, second );
-                else if ( !second )
-                    in.requestBrainFill();
-            }
-            in.adoptNear( out.nearState() );
-        }
+        ambient::handOver( out, in );   // the conductors' common tones and the near layer: the music goes on
         m_fading = std::move( m_live );
         m_live = std::move( held );
-        m_fadePos = 0.0;
-        m_fadeHead = 0.0;
+        m_stepFade.begin( true );
         m_fadeSeconds = fade;
     }
     /**
-     * @brief The step coming in over the one going out: the ramp waits for the arriving preset to be audible (up to
-     *        eight seconds), then a sine/cosine pair so the sum keeps its power.
+     * @brief The cast's guests for a step: the journey's other presets, as the instrument draws them (pushCast).
+     * @param[in,out] e    the engine the step is on
+     * @param[in]     idx  its preset
+     */
+    void castStep( Engine &e, int idx ) const
+    {
+        int       pool[Engine::CastGuests] = { -1, -1, -1 };
+        const int n = ambient::castPoolFromJourney( m_journey, m_player.step(), idx, pool );
+        ambient::castApply( e, idx, pool, n );
+    }
+    /**
+     * @brief The step coming in over the one going out (StepFade).
      * @param[in,out] L  the arriving engine's left block; receives the mix
      * @param[in,out] R  the arriving engine's right block; receives the mix
      * @param[in]     n  samples
      */
     void crossfade( float *L, float *R, int n )
     {
-        const double t0 = m_fadePos;
-        bool         ramping = t0 > 0.0;
-        if ( !ramping )
-        {
-            double e = 0.0;
-            for ( int i = 0; i < n; ++i ) e += static_cast<double>( L[i] ) * L[i] + static_cast<double>( R[i] ) * R[i];
-            m_fadeHead += n / Rate;
-            ramping = std::sqrt( e / ( 2.0 * n ) ) > 1.0e-3 || m_fadeHead >= 8.0;
-        }
-        const double t1 = ramping ? std::min( 1.0, t0 + n / ( Rate * std::max( m_fadeSeconds, 0.25 ) ) ) : 0.0;
         m_fading->process( m_fadeL.data(), m_fadeR.data(), n );
-        for ( int i = 0; i < n; ++i )
-        {
-            const double t = t0 + ( t1 - t0 ) * ( i + 1.0 ) / n;
-            const float  gIn = static_cast<float>( std::sin( 0.5 * ambient::PiD * t ) );
-            const float  gOut = static_cast<float>( std::cos( 0.5 * ambient::PiD * t ) );
-            L[i] = L[i] * gIn + m_fadeL[static_cast<size_t>( i )] * gOut;
-            R[i] = R[i] * gIn + m_fadeR[static_cast<size_t>( i )] * gOut;
-        }
-        m_fadePos = t1;
-        if ( t1 >= 1.0 ) m_fading.reset();
+        if ( m_stepFade.mix( L, R, m_fadeL.data(), m_fadeR.data(), n, Rate, m_fadeSeconds ) ) m_fading.reset();
     }
 
     ambient::Journey                m_journey;             ///< the journey
@@ -562,8 +559,8 @@ private:
     int                             m_passes = 1;          ///< passes of a cyclic journey
     std::unique_ptr<Engine>         m_live;                ///< the engine the instrument is
     std::unique_ptr<Engine>         m_fading;              ///< the one on its way out, or none
-    double                          m_fadePos = 0.0;       ///< 0 .. 1 across the crossfade
-    double                          m_fadeHead = 0.0;      ///< s waited for the arriving preset to be audible
+    ambient::StepFade               m_stepFade;            ///< the crossfade's clock and what the two presets do
+    ambient::StepAuto               m_auto;                ///< Near Auto through the journey
     double                          m_fadeSeconds = 0.0;   ///< the crossfade's length
     std::vector<std::vector<float>> m_ir;                  ///< the room last read from a preset
     std::vector<std::vector<float>> m_irB;                 ///< ... and its second (Room Morph's), or none
@@ -687,7 +684,8 @@ public:
                    "otherwise as from the moment the rendering starts.",
                    {},
                    0,
-                   false } };
+                   false },
+                 renderkit::nightCurveOption() };
     }
     bool applies( const renderkit::Item &item, const juce::String &key ) const override
     {

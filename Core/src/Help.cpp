@@ -1237,6 +1237,21 @@ PERFORM (header button) shows only the eight macros and the morph, large, for pl
 
 GESTURES: the same layer that will drive the Quest version listens to OSC (/ambient/hand/L|R, /head, /param, /gesture, /note, /preset, /morph, port 9000): hand height, distance, pinch. Calibrate learns your range (hands together and apart, low and high, near and far, for six seconds). The right pinch is the clutch: mappings act only while it is engaged.)" },
 
+        { "Listening through the night",
+          R"(Settings (the gear), Night and listening: what belongs to the listener rather than to a preset. None of it is saved with a preset, none of it is in a recording, and at its zero none of it touches the sound.
+
+SLEEP TIMER: silence in a quarter of an hour to eight hours, or with the end of the journey. The sound fades over the last minutes, half an hour unless you choose otherwise, evenly to the ear; then the journey stops and the instrument stands still until somebody plays it. Off brings a faded sound back within a few seconds.
+
+NIGHT CURVE: how far a journey of three hours or more stands under its beginning once you are asleep. At Robert Rich's sleep concerts the first part is about six decibels louder than the hours after it, measured on three of them. The first hour and a quarter stays as it is; then the level sinks, never by more than a decibel in five minutes, and in the last three quarters of an hour it comes back, where the journey has an end. It starts even: choose a depth and it is remembered.
+
+QUIET LISTENING keeps the bass at bedroom level. The quieter the music, the less of its bass the ear hears -- from living-room to bedroom level a tone of 60 hertz loses about eight decibels against one of 1000 -- and this music stands on its bass. The setting takes away what lies above the bass, gently, by up to twelve decibels, and you turn the amplifier up by as much; nothing gets louder in the instrument, so nothing can clip.
+
+THE LAST MINUTES are kept: ten of them, in memory, at all times in the standalone. When something beautiful has just gone by, F8 writes them to a file in your music folder, under Noctuary, with a second's fade at either end. Record there, or the red button at the top, records from now on; "with the minutes kept in front" begins with what has already sounded.
+
+F6 likes the preset that plays (the browser's star), F7 never wants it again (journeys and the night director pass over it); the same key again takes it back. In the dark no more than a key is needed, and in the morning What played this night has the whole list: when, which preset, what you thought of it, what was kept -- also as a text file in your documents, under Noctuary, Nights.
+
+A JOURNEY'S STEP is led as on an album when it fades for twenty seconds or more. The preset that arrives takes the harmony up where its tuning holds it -- the root, the mode, the chord in force -- follows it to the middle of the fade and goes on from there, towards its own key; the one that leaves begins nothing after the middle and lets its voices go one by one, their releases whole. There is one bass at a time: it changes hands in the middle.)" },
+
         { "Presets, packs, browser, map, routes, sets",
           R"(Presets come in two independent layers: the Sound box (voices, space, effects, brain, tuning -- 256 built in) and the Cosmos box (32 presets for the Cosmos section only), with the z-plane and the Strike layers beside them. Loading one never touches the other; in a DAW the full presets are the programs. The disk and the folder in the header store and load the whole state as a .noctuary file; they open in Documents/Noctuary/Presets, and every preset there is listed first in the Sound box, under Your presets.
 
@@ -1415,6 +1430,10 @@ ON LINUX: every release has an archive for x86-64 (glibc 2.35 or newer: Ubuntu 2
 Ctrl+K, magnifier   search: any knob, preset, tab or action by a few letters (its tab opens, it lights up;
                     a number after a knob's name sets it)
 Moon                night: the window dim and warm, for a dark room
+F6                  like the preset that plays; again: no verdict
+F7                  never this preset again (journeys pass over it); again: no verdict
+F8                  keep the last ten minutes as a file (Music, Noctuary)
+Gear > Night        the sleep timer, the night curve, quiet listening, recordings, what played this night
 Split square (held) the preset as it was loaded; let go, your sound (a star beside the Sound box: the knobs moved)
 Journey             the journeys over time: the one under way (a click on a step goes there), the one being written
                     and Night ...: the night director, a whole night as a journey

@@ -281,6 +281,9 @@ void Engine::prepare( double sampleRate, int maxBlockSize )
     m_pdcXL = m_pdcXR = m_pdcYL = m_pdcYR = 0.0f;
     m_lastRootPc = -1;
     m_lastPeriodKeys = 12;
+    m_stepPart = StepPartE::NONE;   // a step in flight has ended with the buffers it was fading (25.12.2026)
+    m_threadWanted = m_threadTaken = false;
+    m_subDuck = 1.0f;
     readParams();
     m_brain.reset( m_rng.fork(), m_rootNote - 12 );   // the brain's root lives an octave below the key root
     m_brain2.reset( 0x2B2A1Full, m_rootNote - 12 );   // its own stream, so switching it on never moves the first one
@@ -291,7 +294,14 @@ void Engine::reset()
 {
     for ( auto &v : m_voices ) v.kill();
     for ( auto &h : m_midiHeld ) h = false;
+    m_stepPart = StepPartE::NONE;   // out of any step (25.12.2026)
+    m_threadWanted = m_threadTaken = false;
+    m_stepHolds[0] = m_stepHolds[1] = false;
+    m_subDuck = 1.0f;
     m_brain.reset( m_rng.fork(), m_rootNote - 12 );
+    // The second one too (25.12.2026): it kept the notes of the preset before while their voices had been killed above,
+    // so an engine used again for a step began with a chord nobody heard, and filled up only as those holds ran out.
+    m_brain2.reset( 0x2B2A1Full + static_cast<uint64_t>( std::max( 0, m_seed ) ), m_rootNote - 12 );
     m_strikeRng.seed( 0x57A1CEull );   // its own stream, so a reset gives the same piece back
     m_castRng.seed( 0xCA57ull + static_cast<uint64_t>( m_seed + 1 ) );   // the cast's own stream, likewise
     for ( int s = 0; s <= CastGuests; ++s ) castLevelReset( s );
@@ -567,6 +577,13 @@ void Engine::clearUserWavetable( int slot )
     if ( m_userTablePending[slot].m_frames > 0 ) setUserWavetable( Wavetable{}, slot );
     const int a = m_cyclesActive[slot].load( std::memory_order_acquire );
     if ( a >= 0 && !m_userCycles[slot][a].empty() ) setUserCycles( CycleTable{}, slot );
+}
+
+void Engine::clearUserWavetables()
+{
+    for ( int k = 0; k < Slots; ++k ) clearUserWavetable( k );
+    if ( m_userTablePending[SharedTable].m_frames > 0 ) setUserWavetable( Wavetable{}, -1 );
+    if ( userCycles() != nullptr ) setUserCycles( CycleTable{}, -1 );
 }
 
 void Engine::copyUserTables( const Engine &from )

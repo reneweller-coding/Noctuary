@@ -1392,6 +1392,9 @@ public:
         m_sectionRng.seed( seed ^ 0x3C6EF372FE94F82Bull );   // M34: no other stream moves
         m_answerSeen = 1.0e9;
         m_settled = false;
+        m_ringingOut = false;
+        m_threadSerial = m_threadCentre = -1;
+        m_threadMode = m_threadChord = 0;
     }
 
     /**
@@ -1434,6 +1437,197 @@ public:
      * @param[in] h  true while a sequence is running
      */
     void holdRoot( bool h ) { m_rootHold = h; }
+    /** @} */
+
+    /**
+     * @name A preset step as on an album (25.12.2026)
+     *
+     * Two presets stand in the air for the length of a journey's crossfade. What an album does there: the harmony walks
+     * on, the old sound rings out, and there is one bass. So the arriving conductor takes the leaving one's thread --
+     * the root, the mode, the chord and the piece it is in -- where its own tuning holds them, follows it until the
+     * middle of the fade and leads from there; the leaving one begins nothing after the middle and lets its voices go
+     * one by one, the lowest first. The engines call these (Engine::walkWith, Engine::ringOut); a conductor nobody asks
+     * plays as before, to the draw.
+     * @{ */
+    /** @brief Under this only one voice sounds, the piece's bass (Rene's rule): what a step hands from one preset to the other. */
+    static constexpr double BassHz = 100.0;
+    /** @brief A conductor's harmony as another one can take it up: thread() writes it, takeThread() reads it. */
+    struct Thread;
+    /** @brief What became of a thread offered to takeThread(). */
+    enum class ThreadE
+    {
+        FOLLOWED,   ///< taken: the root, the mode and the chord are the other's
+        REFUSED     ///< this tuning does not hold it, or this preset has no frame: its own harmony goes on
+    };
+    /**
+     * @brief The harmony this conductor is in: its root as it sounds, and the frame.
+     * @param[in] freqOf  frequency of a MIDI note in this engine's current scale
+     * @return the thread; not valid while no frame is in force
+     * @tparam FreqFn  callable `double(int note)`
+     */
+    template <class FreqFnT>
+    Thread thread( FreqFnT &&freqOf ) const
+    {
+        Thread t;
+        t.m_valid = m_frame.m_on;
+        t.m_rootHz = freqOf( m_root );
+        t.m_rootAge = m_rootAge;
+        t.m_frame = m_frame;
+        return t;
+    }
+    /**
+     * @brief Takes another conductor's thread up, every control block for as long as this one is to follow.
+     *
+     * The root is the key that sounds where the other's root sounds, within 15 cents. The two tunings seldom agree on
+     * every tone above it -- each is just over its own key -- so while both sound, this conductor plays of the chord in
+     * force the tones both have within 15 cents: the root and its fifth, or the root and two more, or the thread is
+     * refused (of 139 steps of the library's journeys two thirds hold it, one third the whole chord). leadThread() then
+     * opens the mode and the chord as this tuning has them. A change of the other's chord or root is taken as this
+     * conductor's own: the voices it left go one after another. The clocks go over with at least a second left, so that
+     * nothing falls due here first.
+     * @param[in] t       the other's thread
+     * @param[in] key     this preset's own root, MIDI: the home it goes to later (Home)
+     * @param[in] pIn     the knobs
+     * @param[in] freqOf  frequency of a MIDI note in this engine's current scale
+     * @return whether it was taken; refused, nothing has changed
+     * @tparam FreqFn  callable `double(int note)`
+     */
+    template <class FreqFnT>
+    ThreadE takeThread( const Thread &t, int key, const BrainParams &pIn, FreqFnT &&freqOf )
+    {
+        BrainParams        guarded;
+        const BrainParams &p = guard( pIn, guarded );
+        if ( !t.m_valid || !( t.m_rootHz > 0.0 ) || !p.m_on || !( p.m_frame > 0.0f ) || !p.m_octavePeriodic ||
+             p.m_consecutive )
+            return ThreadE::REFUSED;
+        const bool same = m_threadSerial == t.m_frame.m_serial && m_threadCentre == t.m_frame.m_centre && m_frame.m_on;
+        if ( !same )
+        {
+            int    root = -1;
+            double off = ThreadCents;
+            for ( int k = 0; k < 128; ++k )
+            {
+                const double f = freqOf( k );
+                if ( !( f > 0.0 ) ) continue;
+                const double cents = 1200.0 * std::log2( f / t.m_rootHz );
+                if ( std::fabs( cents ) <= std::fabs( off ) )
+                {
+                    off = cents;
+                    root = k;
+                }
+            }
+            if ( root < 0 ) return ThreadE::REFUSED;
+            float          dev[12];
+            const uint16_t mode = static_cast<uint16_t>( frameScaleOf( root, freqOf, dev ) & t.m_frame.m_scale );
+            uint16_t       both = 0;   // of it, what the two tunings play as one tone
+            for ( int k = 0; k < 12; ++k )
+                if ( ( mode >> k & 1u ) != 0u &&
+                     std::fabs( off + static_cast<double>( dev[k] - t.m_frame.m_dev[k] ) ) <= ThreadCents )
+                    both = static_cast<uint16_t>( both | ( 1u << k ) );
+            const uint16_t whole = static_cast<uint16_t>( t.m_frame.m_chord | 1u ), chord = static_cast<uint16_t>( whole & both );
+            if ( ( chord & 1u ) == 0u || ( ( chord >> 7 & 1u ) == 0u && bitsOf( chord ) < std::min( 3, bitsOf( whole ) ) ) ||
+                 bitsOf( chord ) < std::min( 2, bitsOf( whole ) ) )
+                return ThreadE::REFUSED;
+            m_root = root;
+            m_homeRoot = clampv( key, 0, 127 );
+            const Frame before = m_frame;
+            m_frame = t.m_frame;
+            m_frame.m_centre = root;
+            m_frame.m_scaleOf = p.m_scale;
+            m_frame.m_scale = both;
+            m_frame.m_chord = chord;
+            for ( int k = 0; k < 12; ++k ) m_frame.m_dev[k] = dev[k];
+            for ( int k = 0; k < 4; ++k )
+                if ( ( m_frame.m_loop[k] & ~mode ) != 0u )
+                    m_frame.m_loopFill = 0;   // a pendulum or a loop this tuning cannot play is drawn anew
+            m_frame.m_serial = before.m_serial + 1;   // a follower of this conductor notices the change
+            m_frame.m_pieces = std::max( 1, t.m_frame.m_pieces );
+            m_threadSerial = t.m_frame.m_serial;
+            m_threadCentre = t.m_frame.m_centre;
+            m_threadMode = mode;
+            m_threadChord = static_cast<uint16_t>( whole & mode );
+            retireOutOfFrame( p, freqOf );
+        }
+        m_frame.m_thirds = p.m_thirds;
+        m_frame.m_left = std::max( 1.0, t.m_frame.m_left );
+        m_frame.m_pieceLeft = std::max( 1.0, t.m_frame.m_pieceLeft );
+        m_frame.m_secLeft = std::max( 1.0, t.m_frame.m_secLeft );
+        m_frame.m_pieceDue = false;
+        m_frame.m_dueFor = 0.0;
+        m_rootAge = t.m_rootAge;
+        return ThreadE::FOLLOWED;
+    }
+    /**
+     * @brief The other conductor has stopped beginning notes: this one leads, and the harmony goes on as its own tuning
+     *        plays it -- the whole chord, and the mode's tones both scales have, whatever their cents. Nothing when no
+     *        thread was taken, or when this conductor has moved on since.
+     */
+    void leadThread()
+    {
+        if ( m_threadSerial >= 0 && m_frame.m_on && m_threadMode != 0u )
+        {
+            m_frame.m_scale = m_threadMode;
+            m_frame.m_chord = m_threadChord;
+            ++m_frame.m_serial;
+        }
+        m_threadSerial = m_threadCentre = -1;
+        m_threadMode = m_threadChord = 0;
+    }
+    /**
+     * @brief Lets every voice go, one after another and the lowest first, and begins nothing more until reset(): the
+     *        preset on its way out of a step. The releases are the preset's own; none is shortened.
+     * @param[in] seconds  over how long
+     */
+    void ringOut( double seconds )
+    {
+        if ( m_ringingOut ) return;
+        m_ringingOut = true;
+        // each voice's place in the row is how many sound under it
+        auto each = [this]( auto &&fn )
+        {
+            for ( auto &s : m_slots )
+                if ( s.m_note >= 0 && s.m_startIn <= 0.0 ) fn( s.m_note, s.m_remaining );
+            for ( auto &l : m_leaving )
+                if ( l.m_note >= 0 ) fn( l.m_note, l.m_in );
+        };
+        for ( auto &s : m_slots )
+            if ( s.m_note >= 0 && s.m_startIn > 0.0 ) s = Slot{};   // chosen, not begun: it does not begin
+        int count = 0;
+        each( [&]( int, double & ) { ++count; } );
+        int row[2 * Slots], n = 0;
+        each( [&]( int note, double & ) { row[n++] = note; } );
+        each(
+            [&]( int note, double &left )
+            {
+                int under = 0;
+                for ( int k = 0; k < n; ++k ) under += row[k] < note ? 1 : 0;
+                left = seconds * static_cast<double>( under ) / static_cast<double>( std::max( 1, count ) );
+            } );
+    }
+    /** @brief Whether ringOut() was asked for: the foreground keeps out of it too. @return true until reset() */
+    bool ringingOut() const { return m_ringingOut; }
+    /**
+     * @brief The preset's key, from its knob: the root the conductor begins on and comes home to. (Only the root went
+     *        with the knob until 25.12.2026, so an engine used again for a journey's step went home to the key of the
+     *        preset it had played before.)
+     * @param[in] note  the root, MIDI
+     */
+    void setKey( int note )
+    {
+        setRoot( note );
+        m_homeRoot = m_root;
+    }
+    /**
+     * @brief Another key to come home to, the music where it is: for a conductor that plays on while the preset, and
+     *        with it the key, changes under it (Empyrean's and Zodiacal's journeys). The home moves to that pitch
+     *        class's nearest key, six semitones at most, so its register stays.
+     * @param[in] pc  the pitch class, 0 .. 11 (C .. B)
+     */
+    void setHome( int pc )
+    {
+        const int up = ( ( pc - m_homeRoot ) % 12 + 12 ) % 12;   // 0 .. 11 semitones up to it
+        m_homeRoot = clampv( up > 6 ? m_homeRoot + up - 12 : m_homeRoot + up, 0, 127 );
+    }
     /** @} */
 
     /**
@@ -2255,6 +2449,21 @@ public:
         {
             m_wasOn = true;
             m_timer = 0.5;
+        }
+        if ( m_ringingOut )
+        {   // on its way out of a step (ringOut): the voices go in their row, and nothing begins
+            auto go = [&]( int &note, double &left, const char *why )
+            {
+                if ( note < 0 ) return;
+                left -= dt;
+                if ( left > 0.0 ) return;
+                traceOff( note, why, -1.0 );
+                emit( BrainEvent{ BrainEvent::TypeE::NOTE_OFF, note, 0.0f } );
+                note = -1;
+            };
+            for ( auto &s : m_slots ) go( s.m_note, s.m_remaining, "step" );
+            for ( auto &l : m_leaving ) go( l.m_note, l.m_in, "step" );
+            return;
         }
 
         // A planned silence (R5.6). At a root change -- and only there -- the conductor may let
@@ -5521,6 +5730,20 @@ private:
         float       m_thirds = 0.0f;       ///< the Thirds knob, for the chords' kinds (frameChordWeight())
         int         m_root = 0;            ///< the chord in force's root, semitones above the centre (26.11.2026)
     };
+    /** @brief How far a tone may sound from another preset's and still be the same one, cents (takeThread). */
+    static constexpr double ThreadCents = 15.0;
+
+public:
+    /** @brief A conductor's harmony as another one can take it up (thread, takeThread). */
+    struct Thread
+    {
+        bool   m_valid = false;   ///< a frame is in force there
+        double m_rootHz = 0.0;    ///< its root as it sounds
+        double m_rootAge = 0.0;   ///< seconds since that root last moved
+        Frame  m_frame;           ///< the mode, the chord, the piece and their clocks
+    };
+
+private:
     /** @brief One kind of chord the frame may use: its tones above its own root, and how welcome it is per mood. */
     struct FrameKind
     {
@@ -5530,7 +5753,7 @@ private:
         float    m_bright;   ///< above a bright one
     };
     static constexpr int    FrameKinds = 19;       ///< the kinds frameKind() knows
-    static constexpr double FrameSubHz = 100.0;    ///< under it the frame lets the centre alone sound, one voice
+    static constexpr double FrameSubHz = BassHz;   ///< under it the frame lets the centre alone sound, one voice
     /// How far an interval may stand from an equal-tempered one (30.11.2026): a harmonic seventh (31 cents flat) and a
     /// septimal minor third (33) stay, a wolf fifth (47), the eleventh harmonic (49) and the thirteenth (41) do not.
     static constexpr double DetunedCents = 40.0;
@@ -5890,7 +6113,9 @@ private:
         m_frame.m_chord = chord;
         m_frame.m_away = root == 0 ? 0 : m_frame.m_away + 1;
         m_frame.m_root = root;
-        const double unit = clampv( static_cast<double>( p.m_rateSeconds ) / ( 3.0 * paceOf( p ) ), 4.0, 20.0 );
+        // Pace divides what the limits leave (25.12.2026): inside them it had moved the chords only where a third of the
+        // rate lay between 4 and 20 s -- the notes went twice as fast and the chords stood as long as before.
+        const double unit = clampv( static_cast<double>( p.m_rateSeconds ) / 3.0, 4.0, 20.0 ) / paceOf( p );
         m_frame.m_left = unit * static_cast<double>( 3 + m_frameRng.below( 3 ) ) * ( m_frame.m_mood < 0 ? 1.25 : 1.0 );
         ++m_frame.m_serial;
     }
@@ -6333,6 +6558,9 @@ private:
     double m_silenceLeft = 0.0;      ///< seconds of planned pause still to run
     /** @brief Hold Onsets and Hold Root, as the near layer last set them. */
     bool m_onsetHold = false, m_rootHold = false;   ///< the foreground's asks (holdOnsets, holdRoot)
+    bool m_ringingOut = false;                      ///< on its way out of a step (ringOut)
+    int  m_threadSerial = -1, m_threadCentre = -1;  ///< the chord and the root last taken from another (takeThread)
+    uint16_t m_threadMode = 0, m_threadChord = 0;   ///< its mode and chord as this tuning has them (leadThread)
     // ---- root and long form
     int    m_homeRoot = 48;   ///< the root the night began on
     double m_age = 0.0;       ///< seconds since the conductor was reset
