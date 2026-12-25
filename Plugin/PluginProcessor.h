@@ -918,7 +918,8 @@ public:
      * @{ */
     /** @return which presets have all their files */
     ambient::LibraryCheck &library() const { return *m_library; }
-    /** @return "Bell Garden: 2 of its 5 files are not on this computer: ...", "" when the preset playing has them all */
+    /** @return "Bell Garden: 2 of its 5 files are not on this computer: ...", or the player's own files a session names
+     *          and the disk does not have; "" when everything is there */
     juce::String missingHere() const;
     /** @return whether the browser lists only presets that have all their files */
     bool onlyPlayable() const { return m_onlyPlayable; }

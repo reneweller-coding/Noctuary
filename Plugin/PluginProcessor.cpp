@@ -2107,10 +2107,11 @@ ambient::NightPlan NoctuaryProcessor::makeNight( double hours, int choice, uint6
 
 juce::String NoctuaryProcessor::missingHere() const
 {
-    if ( m_userPresetName.isNotEmpty() ) return {};
-    const std::string what = m_library->missing( m_soundIndex );
-    return what.empty() ? juce::String()
-                        : juce::String( preset( m_soundIndex ).m_name ) + ": " + juce::String::fromUTF8( what.c_str() );
+    if ( m_userPresetName.isEmpty() )
+        if ( const std::string what = m_library->missing( m_soundIndex ); !what.empty() )
+            return juce::String( preset( m_soundIndex ).m_name ) + ": " + juce::String::fromUTF8( what.c_str() );
+    // the player's own files, in a preset of theirs or a session (setStateInformation)
+    return m_missingFiles.isEmpty() ? juce::String() : "Not on this computer: " + m_missingFiles.joinIntoString( ", " );
 }
 
 void NoctuaryProcessor::setOnlyPlayable( bool on )
@@ -2717,39 +2718,43 @@ void NoctuaryProcessor::setStateInformation( const void *data, int sizeInBytes )
                 const std::string got = ambient::resolveAudioFile( ref.toRawUTF8() );
                 return got.empty() ? juce::File() : juce::File( juce::String( juce::CharPointer_UTF8( got.c_str() ) ) );
             };
-            if ( texPath.isNotEmpty() )
+            // The state is the whole sound (25.12.2026): what it names and the disk does not have is empty and named
+            // (missingFiles()), and so is what it names nothing for -- a clip, table or room left from before this
+            // state had played on in its place.
+            m_missingFiles.clear();
+            auto taken = [&]( const juce::String &ref, auto &&load )
             {
-                const juce::File f = onDisk( texPath );
-                if ( f != juce::File() ) loadTextureFile( f );
+                if ( ref.isEmpty() ) return false;
+                const juce::File f = onDisk( ref );
+                if ( f != juce::File() && load( f ) ) return true;
+                m_missingFiles.addIfNotAlreadyThere( juce::File::createFileWithoutCheckingPath( ref ).getFileName() );
+                return false;
+            };
+            const bool one = taken( texPath, [this]( const juce::File &f ) { return loadTextureFile( f ); } );
+            for ( int k = 0; k < ambient::Slots; ++k )
+            {
+                if ( taken( texPaths[k], [this, k]( const juce::File &f ) { return loadTextureFile( k, f ); } ) ) continue;
+                if ( one && texPaths[k].isEmpty() ) continue;   // an older state: the same clip in every slot
+                target().clearTexture( k );
+                m_textureFile[k] = juce::File();
+            }
+            if ( !taken( tabPath, [this]( const juce::File &f ) { return loadWavetableFile( f ); } ) )
+            {
+                target().clearUserWavetables();
+                m_wavetableFile = juce::File();
             }
             for ( int k = 0; k < ambient::Slots; ++k )
-                if ( texPaths[k].isNotEmpty() )
-                {
-                    const juce::File f = onDisk( texPaths[k] );
-                    if ( f != juce::File() ) loadTextureFile( k, f );
-                }
-            if ( tabPath.isNotEmpty() )
             {
-                const juce::File f = onDisk( tabPath );
-                if ( f != juce::File() ) loadWavetableFile( f );
-            }
-            for ( int k = 0; k < ambient::Slots; ++k )
-            {   // a source's own, or none: one left from before this state would play in its place
-                const juce::File f = tabPaths[k].isNotEmpty() ? onDisk( tabPaths[k] ) : juce::File();
-                if ( f != juce::File() && loadWavetableFile( f, k ) ) continue;
+                if ( taken( tabPaths[k], [this, k]( const juce::File &f ) { return loadWavetableFile( f, k ); } ) ) continue;
                 target().clearUserWavetable( k );
                 m_slotTableFile[k] = juce::File();
             }
-            if ( irPath.isNotEmpty() )
+            if ( !taken( irPath, [this]( const juce::File &f ) { return loadImpulseFile( f ); } ) )
             {
-                const juce::File f = onDisk( irPath );
-                if ( f != juce::File() ) loadImpulseFile( f );
+                target().clearImpulse();
+                m_impulseFile = juce::File();
             }
-            if ( irBPath.isNotEmpty() )
-            {
-                const juce::File f = onDisk( irBPath );
-                if ( f != juce::File() ) loadImpulseFile( f, true );
-            }
+            if ( !taken( irBPath, [this]( const juce::File &f ) { return loadImpulseFile( f, true ); } ) ) clearImpulseB();
         }
     }
 }

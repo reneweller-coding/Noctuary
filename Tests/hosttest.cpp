@@ -1472,15 +1472,20 @@ int main()
                      out, juce::AudioFormatWriterOptions{}.withSampleRate( DefaultSampleRate ).withNumChannels( 1 ).withBitsPerSample( 24 ) ) )
                 w->writeFromAudioSampleBuffer( noise, 0, noise.getNumSamples() );
         }
-        check( p->loadTextureFile( 0, clip ), "a recording loads" );
-        juce::MemoryBlock with;
-        p->getStateInformation( with );
-        clip.deleteFile();
         auto held = [&]
         {
             const ambient::Texture *t = p->engine().displayTexture( 0 );
             return t != nullptr && !t->empty();
         };
+        juce::MemoryBlock without, with;
+        p->getStateInformation( without );
+        const bool before = held();
+        check( p->loadTextureFile( 0, clip ), "a recording loads" );
+        p->getStateInformation( with );
+        p->setStateInformation( without.getData(), static_cast<int>( without.getSize() ) );
+        check( held() == before, "a state that names no recording does not keep the one before" );
+        p->setStateInformation( with.getData(), static_cast<int>( with.getSize() ) );
+        clip.deleteFile();
         check( held(), "and is there" );
         p->setStateInformation( with.getData(), static_cast<int>( with.getSize() ) );
         feed( *p, buf, 4, false );
