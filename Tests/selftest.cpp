@@ -14855,6 +14855,65 @@ void testPresetSearch()
 }
 
 /**
+ * @brief The number the setup says of the starter library (25.12.2026): counted by the instrument's own look.
+ *
+ * The packs beside files of a byte under the names of Deploy/starter-list.txt; as many presets have to be complete as
+ * starter-defines.iss tells the setup, some of every pack. It fails when the packs name other files than they did when
+ * the archive was made: then the starter has to be made again, under a new name.
+ */
+void testStarterLibrary()
+{
+    std::printf( "\n--- the starter library's presets ---\n" );
+    const std::filesystem::path deploy = AMBIENT_TEST_DEPLOY;
+    std::ifstream               list( deploy / "starter-list.txt" ), defines( deploy / "starter-defines.iss" );
+    std::error_code             ec;
+    if ( !list || !defines || !std::filesystem::is_directory( AMBIENT_TEST_PACKS, ec ) )
+    {
+        std::printf( "  [probe] no list in %s or no packs: skipped\n", AMBIENT_TEST_DEPLOY );
+        return;
+    }
+    int               said = 0;
+    const std::string define = "#define StarterPresets \"";
+    for ( std::string line; std::getline( defines, line ); )
+        if ( line.compare( 0, define.size(), define ) == 0 ) said = std::atoi( line.c_str() + define.size() );
+    const std::filesystem::path root = std::filesystem::temp_directory_path() / "noctuary_starter";
+    std::filesystem::remove_all( root, ec );
+    std::filesystem::create_directories( root, ec );
+    std::filesystem::copy( AMBIENT_TEST_PACKS, root / "Packs", std::filesystem::copy_options::recursive, ec );
+    int files = 0;
+    for ( std::string line; std::getline( list, line ); )
+    {
+        const size_t blank = line.find( ' ' );
+        if ( line.empty() || line[0] == '=' || blank == std::string::npos ) continue;
+        while ( line.back() == '\r' ) line.pop_back();
+        const std::filesystem::path file = root / std::filesystem::path( line.substr( blank + 1 ) );
+        std::filesystem::create_directories( file.parent_path(), ec );
+        std::ofstream( file, std::ios::binary ) << 'x';
+        ++files;
+    }
+    clearPresetPacks();
+    loadPresetPacksIn( ( root / "Packs" ).string().c_str() );
+    LibraryCheck check;
+    check.lookNow();
+    int              whole = 0;
+    std::vector<int> here( static_cast<size_t>( numPresetPacks() ), 0 );
+    for ( int i = builtinPresetCount(); i < numPresets(); ++i )
+        if ( const int pack = presetPack( i ); pack >= 0 && check.playable( i ) )
+        {
+            ++here[static_cast<size_t>( pack )];
+            ++whole;
+        }
+    const int least = here.empty() ? 0 : *std::min_element( here.begin(), here.end() );
+    std::printf( "  [probe] %d files: %d presets of %d packs complete, %d or more of each; the setup says %d\n", files,
+                 whole, numPresetPacks(), least, said );
+    CHECK( whole == said && said > 0 && check.unplayable() == numPresets() - builtinPresetCount() - whole,
+           "starter library: as many presets are complete as the setup says" );
+    CHECK( least >= 10, "starter library: some of every pack" );
+    clearPresetPacks();
+    std::filesystem::remove_all( root, ec );
+}
+
+/**
  * @brief What of the library is on the disk (25.12.2026): a small library in a temporary folder.
  *
  * A .wav named and a .flac there is there; an empty file is not; before the first look and for a preset without files
@@ -15958,6 +16017,7 @@ int main( int argc, char **argv )
         { "testNeverAgain", testNeverAgain },
         { "testPresetSearch", testPresetSearch },
         { "testLibraryFiles", testLibraryFiles },
+        { "testStarterLibrary", testStarterLibrary },
         { "testNoteTension", testNoteTension },
         { "testInTune", testInTune },
         { "testSourceMixer", testSourceMixer },
