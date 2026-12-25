@@ -43,6 +43,7 @@
 #include <juce_audio_formats/juce_audio_formats.h>
 #include <juce_osc/juce_osc.h>
 #include "ambient/Engine.h"
+#include "ambient/Handover.h"
 #include "ambient/Presets.h"
 #include "ambient/Gesture.h"
 #include "ambient/Osc.h"
@@ -51,6 +52,7 @@
 #include "ambient/NightDirector.h"
 #include "LinkClock.h"
 #include "Jam.h"
+#include "NightDesk.h"
 #include <array>
 #include <atomic>
 
@@ -422,6 +424,11 @@ public:
      */
     void setNearAuto( bool on ) { setParam( ambient::ParamIdE::FORE_AUTO, on ? 1.0f : 0.0f ); }
     /**
+     * @brief The recordings, tables and rooms the preset names that are not on this disk; their places are empty.
+     * @return file names, none when everything is there
+     */
+    const juce::StringArray &missingFiles() const { return m_missingFiles; }
+    /**
      * @brief Loads one recording as the near layer's clip, into the engine being prepared.
      * @param[in] file  any format JUCE reads
      * @return false if the file could not be read
@@ -633,7 +640,7 @@ public:
     /** @return the preset it is coming from, -1 when it is not travelling */
     int morphingFrom() const { return transitionInFlight() ? m_fadingFrom : -1; }
     /** @return how far the crossfade has come, 0..1; 1 when nothing is in flight */
-    float morphProgress() const { return transitionInFlight() ? m_fadePos.load() : 1.0f; }
+    float morphProgress() const { return transitionInFlight() ? m_stepFade.position() : 1.0f; }
     /** @} */
     /**
      * @brief Fills a Morph slot with a preset's values over the knobs as they stand.
@@ -683,21 +690,25 @@ public:
     /** @} */
 
     /**
-     * @name Recording the output to a 32-bit float WAV (message thread to start/stop).
+     * @name Recording the output: a 32-bit float WAV or a 24-bit FLAC, by the file's ending (message thread).
      * @{ */
     /**
      * @brief Starts writing the output; a recording already running is stopped first.
-     * @param[in] file  the WAV to write (replaced)
+     * @param[in] file  the file to write (replaced)
      * @return false if the file or the writer could not be opened
      */
     bool startRecording( const juce::File &file );
     /** @brief Stops the recording and closes the file. */
     void stopRecording();
     /** @return whether the output is being written */
-    bool isRecording() const { return m_recording.load(); }
+    bool isRecording() const { return m_desk->tape().recording(); }
     /** @return the length of the recording so far, in seconds */
-    double recordedSeconds() const { return m_recordedSamples.load() / juce::jmax( 1.0, getSampleRate() ); }
+    double recordedSeconds() const { return m_desk->tape().recordedSeconds(); }
     /** @} */
+    /** @brief The listener's desk (NightDesk.h). @return the desk; there for the processor's life */
+    frame::NightDesk &desk() { return *m_desk; }
+    /** @brief How long the journey under way still lasts. @return seconds; negative without one, or when it goes round */
+    double nightLeft() const;
 
     /**
      * @name MIDI learn: arm a parameter, the next controller message binds to it.
@@ -1109,7 +1120,11 @@ private:
      * audio thread and read by the map, which draws the crossing, so both are atomic.
      */
     std::atomic<int>   m_fading{ -1 };
-    std::atomic<float> m_fadePos{ 0.0f };   ///< the crossfade's position, 0 .. 1
+    /**
+     * @brief The crossfade's clock, its gains and what the two presets do meanwhile (Handover.h). Begun on the message
+     *        thread while nothing fades (beginTransition), the audio thread's while m_fading is set.
+     */
+    ambient::StepFade m_stepFade;
     /**
      * @name The panic's handshake
      * m_halt goes None -> Asked (panic(), any thread) -> Held (the audio thread, after the block that fades out: from
@@ -1141,18 +1156,6 @@ private:
      * parameters and the ring all move at once -- so the departure has to be remembered here.
      */
     int m_fadingFrom = -1;
-    /**
-     * @brief Before the ramp starts, the incoming engine is given time to speak: a brain preset's first
-     *        note comes when the brain decides to play it, a sample preset's clip may still be loading,
-     *        a drone's attack may be ten seconds long.
-     *
-     * Until the incoming engine is audible (or
-     * FadeHeadStart seconds have passed) the ramp stands at zero and the outgoing one plays on
-     * at full level -- otherwise the old sound fades into silence and the new one arrives into it.
-     */
-    float                  m_fadeHead = 0.0f;
-    static constexpr float FadeHeadStart =
-        8.0f;   ///< seconds the ramp waits at most for the incoming engine to be heard
     /**
      * @brief The volume across a fade (audio thread only): the leaving engine's own level at the change,
      *        and the parameter at the change, so the player's turn reaches it as a difference.
@@ -1210,6 +1213,9 @@ private:
     /** @brief The loaded Scala file's text, kept for the state and for a new engine (carryUserData). */
     juce::String m_scalaText, m_userScaleName;   ///< the name the tuning box shows for the loaded scale (in the state)
     /** @brief The recording behind each source slot; the paths travel in the state and the files are read again on load. */
+    juce::StringArray m_missingFiles;    ///< what the preset names and the disk does not have (missingFiles())
+    ambient::StepAuto m_stepAuto;        ///< Near Auto through a journey, and the player's own setting after it
+    int               m_stepNear = -1;   ///< the near preset the step being applied names, or -1
     juce::File m_textureFile[ambient::Slots], m_wavetableFile, m_impulseFile,
         m_impulseBFile;                           ///< room B's file, empty when there is none
     juce::File m_slotTableFile[ambient::Slots];   ///< each source's own wavetable's file, empty when it has none
@@ -1304,6 +1310,8 @@ private:
     /** @return the standalone's settings, or null in a plugin */
     static juce::PropertySet *standaloneSettings();
     void timerCallback() override;         ///< session recall: save when the state has changed
+    /** @brief The scene the knob stands at. @return index into SceneNames */
+    int sceneNow() const;
     /** @brief Scene (20.10.2026, Scene.h): a newly chosen scene sets its knobs; not after a preset or a state load. */
     void sceneTick();
     int    m_scene = 0;               ///< the scene the knobs were last set to (or loaded with)
@@ -1373,16 +1381,10 @@ private:
     juce::String          m_mappingText;   ///< the gesture mappings as text, for the state
     /** @} */
 
-    /**
-     * @name Recording
-     * @{ */
-    juce::TimeSliceThread m_recordThread{ "Noctuary recorder" };   ///< the thread the WAV writer flushes on
-    std::unique_ptr<juce::AudioFormatWriter::ThreadedWriter>
-                             m_recordWriter;           ///< the writer while recording, else null
-    juce::CriticalSection    m_recordLock;             ///< guards m_recordWriter; the audio thread only tries it
-    std::atomic<bool>        m_recording{ false };     ///< whether the audio thread writes into the recorder
-    std::atomic<juce::int64> m_recordedSamples{ 0 };   ///< samples written so far
-    /** @} */
+    /** @brief Makes the desk and tells it what plays here (25.12.2026). */
+    void openDesk();
+    std::unique_ptr<frame::NightDesk>
+        m_desk;   ///< the listener's desk: the tape, quiet listening, the night's curve, the sleep timer, the list
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR( NoctuaryProcessor )
 };

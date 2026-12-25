@@ -1052,7 +1052,7 @@ void SettingsMenu::show( juce::Component &target ) const
             h.addSeparator();
             h.addItem( m_headsetStatus(), false, false, nullptr );
         }
-        m.addSubMenu( "Headset (Meta Quest)", h );
+        if ( m_headset ) m.addSubMenu( "Headset (Meta Quest)", h );
     }
     if ( m_linkStatus )   // the standalone only (02.10.2026): a DAW's transport rules the plugin
         m.addItem( "Ableton Link: tempo and beat with other apps (" + m_linkStatus() + ")", true, s.link(),
@@ -1097,10 +1097,9 @@ void SettingsMenu::show( juce::Component &target ) const
     }
     m.addSeparator();
     m.addItem( "Keys ...",
-               [n = m_app]
+               [n = m_app, keys = m_keys.isNotEmpty() ? m_keys : keysText()]
                {
-                   juce::AlertWindow::showMessageBoxAsync( juce::MessageBoxIconType::NoIcon, n + ": keys", keysText(),
-                                                           "Close" );
+                   juce::AlertWindow::showMessageBoxAsync( juce::MessageBoxIconType::NoIcon, n + ": keys", keys, "Close" );
                } );
     m.addItem( "About " + m_app + " ...",
                [n = m_app, v = m_version, more = m_about, own = m_showAbout]
@@ -2685,7 +2684,8 @@ void CommandPalette::filter()
     if ( m_fromWords && !words.isEmpty() )
         for ( Command &c : m_fromWords( words ) )
         {
-            scored.emplace_back( 1000.0f - static_cast<float>( scored.size() ), static_cast<int>( m_all.size() ) );
+            scored.emplace_back( c.m_fit >= 0.0f ? c.m_fit : 1000.0f - static_cast<float>( scored.size() ),
+                                 static_cast<int>( m_all.size() ) );
             m_all.push_back( std::move( c ) );
         }
     for ( size_t i = 0; i < m_fixed; ++i )
@@ -3301,6 +3301,29 @@ juce::StringArray PresetBrowser::neverAgain( const juce::String &app, const juce
     names.removeEmptyStrings();
     names.removeDuplicates( false );
     return names;
+}
+
+int PresetBrowser::verdict( const juce::String &app, const juce::String &key, const juce::String &name )
+{
+    if ( neverAgain( app, key ).contains( name ) ) return -1;
+    return juce::StringArray::fromLines( Settings::of( app ).value( "favourites." + key ) ).contains( name ) ? 1 : 0;
+}
+
+void PresetBrowser::setVerdict( const juce::String &app, const juce::String &key, const juce::String &name, int verdict )
+{
+    auto put = [&]( const juce::String &list, bool on )
+    {
+        juce::StringArray names = juce::StringArray::fromLines( Settings::of( app ).value( list + key ) );
+        names.removeEmptyStrings();
+        if ( names.contains( name ) == on ) return;
+        if ( on )
+            names.add( name );
+        else
+            names.removeString( name );
+        Settings::of( app ).setValue( list + key, names.joinIntoString( "\n" ) );
+    };
+    put( "favourites.", verdict > 0 );
+    put( "never.", verdict < 0 );
 }
 
 void PresetBrowser::played( const juce::String &app, const juce::String &key, const juce::String &name )

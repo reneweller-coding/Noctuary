@@ -1,5 +1,35 @@
 # Noctuary release notes
 
+## Next: a night's listening, and steps as on an album
+
+**The sleep timer and the night's curve** (Settings, Night and listening). Silence in a quarter of an hour to eight hours,
+or with the end of the journey, faded over the last half hour or what you choose; then the instrument stands still. A
+journey of three hours or more can sink by 3, 6 or 9 dB after its first hour and a quarter and come back before its end,
+as Robert Rich's sleep concerts do (6 dB on average over three of them). It starts even.
+
+**The last ten minutes are kept.** The standalone always has them in memory; F8 writes them to a FLAC file. Recordings
+can be FLAC as well as WAV, can begin with the minutes kept, survive a crash to within half a minute, and say when the
+disk is full instead of going on without a word.
+
+**F6 likes what plays, F7 never wants it again**, and in the morning the list of the night says what played when.
+
+**Quiet listening** keeps the bass at bedroom level: a shelf after the equal-loudness contours, made as a cut of what
+lies above the bass.
+
+**A journey's step is led as on an album.** With a fade of 20 seconds or more the arriving preset takes up the root, the
+mode and the chord of the one before it where its tuning holds them, and leads from the middle on; the leaving one begins
+nothing after the middle and lets its voices go one by one; one bass at a time.
+
+**Noctuary Journeys renders what the instrument plays.** The render program kept neither the key of a journey's steps nor
+only their common tones, and drew no guests for the cast; the arriving conductors did not hear the chord that was fading. All of a
+step's music is one piece of code now, for the instrument, the command line and the render program.
+
+**Corrected.** The Scene knob did nothing in a DAW, and came up to fifteen seconds late in the standalone. A recording, a
+wavetable or a room that is not on the disk leaves its place empty and is named; the one of the preset before had gone on
+under the new name. A journey's step that keeps or names its near preset had switched Near Auto off for the rest of the
+night. Pace moves the chords as well as the notes. In an engine used again for a step the second conductor
+began with a chord nobody heard, and Home pulled to the key of the preset before.
+
 ## 2.12.0 (24.12.2026): the installer fetches only what is missing
 
 **Tick the sample library and the setup fetches what you do not have.** It took the whole of it until now, 103 GB, also when a new

@@ -22,6 +22,7 @@
 #include "TestRate.h"
 #include "PluginProcessor.h"
 #include "ambient/MainStack.h"
+#include "ambient/Scene.h"
 #include <atomic>
 #include <cstdio>
 #include <cstdlib>
@@ -1424,6 +1425,147 @@ int main()
                "a project without one takes the source's own away" );
         p->releaseResources();
         q->releaseResources();
+        dir.deleteRecursively();
+    }
+
+    // ---------------------------------------------------------------- the scenes, and a file that is not there (25.12.2026)
+    {
+        auto p = std::make_unique<NoctuaryProcessor>();
+        p->setPlayConfigDetails( 0, 2, DefaultSampleRate, 512 );
+        p->prepareToPlay( DefaultSampleRate, 512 );
+        juce::AudioBuffer<float> buf( 2, 512 );
+        feed( *p, buf, 4, false );
+        auto wait = []( int ms )
+        {   // the timers without a message loop
+            for ( const auto end = juce::Time::getMillisecondCounter() + static_cast<juce::uint32>( ms );
+                  juce::Time::getMillisecondCounter() < end; )
+            {
+                juce::Timer::callPendingTimersSynchronously();
+                juce::Thread::sleep( 10 );
+            }
+        };
+        int                          count = 0, set = 0;
+        const ambient::SceneSetting *s = ambient::sceneSettings( 2, count );
+        wait( 1700 );   // a preset's own scene is left alone for a second and a half after it has come
+        auto *choice = p->m_apvts.getParameter( "scene" );
+        choice->setValueNotifyingHost( choice->convertTo0to1( 2.0f ) );
+        wait( 300 );
+        for ( int i = 0; i < count; ++i )
+            if ( const ParamDesc *d = findParam( s[i].m_key ) )
+            {
+                auto       *q = p->m_apvts.getParameter( s[i].m_key );
+                const float v = q->convertFrom0to1( q->getValue() );
+                if ( std::fabs( v - s[i].m_value ) <= 0.02f * ( d->m_max - d->m_min ) ) ++set;
+            }
+        std::printf( "  [probe] a scene chosen in a host: %d of its %d knobs set\n", set, count );
+        check( count > 0 && set == count, "a scene chosen sets its knobs without the standalone's window" );
+
+        // a preset whose recording is not on the disk: silence in its place and a name, not the one before
+        const juce::File clip = juce::File::getSpecialLocation( juce::File::tempDirectory ).getChildFile( "hosttest_clip.wav" );
+        {
+            juce::AudioBuffer<float> noise( 1, 96000 );
+            juce::Random             rnd( 5 );
+            for ( int i = 0; i < noise.getNumSamples(); ++i ) noise.setSample( 0, i, rnd.nextFloat() - 0.5f );
+            clip.deleteFile();
+            std::unique_ptr<juce::OutputStream> out = std::make_unique<juce::FileOutputStream>( clip );
+            if ( auto w = juce::WavAudioFormat().createWriterFor(
+                     out, juce::AudioFormatWriterOptions{}.withSampleRate( DefaultSampleRate ).withNumChannels( 1 ).withBitsPerSample( 24 ) ) )
+                w->writeFromAudioSampleBuffer( noise, 0, noise.getNumSamples() );
+        }
+        check( p->loadTextureFile( 0, clip ), "a recording loads" );
+        juce::MemoryBlock with;
+        p->getStateInformation( with );
+        clip.deleteFile();
+        auto held = [&]
+        {
+            const ambient::Texture *t = p->engine().displayTexture( 0 );
+            return t != nullptr && !t->empty();
+        };
+        check( held(), "and is there" );
+        p->setStateInformation( with.getData(), static_cast<int>( with.getSize() ) );
+        feed( *p, buf, 4, false );
+        std::printf( "  [probe] its file gone: held %d, missing: %s\n", held() ? 1 : 0,
+                     p->missingFiles().joinIntoString( ", " ).toRawUTF8() );
+        check( !held() && p->missingFiles().contains( clip.getFileName() ),
+               "its file gone, the place is empty and the file is named" );
+        p->releaseResources();
+    }
+
+    // ---------------------------------------------------------------- the tape (25.12.2026)
+    {
+        const juce::File dir = juce::File::getSpecialLocation( juce::File::tempDirectory ).getChildFile( "noctuary_tape" );
+        dir.deleteRecursively();
+        constexpr int      block = 480;
+        frame::Tape        tape;
+        std::vector<float> l( block ), r( block );
+        std::int64_t       at = 0;
+        auto               value = []( std::int64_t i ) { return 0.5f * std::sin( 0.031f * static_cast<float>( i % 100000 ) ); };
+        auto               play = [&]( double seconds )
+        {   // twenty times as fast as it sounds, so that the ring is never full
+            for ( int k = 0; k < static_cast<int>( seconds * 100.0 ); ++k )
+            {
+                for ( int i = 0; i < block; ++i )
+                {
+                    l[static_cast<size_t>( i )] = value( at + i );   // left up, right down
+                    r[static_cast<size_t>( i )] = -l[static_cast<size_t>( i )];
+                }
+                tape.push( l.data(), r.data(), block );
+                at += block;
+                if ( k % 200 == 199 ) juce::Thread::sleep( 100 );
+            }
+        };
+        auto read = [&]( const juce::File &f, juce::AudioBuffer<float> &into )
+        {
+            juce::AudioFormatManager m;
+            m.registerBasicFormats();
+            const std::unique_ptr<juce::AudioFormatReader> in( m.createReaderFor( f ) );
+            if ( in == nullptr ) return false;
+            into.setSize( 2, static_cast<int>( in->lengthInSamples ) );
+            return in->read( &into, 0, into.getNumSamples(), 0, true, true );
+        };
+        // the largest difference from what was played, from a sample of the file on
+        auto wrong = [&]( const juce::AudioBuffer<float> &a, std::int64_t first, int from, int to )
+        {
+            float w = 0.0f;
+            for ( int i = from; i < to; ++i )
+                w = std::max( { w, std::fabs( a.getSample( 0, i ) - value( first + i ) ),
+                                std::fabs( a.getSample( 1, i ) + value( first + i ) ) } );
+            return w;
+        };
+        tape.prepare( DefaultSampleRate );
+        play( 1.0 );
+        check( tape.keptSeconds() == 0.0, "a tape nobody asked for keeps nothing" );
+        tape.setMinutes( 1 );
+        at = 0;
+        play( 90.0 );
+        juce::Thread::sleep( 600 );
+        const juce::File kept = dir.getChildFile( "kept.flac" ), rec = dir.getChildFile( "rec.wav" ), both = dir.getChildFile( "both.flac" );
+        tape.keep( kept, nullptr );
+        check( tape.record( rec ), "a recording starts" );   // (waits for the work before it)
+        const std::int64_t recFrom = at;
+        play( 12.34 );
+        tape.stop();
+        check( tape.record( both, true ), "and one with the minutes kept in front" );
+        play( 3.0 );
+        tape.stop();
+        const std::int64_t       end = at;
+        juce::AudioBuffer<float> a, b, c;
+        const bool               readable = read( kept, a ) && read( rec, b ) && read( both, c );
+        check( readable, "the files can be read" );
+        if ( readable )
+        {
+            const int na = a.getNumSamples(), nb = b.getNumSamples(), nc = c.getNumSamples();
+            const float wa = wrong( a, recFrom - na, TestRate, na - TestRate ), wb = wrong( b, recFrom, 0, nb ),
+                        wc = wrong( c, end - nc, 0, nc );
+            std::printf( "  [probe] tape: kept %.2f s (off by %.1e), recorded %.2f s (%.1e), with the minutes %.2f s (%.1e)\n",
+                         na / DefaultSampleRate, static_cast<double>( wa ), nb / DefaultSampleRate, static_cast<double>( wb ),
+                         nc / DefaultSampleRate, static_cast<double>( wc ) );
+            check( na >= 60 * TestRate && na < 66 * TestRate && wa < 1e-6f, "the last minute, whole and in order" );
+            check( std::fabs( a.getSample( 0, 0 ) ) < 1e-6f && std::fabs( a.getSample( 0, na - 1 ) ) < 1e-3f, "faded at its ends" );
+            check( nb == 1234 * block && wb == 0.0f, "a recording is what was played, to the bit" );
+            check( nc > 60 * TestRate + 3 * TestRate && wc < 1e-6f, "with the minutes in front it has no seam" );
+        }
+        check( tape.problem().isEmpty(), "and nothing was lost" );
         dir.deleteRecursively();
     }
 

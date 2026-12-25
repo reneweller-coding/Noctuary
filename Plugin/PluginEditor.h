@@ -2042,6 +2042,7 @@ private:
         void paint( juce::Graphics &g ) override { g.fillAll( juce::Colour( 0xff0c0703 ).withAlpha( m_alpha ) ); }
     };
     Veil     m_veil;              ///< the night's veil
+    frame::DeskLine m_deskLine{ juce::Colour( 0xff1a2133 ), juce::Colour( 0xffcfd7e6 ) };   ///< what F6, F7, F8 have done
     bool     m_night = false;     ///< the night mode is on
     Snapshot m_held;              ///< the sound while the preset is held
     bool     m_holding = false;   ///< the preset is held

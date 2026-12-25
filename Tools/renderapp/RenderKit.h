@@ -4,8 +4,8 @@
  *        journeys, its styles, the sets the player saved -- into WAV, FLAC, Ogg Vorbis or MP3 files, faster than real
  *        time, each shown with its length.
  *
- * The kit is the same in every instrument (copied unchanged; the canonical copy is Empyrean's Tools/renderapp, where it
- * began on 16.10.2026): the window (RenderWindow.h), the queue, the files, the command line, the self-test. What is the
+ * The kit is the same in every instrument (copied unchanged by Tools/family/sync_shared.py; its home is Noctuary's
+ * Tools/renderapp, it began in Empyrean's on 16.10.2026): the window (RenderWindow.h), the queue, the files, the command line, the self-test. What is the
  * instrument's own is a Source (its Source.cpp): what can be rendered (the rows), the choices on the panel (Option),
  * how long a rendering lasts, and the rendering itself (Rendering) -- its engine offline, block after block.
  *
@@ -121,6 +121,13 @@ struct Option
     int               m_default = 0;      ///< the entry chosen at first (a toggle: 0 off, 1 on)
     bool              m_length = false;   ///< it changes the lengths (they are worked out again)
 };
+
+/**
+ * @brief The choice of a night's curve (25.12.2026, ambient/Listening.h), for a source whose rows last for hours. The
+ *        renderer lays the curve over the file itself; a row shorter than three hours has none.
+ * @return the option, key "curve", even at first
+ */
+Option nightCurveOption();
 
 /** @brief What a rendering is asked for. */
 struct Request

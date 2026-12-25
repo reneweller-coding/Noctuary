@@ -7,6 +7,7 @@
 
 #include "Mp3Writer.h"
 #include "RenderWindow.h"
+#include "ambient/Listening.h"
 
 #include <algorithm>
 #include <chrono>
@@ -19,7 +20,8 @@ namespace renderkit
 namespace
 {
 
-constexpr int Block = 4096;   ///< samples a call of the rendering
+constexpr int    Block = 4096;                              ///< samples a call of the rendering
+constexpr double CurveDepths[] = { 0.0, 3.0, 6.0, 9.0 };   ///< nightCurveOption()'s entries, dB
 
 /** @brief Where the samples go: a JUCE writer behind a background thread, or the MP3 writer. */
 class Sink
@@ -699,6 +701,17 @@ juce::String fileNameFor( const juce::String &name, double seconds, FormatE form
            formatExtension( format );
 }
 
+Option nightCurveOption()
+{
+    return { "curve",
+             "Night curve",
+             "From three hours on: the first hour and a quarter at full level, then slowly down by so much, and back up "
+             "over the last three quarters of an hour, as at a sleep concert.",
+             { "even", "3 dB", "6 dB", "9 dB" },
+             0,
+             false };
+}
+
 // ---- the renderer
 
 juce::String Renderer::now() const
@@ -748,6 +761,10 @@ bool Renderer::render( Source &source, const Job &job, const std::function<bool(
     const long long frames = static_cast<long long>( std::llround( total * rate ) );
     const long long fadeFrames =
         static_cast<long long>( std::max( 0.0, std::min( rendering->fadeSeconds(), total * 0.5 ) ) * rate );
+    const double depth =
+        CurveDepths[std::clamp( job.m_request.option( "curve" ), 0, static_cast<int>( std::size( CurveDepths ) ) - 1 )];
+    auto night = [&]( long long at )
+    { return static_cast<float>( std::pow( 10.0, ambient::NightCurve::db( at / rate, depth, total ) / 20.0 ) ); };
     std::vector<float> L( Block ), R( Block );
     const auto         t0 = std::chrono::steady_clock::now();
     auto               told = t0;
@@ -767,6 +784,15 @@ bool Renderer::render( Source &source, const Job &job, const std::function<bool(
         {   // nothing that is not a number reaches a file
             if ( !std::isfinite( L[static_cast<size_t>( i )] ) ) L[static_cast<size_t>( i )] = 0.0f;
             if ( !std::isfinite( R[static_cast<size_t>( i )] ) ) R[static_cast<size_t>( i )] = 0.0f;
+        }
+        if ( depth > 0.0 )
+        {   // the night's curve, a line within the block
+            const float from = night( done ), step = ( night( done + n ) - from ) / static_cast<float>( n );
+            for ( int i = 0; i < n; ++i )
+            {
+                L[static_cast<size_t>( i )] *= from + step * static_cast<float>( i );
+                R[static_cast<size_t>( i )] *= from + step * static_cast<float>( i );
+            }
         }
         if ( done + n > frames - fadeFrames )
             for ( int i = 0; i < n; ++i )

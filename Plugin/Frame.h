@@ -639,6 +639,8 @@ struct SettingsMenu
     std::function<void( float )>  m_setWindowScale;     ///< 1.0: the design size
     std::function<juce::String()> m_headsetStatus;      ///< a line on what the headset receiver hears
     juce::String                  m_headsetOffText = "Off: do not listen";   ///< what Off means for this instrument
+    bool                          m_headset = true;   ///< the headset's submenu (off: an instrument that takes no hands)
+    juce::String                  m_keys;             ///< the text of "Keys ..." (empty: keysText())
     std::function<void( juce::PopupMenu & )> m_headsetItems;   ///< more items in the headset's submenu (calibrate ...)
     std::function<void( juce::PopupMenu & )> m_moreItems;      ///< the instrument's own items, before Keys and About
     std::function<juce::String()>
@@ -1713,6 +1715,12 @@ public:
         bool         m_takesNumber = false;   ///< a number after its name is its value ("cutoff 800")
         std::function<void( const juce::String &number )>
             m_run;   ///< what it does (the number, "" when none was typed)
+        /**
+         * @brief For a command made from the words (m_fromWords): how well it fits, on the titles' own scale (4 a
+         *        title's start, 3 a word's start, 2 inside), summed over the words. Negative, as it stands: before
+         *        everything else, in the order given.
+         */
+        float m_fit = -1.0f;
     };
     /**
      * @brief An empty palette drawn with @p skin; open() fills it.
@@ -2012,6 +2020,22 @@ public:
      * @return their names (empty: none)
      */
     static juce::StringArray neverAgain( const juce::String &app, const juce::String &key );
+    /**
+     * @brief What the player thinks of a preset of bank @p key (25.12.2026, NightDesk.h), from the same lists.
+     * @param[in] app   the instrument
+     * @param[in] key   the bank's key
+     * @param[in] name  the preset's name
+     * @return 1 a favourite, -1 never again, 0 neither
+     */
+    static int verdict( const juce::String &app, const juce::String &key, const juce::String &name );
+    /**
+     * @brief Sets it; an open browser shows it when it is opened again.
+     * @param[in] app      the instrument
+     * @param[in] key      the bank's key
+     * @param[in] name     the preset's name
+     * @param[in] verdict  1 a favourite, -1 never again, 0 neither
+     */
+    static void setVerdict( const juce::String &app, const juce::String &key, const juce::String &name, int verdict );
     /** @brief Called on the message thread whenever a preset is marked or unmarked "never again" (empty: nobody). */
     std::function<void()> onNeverAgainChanged;
     /**

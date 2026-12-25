@@ -241,7 +241,7 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
         }
 
     m_recButton = std::make_unique<frame::IconButton>( frame::IconButton::IconE::RECORD,
-                                                       "Record the output to a WAV file; press again to stop" );
+                                                       "Record the output to a file, WAV or FLAC; press again to stop. (The last minutes are kept in memory anyway: F8 writes them.)" );
     m_recButton->setColour( juce::TextButton::buttonOnColourId, juce::Colour( 0xffb03030 ) );
     m_recButton->setClickingTogglesState( false );
     m_recButton->onClick = [this]
@@ -252,14 +252,14 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
             m_recButton->setToggleState( false, juce::dontSendNotification );
             return;
         }
-        m_chooser = std::make_unique<juce::FileChooser>( "Record to WAV", juce::File(), "*.wav" );
+        m_chooser = std::make_unique<juce::FileChooser>( "Record to a file", juce::File(), "*.wav;*.flac" );
         m_chooser->launchAsync( juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles |
                                     juce::FileBrowserComponent::warnAboutOverwriting,
                                 [this]( const juce::FileChooser &fc )
                                 {
                                     auto file = fc.getResult();
                                     if ( file == juce::File() ) return;
-                                    if ( !file.hasFileExtension( "wav" ) ) file = file.withFileExtension( "wav" );
+                                    if ( !file.hasFileExtension( "wav;flac" ) ) file = file.withFileExtension( "wav" );
                                     if ( m_proc.startRecording( file ) )
                                         m_recButton->setToggleState( true, juce::dontSendNotification );
                                     else
@@ -880,6 +880,8 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
         addAndMakeVisible( c );
     m_veil.setInterceptsMouseClicks( false, false );
     addAndMakeVisible( m_veil );
+    addChildComponent( m_deskLine );
+    m_proc.desk().m_onSay = [this]( const juce::String &text ) { m_deskLine.show( text ); };
     m_palette = std::make_unique<frame::CommandPalette>( ui::skin() );
     m_tour = std::make_unique<frame::Tour>( ui::skin() );
     m_tour->m_onDone = [] { frame::Settings::of( "Noctuary" ).setValue( "tourDone", "1" ); };
@@ -1003,6 +1005,7 @@ void NoctuaryEditor::selectSoundBoxItem()
 
 NoctuaryEditor::~NoctuaryEditor()
 {
+    m_proc.desk().m_onSay = nullptr;
     m_mixer.reset();   // it uses the editor's look and feel
     // The windows first, their knobs back home: they hold cells this editor owns and draw with its look and feel. The
     // settings keep them out, so the editor opened again opens them again.
@@ -3637,6 +3640,7 @@ bool NoctuaryEditor::keyPressed( const juce::KeyPress &k )
         m_proc.panic();
         return true;
     }
+    if ( m_proc.desk().keyPressed( k ) ) return true;   // F6 like, F7 never again, F8 keep the last minutes (25.12.2026)
     if ( k == juce::KeyPress::F1Key )
     {
         setPage( m_help && m_help->isVisible() ? 0 : 3 );
@@ -4711,6 +4715,7 @@ void NoctuaryEditor::showSettings()
     m.m_app = "Noctuary";
     m.m_version = JucePlugin_VersionString;
     m.m_headsetOffText = "Off: hide its controls (OSC stays on for other controllers)";
+    m.m_keys = frame::NightDesk::keysText() + frame::keysText();
     if ( m_proc.wrapperType ==
          juce::AudioProcessor::wrapperType_Standalone )   // Ableton Link, the standalone only (02.10.2026)
         m.m_linkStatus = [this] { return m_proc.linkStatus(); };
@@ -4777,6 +4782,7 @@ void NoctuaryEditor::showSettings()
         m.m_moreItems = [this, more]( juce::PopupMenu &menu )
         {
             if ( more ) more( menu );
+            m_proc.desk().fillMenu( menu );   // the sleep timer, the night's curve, quiet listening, the tape, the list
             menu.addItem( "Night: the window dim and warm", true, m_night, [this] { setNight( !m_night ); } );
             menu.addItem( "Journeys over time ...",
                           [this]

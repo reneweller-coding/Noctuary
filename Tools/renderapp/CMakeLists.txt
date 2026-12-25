@@ -1,4 +1,4 @@
-# Noctuary Journeys (16.10.2026): the family's render app (RenderKit.h, the same in every instrument; canonical in Empyrean)
+# Noctuary Journeys (16.10.2026): the family's render app (RenderKit.h, the same in every instrument; its home is here, Tools/family/sync_shared.py)
 # with Noctuary's source -- its journeys (the templates and the player's own), rendered into WAV, FLAC, Ogg Vorbis or MP3, faster than real time, each shown with
 # its length.
 set(_app NoctuaryJourneys)

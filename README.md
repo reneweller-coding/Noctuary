@@ -34,7 +34,7 @@ Fedora 36 and later): the standalone, the VST3, the LV2 and the renderer, the pa
 and tried under WSL; README-Linux.txt inside says where everything goes.
 
 Requirements: Windows 10 or 11, a 64-bit processor with AVX2 (every x86-64 since 2013), and a VST3
-host if you want the plugin. The synthesizer and its 14592 presets take under 100 MB on disk; the
+host if you want the plugin. The synthesizer and its 15616 presets take under 100 MB on disk; the
 sample library is 100 GB and entirely optional — without it the 256 built-in presets and everything
 that does not name a recording still play.
 
@@ -122,7 +122,7 @@ tracking through the same parameters.
 
 ![The preset map](docs/map.png)
 
-**14592 presets** — 256 compiled into the instrument and 14336 in 56 packs, each pack written in the
+**15616 presets** — 256 compiled into the instrument and 15360 in 60 packs, each pack written in the
 spirit of an artist who works in one corner of the drone repertoire. Nothing in the library is
 described; everything is measured. Every preset is rendered offline for a minute and nine
 descriptors are taken from the render: how bright, how dense, how wide, how far the sound travels

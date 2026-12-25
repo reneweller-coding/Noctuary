@@ -221,6 +221,7 @@ NoctuaryProcessor::NoctuaryProcessor()
         setLayoutMode( juce::jlimit( 0, 3, s.value( "layout", "0" ).getIntValue() ) );
         m_newSeed.store( s.value( "newSeed" ) == "1", std::memory_order_relaxed );
     }
+    openDesk();
     // Preset packs (thousands of presets as text files) before anything reads the preset list.
     loadDefaultPresetPacks();
     loadFavourites();   // by name, so after the packs: the names have to be there to be found
@@ -397,14 +398,17 @@ void NoctuaryProcessor::saveSession()
 void NoctuaryProcessor::timerCallback()
 {
     saveSession();
-    sceneTick();
+}
+
+int NoctuaryProcessor::sceneNow() const
+{
+    const auto *p = m_apvts.getParameter( paramTable()[static_cast<size_t>( ParamIdE::SCENE )].m_key );
+    return p != nullptr ? static_cast<int>( std::lround( p->convertFrom0to1( p->getValue() ) ) ) : m_scene;
 }
 
 void NoctuaryProcessor::sceneTick()
 {
-    const auto *p = m_apvts.getParameter( paramTable()[static_cast<size_t>( ParamIdE::SCENE )].m_key );
-    if ( p == nullptr ) return;
-    const int scene = static_cast<int>( std::lround( p->convertFrom0to1( p->getValue() ) ) );
+    const int scene = sceneNow();
     if ( scene == m_scene ) return;
     m_scene = scene;
     if ( juce::Time::getMillisecondCounterHiRes() < m_sceneQuietUntil ) return;   // a preset or a state brought it
@@ -444,6 +448,9 @@ void NoctuaryProcessor::event( const ControlEvent &e )
  */
 void NoctuaryProcessor::servePresetRequests()
 {
+    // The Scene knob, from the pump (25.12.2026): it hung on the session's timer, which runs in the standalone only and
+    // every fifteen seconds -- in a DAW the knob did nothing at all, and here it came up to a quarter of a minute late.
+    sceneTick();
     if ( m_mapExit.exchange( false, std::memory_order_acq_rel ) &&
          juce::Time::getMillisecondCounterHiRes() >= m_mapExitDiscardUntil )
     {   // not the exit a journey asked for
@@ -515,13 +522,13 @@ void NoctuaryProcessor::prepareToPlay( double sampleRate, int samplesPerBlock )
         if ( e != nullptr ) e->setStemBuffers( nullptr );
     m_planesOn = false;
     m_sampleRate = sampleRate > 0.0 ? sampleRate : ambient::DefaultSampleRate;
+    m_desk->prepare( m_sampleRate );
     // Both engines have just had their buffers cleared, so a transition that was in flight has
     // nothing left to fade out of: it ends here rather than crossfading from silence.
     m_fading.store( -1, std::memory_order_relaxed );
     m_swapTo.store( -1, std::memory_order_relaxed );
     m_paramTarget.store( -1, std::memory_order_relaxed );
-    m_fadePos.store( 1.0f, std::memory_order_relaxed );
-    m_fadeHead = 0.0f;
+    m_stepFade.stop();
 }
 
 juce::AudioProcessor::BusesProperties NoctuaryProcessor::busLayout()
@@ -676,6 +683,7 @@ void NoctuaryProcessor::renderBlock( juce::AudioBuffer<float> &buffer, juce::Mid
         if ( f >= 0 )
         {
             m_engines[f]->allNotesOff();
+            live().leadOn();   // the step ends here: it no longer follows the engine that was leaving
             m_fading.store( -1, std::memory_order_release );
         }
     }
@@ -688,8 +696,6 @@ void NoctuaryProcessor::renderBlock( juce::AudioBuffer<float> &buffer, juce::Mid
         // difference between the two readings of the parameter, and it goes to both engines.
         m_fadeGainFrom = m_engines[m_fading.load( std::memory_order_relaxed )]->getParam( ParamIdE::MASTER_GAIN );
         m_fadeGainBase = m_raw[static_cast<size_t>( ParamIdE::MASTER_GAIN )]->load();
-        m_fadePos.store( 0.0f, std::memory_order_relaxed );
-        m_fadeHead = 0.0f;
         m_paramTarget.store( -1, std::memory_order_release );
         // Cleared LAST. The message thread gives an idle engine back when nothing is fading and
         // no change is on its way; clearing this first opened a window in which both were true
@@ -975,12 +981,13 @@ void NoctuaryProcessor::renderBlock( juce::AudioBuffer<float> &buffer, juce::Mid
             }
         }
     }
-    {   // A crossfade (27.11.2026): the arriving conductors place no close second against what the leaving engine
-        // still sounds (Engine::setFadeHeard); with both presets in the air, its chord was theirs to rub against.
-        float     leaving[2 * ambient::ClusterBrain::Slots];
-        const int k = m_fading >= 0 ? m_engines[m_fading]->jamNotes( leaving, 2 * ambient::ClusterBrain::Slots ) : 0;
-        live().setFadeHeard( leaving, k );
-    }
+    const float fadeSeconds = m_morphSelectSeconds.load( std::memory_order_relaxed );
+    // A crossfade: the arriving conductors place no close second against what the leaving engine still sounds, and in a
+    // journey they take its harmony up (StepFade::lead).
+    if ( m_fading >= 0 )
+        m_stepFade.lead( *m_engines[m_fading], live(), fadeSeconds );
+    else
+        live().setFadeHeard( nullptr, 0 );
     live().process( m_scratch.getWritePointer( 0 ), m_scratch.getWritePointer( 1 ), n );
     if ( m_fading >= 0 )
     {
@@ -990,26 +997,9 @@ void NoctuaryProcessor::renderBlock( juce::AudioBuffer<float> &buffer, juce::Mid
         // no dip in the middle and no moment where anything switches. A parameter morph between
         // two unrelated presets cannot do this: its ninety-three switches all flipped at half way
         // and every source restarted, and that is what it sounded like -- a cut in the middle.
-        const float secs = std::max( m_morphSelectSeconds.load( std::memory_order_relaxed ), 0.25f );
-        const float t0 = m_fadePos;
-        // The ramp does not start before there is something to ramp in. Measured on the incoming
-        // engine's own output, before any gain: -60 dBFS is audible, and a brain that has not
-        // played its first note yet is not. The head start is capped, so a preset that is silent
-        // by design still arrives.
-        bool ramping = t0 > 0.0f;
-        if ( !ramping )
-        {
-            float e = 0.0f;
-            for ( int ch = 0; ch < 2; ++ch )
-            {
-                const float *s = m_scratch.getReadPointer( ch );
-                for ( int i = 0; i < n; ++i ) e += s[i] * s[i];
-            }
-            m_fadeHead += static_cast<float>( n / m_sampleRate );
-            ramping = std::sqrt( e / static_cast<float>( 2 * n ) ) > 1e-3f || m_fadeHead >= FadeHeadStart;
-        }
-        const float t1 =
-            ramping ? std::min( 1.0f, t0 + static_cast<float>( n ) / static_cast<float>( m_sampleRate * secs ) ) : 0.0f;
+        // (The clock and the gains are StepFade's, as in the renderers: the ramp waits for the arriving preset to be
+        // audible, eight seconds at most.)
+        //
         // The volume reaches the leaving preset too. Everything else of it stands still on
         // purpose -- it is a sound on its way out -- but the volume is the listener's, not the
         // preset's, and a journey fades for up to a minute and a half after a head start of up to
@@ -1023,17 +1013,8 @@ void NoctuaryProcessor::renderBlock( juce::AudioBuffer<float> &buffer, juce::Mid
                                            juce::jlimit( -40.0f, 12.0f, m_fadeGainFrom + moved ) );
         }
         m_engines[m_fading]->process( m_fadeBuf.getWritePointer( 0 ), m_fadeBuf.getWritePointer( 1 ), n );
-        const float inA = std::sin( juce::MathConstants<float>::halfPi * t0 ),
-                    inB = std::sin( juce::MathConstants<float>::halfPi * t1 );
-        const float outA = std::cos( juce::MathConstants<float>::halfPi * t0 ),
-                    outB = std::cos( juce::MathConstants<float>::halfPi * t1 );
-        for ( int ch = 0; ch < 2; ++ch )
-        {
-            m_scratch.applyGainRamp( ch, 0, n, inA, inB );
-            m_scratch.addFromWithRamp( ch, 0, m_fadeBuf.getReadPointer( ch ), n, outA, outB );
-        }
-        m_fadePos = t1;
-        if ( t1 >= 1.0f )
+        if ( m_stepFade.mix( m_scratch.getWritePointer( 0 ), m_scratch.getWritePointer( 1 ), m_fadeBuf.getReadPointer( 0 ),
+                             m_fadeBuf.getReadPointer( 1 ), n, m_sampleRate, fadeSeconds ) )
         {   // arrived: the old one is silent by now and goes to sleep
             m_engines[m_fading]->allNotesOff();
             m_engines[m_fading]->reset();
@@ -1085,18 +1066,9 @@ void NoctuaryProcessor::renderBlock( juce::AudioBuffer<float> &buffer, juce::Mid
             out.copyFrom( 1, 0, m_planeBuf, 2 * ( b - 1 ) + 1, 0, n );
         }
 
-    if ( m_recording.load( std::memory_order_relaxed ) )
-    {
-        const juce::ScopedTryLock sl( m_recordLock );
-        if ( sl.isLocked() && m_recordWriter != nullptr )
-        {
-            const float *chans[2] = { buffer.getReadPointer( 0 ), buffer.getNumChannels() > 1
-                                                                      ? buffer.getReadPointer( 1 )
-                                                                      : buffer.getReadPointer( 0 ) };
-            m_recordWriter->write( chans, n );
-            m_recordedSamples.fetch_add( n, std::memory_order_relaxed );
-        }
-    }
+    // The listener's desk, last of all (25.12.2026): the tape takes the music, then the shelf for quiet listening, the
+    // night's curve and the sleep timer.
+    if ( buffer.getNumChannels() > 1 ) m_desk->process( buffer.getWritePointer( 0 ), buffer.getWritePointer( 1 ), n );
     // Muted: everything above has run -- the engine, its meters and taps, the recorder -- and
     // only what reaches the device is silenced. For the manual export, which plays a chord for
     // its pictures, and for any start meant as a test rather than as music (AMBIENT_MUTE=1).
@@ -1105,34 +1077,56 @@ void NoctuaryProcessor::renderBlock( juce::AudioBuffer<float> &buffer, juce::Mid
 
 bool NoctuaryProcessor::startRecording( const juce::File &file )
 {
-    stopRecording();
-    file.deleteFile();
-    auto stream = std::unique_ptr<juce::FileOutputStream>( file.createOutputStream() );
-    if ( stream == nullptr || stream->failedToOpen() ) return false;
-    juce::WavAudioFormat                     wav;
-    std::unique_ptr<juce::AudioFormatWriter> writer(
-        wav.createWriterFor( stream.get(), getSampleRate(), 2, 32, {}, 0 ) );
-    if ( writer == nullptr ) return false;
-    stream.release();   // the writer owns the stream now
-    m_recordThread.startThread();
-    {
-        const juce::ScopedLock sl( m_recordLock );
-        m_recordWriter =
-            std::make_unique<juce::AudioFormatWriter::ThreadedWriter>( writer.release(), m_recordThread, 1 << 18 );
-        m_recordedSamples.store( 0 );
-    }
-    m_recording.store( true );
-    return true;
+    return m_desk->tape().record( file );
 }
 
 void NoctuaryProcessor::stopRecording()
 {
-    m_recording.store( false );
+    m_desk->tape().stop();
+}
+
+double NoctuaryProcessor::nightLeft() const
+{
+    const ambient::Journey &j = m_journeyPlayer.journey();
+    if ( !m_journeyPlayer.running() || j.m_cyclic ) return -1.0;
+    double left = std::max( 0.0, m_journeyPlayer.remaining() );
+    for ( size_t k = static_cast<size_t>( m_journeyPlayer.step() + 1 ); k < j.m_steps.size(); ++k )
+        left += 0.5 * ( j.m_steps[k].m_dwellLo + j.m_steps[k].m_dwellHi );
+    return left;
+}
+
+void NoctuaryProcessor::openDesk()
+{
+    frame::NightDesk::Host h;
+    h.m_app = "Noctuary";
+    h.m_standalone = wrapperType == wrapperType_Standalone;
+    h.m_playing = [this] { return m_userPresetName.isNotEmpty() ? m_userPresetName : m_soundName; };
+    h.m_journeyRuns = [this] { return m_journeyPlayer.running(); };
+    h.m_nightLeft = [this] { return nightLeft(); };
+    h.m_sleep = [this] { panic(); };   // silent already: the engines are emptied and stand still until somebody plays
+    auto index = []( const juce::String &name )
     {
-        const juce::ScopedLock sl( m_recordLock );
-        m_recordWriter.reset();
-    }
-    m_recordThread.stopThread( 2000 );
+        for ( int i = 0; i < numPresets(); ++i )
+            if ( name == preset( i ).m_name ) return i;
+        return -1;
+    };
+    h.m_play = [this, index]( const juce::String &name )
+    {
+        if ( const int i = index( name ); i >= 0 ) selectPreset( i, true );
+    };
+    h.m_verdict = [this, index]( const juce::String &name )
+    {
+        const int i = index( name );
+        return i < 0 ? 0 : isNeverAgain( i ) ? -1 : isFavourite( i ) ? 1 : 0;
+    };
+    h.m_rate = [this, index]( const juce::String &name, int verdict )
+    {
+        const int i = index( name );
+        if ( i < 0 ) return;
+        setNeverAgain( i, verdict < 0 );
+        setFavourite( i, verdict > 0 );
+    };
+    m_desk = std::make_unique<frame::NightDesk>( std::move( h ), usesPlayersSettings() );
 }
 
 int NoctuaryProcessor::getNumPrograms()
@@ -1168,12 +1162,25 @@ void NoctuaryProcessor::loadPresetFiles( int index )
         const std::string got = ambient::resolveAudioFile( ref.toRawUTF8() );
         return got.empty() ? juce::File() : juce::File( juce::String( juce::CharPointer_UTF8( got.c_str() ) ) );
     };
+    // A file that is not there takes the place of the one before it with nothing (25.12.2026): the previous preset's clip,
+    // table or room had gone on under the new preset's name. What is missing is named (missingFiles()).
+    m_missingFiles.clear();
+    auto missing = [this]( const juce::String &ref )
+    { m_missingFiles.addIfNotAlreadyThere( juce::File::createFileWithoutCheckingPath( ref ).getFileName() ); };
     if ( tex.isNotEmpty() )
     {
         if ( !tex.containsChar( ';' ) )
         {
             const juce::File f = onDisk( tex );
-            if ( f != juce::File() ) loadTextureFile( f );
+            if ( f == juce::File() || !loadTextureFile( f ) )
+            {
+                missing( tex );
+                for ( int k = 0; k < ambient::Slots; ++k )
+                {
+                    target().clearTexture( k );
+                    m_textureFile[k] = juce::File();
+                }
+            }
         }
         else
         {
@@ -1182,10 +1189,9 @@ void NoctuaryProcessor::loadPresetFiles( int index )
             {
                 const juce::String p = k < parts.size() ? parts[k].trim() : juce::String();
                 const juce::File   f = p.isNotEmpty() ? onDisk( p ) : juce::File();
-                if ( f != juce::File() )
-                    loadTextureFile( k, f );
-                else
+                if ( f == juce::File() || !loadTextureFile( k, f ) )
                 {
+                    if ( p.isNotEmpty() ) missing( p );
                     target().clearTexture( k );
                     m_textureFile[k] = juce::File();
                 }
@@ -1195,12 +1201,23 @@ void NoctuaryProcessor::loadPresetFiles( int index )
     if ( tab.isNotEmpty() )
     {
         const juce::File f = onDisk( tab );
-        if ( f != juce::File() ) loadWavetableFile( f );
+        if ( f == juce::File() || !loadWavetableFile( f ) )
+        {
+            missing( tab );
+            target().clearUserWavetables();
+            m_wavetableFile = juce::File();
+            for ( juce::File &own : m_slotTableFile ) own = juce::File();
+        }
     }
     if ( imp.isNotEmpty() )
     {
         const juce::File f = onDisk( imp );
-        if ( f != juce::File() ) loadImpulseFile( f );
+        if ( f == juce::File() || !loadImpulseFile( f ) )
+        {
+            missing( imp );
+            target().clearImpulse();
+            m_impulseFile = juce::File();
+        }
     }
     // Impulse B travels with the preset like A does. A preset that names its room but no B takes
     // the old B away: Room Morph blended into whatever B was left from the preset before, or from
@@ -1209,7 +1226,11 @@ void NoctuaryProcessor::loadPresetFiles( int index )
     if ( impB.isNotEmpty() )
     {
         const juce::File f = onDisk( impB );
-        if ( f == juce::File() || !loadImpulseFile( f, true ) ) clearImpulseB();
+        if ( f == juce::File() || !loadImpulseFile( f, true ) )
+        {
+            missing( impB );
+            clearImpulseB();
+        }
     }
     else if ( imp.isNotEmpty() )
     {
@@ -1231,6 +1252,7 @@ void NoctuaryProcessor::applyScoped( const Preset &pr, PresetScopeE scope )
     // The matrix rows and the envelope shapes are data, not parameters, so they do not travel
     // through the parameter tree: the engine takes them straight from the preset.
     if ( scope != PresetScopeE::COSMOS && scope != PresetScopeE::NEAR_LAYER ) target().applyPresetModulation( pr );
+    m_scene = sceneNow();   // the preset's scene and its knobs are one thing: it is not chosen again
 }
 
 void NoctuaryProcessor::setNewSeed( bool on )
@@ -1358,7 +1380,14 @@ void NoctuaryProcessor::pushCast( int soundIndex )
 void NoctuaryProcessor::applyNearAuto( int soundIndex )
 {
     if ( soundIndex < 0 || soundIndex >= numPresets() ) return;
-    if ( live().getParam( ParamIdE::FORE_AUTO ) < 0.5f ) return;
+    if ( m_stepNear >= 0 )
+    {   // a journey's step that names its foreground
+        applyNearPreset( std::exchange( m_stepNear, -1 ) );
+        return;
+    }
+    // (the tree's value, not the engine's: a step that turns Auto off a moment before its preset is applied is not in
+    // the engine until the next block)
+    if ( m_raw[static_cast<size_t>( ParamIdE::FORE_AUTO )]->load() < 0.5f ) return;
     const int pack = presetPack( soundIndex );
     if ( pack < 0 ) return;
     float     factor = 1.0f;
@@ -1846,6 +1875,9 @@ bool NoctuaryProcessor::startJourney( const ambient::Journey &j )
 
 void NoctuaryProcessor::stopJourney()
 {
+    if ( m_journeyPlayer.running() )
+        setNearAuto( m_stepAuto.leave( m_raw[static_cast<size_t>( ParamIdE::FORE_AUTO )]->load() >= 0.5f ) );
+    m_stepNear = -1;
     m_journeyPlayer.stop();
 }
 
@@ -2103,7 +2135,12 @@ void NoctuaryProcessor::journeyTick()
     if ( m_journeyLastTick <= 0.0 ) m_journeyLastTick = now;
     const double dt = juce::jlimit( 0.0, 5.0, now - m_journeyLastTick );
     m_journeyLastTick = now;
-    if ( !m_journeyPlayer.running() ) return;
+    if ( !m_journeyPlayer.running() )
+    {   // over by itself: the player's own Near Auto again
+        if ( m_stepAuto.moved() )
+            setNearAuto( m_stepAuto.leave( m_raw[static_cast<size_t>( ParamIdE::FORE_AUTO )]->load() >= 0.5f ) );
+        return;
+    }
     ambient::JourneyStep st;
     double               fade = 30.0;
     if ( !m_journeyPlayer.advance( dt, st, fade ) ) return;
@@ -2117,21 +2154,20 @@ void NoctuaryProcessor::journeyTick()
     if ( index < 0 ) return;   // a name the library no longer has: nothing changes until the next step
     // near=keep pins what is playing (Auto off) before the sound preset could bring its own;
     // a name pins that one; nothing, or auto, leaves it to the sound preset's Auto.
-    if ( st.m_nearPreset == "keep" ) setNearAuto( false );
+    // (Set with the step's sound preset, in applyNearAuto: named after it, the near preset's recordings went to whichever
+    // engine was live by then, now and then the one on its way out; and Auto comes back when a step gives it back,
+    // StepAuto, 25.12.2026.)
+    setNearAuto( m_stepAuto.step( st.m_nearPreset, m_raw[static_cast<size_t>( ParamIdE::FORE_AUTO )]->load() >= 0.5f ) );
+    m_stepNear = -1;
+    if ( !st.m_nearPreset.empty() && st.m_nearPreset != "auto" && st.m_nearPreset != "keep" )
+        for ( int i = 0; i < numNearPresets() && m_stepNear < 0; ++i )
+            if ( st.m_nearPreset == nearPreset( i ).m_name ) m_stepNear = i;
     setMorphSelectSeconds( static_cast<float>( fade ) );
     m_journeyKeyFrom =
         begun ? -1
               : juce::jlimit( 0, 11,
                               static_cast<int>( std::lround( m_raw[static_cast<size_t>( ParamIdE::ROOT_NOTE )]->load() ) ) );
     selectPreset( index, true );
-    if ( !st.m_nearPreset.empty() && st.m_nearPreset != "auto" && st.m_nearPreset != "keep" )
-        for ( int i = 0; i < numNearPresets(); ++i )
-            if ( st.m_nearPreset == nearPreset( i ).m_name )
-            {
-                setNearAuto( false );
-                applyNearPreset( i );
-                break;
-            }
 }
 
 /**
@@ -2245,6 +2281,9 @@ void NoctuaryProcessor::beginTransition( int index )
     m_prepareTarget = &in;
     in.allNotesOff();
     in.reset();
+    // The Morph snapshots live in the engine and go over: one chosen before a journey step was gone after it, while the
+    // box went on showing its name (13.09.2026). So does the night guard's row, before the preset can bring its own.
+    ambient::carrySettings( live(), in );
     setCurrentProgram( index );
     // Put off as a burst (below): the near preset's knobs belong in the copy that follows, as when it was served.
     const bool putOff = m_pendingFiles.exchange( -1, std::memory_order_acq_rel ) == index;
@@ -2268,57 +2307,14 @@ void NoctuaryProcessor::beginTransition( int index )
     // on with it, letting go of what does not suit it and adding what it wants at its own pace.
     // With nothing to inherit, from silence or from a preset whose conductor was off, it fills
     // instead, so a change never lands on an empty instrument either.
-    {
-        // The CONDUCTOR's cluster, which is twelve notes -- not ambient::Slots, which is the four
-        // source slots. Two constants of the same name, and these arrays had the wrong one: a
-        // conductor holding more than four notes wrote up to eight ints and eight floats past the
-        // end of them. /GS answers that with __report_gsfailure and int 29h, which kills the
-        // process on the spot -- no crash handler, no minidump, no entry in the event log, and an
-        // exit that looks clean from outside. That is the "instrument vanished while a preset was
-        // picked" this file's crash log was written for; it takes a preset whose conductor is
-        // holding a full chord, which is why a change made a second after the last one never
-        // showed it.
-        int   notes[ambient::ClusterBrain::Slots];
-        float vels[ambient::ClusterBrain::Slots];
-        for ( int which = 0; which < 2; ++which )
-        {
-            const bool second = which == 1;
-            const int  n = live().soundingCluster( notes, vels, second );
-            double     hz[ambient::ClusterBrain::Slots];   // what they sound at here: only common tones go over
-            for ( int i = 0; i < n; ++i ) hz[i] = live().frequencyOf( notes[i] );
-            if ( n > 0 )
-                in.adoptCluster( notes, vels, n, second, hz );
-            else if ( !second )
-                in.requestBrainFill();
-        }
-        // The foreground carries on too: a sequence that was running keeps its ring and its
-        // place in it, a gap that was half over stays half over. What it does not carry is the
-        // note that was sounding -- that voice belongs to the engine that is leaving.
-        in.adoptNear( live().nearState() );
-        // And the Morph snapshots. They live in the engine, and a crossfade hands the sound to the
-        // other one -- so a snapshot chosen before a journey step was gone after it, while the box
-        // went on showing its name over the new engine's own, which were the defaults (13.09.2026).
-        for ( int slot = 0; slot < 2; ++slot )
-        {
-            if ( live().morphSlotSet( slot ) )
-            {
-                float v[NumParams];
-                live().morphSlot( slot, v );
-                in.setMorphSlot( slot, v );
-            }
-            else
-            {
-                in.clearMorphSlot( slot );
-            }
-        }
-    }
+    ambient::handOver( live(), in );
     // The chord that is being held is held on the new instrument too. Without this a player
     // holding a chord through a preset change heard it die with the old preset and nothing take
     // its place -- the notes had gone to an engine that was on its way out.
     for ( int i = 0; i < 128; ++i )
         if ( m_heldVel[static_cast<size_t>( i )] > 0.0f ) in.noteOn( i, m_heldVel[static_cast<size_t>( i )] );
     m_prepareTarget = nullptr;
-    m_fadePos.store( 0.0f, std::memory_order_relaxed );      // nothing is fading yet: the map reads this
+    m_stepFade.begin( m_journeyPlayer.running() );   // a journey's step is led as on an album (25.12.2026)
     m_swapTo.store( incoming, std::memory_order_release );   // the audio thread takes it from here
 }
 
