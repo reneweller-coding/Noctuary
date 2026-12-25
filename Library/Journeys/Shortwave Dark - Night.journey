@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Abyss
 journey Shortwave Dark: Night
-cyclic on
+cyclic off
 Skip Threshold | 6:00-10:00 | 1:00-2:00
 Numbers Signal | 10:00-15:00 | 1:30-2:30
 Callsign Drift | 6:00-10:00 | 1:00-2:00

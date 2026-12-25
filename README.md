@@ -143,7 +143,7 @@ Sort and filter by family, character, motion and features, or search; star what 
 favourites rise to the top of any sort and ring gold on the map; mark what you never want to hear again
 and the night director and every journey pass over it. A **route** walks the map by
 itself between waypoints. A **journey** is a list of presets for an evening that plays itself —
-each held for a time drawn from a range, then crossfaded into the next — and 119 of them ship with
+each held for a time drawn from a range, then crossfaded into the next — and 255 of them ship with
 the library, a journey and a night for every pack and a crossing for every family. **Noctuary Journeys**
 (`NoctuaryJourneys.exe`, in the Start menu) renders them into files with a small window of its own: every journey with
 the length of its rendering, as WAV or FLAC (24 bit), Ogg Vorbis or MP3 (320 kbit/s), faster than real time and
@@ -194,9 +194,12 @@ Source on Host follows it). The manual's chapters Clock and sync and MIDI, OSC, 
 **The family jam** (Settings > Family jam): the five instruments of the family play as one band on the local network.
 Noctuary following holds the leader's root and takes the energy of its sections on its filters; leading, it gives the
 others its root, its tuning and the notes its conductors sound. With **Hear leader** on (the default) a follower
-chooses its notes against the leader's too, and lets go of one the leader's new note rubs against. **Score cues** (Settings > Score cues for a visualiser) send its bars, its key and its
-scenes over OSC; [KaleidoscopeEnhanced](https://github.com/reneweller-coding/KaleidoscopeEnhanced) cuts its pictures
-to them, as to the other four's.
+chooses its notes against the leader's too, and lets go of one the leader's new note rubs against.
+
+**Score cues** (Settings > Score cues for a visualiser) send its bars, its key, its scenes, every note and the layers of
+the sound over OSC; [KaleidoscopeEnhanced](https://github.com/reneweller-coding/KaleidoscopeEnhanced) cuts its pictures
+to them and answers single notes. `NoctuaryJourneys --cues track.cues.tsv` writes the same beside a rendering, the notes
+into `track.notes.tsv`.
 
 ## Build
 

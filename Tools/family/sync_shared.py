@@ -40,7 +40,7 @@ SHARED = (
     ("Core/include/@/Effects.h", "noctuary", ALL), ("Core/src/Effects.cpp", "noctuary", ALL),
     ("Core/include/@/Tame.h", "noctuary", ("empyrean",)),
     ("Core/include/@/Convolution.h", "noctuary", ("zodiacal",)), ("Core/src/Convolution.cpp", "noctuary", ("zodiacal",)),
-    ("Core/include/@/Listening.h", "noctuary", ALL),
+    ("Core/include/@/Listening.h", "noctuary", ALL), ("Core/include/@/ScoreNotes.h", "noctuary", ALL),
     ("Core/include/@/Near.h", "noctuary", ("zodiacal",)),   # Empyrean builds Noctuary's own (sync_near.py)
     ("Core/include/@/Limiter.h", "empyrean", ("zodiacal",)), ("Core/src/Limiter.cpp", "empyrean", ("zodiacal",)),
     ("Core/include/@/Route.h", "empyrean", ("zodiacal",)), ("Core/src/Route.cpp", "empyrean", ("zodiacal",)),
@@ -48,6 +48,7 @@ SHARED = (
     ("Plugin/Frame.h", "noctuary", ALL), ("Plugin/Frame.cpp", "noctuary", ALL), ("Plugin/JamNotes.h", "noctuary", ALL),
     ("Plugin/Jam.h", "noctuary", ALL), ("Plugin/Jam.cpp", "noctuary", ALL),
     ("Plugin/Tape.h", "noctuary", ALL), ("Plugin/Tape.cpp", "noctuary", ALL),
+    ("Plugin/ScoreCues.h", "noctuary", ALL), ("Plugin/ScoreCues.cpp", "noctuary", ALL),
     ("Plugin/NightDesk.h", "noctuary", ALL), ("Plugin/NightDesk.cpp", "noctuary", ALL),
     ("Plugin/Relaunch.h", "empyrean", ("zodiacal",)), ("Plugin/Relaunch.cpp", "empyrean", ("zodiacal",)),
     ("Tools/renderapp/RenderKit.h", "noctuary", ALL), ("Tools/renderapp/RenderKit.cpp", "noctuary", ALL),

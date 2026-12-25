@@ -25,6 +25,7 @@
 #pragma once
 
 #include "ambient/Constants.h"
+#include "ambient/ScoreNotes.h"
 #include <juce_audio_formats/juce_audio_formats.h>
 #include <juce_gui_basics/juce_gui_basics.h>
 
@@ -158,8 +159,11 @@ struct Request
  * tab-separated -- the second, the address, the arguments: `/phos/section KIND ENERGY` (KIND Intro, Groove, Build,
  * Drop, Break or Outro, ENERGY 0..1), `/phos/drop`, `/phos/key F# Phrygian`, `/phos/bar i`, `/phos/beat i`. A section
  * moves Kaleidoscope to a new scene, a drop lands as one, the bar line is its downbeat.
+ *
+ * Beside them, in a file of their own, the notes and the layers of the sound as it was rendered (25.12.2026,
+ * ScoreNotes.h): `track.notes.tsv` for `track.cues.tsv`, which Kaleidoscope reads with it.
  */
-class CueSheet
+class CueSheet final : private ambient::ScoreNotes::Sink
 {
 public:
     /**
@@ -207,12 +211,29 @@ public:
      * @return false when it cannot be written
      */
     bool writeChapters( const juce::File &file ) const;
+    /**
+     * @brief What sounded in the block just rendered (writeCues() writes it beside the cues).
+     * @param[in] seconds  where in the file
+     * @param[in] notes    the notes
+     * @param[in] count    how many
+     * @param[in] layers   the parts of the sound, ScoreLayers of them
+     */
+    void sounding( double seconds, const ambient::ScoreNote *notes, int count, const ambient::ScoreLayer *layers );
+    /**
+     * @brief The rendering is over: every note ends.
+     * @param[in] seconds  the file's length
+     */
+    void silence( double seconds );
+    /** @brief How many notes have begun. @return the count */
+    size_t notes() const { return m_begun; }
     /** @brief How many cues. @return the count */
     size_t cues() const { return m_cues.size(); }
     /** @brief How many chapters. @return the count */
     size_t chapters() const { return m_chapters.size(); }
 
 private:
+    void note( int id, float pitch, float velocity, const char *voice ) override;
+    void layer( int number, float level, float brightness, const char *name ) override;
     /** @brief One cue. */
     struct Cue
     {
@@ -223,6 +244,11 @@ private:
     };
     std::vector<Cue>                             m_cues;       ///< the cues, as they came
     std::vector<std::pair<double, juce::String>> m_chapters;   ///< the chapters, as they came
+    ambient::ScoreNotes                          m_score{ *this, false };   ///< which notes and layers to write
+    juce::MemoryOutputStream                     m_notes;      ///< their lines
+    double                                       m_now = 0.0;  ///< the block they are of
+    int                                          m_last = 0;   ///< the number of the last note begun
+    size_t                                       m_begun = 0;  ///< notes begun
 };
 
 /** @brief One rendering under way: the instrument's engine set up offline, handing out its samples block by block. */
@@ -249,6 +275,20 @@ public:
      * @param[out] sheet  receives them
      */
     virtual void timeline( CueSheet &sheet ) const { juce::ignoreUnused( sheet ); }
+    /** @brief From now on sounding() will be asked: called once, before a sample is rendered. */
+    virtual void listen() {}
+    /**
+     * @brief What sounds at the end of the block just rendered, for a visualiser (ScoreNotes.h); nothing by default.
+     * @param[out] notes   receives the notes
+     * @param[in]  most    room in notes
+     * @param[out] layers  receives the parts of the sound, ScoreLayers of them
+     * @return how many notes
+     */
+    virtual int sounding( ambient::ScoreNote *notes, int most, ambient::ScoreLayer *layers )
+    {
+        juce::ignoreUnused( notes, most, layers );
+        return 0;
+    }
 };
 
 /**

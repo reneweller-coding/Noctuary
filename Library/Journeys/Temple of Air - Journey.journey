@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Slumber
 journey Temple of Air: Journey
-cyclic on
+cyclic off
 Labyrinth Expanse | 3:00-6:00 | 0:30-1:15
 Cedar Basin | 6:00-10:00 | 0:45-1:30
 Ancient Basin | 3:00-6:00 | 0:30-1:15

@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Sun & Comets
 journey Solar Flare: Night
-cyclic on
+cyclic off
 Corona Song | 6:00-10:00 | 1:00-2:00
 Daystar Chorus | 6:00-10:00 | 1:00-2:00
 Limb Field | 6:00-10:00 | 1:00-2:00

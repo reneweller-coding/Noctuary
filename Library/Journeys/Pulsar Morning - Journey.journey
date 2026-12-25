@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Signals from the Deep
 journey Pulsar Morning: Journey
-cyclic on
+cyclic off
 Vector Expanse | 1:30-3:00 | 0:20-0:45
 Genome Pulse | 3:00-6:00 | 0:30-1:15
 Quantum Basin | 3:00-6:00 | 0:30-1:15

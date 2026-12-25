@@ -325,8 +325,8 @@ int renderCommand( Source &source, const juce::StringArray &args )
         if ( ok && chapters.isNotEmpty() )
             sheet.writeChapters( juce::File::getCurrentWorkingDirectory().getChildFile( chapters ) );
         if ( ok && ( cues.isNotEmpty() || chapters.isNotEmpty() ) )
-            std::printf( "time line: %d cues, %d chapters\n", static_cast<int>( sheet.cues() ),
-                         static_cast<int>( sheet.chapters() ) );
+            std::printf( "time line: %d cues, %d chapters, %d notes\n", static_cast<int>( sheet.cues() ),
+                         static_cast<int>( sheet.chapters() ), static_cast<int>( sheet.notes() ) );
         if ( ok )
             std::printf( "%s written into %s, %.1fx real time\n", clockText( r.m_total.load() ).toRawUTF8(),
                          file.getFullPathName().toRawUTF8(), r.m_speed.load() );
@@ -750,6 +750,7 @@ bool Renderer::render( Source &source, const Job &job, const std::function<bool(
     {   // the time line as composed, cut where the rendering ends
         rendering->timeline( *sheet );
         sheet->crop( total );
+        rendering->listen();
     }
     file = job.m_file != juce::File()
                ? job.m_file
@@ -766,6 +767,8 @@ bool Renderer::render( Source &source, const Job &job, const std::function<bool(
     auto night = [&]( long long at )
     { return static_cast<float>( std::pow( 10.0, ambient::NightCurve::db( at / rate, depth, total ) / 20.0 ) ); };
     std::vector<float> L( Block ), R( Block );
+    std::vector<ambient::ScoreNote>  heard( ambient::ScoreHeardMost );
+    std::vector<ambient::ScoreLayer> parts( ambient::ScoreLayers );
     const auto         t0 = std::chrono::steady_clock::now();
     auto               told = t0;
     long long          done = 0;
@@ -780,6 +783,11 @@ bool Renderer::render( Source &source, const Job &job, const std::function<bool(
         }
         const int n = static_cast<int>( std::min<long long>( Block, frames - done ) );
         rendering->render( L.data(), R.data(), n );
+        if ( sheet != nullptr )
+        {   // what sounds, for a visualiser: said of the middle of the block it was heard in
+            const int count = rendering->sounding( heard.data(), ambient::ScoreHeardMost, parts.data() );
+            sheet->sounding( ( static_cast<double>( done ) + 0.5 * n ) / rate, heard.data(), count, parts.data() );
+        }
         for ( int i = 0; i < n; ++i )
         {   // nothing that is not a number reaches a file
             if ( !std::isfinite( L[static_cast<size_t>( i )] ) ) L[static_cast<size_t>( i )] = 0.0f;
@@ -823,6 +831,7 @@ bool Renderer::render( Source &source, const Job &job, const std::function<bool(
             m_now = now;
         }
     }
+    if ( sheet != nullptr ) sheet->silence( total );
     if ( !sink.close() && ok )
     {
         why = "the file could not be finished";
@@ -895,7 +904,49 @@ bool CueSheet::writeCues( const juce::File &file, const juce::String &title ) co
         for ( const juce::String &a : c.m_args ) text << "\t" << a;
         text << "\n";
     }
+    // The notes beside them, or none from an earlier rendering: Kaleidoscope would read them.
+    const juce::String ending = ".cues.tsv", name = file.getFileName();
+    if ( name.endsWithIgnoreCase( ending ) )
+    {
+        const juce::File   beside = file.getSiblingFile( name.dropLastCharacters( ending.length() ) + ".notes.tsv" );
+        const juce::String notes = m_notes.toString();
+        if ( notes.isEmpty() )
+            beside.deleteFile();
+        else if ( !beside.replaceWithText( "# " + title +
+                                               ": the notes and layers that sound (seconds, address, arguments)\n" + notes,
+                                           false, false, "\n" ) )
+            return false;
+    }
     return file.replaceWithText( text, false, false, "\n" );
+}
+
+void CueSheet::sounding( double seconds, const ambient::ScoreNote *notes, int count, const ambient::ScoreLayer *layers )
+{
+    m_now = seconds;
+    m_score.step( seconds, notes, count, layers );
+}
+
+void CueSheet::silence( double seconds )
+{
+    m_now = seconds;
+    m_score.end();
+}
+
+void CueSheet::note( int id, float pitch, float velocity, const char *voice )
+{
+    if ( velocity > 0.0f && id >= m_last )   // the numbers count up: a new one is a new note
+    {
+        m_last = id + 1;
+        ++m_begun;
+    }
+    m_notes << juce::String( m_now, 3 ) << "\t/phos/note\t" << id << "\t" << juce::String( pitch, 3 ) << "\t"
+            << juce::String( velocity, 3 ) << "\t" << voice << "\n";
+}
+
+void CueSheet::layer( int number, float level, float brightness, const char *name )
+{
+    m_notes << juce::String( m_now, 3 ) << "\t/phos/layer\t" << number << "\t" << juce::String( level, 3 ) << "\t"
+            << juce::String( brightness, 3 ) << "\t" << name << "\n";
 }
 
 bool CueSheet::writeChapters( const juce::File &file ) const

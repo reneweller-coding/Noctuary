@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Signals from the Deep
 journey Voyager's Last Call: Journey
-cyclic on
+cyclic off
 Genome Code | 1:30-3:00 | 0:20-0:45
 Skyline Basin | 6:00-10:00 | 0:45-1:30
 Corona Bed | 1:30-3:00 | 0:20-0:45

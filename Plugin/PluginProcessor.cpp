@@ -236,6 +236,14 @@ NoctuaryProcessor::NoctuaryProcessor()
     // The pump runs for the life of the instrument: it carries out the preset changes OSC asks
     // for and finishes a transition that had to wait for an engine. Two atomic reads at 30 Hz.
     m_presetPump.startTimerHz( 30 );
+    m_cues = std::make_unique<frame::ScoreCues>( frame::ScoreCues::Host{
+        "Noctuary", "/noct", [this]( frame::ScoreCues::Now &now ) { fillScore( now ); },
+        [this]( bool on )
+        {
+            m_scoreOn = on;
+            for ( auto &e : m_engines )
+                if ( e != nullptr ) e->setScoreMeters( on );
+        } } );
     // OSC on 9000; a second instance in a DAW simply reports the port as taken.
     m_osc.start( 9000, *this, m_gestures );
     // Session recall. The switch lives in the same settings file as the state, so turning it off
@@ -268,6 +276,7 @@ NoctuaryProcessor::~NoctuaryProcessor()
     for ( auto *p : getParameters() ) p->removeListener( &m_paramWatch );
     m_presetPump.stopTimer();
     stopTimer();
+    m_cues.reset();
     saveSession();
 }
 
@@ -304,49 +313,17 @@ void NoctuaryProcessor::linkTick()
     }
 }
 
-juce::String NoctuaryProcessor::cueStatus() const
+void NoctuaryProcessor::fillScore( frame::ScoreCues::Now &now )
 {
-    if ( m_cuePortOpen == 0 ) return frame::Settings::of( "Noctuary" ).cues() ? "no socket" : "off";
-    return juce::String( m_cuesSent ) + " sent";
-}
-
-void NoctuaryProcessor::cueTick()
-{
-    const frame::Settings &s = frame::Settings::of( "Noctuary" );
-    const int              want = s.cues() ? s.cuePort() : 0;
-    if ( want != m_cuePortOpen )
-    {
-        m_cueOut.disconnect();
-        m_cuePortOpen = ( want > 0 && m_cueOut.connect( "127.0.0.1", want ) ) ? want : 0;
-        m_cueBar = m_cueRoot = m_cueScene = -1;
-        m_cuesSent = 0;
-    }
-    if ( m_cuePortOpen == 0 ) return;
     ambient::Engine &e = live();
-    if ( e.clockRunning() )
-    {
-        const int bar = static_cast<int>( std::floor( e.beatPosition() / 4.0 ) );
-        if ( bar != m_cueBar && m_cueOut.send( "/noct/bar", static_cast<juce::int32>( bar ) ) )
-        {
-            m_cueBar = bar;
-            ++m_cuesSent;
-        }
-    }
-    const int pc = ( ( e.brainRoot() % 12 ) + 12 ) % 12;
-    const int tuning =
-        juce::jlimit( 0, ambient::NumScaleChoices - 1, static_cast<int>( e.getParam( ParamIdE::SCALE ) ) );
-    if ( pc * 16 + tuning != m_cueRoot &&
-         m_cueOut.send( "/noct/key", juce::String( ambient::RootNames[pc] ) + " " + ambient::ScaleNames[tuning] ) )
-    {
-        m_cueRoot = pc * 16 + tuning;
-        ++m_cuesSent;
-    }
-    if ( m_currentProgram != m_cueScene && m_currentProgram >= 0 && m_currentProgram < ambient::numPresets() &&
-         m_cueOut.send( "/noct/scene", juce::String( ambient::preset( m_currentProgram ).m_name ), 0.35f ) )
-    {
-        m_cueScene = m_currentProgram;
-        ++m_cuesSent;
-    }
+    if ( e.clockRunning() ) now.m_bar = static_cast<int>( std::floor( e.beatPosition() / 4.0 ) );
+    now.m_root = ( ( e.brainRoot() % 12 ) + 12 ) % 12;
+    now.m_tuning = ambient::ScaleNames[juce::jlimit( 0, ambient::NumScaleChoices - 1,
+                                                     static_cast<int>( e.getParam( ParamIdE::SCALE ) ) )];
+    if ( m_currentProgram >= 0 && m_currentProgram < ambient::numPresets() )
+        now.m_scene = ambient::preset( m_currentProgram ).m_name;
+    now.m_count = ambient::scoreOfBoth( e, m_live.load( std::memory_order_relaxed ), leavingEngine(),
+                                        m_stepFade.position(), now.m_notes, ambient::ScoreHeardMost, now.m_layers );
 }
 
 juce::String NoctuaryProcessor::linkStatus() const
@@ -662,6 +639,7 @@ void NoctuaryProcessor::processBlock( juce::AudioBuffer<float> &buffer, juce::Mi
     renderBlock( buffer, midi );
     const int n = buffer.getNumSamples();
     if ( n <= 0 ) return;
+    m_cues->alive();   // a visualiser is told what sounds only while something does
     if ( halt == HaltAsked )
     {   // the block the panic arrived in: down to nothing, on every bus; then the engines are let go
         for ( int c = 0; c < buffer.getNumChannels(); ++c ) buffer.applyGainRamp( c, 0, n, m_haltGain, 0.0f );
@@ -2240,6 +2218,7 @@ ambient::Engine &NoctuaryProcessor::ensureEngine( int i )
             e->setParam( static_cast<ParamIdE>( k ), m_raw[static_cast<size_t>( k )]->load() );
         e->prepare( m_lastSampleRate, m_lastBlockSize );
         e->setNoteTap( &m_noteTap );   // MIDI out (02.10.2026)
+        e->setScoreMeters( m_scoreOn );
         m_engines[i] = std::move( e );
         carryUserData( *m_engines[i] );
     }

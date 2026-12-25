@@ -1143,7 +1143,8 @@ private:
     void layoutSection( Section &, int x, int y );
 
     NoctuaryProcessor  &m_proc;             ///< the processor this editor shows
-    NoctuaryLookAndFeel m_laf;              ///< the editor's look
+    juce::SharedResourcePointer<frame::HouseLook<NoctuaryLookAndFeel>> m_house;   ///< the look, the menus' too
+    NoctuaryLookAndFeel &m_laf = m_house->m_look;   ///< the same, for the components
     float               m_scale = 1.0f;     ///< window size / design size
     juce::AffineTransform m_toWindow;       ///< design space to the editor: the scale, and the margin that centres it
     /**

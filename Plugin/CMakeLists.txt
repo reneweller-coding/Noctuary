@@ -29,7 +29,7 @@ target_sources(Noctuary PRIVATE
     EditorPopOut.cpp
     PopOutOwner.cpp
     JourneyTimeline.cpp
-    NoctuaryLookAndFeel.cpp Frame.cpp LinkClock.cpp Jam.cpp NightDesk.cpp Tape.cpp)
+    NoctuaryLookAndFeel.cpp Frame.cpp LinkClock.cpp Jam.cpp NightDesk.cpp Tape.cpp ScoreCues.cpp)
 
 target_compile_definitions(Noctuary PUBLIC
     JUCE_WEB_BROWSER=0

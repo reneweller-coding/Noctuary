@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Signals from the Deep
 journey Cold Signals: Journey
-cyclic on
+cyclic off
 Quantum Interval | 3:00-6:00 | 0:30-1:15
 Cipher Reach | 1:30-3:00 | 0:20-0:45
 Genome Grid | 6:00-10:00 | 0:45-1:30

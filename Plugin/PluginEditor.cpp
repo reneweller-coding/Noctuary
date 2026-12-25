@@ -791,7 +791,11 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
                     const float scale = juce::jlimit(
                         0.25f, 8.0f,
                         juce::SystemStats::getEnvironmentVariable( "AMBIENT_SHOT_SCALE", "1" ).getFloatValue() );
-                    const juce::Image img = createComponentSnapshot( getLocalBounds(), true, scale );
+                    // AMBIENT_SHOT_MENU=1: the settings' menu over it (25.12.2026), at the editor's pixels
+                    const juce::Image img =
+                        juce::SystemStats::getEnvironmentVariable( "AMBIENT_SHOT_MENU", "" ).isNotEmpty()
+                            ? frame::settingsPicture( *this, *m_settingsIcon, [this] { showSettings(); }, m_proc.desk() )
+                            : createComponentSnapshot( getLocalBounds(), true, scale );
                     juce::File        f( shot );
                     f.deleteFile();
                     juce::PNGImageFormat png;
@@ -1783,7 +1787,7 @@ void NoctuaryEditor::buildCells()
         auto jb = std::make_unique<juce::ComboBox>();
         jb->setTextWhenNothingSelected( "Journey" );
         jb->setTooltip(
-            "A journey: presets in a row, each held for a while drawn from its range and crossfaded into the next over a drawn fade, round and round when it is cyclic. Choosing one shows it; Play starts it, Stop ends it. The files are plain text (*.journey): one preset a line with its dwell and fade, editable by hand. Noctuary Journeys, beside the instrument, renders one into a WAV, FLAC, Ogg or MP3 file. A whole night with a form: the Journey button at the top, Night ..." );
+            "A journey: presets in a row, each held for a while drawn from its range and crossfaded into the next over a drawn fade; the last one plays on. Choosing one shows it; Play starts it, Stop ends it. The files are plain text (*.journey): one preset a line with its dwell and fade, editable by hand. Noctuary Journeys, beside the instrument, renders one into a WAV, FLAC, Ogg or MP3 file. A whole night with a form: the Journey button at the top, Night ..." );
         m_journeyBox = jb.get();
         fillJourneyBox();
         // 04.12.2026 (Rene: the three ambient synths alike): choosing one shows it (the journeys' panel draws it),

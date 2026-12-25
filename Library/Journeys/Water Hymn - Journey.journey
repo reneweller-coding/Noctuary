@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Albion
 journey Water Hymn: Journey
-cyclic on
+cyclic off
 Millrace Descent | 1:30-3:00 | 0:20-0:45
 Hymn Interval | 3:00-6:00 | 0:30-1:15
 Millrace Scrape | 3:00-6:00 | 0:30-1:15

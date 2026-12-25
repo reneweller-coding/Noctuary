@@ -50,7 +50,8 @@ int portOf( const juce::String &app )
 
 LookAndFeel::LookAndFeel( const Skin &skin ) : m_skin( skin )
 {
-    const Skin &s = m_skin;
+    const Skin        &s = m_skin;
+    const juce::Colour ground = s.m_bg.overlaidWith( s.m_group );   // opaque: nothing shines through a menu
     setColour( juce::ResizableWindow::backgroundColourId, s.m_bg );
     setColour( juce::Label::textColourId, s.m_ink );
     setColour( juce::Slider::textBoxTextColourId, s.m_dim );
@@ -65,7 +66,7 @@ LookAndFeel::LookAndFeel( const Skin &skin ) : m_skin( skin )
     setColour( juce::ComboBox::outlineColourId, s.m_edge );
     setColour( juce::ComboBox::textColourId, s.m_ink );
     setColour( juce::ComboBox::arrowColourId, s.m_dim );
-    setColour( juce::PopupMenu::backgroundColourId, s.m_group );
+    setColour( juce::PopupMenu::backgroundColourId, ground );
     setColour( juce::PopupMenu::textColourId, s.m_ink );
     setColour( juce::PopupMenu::highlightedBackgroundColourId, s.m_accent.withAlpha( 0.25f ) );
     setColour( juce::PopupMenu::highlightedTextColourId, s.m_ink );
@@ -90,7 +91,7 @@ LookAndFeel::LookAndFeel( const Skin &skin ) : m_skin( skin )
     setColour( juce::TooltipWindow::backgroundColourId, s.m_group );
     setColour( juce::TooltipWindow::textColourId, s.m_ink );
     setColour( juce::TooltipWindow::outlineColourId, s.m_edge );
-    setColour( juce::AlertWindow::backgroundColourId, s.m_group );
+    setColour( juce::AlertWindow::backgroundColourId, ground );
     setColour( juce::AlertWindow::textColourId, s.m_ink );
     setColour( juce::AlertWindow::outlineColourId, s.m_edge );
     setColour( juce::HyperlinkButton::textColourId, s.m_accent );
@@ -393,7 +394,7 @@ juce::Label *LookAndFeel::createSliderTextBox( juce::Slider &slider )
 
 void LookAndFeel::drawPopupMenuBackground( juce::Graphics &g, int width, int height )
 {
-    g.fillAll( m_skin.m_group );
+    g.fillAll( findColour( juce::PopupMenu::backgroundColourId ) );
     g.setColour( m_skin.m_edge );
     g.drawRect( 0, 0, width, height, 1 );
 }

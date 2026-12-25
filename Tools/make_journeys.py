@@ -1,7 +1,7 @@
 """Noctuary -- the journey templates: presets in a row, per pack and across the packs.
 
 A journey (Core/include/ambient/Journey.h) is a plain text file of presets, each held for a
-while drawn from a range and crossfaded into the next; cyclic, so an evening plays itself. This
+while drawn from a range and crossfaded into the next; the last one plays on when it is over. This
 writes the templates the instrument ships in Library/Journeys, from the library's own
 measurement (work/library/packs.json: the descriptors of every preset, fresh from the
 rebuild) and the packs:
@@ -179,7 +179,7 @@ def timings(presets, cache, kind):
         cls[i] = 0
     for i in rank[n - third:]:
         cls[i] = 2
-    # No two long and no two short ones in a row (the journeys are cyclic: the last meets the first).
+    # No two long and no two short ones in a row (the last meets the first: a journey can be played round and round).
     for i in range(n):
         j = (i + 1) % n
         if j != i and cls[i] == cls[j] and cls[j] != 1:
@@ -211,7 +211,7 @@ def retime(cache):
     print("retimed %d journeys in %s" % (changed, OUT))
 
 
-def write(path, name, steps, cyclic=True, group=None):
+def write(path, name, steps, cyclic=False, group=None):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write("# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]\n")

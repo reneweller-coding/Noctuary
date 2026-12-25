@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Albion
 journey Slow Carousel: Night
-cyclic on
+cyclic off
 Carousel Spin | 3:00-6:00 | 0:45-1:30
 Zoetrope Drift | 10:00-15:00 | 1:30-2:30
 Pinwheel Vigil | 6:00-10:00 | 1:00-2:00

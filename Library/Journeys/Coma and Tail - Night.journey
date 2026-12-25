@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Sun & Comets
 journey Coma and Tail: Night
-cyclic on
+cyclic off
 Nucleus Return | 6:00-10:00 | 1:00-2:00
 Outgassing Return | 6:00-10:00 | 1:00-2:00
 Perihelion Drift | 6:00-10:00 | 1:00-2:00

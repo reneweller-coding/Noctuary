@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Signals from the Deep
 journey Voyager's Last Call: Night
-cyclic on
+cyclic off
 Orbit Veil | 6:00-10:00 | 1:00-2:00
 Carina Band | 6:00-10:00 | 1:00-2:00
 Vector Span | 3:00-6:00 | 0:45-1:30

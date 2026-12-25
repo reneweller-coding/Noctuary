@@ -69,7 +69,6 @@ public:
         std::function<double()>       m_nightLeft;     ///< seconds until its last step is over, negative without one
         std::function<bool()>         m_journeyRound;  ///< whether it begins again then
         std::function<void()>         m_roundChanged;  ///< asks goesRound() again for the journey under way
-        bool                          m_goesRound = true;   ///< what the built-in journeys do by themselves
         std::function<void()>         m_sleep;   ///< the sleep timer is through: stop playing (the output is silent)
         std::function<void( const juce::String & )>      m_play;    ///< bring a preset up
         std::function<int( const juce::String & )>       m_verdict; ///< 1 liked, -1 never again, 0 neither
@@ -137,11 +136,12 @@ public:
     /** @brief Sets quiet listening. @param[in] db  0 .. 12 */
     void setQuiet( float db );
     /**
-     * @brief Whether a journey begins again at its end: what the listener chose for all of them, or its own word.
+     * @brief Whether a journey begins again at its end: all of them when the listener wants it, or by its own word (the
+     *        built-in ones end since 25.12.2026: "With the journey's end" and the night curve's morning need one).
      * @param[in] own  what the journey says
      * @return true: round and round
      */
-    bool goesRound( bool own ) const { return m_round < 0 ? own : m_round > 0; }
+    bool goesRound( bool own ) const { return m_round || own; }
     /** @brief Chooses that for every journey, the one under way too. @param[in] on  true: round and round */
     void setGoesRound( bool on );
     /** @brief The night's curve. @return its depth, dB, 0 .. 9 */
@@ -183,7 +183,7 @@ private:
     ambient::Bedtime    m_bedtime;              ///< the timer and the curve
     std::atomic<float>  m_quiet{ 0.0f };        ///< quiet listening, dB
     int                 m_curve = 0;            ///< the night's curve, dB
-    int                 m_round = -1;           ///< journeys: 1 round and round, 0 once through, -1 (at first) as each says
+    bool                m_round = false;        ///< every journey round and round (false: each as it says itself)
     int                 m_fadeMinutes = 30;     ///< the sleep timer's fade
     bool                m_sleepAtEnd = false;   ///< the timer waits for the journey's end
     bool                m_told = false;         ///< the instrument was told to stop at the last tick
@@ -195,5 +195,17 @@ private:
     std::shared_ptr<bool> m_alive = std::make_shared<bool>( true );   ///< for what comes back later
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR( NightDesk )
 };
+
+/**
+ * @brief A panel's picture with its settings open and "Night and listening" beside them, for the pictures the programs
+ *        take of themselves (the menus are windows of their own, which a panel's snapshot leaves out).
+ * @param[in] panel     the panel
+ * @param[in] button    the settings' button: the menu hangs under it
+ * @param[in] settings  opens the settings' menu
+ * @param[in] desk      the desk whose part of the menu is shown beside it
+ * @return the picture
+ */
+juce::Image settingsPicture( juce::Component &panel, juce::Component &button, const std::function<void()> &settings,
+                             NightDesk &desk );
 
 }   // namespace frame

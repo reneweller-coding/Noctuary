@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Stations & Ships
 journey Fog over the Habitat: Night
-cyclic on
+cyclic off
 Rustbelt Expanse | 6:00-10:00 | 1:00-2:00
 Rustbelt Span | 6:00-10:00 | 1:00-2:00
 Breakwater District | 6:00-10:00 | 1:00-2:00

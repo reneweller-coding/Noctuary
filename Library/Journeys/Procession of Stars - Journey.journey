@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Star Streams
 journey Procession of Stars: Journey
-cyclic on
+cyclic off
 Ephemeris Expanse | 1:30-3:00 | 0:20-0:45
 Monument Signal | 3:00-6:00 | 0:30-1:15
 Ephemeris Vigil | 3:00-6:00 | 0:30-1:15

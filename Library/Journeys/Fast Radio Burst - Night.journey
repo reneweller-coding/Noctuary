@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Signals from the Deep
 journey Fast Radio Burst: Night
-cyclic on
+cyclic off
 Hyades Beacon | 6:00-10:00 | 1:00-2:00
 Axon Span | 6:00-10:00 | 1:00-2:00
 Tower Level | 10:00-15:00 | 1:30-2:30

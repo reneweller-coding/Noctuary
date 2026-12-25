@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Sun & Comets
 journey Perihelion: Night
-cyclic on
+cyclic off
 Dusttail Expanse | 6:00-10:00 | 1:00-2:00
 Jetstream Veil | 6:00-10:00 | 1:00-2:00
 Dusttail Glow | 10:00-15:00 | 1:30-2:30

@@ -127,7 +127,8 @@ void Engine::prepare( double sampleRate, int maxBlockSize )
     for ( auto *b : { &m_nearL,   &m_nearR,   &m_farL,    &m_farR,     &m_wetL,    &m_wetR, &m_dryL, &m_dryR,
                       &m_foreD2L, &m_foreD2R, &m_foreCoL, &m_foreCoR,  &m_cosL,    &m_cosR, &m_nebL, &m_nebR,
                       &m_shimL,   &m_shimR,   &m_fbInL,   &m_fbInR,    &m_fbMono,  &m_memL, &m_memR, &m_cloudL,
-                      &m_cloudR,  &m_roomInL, &m_roomInR, &m_roomOutL, &m_roomOutR } )
+                      &m_cloudR,  &m_roomInL, &m_roomInR, &m_roomOutL, &m_roomOutR,
+                      &m_scoreL,  &m_scoreR } )
         b->assign( static_cast<size_t>( m_maxBlock ), 0.0f );
     {   // Room: pre-delay ring (>= 300 ms) and the convolver with a generated hall unless a file was set
         int ring = 1;
@@ -1037,6 +1038,47 @@ int Engine::voiceStage( VoiceStage *out, int maxCount ) const
     return n;
 }
 
+int Engine::scoreNotes( ScoreNote *out, int most ) const
+{
+    // The voices' words: a near Phrase is a tune, a Note or its ghost a bell, a Sequence a sequence; a key says what is
+    // played and not what it sounds like, so it is a voice of no special kind.
+    static const char *const Near[] = { "bell", "lead", "seq", "bell" };
+    int                      n = 0;
+    for ( int i = 0; i < MaxVoices && n < most; ++i )
+    {
+        const Voice &v = m_voices[i];
+        if ( !v.isActive() || v.note() < 0 ) continue;
+        const int   owner = v.owner();
+        const bool  near = owner == OWNER_NEAR;
+        const int   sound = near ? CastGuests + 1 : clampv( v.sound(), 0, CastGuests );
+        const float mul = m_scoreMul[sound].load( std::memory_order_relaxed );
+        if ( mul <= 0.0f ) continue;
+        ScoreNote &s = out[n++];
+        s.m_slot = static_cast<uint32_t>( i );
+        s.m_born = v.born();
+        s.m_hz = v.frequency() * static_cast<double>( mul );
+        s.m_gain = v.level() * v.shapeGain() * v.placeGain();
+        s.m_voice = near ? Near[clampv( v.kind(), 0, 3 )] : owner == OWNER_MIDI ? "keys" : "pad";
+    }
+    const float hz = m_scoreGroundHz.load( std::memory_order_relaxed );
+    if ( n < most && hz > 0.0f )
+    {   // the Foundation: one drone that glides, as loud as it is measured
+        const float amplitude = std::sqrt( m_scoreMeter[SCORE_FOUNDATION].layer( "" ).m_power );
+        out[n++] = { static_cast<uint32_t>( MaxVoices ), 0u, static_cast<double>( hz ), 2.0f * amplitude,
+                     "foundation" };
+    }
+    return n;
+}
+
+void Engine::scoreLayers( ScoreLayer *out ) const
+{
+    static const char *const Names[SCORE_PARTS] = { "Conductor pad", "Second pad",  "Played pad", "Near voices",
+                                                    "Foundation",    "Cloud",       "Cosmos" };
+    static_assert( SCORE_PARTS <= ScoreLayers, "a layer for every part" );
+    for ( int k = 0; k < ScoreLayers; ++k )
+        out[k] = k < SCORE_PARTS ? m_scoreMeter[k].layer( Names[k] ) : ScoreLayer{};
+}
+
 void Engine::tickNote( int owner, bool on, int note, int kind, int from )
 {
     if ( note < 0 || note > 127 ) return;
@@ -1342,6 +1384,7 @@ void Engine::startNearNote( const NearNote &e )
     v->setNearGuard( m_guardEvOn, m_near.elapsed(), m_guardEvFade, m_guardEvLevel, m_sr );
     v->noteOn( e.m_note, frequencyOf( e.m_note ), e.m_velocity, OWNER_NEAR, e.m_distance, m_vpNear,
                m_vpNear.m_strikeLevel > 0.0f, 0.0f );
+    v->setKind( e.m_ghost ? 3 : m_near.kind() );
 }
 
 void Engine::nearEmit( const NearNote &e )

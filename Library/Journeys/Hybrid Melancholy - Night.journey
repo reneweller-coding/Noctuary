@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Abyss
 journey Hybrid Melancholy: Night
-cyclic on
+cyclic off
 Chamfer Shade | 6:00-10:00 | 1:00-2:00
 Wire Bloom | 6:00-10:00 | 1:00-2:00
 Facet Veil | 6:00-10:00 | 1:00-2:00

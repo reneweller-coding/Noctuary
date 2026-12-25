@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: The Packs
 journey Long Transit: Journey
-cyclic on
+cyclic off
 Ecliptic Bloom | 3:00-6:00 | 0:30-1:15
 Tether Veil | 6:00-10:00 | 0:45-1:30
 Transit Silence | 3:00-6:00 | 0:30-1:15

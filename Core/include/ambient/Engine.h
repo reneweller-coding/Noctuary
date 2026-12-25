@@ -29,6 +29,7 @@
  */
 #pragma once
 #include "NoteTap.h"
+#include "ScoreNotes.h"
 #include "Params.h"
 #include "Tuning.h"
 #include "Voice.h"
@@ -1420,6 +1421,42 @@ public:
      * @return how many were written
      */
     int voiceStage( VoiceStage *out, int maxCount ) const;
+    /** @brief The parts of the sound a visualiser is told about (scoreLayers()), in the protocol's order. */
+    enum ScorePartE
+    {
+        SCORE_CONDUCTOR = 0,   ///< the first conductor's voices
+        SCORE_SECOND,          ///< the second's
+        SCORE_KEYS,            ///< the played notes
+        SCORE_NEAR,            ///< the near layer's events
+        SCORE_FOUNDATION,      ///< the Foundation and the Floor
+        SCORE_CLOUD,           ///< the Cloud
+        SCORE_COSMOS,          ///< the Cosmos
+        SCORE_PARTS            ///< how many there are
+    };
+    /**
+     * @brief Listens to the parts of the sound for scoreNotes() and scoreLayers(), or stops. Any thread. It changes not
+     *        a sample; while it is off it costs nothing.
+     * @param[in] on  whether to listen
+     */
+    void setScoreMeters( bool on )
+    {
+        if ( on && !m_scoreOn.load( std::memory_order_relaxed ) )   // no note before a block has said what it is heard at
+            for ( auto &mul : m_scoreMul ) mul.store( 0.0f, std::memory_order_relaxed );
+        m_scoreOn.store( on, std::memory_order_relaxed );
+    }
+    /**
+     * @brief The notes that sound, for a visualiser (25.12.2026, ScoreNotes.h): the voices', and the Foundation's. Read
+     *        like voiceStage(), without a lock.
+     * @param[out] out   receives them
+     * @param[in]  most  room in out
+     * @return how many were written
+     */
+    int scoreNotes( ScoreNote *out, int most ) const;
+    /**
+     * @brief The parts of the sound as they stand, for the same.
+     * @param[out] out  receives ScoreLayers entries
+     */
+    void scoreLayers( ScoreLayer *out ) const;
     /**
      * @brief A note begun or let go, as the stage's ticker shows it ("who plays", recentNotes(); 20.11.2026).
      *
@@ -2859,6 +2896,13 @@ private:
     float *const      *m_stems = nullptr;     ///< eight pointers or null; valid for one process() call
     int                m_stemPos = 0;         ///< where in them this chunk starts
     NoteTap           *m_noteTap = nullptr;   ///< where the conductors' notes go for MIDI out (setNoteTap), or null
+    std::atomic<bool>  m_scoreOn{ false };       ///< a visualiser listens (setScoreMeters)
+    ScoreMeter         m_scoreMeter[SCORE_PARTS];   ///< the parts, listened to by the render thread
+    std::atomic<float> m_scoreMul[CastGuests + 2];   ///< each sound's multiple, then the near's: where a note is heard;
+                                                     ///< 0 not known yet
+    std::atomic<float> m_scoreGroundHz{ 0.0f };   ///< the Foundation's pitch, or its Floor's; 0: neither sounds
+    std::vector<float> m_scoreL;                  ///< a plane before a part joined it, left
+    std::vector<float> m_scoreR;                  ///< likewise, right
     int                m_tapPos = 0;   ///< where in the block the chunk being rendered starts (0 outside process())
     std::array<std::atomic<uint64_t>, TickerSize> m_tick{};           ///< the ticker's ring, packed (tickNote)
     std::atomic<int>                              m_tickCount{ 0 };   ///< notes written into it since prepare()

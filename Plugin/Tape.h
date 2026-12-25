@@ -72,6 +72,11 @@ public:
     bool recording() const { return m_recording.load( std::memory_order_relaxed ); }
     /** @brief The recording's length, what was kept in front of it included. @return seconds */
     double recordedSeconds() const { return m_recordedSeconds.load( std::memory_order_relaxed ); }
+    /** @brief How far the packing is behind the audio thread. @return samples pushed and not taken yet */
+    std::int64_t behind() const
+    {
+        return m_ringIn.load( std::memory_order_relaxed ) - m_ringOut.load( std::memory_order_relaxed );
+    }
     /** @brief What went wrong with the last recording, in words. @return "" when nothing did */
     juce::String problem() const;
     /** @brief The file of the recording that runs or ran last. @return the file */

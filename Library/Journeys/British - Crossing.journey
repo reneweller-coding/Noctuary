@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Crossings
 journey British: Crossing
-cyclic on
+cyclic off
 Meadow Shore | 3:00-6:00 | 0:30-1:15
 Gramophone Dream | 1:30-3:00 | 0:20-0:45
 Harmonium Breath | 3:00-6:00 | 0:30-1:15

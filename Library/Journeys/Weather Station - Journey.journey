@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Frost
 journey Weather Station: Journey
-cyclic on
+cyclic off
 Lightning Record | 3:00-6:00 | 0:30-1:15
 Squall Chart | 3:00-6:00 | 0:30-1:15
 Lightning Chart | 1:30-3:00 | 0:20-0:45

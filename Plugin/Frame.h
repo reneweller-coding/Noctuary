@@ -279,6 +279,25 @@ private:
 };
 
 /**
+ * @brief The instrument's look for whatever hangs on no component of its panel -- its menus and message boxes, which JUCE
+ *        would draw in a grey of its own (25.12.2026).
+ *
+ * Every editor holds it as a juce::SharedResourcePointer, before its components: the plugin's editors share one, and it
+ * is JUCE's default from the first of them to the last.
+ * @tparam LookT  the instrument's look, made without arguments
+ */
+template <class LookT> struct HouseLook
+{
+    /** @brief Makes it JUCE's default look. */
+    HouseLook() { juce::LookAndFeel::setDefaultLookAndFeel( &m_look ); }
+    /** @brief Gives JUCE its own look back. */
+    ~HouseLook() { juce::LookAndFeel::setDefaultLookAndFeel( nullptr ); }
+    HouseLook( const HouseLook & ) = delete;
+    HouseLook &operator=( const HouseLook & ) = delete;
+    LookT m_look;   ///< the look
+};
+
+/**
  * @brief Draws the instrument's name in the skin's title style (letter-spaced, glowing where the skin glows).
  * @param[in,out] g       the graphics context to draw into
  * @param[in]     skin    the skin

@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Stations & Ships
 journey Nocturne in Orbit: Journey
-cyclic on
+cyclic off
 Offset Veil | 3:00-6:00 | 0:30-1:15
 Knob Bloom | 1:30-3:00 | 0:20-0:45
 Voltage Passage | 3:00-6:00 | 0:30-1:15

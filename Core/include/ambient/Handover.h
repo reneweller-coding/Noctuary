@@ -130,4 +130,19 @@ private:
     bool               m_fresh = false;      ///< begun, and not a block yet
 };
 
+/**
+ * @brief What sounds while one engine may be crossing into another, for a visualiser (ScoreNotes.h): the notes and the
+ *        layers of both, each as loud as the crossfade leaves it. Any thread.
+ * @param[in]  live     the engine that is there, or arrives
+ * @param[in]  liveTag  its number, 0 or 1: a note keeps its engine's when the engine begins to leave
+ * @param[in]  leaving  the engine on its way out, or null
+ * @param[in]  position where the crossfade stands (StepFade::position())
+ * @param[out] notes    receives the notes
+ * @param[in]  most     room in notes
+ * @param[out] layers   receives ScoreLayers layers
+ * @return how many notes were written
+ */
+int scoreOfBoth( const Engine &live, int liveTag, const Engine *leaving, float position, ScoreNote *notes, int most,
+                 ScoreLayer *layers );
+
 }   // namespace ambient

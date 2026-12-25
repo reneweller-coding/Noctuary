@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Crossings
 journey Deep: Crossing
-cyclic on
+cyclic off
 Terminator Signal | 3:00-6:00 | 0:30-1:15
 Shortwave Vigil | 3:00-6:00 | 0:30-1:15
 Taiga Clearing | 6:00-10:00 | 0:45-1:30

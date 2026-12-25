@@ -61,7 +61,7 @@ NightDesk::NightDesk( Host host, bool remembers ) : m_host( std::move( host ) ),
         const Settings &s = Settings::of( m_host.m_app );
         m_quiet.store( juce::jlimit( 0.0f, ambient::QuietShelf::MostDb, s.value( "quietListening", "0" ).getFloatValue() ) );
         m_curve = juce::jlimit( 0, static_cast<int>( ambient::NightCurve::MostDb ), s.value( "nightCurve", "0" ).getIntValue() );
-        m_round = juce::jlimit( -1, 1, s.value( "journeysGoRound", "-1" ).getIntValue() );
+        m_round = s.value( "journeysGoRound", "0" ).getIntValue() > 0;
         m_fadeMinutes = juce::jlimit( 1, 120, s.value( "sleepFade", "30" ).getIntValue() );
         if ( m_host.m_standalone ) readList();
         // Kept by the standalone from the start; in a project the host records, so there it is asked for.
@@ -116,8 +116,8 @@ void NightDesk::setCurve( int db )
 
 void NightDesk::setGoesRound( bool on )
 {
-    m_round = on == m_host.m_goesRound ? -1 : on ? 1 : 0;   // back at the start: a composed night keeps its morning
-    remember( "journeysGoRound", juce::String( m_round ) );
+    m_round = on;   // off: each journey's own word again, a file of the player's may go round
+    remember( "journeysGoRound", on ? "1" : "0" );
     if ( m_host.m_roundChanged ) m_host.m_roundChanged();
     m_nightOn = false;   // the curve learns of the end, or that there is none
     say( on ? "Journeys begin again at their end" : "Journeys end after their last step, which plays on" );
@@ -418,8 +418,7 @@ void NightDesk::fillMenu( juce::PopupMenu &menu )
         for ( const auto &d : Depths )
             curve.addItem( d.second, true, m_curve == d.first, [this, k = d.first] { setCurve( k ); } );
         night.addSubMenu( "Night curve of a journey", curve, true, nullptr, m_curve > 0 );
-        const bool round = goesRound( m_host.m_goesRound );
-        night.addItem( "Journeys begin again at their end", true, round, [this, round] { setGoesRound( !round ); } );
+        night.addItem( "Journeys begin again at their end", true, m_round, [this] { setGoesRound( !m_round ); } );
     }
     {
         juce::PopupMenu quiet;
@@ -476,6 +475,40 @@ void NightDesk::fillMenu( juce::PopupMenu &menu )
                        recordings().startAsProcess();
                    } );
     menu.addSubMenu( "Night and listening", night );
+}
+
+juce::Image settingsPicture( juce::Component &panel, juce::Component &button, const std::function<void()> &settings,
+                             NightDesk &desk )
+{
+    juce::Image img = panel.createComponentSnapshot( panel.getLocalBounds() );
+    // the window of the menu opened last, drawn into the picture; it goes with the program
+    auto draw = [&img]( juce::Point<int> topRight )
+    {
+        auto &screen = juce::Desktop::getInstance();
+        for ( int i = screen.getNumComponents() - 1; i >= 0; --i )
+        {
+            juce::Component *menu = screen.getComponent( i );
+            if ( menu->getName() != "menu" ) continue;   // JUCE's name for it; its four shadows are windows too
+            const juce::Point<int> at( topRight.x - menu->getWidth(), topRight.y );
+            juce::Graphics         g( img );
+            g.drawImageAt( menu->createComponentSnapshot( menu->getLocalBounds() ), at.x, at.y );
+            return at;
+        }
+        return topRight;
+    };
+    settings();
+    const juce::Rectangle<int> under = panel.getLocalArea( &button, button.getLocalBounds() );
+    const juce::Point<int>     at = draw( { under.getRight(), under.getBottom() + 4 } );
+    juce::PopupMenu            menu;
+    desk.fillMenu( menu );
+    juce::PopupMenu::MenuItemIterator it( menu );
+    if ( it.next() && it.getItem().subMenu != nullptr )
+    {   // "Night and listening", open beside it
+        juce::PopupMenu night( *it.getItem().subMenu );
+        night.showMenuAsync( juce::PopupMenu::Options().withTargetComponent( &button ) );
+        draw( { at.x - 4, at.y } );
+    }
+    return img;
 }
 
 }   // namespace frame

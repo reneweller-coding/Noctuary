@@ -288,6 +288,15 @@ public:
     int note() const { return m_note; }
     /** @return who plays this note (see noteOn) */
     int owner() const { return m_owner; }
+    /** @return a number that changes with every note the voice begins (the score notes tell two notes apart by it) */
+    uint32_t born() const { return m_born; }
+    /**
+     * @brief What kind of near event the note belongs to, for whoever watches (the engine sets it as the note starts).
+     * @param[in] kind  0 a Note, 1 a Phrase, 2 a sequence step, 3 a ghost; -1 none
+     */
+    void setKind( int kind ) { m_kind = kind; }
+    /** @return the kind setKind() was last given */
+    int kind() const { return m_kind; }
     /** @return which sound of the cast the note was started with: 0 home, 1 .. 3 a guest (Engine::castPick) */
     int sound() const { return m_sound; }
     /**
@@ -438,6 +447,8 @@ public:
         m_guardPos = fade > 0.0f ? std::max( 0.0, since ) / static_cast<double>( fade ) : 1.0;
     }
     uint64_t m_order = 0;   ///< allocation order for voice stealing
+    uint32_t m_born = 0;    ///< notes it has begun (born())
+    int      m_kind = -1;   ///< the near event's kind (setKind())
 
     /**
      * @brief For pictures only: the current amplitude of each partial of the first strand, exactly the

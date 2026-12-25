@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Stations & Ships
 journey Modular Drift: Journey
-cyclic on
+cyclic off
 Slew Bloom | 3:00-6:00 | 0:30-1:15
 Sequencer Nocturne | 3:00-6:00 | 0:30-1:15
 Clock Descent | 3:00-6:00 | 0:30-1:15

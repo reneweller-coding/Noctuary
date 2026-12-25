@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Stations & Ships
 journey Cruise Phase: Journey
-cyclic on
+cyclic off
 Probe Bed | 3:00-6:00 | 0:30-1:15
 Tether Expanse | 6:00-10:00 | 0:45-1:30
 Perihelion Signal | 3:00-6:00 | 0:30-1:15

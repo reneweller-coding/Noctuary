@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Abyss
 journey Pulsar Field: Journey
-cyclic on
+cyclic off
 Pulsar Drift | 1:30-3:00 | 0:20-0:45
 Cyclotron Bloom | 3:00-6:00 | 0:30-1:15
 Sidereal Interval | 6:00-10:00 | 0:45-1:30

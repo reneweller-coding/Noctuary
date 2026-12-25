@@ -43,6 +43,7 @@
 #include "ambient/Help.h"
 #include "ambient/Filter.h"
 #include "ambient/Score.h"
+#include "ambient/ScoreNotes.h"
 #include "ambient/Journey.h"
 #include "ambient/Handover.h"
 #include "ambient/Listening.h"
@@ -15906,6 +15907,114 @@ void testSourceMixer()
 }
 
 /**
+ * @brief What a visualiser is told (ScoreNotes.h, 25.12.2026): every note begins once and ends once, a voice's next note
+ *        is another, at most 24 at a time and the loud ones first, a glide and a swell said, nothing said twice; the
+ *        layers' levels; and an engine that is listened to plays the same samples.
+ */
+void testScoreNotes()
+{
+    struct Log : ScoreNotes::Sink
+    {
+        void note( int id, float pitch, float velocity, const char *voice ) override
+        {
+            ++m_said;
+            if ( id < 0 )
+                m_on.clear();
+            else if ( velocity <= 0.0f )
+            {
+                m_bad += m_on.erase( id ) == 1 ? 0 : 1;   // the end of what does not sound
+                ++m_ended;
+            }
+            else
+            {
+                m_begun += m_on.count( id ) == 0 ? 1 : 0;
+                m_on[id] = pitch;
+            }
+            m_most = std::max( m_most, m_on.size() );
+            m_bad += voice == nullptr || voice[0] == 0 ? 1 : 0;
+        }
+        void layer( int number, float level, float, const char * ) override
+        {
+            m_level[static_cast<size_t>( number )] = level;
+        }
+        std::map<int, float> m_on;
+        std::array<float, ScoreLayers> m_level{};
+        std::size_t          m_most = 0;
+        int                  m_said = 0, m_begun = 0, m_ended = 0, m_bad = 0;
+    };
+    Log        log;
+    ScoreNotes score( log, false );
+    score.begin( 5 );
+    ScoreNote n[40];
+    n[0] = { 3, 1, ConcertA, 0.25f, "pad" };
+    score.step( 0.0, n, 1, nullptr );
+    CHECK( log.m_begun == 1 && log.m_on.count( 5 ) == 1 && std::fabs( log.m_on[5] - 69.0f ) < 1e-3f, "a note begins" );
+    score.step( 1.0, n, 1, nullptr );
+    CHECK( log.m_said == 1, "and is not said again while nothing changes" );
+    n[0].m_hz = ConcertA * std::exp2( 0.5 / 12.0 );
+    score.step( 2.0, n, 1, nullptr );
+    CHECK( log.m_begun == 1 && std::fabs( log.m_on[5] - 69.5f ) < 1e-3f, "a glide moves it" );
+    n[0].m_born = 2;
+    score.step( 3.0, n, 1, nullptr );
+    CHECK( log.m_begun == 2 && log.m_ended == 1 && log.m_on.size() == 1, "the voice's next note is another" );
+    for ( int k = 0; k < 40; ++k )
+        n[k] = { static_cast<std::uint32_t>( k ), 7, 100.0 + 10.0 * k, 0.01f + 0.02f * static_cast<float>( k ), "bell" };
+    score.step( 4.0, n, 40, nullptr );
+    CHECK( log.m_most <= 24 && log.m_on.size() == 24, "at most 24 sound" );
+    float lowest = 1.0e9f;
+    for ( const auto &p : log.m_on ) lowest = std::min( lowest, p.second );
+    CHECK( lowest > 69.0f + 12.0f * std::log2( 200.0f / static_cast<float>( ConcertA ) ),
+           "and the soft ones give way to the loud" );
+    ScoreLayer layers[ScoreLayers] = { { "Pad", 0.01f, 500.0f }, { "Floor", 0.0f, 0.0f } };
+    score.step( 5.0, nullptr, 0, layers );
+    CHECK( log.m_on.empty() && log.m_begun == log.m_ended, "what is no longer there has ended" );
+    CHECK( std::fabs( log.m_level[0] - 1.0f ) < 0.01f && log.m_level[1] == 0.0f, "a layer at its loudest stands at 1" );
+    layers[0].m_power = 0.01f * static_cast<float>( std::pow( 10.0, -2.4 ) );
+    score.step( 6.0, nullptr, 0, layers );
+    CHECK( std::fabs( log.m_level[0] - 0.5f ) < 0.01f, "24 dB under it at the half" );
+    score.end();
+    CHECK( log.m_level[0] == 0.0f && log.m_bad == 0, "and the end leaves nothing standing" );
+
+    constexpr double sr = DefaultSampleRate;
+    constexpr int    block = 480;
+    std::vector<float> l( block ), r( block ), hl( block ), hr( block );
+    auto a = std::make_unique<Engine>(), b = std::make_unique<Engine>();
+    for ( Engine *e : { a.get(), b.get() } )
+    {
+        e->prepare( sr, block );
+        e->applyPreset( 3 );
+        e->reset();
+    }
+    b->setScoreMeters( true );
+    Log        heard;
+    ScoreNotes told( heard, false );
+    told.begin( 0 );
+    int       differ = 0, most = 0;
+    ScoreNote notes[ScoreHeardMost];
+    float     loudest = 0.0f;
+    for ( int i = 0; i < static_cast<int>( 12.0 * sr / block ); ++i )
+    {
+        a->process( l.data(), r.data(), block );
+        b->process( hl.data(), hr.data(), block );
+        differ += std::memcmp( l.data(), hl.data(), sizeof( float ) * block ) != 0 ||
+                          std::memcmp( r.data(), hr.data(), sizeof( float ) * block ) != 0
+                      ? 1
+                      : 0;
+        const int count = b->scoreNotes( notes, ScoreHeardMost );
+        most = std::max( most, count );
+        b->scoreLayers( layers );
+        for ( const ScoreLayer &y : layers ) loudest = std::max( loudest, y.m_power );
+        told.step( i * block / sr, notes, count, layers );
+    }
+    told.end();
+    std::printf( "  [probe] score: %d notes begun in 12 s, %d at once, loudest layer %.1f dB\n", heard.m_begun, most,
+                 10.0 * std::log10( std::max( loudest, 1.0e-20f ) ) );
+    CHECK( differ == 0, "an engine that is listened to plays the same samples" );
+    CHECK( heard.m_begun > 0 && heard.m_begun == heard.m_ended && heard.m_bad == 0, "its notes begin and end" );
+    CHECK( loudest > 1.0e-6f, "its layers are heard" );
+}
+
+/**
  * @brief A journey's step (Handover.h, 25.12.2026) as its three programs play it, over pairs of the built-in presets: the
  *        key, the harmony taken up, one bass, nothing begun by the preset that leaves after the middle, its voices gone
  *        one by one and never cut; and Near Auto given back.
@@ -16196,6 +16305,7 @@ int main( int argc, char **argv )
         { "testSourceMixer", testSourceMixer },
         { "testAlbumStep", testAlbumStep },
         { "testListening", testListening },
+        { "testScoreNotes", testScoreNotes },
     };
     const int count = static_cast<int>( sizeof( tests ) / sizeof( tests[0] ) );
     std::vector<bool> pick( static_cast<size_t>( count ), true );

@@ -100,18 +100,30 @@ int presetIndex( const std::string &name )
 }
 
 /**
- * @brief How long a rendering of a journey lasts: its dwells as the seed draws them, for so many passes (one for a
- *        journey that does not cycle) -- exactly what the rendering then writes.
+ * @brief A journey as a rendering plays it: it begins again only when several passes are asked for.
+ * @param[in] journey  the journey, whatever it says of its end itself
+ * @param[in] passes   how many times it is played
+ * @return it
+ */
+ambient::Journey forPasses( ambient::Journey journey, int passes )
+{
+    journey.m_cyclic = passes > 1;
+    return journey;
+}
+
+/**
+ * @brief How long a rendering of a journey lasts: its dwells as the seed draws them, for so many passes -- exactly what
+ *        the rendering then writes.
  * @param[in] journey  the journey
  * @param[in] seed     the dice (JourneyPlayer's)
- * @param[in] passes   passes of a cyclic journey (at least one)
+ * @param[in] passes   how many times it is played (at least one)
  * @return seconds
  */
 double lengthOf( const ambient::Journey &journey, std::uint64_t seed, int passes )
 {
-    const int steps = static_cast<int>( journey.m_steps.size() ) * ( journey.m_cyclic ? std::max( passes, 1 ) : 1 );
+    const int steps = static_cast<int>( journey.m_steps.size() ) * std::max( passes, 1 );
     ambient::JourneyPlayer p;
-    p.start( journey, seed );
+    p.start( forPasses( journey, passes ), seed );
     ambient::JourneyStep st;
     double               fade = 0.0, total = 0.0;
     if ( !p.advance( 0.0, st, fade ) ) return 0.0;
@@ -271,7 +283,7 @@ public:
      */
     JourneyRendering( const ambient::Journey &journey, const renderkit::Request &r, std::uint64_t seed,
                       juce::String &why )
-        : m_journey( journey ), m_fadeL( EngineBlock ), m_fadeR( EngineBlock )
+        : m_journey( forPasses( journey, r.option( "passes" ) + 1 ) ), m_fadeL( EngineBlock ), m_fadeR( EngineBlock )
     {
         const std::uint64_t s = seed | 1ull;   // as ambient_render's --journey-seed
         m_seed = s;
@@ -281,7 +293,7 @@ public:
         m_hour = startHour( r.option( "night" ) != 0 );
         m_frames = static_cast<std::int64_t>( std::llround( m_seconds * Rate ) );
         m_live = std::make_unique<Engine>();   // on the heap: it is large
-        m_player.start( journey, s, 0 );
+        m_player.start( m_journey, s, 0 );
         ambient::JourneyStep st;
         double               fade = 0.0;
         if ( !m_player.advance( 0.0, st, fade ) )
@@ -352,14 +364,14 @@ public:
     }
     /**
      * @brief The journey's time line: every step a new section for Kaleidoscope -- the first an intro, the fade over the
-     *        end an outro -- and a chapter with its preset's name, the pass named when a cyclic journey goes round more
-     *        than once; drawn as the rendering draws them (the same dice).
+     *        end an outro -- and a chapter with its preset's name, the pass named when it is played more than
+     *        once; drawn as the rendering draws them (the same dice).
      * @param[out] sheet  receives it
      */
     void timeline( renderkit::CueSheet &sheet ) const override
     {
         const int              per = static_cast<int>( m_journey.m_steps.size() );
-        const int              passes = m_journey.m_cyclic ? std::max( m_passes, 1 ) : 1;
+        const int              passes = std::max( m_passes, 1 );
         ambient::JourneyPlayer p;
         p.start( m_journey, m_seed, 0 );
         ambient::JourneyStep st;
@@ -374,6 +386,16 @@ public:
             if ( k + 1 < per * passes && !p.advance( p.remaining(), st, fade ) ) break;
         }
         if ( m_fade > 0.0 ) sheet.section( std::max( 0.0, m_seconds - m_fade ), "Outro", 0.2 );
+    }
+
+    void listen() override
+    {
+        m_listened = true;
+        if ( m_live != nullptr ) m_live->setScoreMeters( true );
+    }
+    int sounding( ambient::ScoreNote *notes, int most, ambient::ScoreLayer *layers ) override
+    {
+        return ambient::scoreOfBoth( *m_live, m_tag, m_fading.get(), m_stepFade.position(), notes, most, layers );
     }
 
 private:
@@ -526,8 +548,10 @@ private:
         castStep( in, idx );
         loadMedia( in, idx, true );
         ambient::handOver( out, in );   // the conductors' common tones and the near layer: the music goes on
+        in.setScoreMeters( m_listened );
         m_fading = std::move( m_live );
         m_live = std::move( held );
+        m_tag ^= 1;
         m_stepFade.begin( true );
         m_fadeSeconds = fade;
     }
@@ -557,9 +581,11 @@ private:
     ambient::Journey                m_journey;             ///< the journey
     ambient::JourneyPlayer          m_player;              ///< its clock
     std::uint64_t                   m_seed = 1;            ///< its dice
-    int                             m_passes = 1;          ///< passes of a cyclic journey
+    int                             m_passes = 1;          ///< how many times it is played
     std::unique_ptr<Engine>         m_live;                ///< the engine the instrument is
     std::unique_ptr<Engine>         m_fading;              ///< the one on its way out, or none
+    int                             m_tag = 0;             ///< which of two numbers m_live has (scoreOfBoth)
+    bool                            m_listened = false;    ///< a visualiser is told what sounds
     ambient::StepFade               m_stepFade;            ///< the crossfade's clock and what the two presets do
     ambient::StepAuto               m_auto;                ///< Near Auto through the journey
     double                          m_fadeSeconds = 0.0;   ///< the crossfade's length
@@ -674,8 +700,7 @@ public:
     {
         renderkit::Option passes{ "passes",
                                   "Passes",
-                                  "How many times a cyclic journey goes round (one that does not cycle "
-                                  "plays once).",
+                                  "How many times the journey is played, one pass after the other.",
                                   {},
                                   0,
                                   true };
@@ -696,10 +721,6 @@ public:
                    false },
                  renderkit::nightCurveOption() };
     }
-    bool applies( const renderkit::Item &item, const juce::String &key ) const override
-    {
-        return key != "passes" || journey( item )->m_cyclic;
-    }
     double length( const renderkit::Item &item, const renderkit::Request &r ) override
     {
         return lengthOf( *journey( item ), renderkit::seedFor( item, r ) | 1ull, r.option( "passes" ) + 1 );
@@ -717,11 +738,11 @@ public:
         }
         juce::String s;
         s << juce::String( static_cast<int>( j->m_steps.size() ) ) << " steps"
-          << ( j->m_cyclic ? ", cyclic" : ", once through" ) << "\n"
+          << "\n"
           << "A pass: " << renderkit::clockText( shortest ) << " .. " << renderkit::clockText( longest ) << " (about "
           << renderkit::clockText( j->meanLength() ) << ")";
         const int passes = r.option( "passes" ) + 1;
-        if ( j->m_cyclic && passes > 1 ) s << "\n" << juce::String( passes ) << " passes";
+        if ( passes > 1 ) s << "\n" << juce::String( passes ) << " passes";
         if ( missing > 0 )
             s << "\n"
               << juce::String( missing ) << ( missing == 1 ? " preset is" : " presets are" )

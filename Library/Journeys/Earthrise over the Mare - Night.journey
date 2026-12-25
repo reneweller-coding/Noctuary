@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Moons & Planets
 journey Earthrise over the Mare: Night
-cyclic on
+cyclic off
 Highland Bed | 3:00-6:00 | 0:45-1:30
 Apennine Veil | 6:00-10:00 | 1:00-2:00
 Basalt Dust | 6:00-10:00 | 1:00-2:00

@@ -54,6 +54,7 @@
 #include "LinkClock.h"
 #include "Jam.h"
 #include "NightDesk.h"
+#include "ScoreCues.h"
 #include <array>
 #include <atomic>
 
@@ -491,22 +492,25 @@ public:
      * @brief The score cues, as the settings menu says it: off, or where they go and how many have gone.
      * @return the cues' state as text
      */
-    juce::String cueStatus() const;
+    juce::String cueStatus() const { return m_cues != nullptr ? m_cues->status() : juce::String( "off" ); }
     /**
      * @brief The family jam, as the settings menu says it (Jam.h): off, leading, or whom it follows.
      * @return the jam's state as text
      */
     juce::String jamStatus() const { return m_jam.status(); }
     /**
-     * @brief Message thread, 30 times a second: the score cues for a visualiser (02.10.2026; Settings > Score cues).
+     * @brief What plays now, for the score cues (02.10.2026; Settings > Score cues; ScoreCues.h asks thirty times a
+     *        second).
      *
      * An ambient piece has no blocks and no drops, so Noctuary says what it has: its clock's bar line while the clock
-     * runs (`/noct/bar i`), the key its conductor plays in (`/noct/key s`, "A JI Minor": the root and the tuning), and a
-     * new scene when a preset or a journey's step arrives (`/noct/scene s f`: its name and an energy). KaleidoscopeEnhanced
-     * reads them (its CueReceiver.h); thirty times a second is precise enough for music that changes in minutes.
+     * runs (`/noct/bar i`), the key its conductor plays in (`/noct/key s`, "A JI Minor": the root and the tuning), a new
+     * scene when a preset or a journey's step arrives (`/noct/scene s f`: its name and an energy), and since 25.12.2026
+     * every note and every layer that sounds (`/noct/note`, `/noct/layer`) -- of both engines while one crosses into the
+     * other. KaleidoscopeEnhanced reads them (its CueReceiver.h).
+     * @param[out] now  receives it
      * @pre called on the message thread
      */
-    void cueTick();
+    void fillScore( frame::ScoreCues::Now &now );
     /** @brief Writes the state into the standalone's settings file if it has changed since the last write. */
     void saveSession();
     /** @} */
@@ -562,7 +566,7 @@ public:
     /**
      * @name Journeys
      * Journeys (13.09.2026): presets in a row, each held for a while drawn from its range, each
-     * crossfaded into the next over a drawn fade, round and round when cyclic -- an evening that
+     * crossfaded into the next over a drawn fade, round and round if asked to -- an evening that
      * plays itself. A journey names presets, not indices, and skips a name the library no longer
      * has. The player advances on the preset pump; the editor asks for the status.
      * @{ */
@@ -1111,21 +1115,16 @@ private:
             m_proc.servePendingPreset();
             m_proc.journeyTick();
             m_proc.linkTick();
-            m_proc.cueTick();
         }
         NoctuaryProcessor &m_proc;   ///< the processor
     };
     PresetPump             m_presetPump{ *this };   ///< runs for the life of the instrument
     frame::LinkClock       m_link;     ///< Ableton Link in the standalone (02.10.2026; Settings > Ableton Link)
-    juce::OSCSender        m_cueOut;   ///< the score cues' socket (cueTick)
     frame::JamBus          m_jam{ "Noctuary" };   ///< the family jam's bus (Settings > Family jam; Jam.h)
     int                    m_jamLeadKey = -1;     ///< audio thread: the key the leader sent last (root * 16 + tuning)
     juce::String           m_jamLogged;           ///< the last line written to FAMILY_JAM_LOG
-    int                    m_cuePortOpen = 0;     ///< the port m_cueOut is connected to; 0: none
-    int                    m_cueBar = -1;         ///< the last bar line sent
-    int                    m_cueRoot = -1;        ///< the last key sent (root pitch class * 16 + tuning)
-    int                    m_cueScene = -1;       ///< the preset of the last scene sent
-    int                    m_cuesSent = 0;        ///< messages sent since the cues were switched on
+    std::unique_ptr<frame::ScoreCues> m_cues;     ///< the score cues for a visualiser (ScoreCues.h)
+    bool                   m_scoreOn = false;     ///< it listens: an engine built from now on is listened to as well
     ambient::Journey       m_journey;             ///< the journey being edited or played
     ambient::JourneyPlayer m_journeyPlayer;       ///< its clock and step counter
     double                 m_journeyLastTick = 0.0;   ///< seconds (the hi-res counter) at the last tick

@@ -163,4 +163,35 @@ bool StepFade::mix( float *left, float *right, const float *outLeft, const float
     return true;
 }
 
+int scoreOfBoth( const Engine &live, int liveTag, const Engine *leaving, float position, ScoreNote *notes, int most,
+                 ScoreLayer *layers )
+{
+    constexpr uint32_t PerEngine = 1024;   // slots of an engine: more than it has voices
+    int                n = live.scoreNotes( notes, most );
+    live.scoreLayers( layers );
+    const float in = leaving != nullptr ? static_cast<float>( std::sin( 0.5 * PiD * position ) ) : 1.0f;
+    for ( int i = 0; i < n; ++i )
+    {
+        notes[i].m_slot += static_cast<uint32_t>( liveTag & 1 ) * PerEngine;
+        notes[i].m_gain *= in;
+    }
+    if ( leaving == nullptr ) return n;
+    const float out = static_cast<float>( std::cos( 0.5 * PiD * position ) );
+    const int   more = leaving->scoreNotes( notes + n, most - n );
+    for ( int i = n; i < n + more; ++i )
+    {
+        notes[i].m_slot += static_cast<uint32_t>( ( liveTag & 1 ) ^ 1 ) * PerEngine;
+        notes[i].m_gain *= out;
+    }
+    ScoreLayer theirs[ScoreLayers];
+    leaving->scoreLayers( theirs );
+    for ( int k = 0; k < ScoreLayers; ++k )
+    {
+        const float a = layers[k].m_power * in * in, b = theirs[k].m_power * out * out;
+        if ( a + b > 0.0f ) layers[k].m_hz = ( a * layers[k].m_hz + b * theirs[k].m_hz ) / ( a + b );
+        layers[k].m_power = a + b;
+    }
+    return n + more;
+}
+
 }   // namespace ambient

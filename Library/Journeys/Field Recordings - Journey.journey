@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Frost
 journey Field Recordings: Journey
-cyclic on
+cyclic off
 Glacier Veil | 1:30-3:00 | 0:20-0:45
 Saltmarsh Migration | 3:00-6:00 | 0:30-1:15
 Glacier Shore | 6:00-10:00 | 0:45-1:30

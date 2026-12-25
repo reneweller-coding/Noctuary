@@ -1,5 +1,25 @@
 # Noctuary release notes
 
+## 2.14.0: every journey has an end, and the pictures see each note
+
+**A journey has an end.** The 255 built-in journeys went round until somebody stopped them. Now a night ends with its
+last step, as in Zodiacal: the sleep timer can follow it, and the night's curve knows when it is morning; the last preset
+plays on until you choose otherwise. "Journeys begin again at their end" (Settings, Night and listening) brings the
+endless ones back, and Noctuary Journeys goes round as often as you ask it to.
+
+**The pictures see each note.** With the score cues on (Settings, Score cues for a visualiser) KaleidoscopeEnhanced was
+told the bar, the key and the scene. Now it is told every note as well, when it begins, glides, swells and ends, how loud
+it is and what plays it, and up to eight layers of the sound: the conductors, the keys, the near voices, the foundation,
+the clouds and the cosmos. A rendering writes the same into a file beside its cues, `name.notes.tsv`. The sound is the
+same with the cues on or off, sample for sample.
+
+**One port, two programs.** Noctuary listens on port 9000 for its remote control, and Kaleidoscope expects its cues
+there. On Windows the program that was started first got everything, so with Noctuary first the pictures heard nothing.
+It makes way by itself now.
+
+**The menus look like the instrument.** They came up in the grey of the toolkit; now they wear the panel's colours and
+type, as do the windows that ask something.
+
 ## 2.13.0 (25.12.2026): a night's listening, a search that knows how a preset sounds, and 2 GB to begin with
 
 **The sleep timer and the night's curve** (Settings, Night and listening). Silence in a quarter of an hour to eight hours,

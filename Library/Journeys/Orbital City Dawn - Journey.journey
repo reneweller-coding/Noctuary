@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Stations & Ships
 journey Orbital City Dawn: Journey
-cyclic on
+cyclic off
 Quayside Bloom | 1:30-3:00 | 0:20-0:45
 Rustbelt Bloom | 3:00-6:00 | 0:30-1:15
 Wharfside Interval | 1:30-3:00 | 0:20-0:45

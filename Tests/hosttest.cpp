@@ -1506,7 +1506,7 @@ int main()
         std::int64_t       at = 0;
         auto               value = []( std::int64_t i ) { return 0.5f * std::sin( 0.031f * static_cast<float>( i % 100000 ) ); };
         auto               play = [&]( double seconds )
-        {   // twenty times as fast as it sounds, so that the ring is never full
+        {   // as fast as the packing follows, so that the ring is never full on a busy machine either
             for ( int k = 0; k < static_cast<int>( seconds * 100.0 ); ++k )
             {
                 for ( int i = 0; i < block; ++i )
@@ -1516,7 +1516,7 @@ int main()
                 }
                 tape.push( l.data(), r.data(), block );
                 at += block;
-                if ( k % 200 == 199 ) juce::Thread::sleep( 100 );
+                for ( int w = 0; w < 1000 && tape.behind() > 10 * TestRate; ++w ) juce::Thread::sleep( 10 );
             }
         };
         auto read = [&]( const juce::File &f, juce::AudioBuffer<float> &into )

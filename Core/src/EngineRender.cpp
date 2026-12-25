@@ -478,6 +478,8 @@ void Engine::process( float *L, float *R, int n )
                 m_noteLevel[nt].store( v.level(), std::memory_order_relaxed );
         }
     }
+    if ( m_scoreOn.load( std::memory_order_relaxed ) )   // the parts a visualiser is told about (25.12.2026)
+        for ( ScoreMeter &m : m_scoreMeter ) m.close( n, m_sr );
     // Done: whatever this block picked up, it has let go of. See Engine::waitForQuiet.
     m_blocksDone.fetch_add( 1, std::memory_order_release );
     m_mask[0].store( m0, std::memory_order_relaxed );
@@ -494,6 +496,7 @@ void Engine::process( float *L, float *R, int n )
 
 void Engine::renderChunk( float *L, float *R, int n )
 {
+    const bool score = m_scoreOn.load( std::memory_order_relaxed );   // a visualiser is told what sounds (ScoreNotes.h)
     float       *nl = m_nearL.data();
     float       *nr = m_nearR.data();
     float       *fl = m_farL.data();
@@ -708,6 +711,15 @@ void Engine::renderChunk( float *L, float *R, int n )
                     std::ldexp( SlotRatios[clampv( sl.m_ratio, 0, NumSlotRatios - 1 )], clampv( sl.m_octave, -2, 2 ) ) );
             }
         }
+        if ( score )
+        {
+            for ( int s = 0; s <= CastGuests; ++s ) m_scoreMul[s].store( mainMul[s], std::memory_order_relaxed );
+            const SlotParams &sl = m_vpNear.m_slot[Slots - 1];   // the near source
+            m_scoreMul[CastGuests + 1].store(
+                static_cast<float>( std::ldexp( SlotRatios[clampv( sl.m_ratio, 0, NumSlotRatios - 1 )],
+                                                clampv( sl.m_octave, -2, 2 ) ) ),
+                std::memory_order_relaxed );
+        }
         for ( auto &v : m_voices )
         {
             if ( !( v.isActive() || v.isStriking() ) ) continue;
@@ -727,6 +739,8 @@ void Engine::renderChunk( float *L, float *R, int n )
                 std::memset( tfr, 0, sizeof( float ) * static_cast<size_t>( len ) );
                 v.render( tnl, tnr, tfl, tfr, len, m_vpNear, fm, couple );
                 const float wet = 1.0f - dry;
+                if ( score )
+                    for ( const float *x : { tnl, tnr, tfl, tfr } ) m_scoreMeter[SCORE_NEAR].add( x, len );
                 for ( int i = 0; i < len; ++i )
                 {
                     nl[p + i] += tnl[i] * wet;
@@ -771,6 +785,9 @@ void Engine::renderChunk( float *L, float *R, int n )
                     e += static_cast<double>( tnl[i] * tnl[i] + tnr[i] * tnr[i] + tfl[i] * tfl[i] + tfr[i] * tfr[i] );
                 }
                 v.m_guard.m_gain = g1;
+                if ( score )
+                    for ( const float *x : { tnl, tnr, tfl, tfr } )
+                        m_scoreMeter[v.owner() == OWNER_BRAIN ? SCORE_CONDUCTOR : SCORE_SECOND].add( x, len, g1 );
                 {   // by ear: A-weighting at the pitch the note is heard at (IEC 61672), power
                     const double f = std::max( 20.0, v.frequency() * static_cast<double>( mainMul[s] ) ), f2 = f * f;
                     const double ra = 148693636.0 * f2 * f2 /
@@ -791,9 +808,16 @@ void Engine::renderChunk( float *L, float *R, int n )
             }
             else
             {
+                const float *plane[4] = { nl + p, nr + p, fl + p, fr + p };
+                float        before[4][ControlBlock];
+                if ( score )
+                    for ( int c = 0; c < 4; ++c ) std::copy_n( plane[c], len, before[c] );
                 v.render( nl + p, nr + p, fl + p, fr + p, len,
                           v.owner() == OWNER_NEAR ? m_vpNear : ( v.sound() > 0 ? m_vpCast[v.sound() - 1] : m_vp ), fm,
                           couple );
+                if ( score )
+                    for ( int c = 0; c < 4; ++c )
+                        m_scoreMeter[v.owner() == OWNER_NEAR ? SCORE_NEAR : SCORE_KEYS].addChange( plane[c], before[c], len );
             }
         }
         if ( m_castLive ) castLevelStep( castRaw, castHeard, castCount, static_cast<float>( len / m_sr ) );
@@ -895,7 +919,17 @@ void Engine::renderChunk( float *L, float *R, int n )
         }
         if ( m_cloudToNear <= 0.0f )
         {
+            if ( score )
+            {
+                std::copy_n( fl, n, m_scoreL.data() );
+                std::copy_n( fr, n, m_scoreR.data() );
+            }
             m_cloud.process( cl, cr, fl, fr, n );
+            if ( score )
+            {
+                m_scoreMeter[SCORE_CLOUD].addChange( fl, m_scoreL.data(), n );
+                m_scoreMeter[SCORE_CLOUD].addChange( fr, m_scoreR.data(), n );
+            }
         }
         else
         {
@@ -905,6 +939,9 @@ void Engine::renderChunk( float *L, float *R, int n )
             std::fill( m_cloudL.begin(), m_cloudL.begin() + n, 0.0f );
             std::fill( m_cloudR.begin(), m_cloudR.begin() + n, 0.0f );
             m_cloud.process( cl, cr, m_cloudL.data(), m_cloudR.data(), n );
+            if ( score )
+                for ( const std::vector<float> *x : { &m_cloudL, &m_cloudR } )
+                    m_scoreMeter[SCORE_CLOUD].add( x->data(), n );
             const float a = 0.5f * Pi * clampv( m_cloudToNear, 0.0f, 1.0f );
             const float near = std::sin( a ), far = std::cos( a );
             for ( int i = 0; i < n; ++i )
@@ -972,6 +1009,12 @@ void Engine::renderChunk( float *L, float *R, int n )
             }
         }
         m_cosTapW = ( m_cosTapW + n ) & 4095;
+        if ( score )
+        {
+            const float back = std::sqrt( m_cosmosReturn * m_cosmosReturn + m_cosmosToFar * m_cosmosToFar );
+            m_scoreMeter[SCORE_COSMOS].add( cl, n, back );
+            m_scoreMeter[SCORE_COSMOS].add( cr, n, back );
+        }
     }
     else
     {
@@ -1824,11 +1867,20 @@ void Engine::renderChunk( float *L, float *R, int n )
             L[i] += subL[i] * m_subLimGain;
             R[i] += subR[i] * m_subLimGain;
         }
+        if ( score )
+        {
+            m_scoreMeter[SCORE_FOUNDATION].add( subL, n, m_subLimGain );
+            m_scoreMeter[SCORE_FOUNDATION].add( subR, n, m_subLimGain );
+            // with the Foundation down the Floor's bass is what is heard, octaves above it
+            const double octave = m_subLevelCur > 0.05f ? 1.0 : m_floorOctave;
+            m_scoreGroundHz.store( static_cast<float>( std::exp( m_subFreqCur ) * octave ), std::memory_order_relaxed );
+        }
     }
     else
     {
         m_subPeak = 0.0f;
         m_subLimGain = 1.0f;
+        m_scoreGroundHz.store( 0.0f, std::memory_order_relaxed );
     }
     // The tonal balance (Balance.h, 21.10.2026), on everything with the Foundation in it: its floor is part of what
     // the bands are measured by.

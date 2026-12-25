@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Radiance
 journey Gentle Systems: Journey
-cyclic on
+cyclic off
 Weather Bed | 3:00-6:00 | 0:30-1:15
 Tidal Basin | 3:00-6:00 | 0:30-1:15
 Weather Veil | 1:30-3:00 | 0:20-0:45

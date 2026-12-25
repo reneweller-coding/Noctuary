@@ -24,6 +24,7 @@
 #include <cstring>
 #include <cstdio>
 #include <cstdlib>
+#include <chrono>
 #include <cmath>
 
 #if defined( _WIN32 )
@@ -100,6 +101,26 @@ int presetIndexFromArg( const OscMessage &m, bool cosmos )
     }
     const int i = static_cast<int>( std::lround( m.m_floats[0] ) );
     return ( i >= 0 && i < count ) ? i : -1;
+}
+
+/**
+ * @brief A socket that listens on every interface.
+ * @param[in] port  the UDP port
+ * @return the socket, or InvalidSocket
+ */
+SocketHandleT listenOn( int port )
+{
+    SocketHandleT s = ::socket( AF_INET, SOCK_DGRAM, IPPROTO_UDP );
+    if ( s == InvalidSocket ) return s;
+    int reuse = 1;
+    ::setsockopt( s, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char *>( &reuse ), sizeof( reuse ) );
+    sockaddr_in addr{};
+    addr.sin_family = AF_INET;
+    addr.sin_addr.s_addr = htonl( INADDR_ANY );
+    addr.sin_port = htons( static_cast<unsigned short>( port ) );
+    if ( ::bind( s, reinterpret_cast<sockaddr *>( &addr ), sizeof( addr ) ) == 0 ) return s;
+    closeSocket( s );
+    return InvalidSocket;
 }
 
 }   // namespace
@@ -200,22 +221,10 @@ bool OscServer::start( int port, OscSink &sink, GestureLayer &gestures )
         return false;
     }
 #endif
-    SocketHandleT s = ::socket( AF_INET, SOCK_DGRAM, IPPROTO_UDP );
+    const SocketHandleT s = listenOn( port );
     if ( s == InvalidSocket )
     {
-        std::snprintf( m_error, sizeof( m_error ), "socket() failed" );
-        return false;
-    }
-    int reuse = 1;
-    ::setsockopt( s, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char *>( &reuse ), sizeof( reuse ) );
-    sockaddr_in addr{};
-    addr.sin_family = AF_INET;
-    addr.sin_addr.s_addr = htonl( INADDR_ANY );
-    addr.sin_port = htons( static_cast<unsigned short>( port ) );
-    if ( ::bind( s, reinterpret_cast<sockaddr *>( &addr ), sizeof( addr ) ) != 0 )
-    {
         std::snprintf( m_error, sizeof( m_error ), "port %d is in use", port );
-        closeSocket( s );
         return false;
     }
     m_socket = static_cast<long long>( s );
@@ -243,10 +252,32 @@ void OscServer::stop()
 
 void OscServer::run()
 {
-    char                buffer[4096];
-    const SocketHandleT s = static_cast<SocketHandleT>( m_socket );
+    using Clock = std::chrono::steady_clock;
+    char              buffer[4096];
+    SocketHandleT     s = static_cast<SocketHandleT>( m_socket );
+    Clock::time_point stepped = Clock::now();
+    bool              echo = false;   // the instrument's own score cues have come back to it
     while ( !m_stopRequested.load( std::memory_order_relaxed ) )
     {
+#if defined( _WIN32 )
+        // The score cues go to a visualiser on this port, 9000 as well by default. Of two programs that listen on one
+        // port Windows gives a datagram to the one that came first; when the cues come back here, that is this one. So
+        // it lets go of the port and takes it again, behind whoever else is there (25.12.2026): the visualiser hears
+        // the cues whichever of the two was started first. With nobody else there nothing changes.
+        if ( echo && Clock::now() - stepped > std::chrono::seconds( 2 ) )
+        {
+            closeSocket( s );
+            s = listenOn( m_port );
+            stepped = Clock::now();
+            echo = s == InvalidSocket;   // taken for itself by another program: tried again
+            m_socket = echo ? -1 : static_cast<long long>( s );
+        }
+        if ( s == InvalidSocket )
+        {
+            std::this_thread::sleep_for( std::chrono::milliseconds( 100 ) );
+            continue;
+        }
+#endif
         fd_set set;
         FD_ZERO( &set );
         FD_SET( s, &set );
@@ -263,8 +294,9 @@ void OscServer::run()
             ::recvfrom( s, buffer, sizeof( buffer ), 0, reinterpret_cast<sockaddr *>( &from ), &fromLen ) );
         if ( n <= 0 ) continue;
         const int count = parseOscPacket( buffer, static_cast<size_t>( n ),
-                                          [this]( const OscMessage &m )
+                                          [this, &echo]( const OscMessage &m )
                                           {
+                                              if ( startsWith( m.m_address, "/noct/" ) ) echo = true;
                                               if ( dispatchOsc( m, *m_sink, *m_gestures ) )
                                                   m_received.fetch_add( 1, std::memory_order_relaxed );
                                           } );

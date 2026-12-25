@@ -2,7 +2,7 @@
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: The Packs
 journey Void Station: Night
-cyclic on
+cyclic off
 Grid Hollow | 6:00-10:00 | 1:00-2:00
 Monorail Veil | 3:00-6:00 | 0:45-1:30
 Monorail Drift | 6:00-10:00 | 1:00-2:00
