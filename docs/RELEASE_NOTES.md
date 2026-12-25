@@ -48,7 +48,8 @@ are left.
 wavetable or a room that is not on the disk leaves its place empty and is named; the one of the preset before had gone on
 under the new name. A journey's step that keeps or names its near preset had switched Near Auto off for the rest of the
 night. Pace moves the chords as well as the notes. In an engine used again for a step the second conductor
-began with a chord nobody heard, and Home pulled to the key of the preset before.
+began with a chord nobody heard, and Home pulled to the key of the preset before. The labels of the switches in the
+browser are whole.
 
 ## 2.12.0 (24.12.2026): the installer fetches only what is missing
 

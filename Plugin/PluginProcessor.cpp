@@ -241,6 +241,13 @@ NoctuaryProcessor::NoctuaryProcessor()
     // Session recall. The switch lives in the same settings file as the state, so turning it off
     // survives a restart; off also drops the stored state, before JUCE can read it back -- this
     // constructor runs from the holder's, ahead of its reloadPluginState().
+#if JucePlugin_Build_Standalone
+    // A test's or a picture's run gets a copy of the settings (25.12.2026): JUCE's holder saves the session and the
+    // window into them on closing, and the pictures of an afternoon had become what the instrument opened with.
+    if ( auto *holder = juce::StandalonePluginHolder::getInstance();
+         !usesPlayersSettings() && holder != nullptr && holder->settings != nullptr )
+        holder->settings.setOwned( new juce::PropertySet( *holder->settings ) );
+#endif
     if ( auto *settings = standaloneSettings() )
     {
         m_sessionRecall = settings->getBoolValue( "sessionRecall", true );

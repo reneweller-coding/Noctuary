@@ -345,7 +345,11 @@ void NoctuaryLookAndFeel::drawToggleButton( juce::Graphics &g, juce::ToggleButto
     const auto                   r = b.getLocalBounds().toFloat();
     const float                  h = juce::jmin( 18.0f, r.getHeight() );
     const float                  w = juce::jmin( 32.0f, r.getWidth() );
-    const juce::Rectangle<float> pill( r.getCentreX() - w * 0.5f, r.getCentreY() - h * 0.5f, w, h );
+    // A switch with its own label stands at the left and leaves the label the rest (25.12.2026): in the middle, as in a
+    // cell that names it above, half of every label in the browser was cut off.
+    const bool                   labelled = b.getButtonText().isNotEmpty() && r.getWidth() > w + 16.0f;
+    const float                  x = labelled ? r.getX() + 2.0f : r.getCentreX() - w * 0.5f;
+    const juce::Rectangle<float> pill( x, r.getCentreY() - h * 0.5f, w, h );
     const bool                   on = b.getToggleState();
     const juce::Colour           accent = b.findColour( juce::ToggleButton::tickColourId );
     g.setColour( on ? accent.withAlpha( b.isEnabled() ? 0.85f : 0.3f ) : ui::Track );
@@ -360,12 +364,11 @@ void NoctuaryLookAndFeel::drawToggleButton( juce::Graphics &g, juce::ToggleButto
     g.setColour( on ? juce::Colours::white.withAlpha( 0.92f ) : ui::Dim );
     g.fillEllipse( kx, pill.getCentreY() - kr * 0.5f, kr, kr );
 
-    const juce::String t = b.getButtonText();
-    if ( t.isNotEmpty() && r.getWidth() > w + 16.0f )
+    if ( labelled )
     {
         g.setColour( b.isEnabled() ? ui::Text : ui::Faint );
         g.setFont( ui::body( 12.0f ) );
-        g.drawText( t, static_cast<int>( pill.getRight() ) + 8, 0,
+        g.drawText( b.getButtonText(), static_cast<int>( pill.getRight() ) + 8, 0,
                     b.getWidth() - static_cast<int>( pill.getRight() ) - 8, b.getHeight(),
                     juce::Justification::centredLeft );
     }

@@ -980,7 +980,7 @@ void NoctuaryEditor::BrowseView::resized()
     buttons.removeFromLeft( 12 );
     m_night.setBounds( buttons.removeFromLeft( 130 ) );
     buttons.removeFromLeft( 12 );
-    if ( m_onlyPlayable.isVisible() ) m_onlyPlayable.setBounds( buttons.removeFromLeft( 270 ) );
+    if ( m_onlyPlayable.isVisible() ) m_onlyPlayable.setBounds( buttons.removeFromLeft( 180 ) );
     if ( m_mode == 1 )
     {
         auto mapControls = buttons.removeFromRight( juce::jmax( 300, buttons.getWidth() * 3 / 5 ) );
@@ -1010,9 +1010,9 @@ void NoctuaryEditor::BrowseView::resized()
         strip.removeFromLeft( juce::jmax( 420, ( getLocalBounds().reduced( 16 ).getWidth() ) * 2 / 5 ) + 12 );
         m_routeBox.setBounds( strip.removeFromLeft( 170 ) );
         strip.removeFromLeft( 6 );
-        m_routePlay.setBounds( strip.removeFromLeft( 96 ) );
+        m_routePlay.setBounds( strip.removeFromLeft( 112 ) );
         strip.removeFromLeft( 2 );
-        m_routeLoop.setBounds( strip.removeFromLeft( 56 ) );
+        m_routeLoop.setBounds( strip.removeFromLeft( 76 ) );
         strip.removeFromLeft( 6 );
         m_routeSpeed.setBounds( strip.removeFromLeft( juce::jmax( 120, strip.getWidth() - 250 ) ) );
         strip.removeFromLeft( 6 );

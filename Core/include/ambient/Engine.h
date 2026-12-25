@@ -446,15 +446,16 @@ public:
      */
     void walkWith( const Engine &leaving );
     /**
-     * @brief From the middle on: this engine leads; its bass comes in as after a change of the bass's tone.
-     * @param[in] bass  the leaving engine sounded a note under ClusterBrain::BassHz: this one's conductor takes it over
+     * @brief From the middle on: this engine leads. The bass is its own now: the band comes in as after a change of
+     *        the bass's tone, and where its register reaches under ClusterBrain::BassHz a conductor plays its next note
+     *        there (ClusterBrain::askBass).
      */
-    void leadOn( bool bass = false )
+    void leadOn()
     {
         if ( m_stepPart != StepPartE::FOLLOWS ) return;
         m_stepPart = StepPartE::NONE;
         if ( m_threadTaken ) m_brain.leadThread();   // the harmony opens as this tuning plays it
-        m_bassComes = bass;
+        m_bassComes = true;
     }
     /**
      * @brief From the middle on, the engine that is leaving: no new note and no near event, the bass goes, and the
