@@ -2682,6 +2682,15 @@ standing on a preset's own point plays that preset and nothing else. The radius 
 when the nearest point is already further away than the radius itself -- when the cursor really is
 in the empty space -- and not one pixel sooner.
 
+**Found by its sound (25.12.2026).** The search knew the names alone: "piano" found none of the packs'
+presets, though 691 play a recording of one. `PresetSearch` is one index over what is written about
+every preset -- the recordings, the wavetable and the room by the words in their file names, the
+near preset, the tags, the phrases, group and pack --, 15,616 presets and a few thousand texts, and
+serves the browser, its map, Ctrl+K and the night director. A recording counts for more than a
+phrase, because the phrases are the nearest of 92 written ones and a file name was written before
+the sound was made. Words match where words begin, else "rain" finds the 224 presets that play
+"grain"; German words stand for the English ones of the library.
+
 The **Browse** page of the plugin has two views. **Columns** is the
 classic browser (Omnisphere / Absynth style): Family | Character (dark,
 bright, tonal, noisy, wide, bass) | Motion (calm, moving, dense, sparse) |
@@ -2905,6 +2914,19 @@ arm64-v8a. Details in `docs/quest-plan.md`.
   not exceed 2 GB. Names, sizes and SHA-256 are generated into an include the
   installer reads, since a hash that does not match what is on the release is
   a download that fails at the last possible moment.
+
+  **The starter** (25.12.2026, `Tools/library/make_starter.py`). By now the
+  library is 103 GB in 59 archives, and the setup fetched all of it or nothing.
+  One archive of 2 GB on a release of its own holds every file of 975 presets,
+  13 or more of each pack, and is what a new installation gets. Chosen by the
+  cheapest next preset alone the same 2 GB would hold 1749, most of them out of
+  a few packs; instead the packs take turns, and a preset is the cheaper the
+  farther it lies on the map from what its pack has and the more kinds of
+  recordings it brings. Every one of the 85 kinds is there with two clips or
+  more, because Zodiacal draws from the same folders by kind. What is not on
+  the disk is looked up once (`LibraryCheck`: a listing per folder on a thread,
+  not a question per file), and the browser, the night director and the
+  journeys go by it.
 * Editor: sections flow-laid-out from the table (knobs, toggles, combo boxes),
   header with preset box, voice count, brain root, scale, arc value and a
   keyboard strip where near notes are bright and far notes dim; *Load Scala…*

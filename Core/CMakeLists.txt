@@ -28,6 +28,8 @@ add_library(NoctuaryCore STATIC
     src/PresetClusters.cpp
     src/PresetText.cpp
     src/PresetPacks.cpp
+    src/LibraryFiles.cpp
+    src/PresetSearch.cpp
     src/PresetMap.cpp
     src/Modulation.cpp
     src/Loudness.cpp

@@ -28,6 +28,12 @@
 #define HaveContent FileExists(AddBackslash(SourcePath) + "content-files.iss")
 #if HaveContent
   #define ContentSize FileRead(FileOpen(AddBackslash(SourcePath) + "content-size.txt"))
+  ; The starter library (25.12.2026, Tools/library/make_starter.py): one archive on a release of its own, with the files
+  ; of StarterPresets presets out of all packs. Its size, count and tag are generated beside the others.
+  #include "starter-defines.iss"
+  #ifndef StarterBaseUrl
+    #define StarterBaseUrl "https://github.com/reneweller-coding/Noctuary/releases/download/" + StarterTag
+  #endif
 #endif
 
 [Setup]
@@ -76,42 +82,63 @@ Name: "de"; MessagesFile: "compiler:Languages\German.isl"
 [CustomMessages]
 en.CompStandalone=Standalone application
 en.CompVst3=VST3 plug-in (for a DAW)
-en.CompPacks=Preset library (56 packs, 14336 presets)
+en.CompPacks=Preset library (60 packs, 15360 presets)
 en.CompJourneys=Noctuary Journeys (journeys into WAV, FLAC, Ogg Vorbis or MP3)
-en.CompContent=Sample library: the samples, wavetables and impulse responses the presets use (%1 GB; archives already here are not downloaded again)
+en.TypeStarter=Starter library, %1 GB: %2 of the presets complete, from every pack
+en.TypeFull=Full library, %1 GB: all presets complete
+en.CompStarter=Starter library (%1 GB): all recordings, wavetables and rooms of %2 presets, some from each of the 60 packs. The other presets are listed dimmed and play without what is missing; the full library can be fetched any time by running this setup again.
+en.CompContent=Full library (%1 GB): all recordings, wavetables and rooms of all 15360 presets, in 59 archives. It contains the starter library; archives that are here completely are not downloaded again.
 en.ContentMemo=Sample library:
 en.ContentLook=Looking which parts of the sample library are here already.
 en.ContentAll=all archives are here, nothing to download
 en.ContentSome=to download: %1 of %2 archives, %3 GB
 en.TaskDesktop=Create a desktop shortcut
-en.DownloadFailed=The sample library could not be downloaded:%n%n%1%n%nEverything else installs and works without it; presets that want a sample fall back to the built-in sources. You can install the library later by unpacking the content archives from the release into the Noctuary folder.%n%nInstall without the sample library?
+en.DownloadFailed=The sample library could not be downloaded:%n%n%1%n%nEverything else installs and works without it; the 256 built-in presets need no sample, and in the others the sources whose recordings are missing stay silent. Run this setup again to fetch the library later, or unpack its archives into the Noctuary folder.%n%nInstall without the sample library?
 en.NoAvx2=This processor reports no AVX2 support.%n%nNoctuary is built for AVX2, which every x86-64 processor since 2013 has. Without it, it will not start.%n%nInstall anyway?
 de.CompStandalone=Eigenstaendiges Programm
 de.CompVst3=VST3-Plugin (fuer eine DAW)
-de.CompPacks=Preset-Bibliothek (56 Pakete, 14336 Presets)
+de.CompPacks=Preset-Bibliothek (60 Pakete, 15360 Presets)
 de.CompJourneys=Noctuary Journeys (Journeys als WAV, FLAC, Ogg Vorbis oder MP3)
-de.CompContent=Sample-Bibliothek: die Samples, Wavetables und Impulsantworten der Presets (%1 GB; vorhandene Archive werden nicht noch einmal geladen)
+de.TypeStarter=Starter-Bibliothek, %1 GB: %2 der Presets vollstaendig, aus jedem Paket
+de.TypeFull=Ganze Bibliothek, %1 GB: alle Presets vollstaendig
+de.CompStarter=Starter-Bibliothek (%1 GB): alle Aufnahmen, Wavetables und Raeume von %2 Presets, einige aus jedem der 60 Pakete. Die uebrigen Presets stehen blasser in der Liste und spielen ohne das, was fehlt; die ganze Bibliothek laesst sich jederzeit mit diesem Setup nachladen.
+de.CompContent=Ganze Bibliothek (%1 GB): alle Aufnahmen, Wavetables und Raeume aller 15360 Presets, in 59 Archiven. Sie enthaelt die Starter-Bibliothek; vollstaendig vorhandene Archive werden nicht noch einmal geladen.
 de.ContentMemo=Sample-Bibliothek:
 de.ContentLook=Es wird nachgesehen, welche Teile der Sample-Bibliothek schon vorhanden sind.
 de.ContentAll=alle Archive sind vorhanden, nichts zu laden
 de.ContentSome=zu laden: %1 von %2 Archiven, %3 GB
 de.TaskDesktop=Verknuepfung auf dem Desktop anlegen
-de.DownloadFailed=Die Sample-Bibliothek konnte nicht geladen werden:%n%n%1%n%nAlles andere wird installiert und funktioniert auch ohne sie; Presets, die ein Sample moechten, greifen auf die eingebauten Quellen zurueck. Die Bibliothek laesst sich spaeter nachlegen, indem man die Content-Archive aus dem Release in den Noctuary-Ordner entpackt.%n%nOhne die Sample-Bibliothek installieren?
+de.DownloadFailed=Die Sample-Bibliothek konnte nicht geladen werden:%n%n%1%n%nAlles andere wird installiert und funktioniert auch ohne sie; die 256 eingebauten Presets brauchen kein Sample, und in den uebrigen bleiben die Quellen stumm, deren Aufnahmen fehlen. Die Bibliothek laesst sich spaeter mit diesem Setup nachladen, oder man entpackt ihre Archive in den Noctuary-Ordner.%n%nOhne die Sample-Bibliothek installieren?
 de.NoAvx2=Dieser Prozessor meldet keine AVX2-Unterstuetzung.%n%nNoctuary ist fuer AVX2 gebaut, das jeder x86-64-Prozessor seit 2013 hat. Ohne AVX2 startet es nicht.%n%nTrotzdem installieren?
 
 [Types]
+#if HaveContent
+; The first is what a new installation gets, a silent one as well; an existing one keeps the type and the components it
+; was set up with (its "full" is still the full library).
+Name: "starter"; Description: "{cm:TypeStarter,{#StarterSize},{#StarterPresets}}"
+Name: "full"; Description: "{cm:TypeFull,{#ContentSize}}"
+#else
 Name: "full"; Description: "{code:FullTypeName}"
+#endif
 Name: "custom"; Description: "{code:CustomTypeName}"; Flags: iscustom
 
 [Components]
-Name: "standalone"; Description: "{cm:CompStandalone}"; Types: full custom; Flags: fixed
-Name: "vst3";       Description: "{cm:CompVst3}";       Types: full custom
-Name: "packs";      Description: "{cm:CompPacks}";      Types: full custom
-Name: "journeys";   Description: "{cm:CompJourneys}";   Types: full custom
+#if HaveContent
+  #define Every "starter full custom"
+#else
+  #define Every "full custom"
+#endif
+Name: "standalone"; Description: "{cm:CompStandalone}"; Types: {#Every}; Flags: fixed
+Name: "vst3";       Description: "{cm:CompVst3}";       Types: {#Every}
+Name: "packs";      Description: "{cm:CompPacks}";      Types: {#Every}
+Name: "journeys";   Description: "{cm:CompJourneys}";   Types: {#Every}
 #if HaveContent
 ; The presets name their samples by relative path, so the sample library only makes sense
 ; alongside the packs -- hence "packs" is a dependency, not just a suggestion.
-Name: "packs\content"; Description: "{cm:CompContent,{#ContentSize}}"; Types: full custom
+; With both ticked by hand the full library is fetched, which contains the starter; ticking the packs ticks the starter
+; alone, so that nobody fetches a hundred gigabytes by a click on something else.
+Name: "packs\starter"; Description: "{cm:CompStarter,{#StarterSize},{#StarterPresets}}"; Types: starter
+Name: "packs\content"; Description: "{cm:CompContent,{#ContentSize}}"; Types: full; Flags: dontinheritcheck
 #endif
 
 [Tasks]
@@ -150,6 +177,7 @@ Source: "{#Stage}\Journeys\*.journey"; DestDir: "{code:LibDir}\Journeys"; \
 #include "content-files.iss"
 ; What the archives hold, for the look at what is here already (content-install.iss).
 Source: "content-list.txt"; Flags: dontcopy
+Source: "starter-list.txt"; Flags: dontcopy
 #endif
 
 [Icons]

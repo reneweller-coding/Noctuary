@@ -28,6 +28,7 @@
 #include "ambient/Engine.h"
 #include "ambient/Handover.h"
 #include "ambient/Journey.h"
+#include "ambient/LibraryFiles.h"
 #include "ambient/NameList.h"
 #include "ambient/NightDirector.h"
 #include "ambient/Params.h"
@@ -616,17 +617,25 @@ public:
         // length, its chapters and its rendering are those of the journey without them.
         const std::vector<std::string> never = ambient::readNameList( ambient::neverAgainPath(
             juce::File::getSpecialLocation( juce::File::userDocumentsDirectory ).getFullPathName().toStdString() ) );
+        // And over the presets whose recordings are not on this computer (25.12.2026: the starter library), as the
+        // instrument does.
+        ambient::LibraryCheck library;
+        library.lookNow();
+        std::vector<std::string> passed = never;
+        for ( int p = 0; p < ambient::numPresets(); ++p )
+            if ( !library.playable( p ) ) passed.push_back( ambient::preset( p ).m_name );
         std::vector<std::pair<ambient::Journey, juce::String>> journeys;
         for ( int k = 0; k < files.size(); ++k )
         {
             ambient::Journey j;
             if ( !j.load( files[k].getFullPathName().toRawUTF8() ) || j.m_steps.empty() ) continue;
             if ( j.m_name.empty() ) j.m_name = files[k].getFileNameWithoutExtension().toStdString();
-            journeys.emplace_back( ambient::journeyPassingOver( j, never ), k < own ? "Yours" : "Template" );
+            journeys.emplace_back( ambient::journeyPassingOver( j, passed ), k < own ? "Yours" : "Template" );
         }
         // Three nights of the night director (plan D3): every pack, the first dice, once through.
         auto loaded = std::make_shared<std::unordered_set<std::string>>();
-        for ( int p = 0; p < ambient::numPresets(); ++p ) loaded->insert( ambient::preset( p ).m_name );
+        for ( int p = 0; p < ambient::numPresets(); ++p )
+            if ( library.playable( p ) ) loaded->insert( ambient::preset( p ).m_name );
         for ( const double hours : { 6.0, 8.0, 10.0 } )
         {
             ambient::NightRequest r;

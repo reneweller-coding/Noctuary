@@ -1,6 +1,6 @@
 # Noctuary release notes
 
-## Next: a night's listening, and steps as on an album
+## Next: a night's listening, a search that knows how a preset sounds, and 2 GB to begin with
 
 **The sleep timer and the night's curve** (Settings, Night and listening). Silence in a quarter of an hour to eight hours,
 or with the end of the journey, faded over the last half hour or what you choose; then the instrument stands still. A
@@ -23,6 +23,25 @@ nothing after the middle and lets its voices go one by one; one bass at a time.
 **Noctuary Journeys renders what the instrument plays.** The render program kept neither the key of a journey's steps nor
 only their common tones, and drew no guests for the cast; the arriving conductors did not hear the chord that was fading. All of a
 step's music is one piece of code now, for the instrument, the command line and the render program.
+
+**The search finds what a preset sounds like** (25.12.2026). It knew the names only: "piano" found none of the 15,360
+presets in the packs, although 691 of them play a recording of one. The browser and Ctrl+K look now in the recordings a
+preset plays, its wavetable and its room, the foreground it brings, what was measured of it, the two phrases on its card,
+its group and its pack, in English and in German: piano or Klavier (692), Regen (535), choir, Glocke, Meer, cathedral.
+Several words mean and: "Klavier Regen". The names come first, then the recordings, a preset of nothing but pianos before
+one with a single piano, and behind each stands why it was found. "Night of these ..." under the list has the night
+director make a night of what the list shows, and nothing else.
+
+**A starter library of 2 GB.** The setup fetched 103 GB or nothing. A new installation gets 2 GB now, unless you choose
+otherwise: every recording, wavetable and room of 975 presets, 13 or more out of each of the 60 packs, from all parts of
+the map; with the 256 built-in ones 1,231 presets play completely. The full library is the second choice, and can be
+fetched later by running the setup again; it comes in its own archives, so the 2 GB are fetched once more inside them.
+An installation from before keeps what it has and is asked for nothing.
+
+**What is not on the disk is said.** A preset whose recordings are not here is dimmed in the browser, its card and the
+line at the top name what is missing ("2 of its 5 files are not on this computer: choir, rain on a roof"), and "only
+what I can play" hides all of them. The night director takes none, every journey passes over them, and the Journey box says how many steps
+are left.
 
 **Corrected.** The Scene knob did nothing in a DAW, and came up to fifteen seconds late in the standalone. A recording, a
 wavetable or a room that is not on the disk leaves its place empty and is named; the one of the preset before had gone on

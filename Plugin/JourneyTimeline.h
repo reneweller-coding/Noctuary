@@ -148,6 +148,10 @@ public:
      */
     void make( double hours = 0.0, uint64_t seed = 0 );
     std::function<void()> m_onSave;   ///< Save ...: the editor's "Save journey" dialog
+    /** @brief The presets the browser's list shows now, by index: what the choice "What the browser lists" draws from. */
+    std::function<std::vector<int>()> m_browserList;
+    /** @brief Chooses "What the browser lists" (the browser's "Night of these ..."). */
+    void drawFromBrowser();
     /**
      * @brief The frame, the curve and the chosen presets.
      * @param[in,out] g  where
@@ -162,7 +166,7 @@ private:
     NoctuaryProcessor  &m_proc;                                  ///< whose director
     juce::ComboBox      m_length;                                ///< until a wake time, or so many hours
     std::vector<double> m_lengthHours;                           ///< the hours behind each item of m_length (id - 1)
-    juce::ComboBox      m_choice;                                ///< every pack, a family, a pack
+    juce::ComboBox      m_choice;                                ///< every pack, the browser's list, a family, a pack
     juce::ToggleButton  m_favourites{ "Prefer favourites" };     ///< the stars count
     juce::TextButton    m_dice{ "New dice" };                    ///< another seed, and made at once
     juce::TextButton    m_make{ "Make" };                        ///< composes the night

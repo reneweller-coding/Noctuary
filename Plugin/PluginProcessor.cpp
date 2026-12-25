@@ -220,11 +220,13 @@ NoctuaryProcessor::NoctuaryProcessor()
         const frame::Settings &s = frame::Settings::of( "Noctuary" );
         setLayoutMode( juce::jlimit( 0, 3, s.value( "layout", "0" ).getIntValue() ) );
         m_newSeed.store( s.value( "newSeed" ) == "1", std::memory_order_relaxed );
+        m_onlyPlayable = s.value( "onlyPlayable" ) == "1";
     }
     openDesk();
     // Preset packs (thousands of presets as text files) before anything reads the preset list.
     loadDefaultPresetPacks();
     loadFavourites();   // by name, so after the packs: the names have to be there to be found
+    if ( m_library->looks() == 0 ) m_library->look();   // what of their recordings is here; the first instance looks
     // The near bank's taste (20.11.2026): read, never written here -- only a verdict changed writes the file.
     m_nearTaste = ambient::readNearTasteFile( nearTasteFile().getFullPathName().toStdString() );
     ambient::useNearTaste( m_nearTaste );
@@ -1369,6 +1371,9 @@ void NoctuaryProcessor::pushCast( int soundIndex )
         n = m_journeyPlayer.running()
                 ? ambient::castPoolFromJourney( m_journeyPlayer.journey(), m_journeyPlayer.step(), soundIndex, pool )
                 : ambient::castPoolFromMap( soundIndex, pool );
+    // a guest without its recordings would come in mute
+    n = static_cast<int>( std::remove_if( pool, pool + n, [this]( int g ) { return !m_library->playable( g ); } ) -
+                          pool );
     ambient::castApply( target(), soundIndex, pool, n );
 }
 
@@ -1865,8 +1870,8 @@ bool NoctuaryProcessor::startJourney( const ambient::Journey &j )
     }
     // Seeded from the clock: the same journey runs differently every evening. A render that
     // wants it repeatable seeds the player itself (ambient_render --journey-seed). The presets never wanted again are
-    // passed over (20.11.2026).
-    m_journeyPlayer.setSkip( neverAgainNames() );
+    // passed over (20.11.2026), and those whose recordings are not here (25.12.2026).
+    passOver( m_journey );
     m_journeyPlayer.start( m_journey, static_cast<uint64_t>( juce::Time::currentTimeMillis() ) | 1ull, 0 );
     m_journeyLastTick = 0.0;
     journeyTick();   // the first step begins now
@@ -2061,13 +2066,13 @@ void NoctuaryProcessor::setNeverAgain( int index, bool on )
     if ( on ) m_neverAgain.push_back( name );
     ambient::writeNameList( neverAgainFile().getFullPathName().toStdString(), m_neverAgain );
     // The journey under way passes over it from its next step on (the step playing now plays out).
-    m_journeyPlayer.setSkip( m_neverAgain );
+    passOver( m_journeyPlayer.journey() );
 }
 
 // ---------------------------------------------------------------- the night director
 
 ambient::NightPlan NoctuaryProcessor::makeNight( double hours, int choice, uint64_t seed, bool favourites,
-                                                 const std::string &name )
+                                                 const std::string &name, const std::vector<int> *of )
 {
     ambient::NightRequest r;
     r.m_hours = hours;
@@ -2077,14 +2082,53 @@ ambient::NightPlan NoctuaryProcessor::makeNight( double hours, int choice, uint6
     r.m_exclude = neverAgainNames();
     if ( favourites )
         for ( const juce::String &f : m_favouriteNames ) r.m_prefer.push_back( f.toStdString() );
-    // Only what this library has: a preset of the director's table that is not installed is no step to play.
+    // Only what this library has: a preset of the director's table that is not installed is no step to play, nor is one
+    // whose recordings are not here; and of those, where it is asked for, only the browser's list (25.12.2026).
     auto loaded = std::make_shared<std::unordered_set<std::string>>();
-    loaded->reserve( static_cast<size_t>( numPresets() ) );
-    for ( int i = 0; i < numPresets(); ++i ) loaded->insert( preset( i ).m_name );
+    const int among = of != nullptr ? static_cast<int>( of->size() ) : numPresets();
+    loaded->reserve( static_cast<size_t>( among ) );
+    for ( int k = 0; k < among; ++k )
+        if ( const int i = of != nullptr ? ( *of )[static_cast<size_t>( k )] : k; m_library->playable( i ) )
+            loaded->insert( preset( i ).m_name );
     r.m_available = [loaded]( const std::string &n ) { return loaded->count( n ) > 0; };
     ambient::NightPlan plan = ambient::composeNight( r );
     if ( !plan.m_journey.m_steps.empty() ) m_journey = plan.m_journey;
     return plan;
+}
+
+// ---------------------------------------------------------------- what of the library is here (25.12.2026)
+
+juce::String NoctuaryProcessor::missingHere() const
+{
+    if ( m_userPresetName.isNotEmpty() ) return {};
+    const std::string what = m_library->missing( m_soundIndex );
+    return what.empty() ? juce::String()
+                        : juce::String( preset( m_soundIndex ).m_name ) + ": " + juce::String::fromUTF8( what.c_str() );
+}
+
+void NoctuaryProcessor::setOnlyPlayable( bool on )
+{
+    m_onlyPlayable = on;
+    if ( usesPlayersSettings() ) frame::Settings::of( "Noctuary" ).setValue( "onlyPlayable", on ? "1" : "0" );
+}
+
+/**
+ * Only the journey's own steps are asked for, so the list stays short: of 15,360 presets a starter library leaves
+ * thirteen thousand without their recordings, and the player looks a step up in it by going through.
+ */
+void NoctuaryProcessor::passOver( const ambient::Journey &j )
+{
+    std::vector<std::string> names = neverAgainNames();
+    m_passedLooks = m_library->looks();
+    if ( m_library->unplayable() > 0 )
+        for ( const ambient::JourneyStep &s : j.m_steps )
+            for ( int i = 0; i < numPresets(); ++i )
+                if ( s.m_preset == preset( i ).m_name )
+                {
+                    if ( !m_library->playable( i ) ) names.push_back( s.m_preset );
+                    break;
+                }
+    m_journeyPlayer.setSkip( names );
 }
 
 juce::File NoctuaryProcessor::userJourneyFolder()
@@ -2130,6 +2174,8 @@ juce::Array<juce::File> NoctuaryProcessor::journeyFiles()
  */
 void NoctuaryProcessor::journeyTick()
 {
+    if ( m_passedLooks != m_library->looks() )
+        passOver( m_journeyPlayer.journey() );   // the look at the library ended meanwhile
     const double now = juce::Time::getMillisecondCounterHiRes() * 0.001;
     const bool   begun = m_journeyLastTick <= 0.0;   // the journey's first step, or one skipped to: its own key
     if ( m_journeyLastTick <= 0.0 ) m_journeyLastTick = now;

@@ -53,6 +53,7 @@
 #include <functional>
 #include <map>
 #include <set>
+#include <unordered_map>
 
 /** @brief The editor's own helpers (EditorCommon.h); RouteTable, the matrix page's table of routes (EditorMatrix.cpp), is only named here for ModView::table. */
 namespace edt
@@ -290,7 +291,8 @@ private:
         nullptr;   ///< the chooser in the Morph section (owned by its cell); item id = index into m_journeyFiles + 1
     juce::Label *m_journeyStatus = nullptr;   ///< the step that is playing, or how many steps have been written
     juce::Array<juce::File> m_journeyFiles;   ///< the .journey files the box offers, in item order
-    /** @brief Rescans the journey folders and refills the box. */
+    int m_journeyGone = 0;   ///< library().unplayable() when the box was filled: it says how many steps are left here
+    /** @brief Rescans the journey folders and refills the box, keeping what was chosen. */
     void fillJourneyBox();
     /** @brief Asks for a name and writes the journey being written into Documents/Noctuary/Journeys. */
     void saveJourneyAs();
@@ -1400,7 +1402,8 @@ private:
          */
         int getNumRows() override { return static_cast<int>( m_filtered.size() ); }
         /**
-         * @brief One preset: its name in its family's colour, a star if favourite, its measurements as small bars.
+         * @brief One preset: its name in its family's colour, why the search found it, a star if favourite, its
+         *        measurements as small bars; dimmed when its recordings are not here.
          * @param[in]     row       the row of the filtered list
          * @param[in,out] g         the graphics
          * @param[in]     w         row width
@@ -1578,7 +1581,19 @@ private:
         juce::TextButton m_modeClassic{ "Columns" },                ///< the column view
             m_modeMap{ "Map" },                                     ///< the map view
             m_star{ "Favourite" },                                  ///< stars or unstars the selected preset
-            m_never{ "Never again" };   ///< marks or unmarks the selected preset as never again (20.11.2026)
+            m_never{ "Never again" },          ///< marks or unmarks the selected preset as never again (20.11.2026)
+            m_night{ "Night of these ..." };   ///< the night director, drawing from the list as it stands (25.12.2026)
+        std::function<void()> m_onNight;       ///< what m_night does: the editor opens the journeys' panel
+        /**
+         * @brief The list narrowed to the presets whose recordings are on this computer (25.12.2026).
+         *
+         * Seen only where some are not -- with the starter library most -- so a full library's browser has no switch
+         * that does nothing.
+         */
+        juce::ToggleButton m_onlyPlayable{ "only what I can play" };
+        int                m_looks = -1;   ///< library().looks() the list was made for
+        /** @brief The switch shown or hidden, its number told, the list anew: after each look at the library. */
+        void libraryLooked();
         juce::ToggleButton m_onlyFavourites{ "only favourites" };   ///< the list narrowed to the starred presets
         juce::ToggleButton m_onlyNever{
             "only never again"
@@ -1652,7 +1667,7 @@ private:
         bool m_fitPending = false;   ///< a macro moved: fit after the next applyFilter
 
         NoctuaryProcessor &m_proc;                                       ///< the processor
-        juce::TextEditor   m_search;                                     ///< the name search
+        juce::TextEditor   m_search;                                     ///< the search: a name, or what it sounds like
         juce::ComboBox     m_family,                                     ///< the family filter (map view)
             m_sort;                                                      ///< the sort order
         std::vector<std::unique_ptr<juce::ToggleButton>> m_tagButtons;   ///< one per preset tag (map view)
@@ -1689,6 +1704,8 @@ private:
         std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>
                          m_radiusAttach;    ///< the radius's host link
         std::vector<int> m_filtered;        ///< the presets that pass the filter, in sort order
+        std::string                           m_words;           ///< what the list was searched for, "" when nothing
+        std::unordered_map<int, juce::String> m_why;             ///< per preset painted since: why the search found it
         int              m_filterGen = 0;   ///< bumped by applyFilter, so the map knows its cached cloud is stale
         int              m_selected = -1;   ///< the preset chosen in the list or on the map, or -1
         /**
@@ -2053,10 +2070,17 @@ private:
     static bool automated();
     void openPalette();   ///< the command palette (Ctrl+K)
     /**
-     * what it can do: actions, pages, knobs, presets
+     * what it can do: actions, pages, knobs, the player's own presets
      * @return the palette's commands
      */
     std::vector<frame::CommandPalette::Command> paletteCommands();
+    /**
+     * @brief The sound presets for the words typed into Ctrl+K: by name and by what they sound like (25.12.2026,
+     *        ambient::PresetSearch), the browser's search.
+     * @param[in] words  the words
+     * @return the best sixty, each with why it was found
+     */
+    std::vector<frame::CommandPalette::Command> presetCommands( const juce::StringArray &words );
     /**
      * @brief Shows a parameter's control (the main page, its tab, scrolled to it) and lights it.
      * @param[in] id  the parameter
