@@ -27,7 +27,8 @@ step's music is one piece of code now, for the instrument, the command line and 
 **The search finds what a preset sounds like** (25.12.2026). It knew the names only: "piano" found none of the 15,360
 presets in the packs, although 691 of them play a recording of one. The browser and Ctrl+K look now in the recordings a
 preset plays, its wavetable and its room, the foreground it brings, what was measured of it, the two phrases on its card,
-its group and its pack, in English and in German: piano or Klavier (692), Regen (535), choir, Glocke, Meer, cathedral.
+its group and its pack, in English and in German: piano or Klavier, rain or Regen (535 presets play it), choir, Glocke,
+Meer, cathedral.
 Several words mean and: "Klavier Regen". The names come first, then the recordings, a preset of nothing but pianos before
 one with a single piano, and behind each stands why it was found. "Night of these ..." under the list has the night
 director make a night of what the list shows, and nothing else.
