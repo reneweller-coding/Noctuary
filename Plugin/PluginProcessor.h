@@ -49,6 +49,7 @@
 #include "ambient/Timeline.h"
 #include "ambient/Journey.h"
 #include "ambient/NightDirector.h"
+#include "ambient/LibraryFiles.h"
 #include "LinkClock.h"
 #include "Jam.h"
 #include <array>
@@ -890,9 +891,28 @@ public:
      * @param[in] seed        the dice
      * @param[in] favourites  whether the favourites are preferred
      * @param[in] name        the journey's name
+     * @param[in] of          the presets it may take, by index (the browser's list, 25.12.2026); nullptr: any
      * @return the night and how it came about (its journey empty when nothing could be chosen)
      */
-    ambient::NightPlan makeNight( double hours, int choice, uint64_t seed, bool favourites, const std::string &name );
+    ambient::NightPlan makeNight( double hours, int choice, uint64_t seed, bool favourites, const std::string &name,
+                                  const std::vector<int> *of = nullptr );
+    /** @} */
+
+    /**
+     * @name What of the library is on this computer (25.12.2026)
+     * The setup's first choice is a starter library of 2 GB, so most presets name recordings that are not here. Those
+     * are dimmed in the browser and can be hidden, the night director and the journeys pass over them, and one chosen
+     * all the same says what is missing (LibraryFiles.h). Looked up once per process, on a thread of its own; until it
+     * is, everything counts as here.
+     * @{ */
+    /** @return which presets have all their files */
+    ambient::LibraryCheck &library() const { return *m_library; }
+    /** @return "Bell Garden: 2 of its 5 files are not on this computer: ...", "" when the preset playing has them all */
+    juce::String missingHere() const;
+    /** @return whether the browser lists only presets that have all their files */
+    bool onlyPlayable() const { return m_onlyPlayable; }
+    /** @brief Sets onlyPlayable() and keeps it with the player's settings. @param[in] on  the choice */
+    void setOnlyPlayable( bool on );
     /** @} */
 
     /**
@@ -1237,6 +1257,16 @@ private:
     juce::StringArray
          m_favouriteNames;   ///< the file's names, in its order -- kept even for presets that are not installed
     bool m_favouritesFirst = false;   ///< the browser's "favourites first", remembered in the same file
+    /** @brief What of the library is here: one look for every instance in the process. */
+    juce::SharedResourcePointer<ambient::LibraryCheck> m_library;
+    bool m_onlyPlayable = false;   ///< the browser's "only what I can play"
+    int  m_passedLooks = 0;        ///< library().looks() when the journey was last told what to pass over
+    /**
+     * @brief Tells the journeys' player what to pass over: the presets never wanted again and those whose files are not
+     *        here.
+     * @param[in] j  the journey it plays, or is about to
+     */
+    void passOver( const ambient::Journey &j );
     /** @return Documents/Noctuary/favourites.txt, its folder made if need be */
     static juce::File favouritesFile();
     /** @brief Reads the file: the "first" switch and the names, looked up once in the preset list. */

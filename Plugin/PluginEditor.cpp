@@ -29,6 +29,8 @@
  * @author Rene Weller
  */
 #include "EditorCommon.h"
+#include "ambient/PresetSearch.h"
+#include <unordered_set>
 
 using namespace ambient;
 
@@ -705,6 +707,9 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
         {
             setPage( 2 );
             if ( br == "map" ) m_browse->setMode( 1 );
+            // AMBIENT_SEARCH=\<words\>: what the browser is searched for (25.12.2026); AMBIENT_SHOT_NIGHT then makes its
+            // night of the list.
+            m_browse->m_search.setText( juce::SystemStats::getEnvironmentVariable( "AMBIENT_SEARCH", "" ) );
         }
         const int hv = juce::SystemStats::getEnvironmentVariable( "AMBIENT_HELP", "0" )
                            .getIntValue();   // AMBIENT_HELP=<topic+1>: open the manual there
@@ -881,12 +886,20 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
     m_veil.setInterceptsMouseClicks( false, false );
     addAndMakeVisible( m_veil );
     m_palette = std::make_unique<frame::CommandPalette>( ui::skin() );
+    m_palette->m_fromWords = [this]( const juce::StringArray &words ) { return presetCommands( words ); };
     m_tour = std::make_unique<frame::Tour>( ui::skin() );
     m_tour->m_onDone = [] { frame::Settings::of( "Noctuary" ).setValue( "tourDone", "1" ); };
     m_journeyPanel = std::make_unique<JourneyPanel>(
         m_proc, [this]( ambient::Journey &j ) { return chosenJourney( j ); },
         [this]( int step ) { startJourneyAt( step ); } );
     m_journeyPanel->nightBar().m_onSave = [this] { saveJourneyAs(); };
+    m_journeyPanel->nightBar().m_browserList = [this]
+    { return m_browse != nullptr ? m_browse->m_filtered : std::vector<int>(); };
+    m_browse->m_onNight = [this]
+    {
+        m_journeyPanel->nightBar().drawFromBrowser();
+        m_journeyPanel->openNight();
+    };
     for ( juce::Component *c :
           { static_cast<juce::Component *>( m_palette.get() ), static_cast<juce::Component *>( m_tour.get() ),
             static_cast<juce::Component *>( m_journeyPanel.get() ) } )
@@ -898,8 +911,11 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
             juce::Timer::callAfterDelay( 2000,
                                          [safe = juce::Component::SafePointer<NoctuaryEditor>( this ), nh]
                                          {
-                                             if ( safe != nullptr && safe->m_journeyPanel != nullptr )
-                                                 safe->m_journeyPanel->openNight( nh );
+                                             if ( safe == nullptr || safe->m_journeyPanel == nullptr ) return;
+                                             if ( safe->m_browse != nullptr &&
+                                                  safe->m_browse->m_search.getText().isNotEmpty() )
+                                                 safe->m_journeyPanel->nightBar().drawFromBrowser();
+                                             safe->m_journeyPanel->openNight( nh );
                                          } );
     }
     {   // A knob's menu: its routes, each with its depth to drag and a button to remove it, and every source to add.
@@ -1815,6 +1831,8 @@ void NoctuaryEditor::buildCells()
 void NoctuaryEditor::fillJourneyBox()
 {
     if ( m_journeyBox == nullptr ) return;
+    const int        chosen = m_journeyBox->getSelectedId();
+    const juce::File kept = chosen > 0 && chosen <= m_journeyFiles.size() ? m_journeyFiles[chosen - 1] : juce::File();
     m_journeyFiles = NoctuaryProcessor::journeyFiles();
     m_journeyBox->clear( juce::dontSendNotification );
     // The headings (04.12.2026, Rene: "eine noch kleinteiligere Unterteilung"): every journey's "# group:" line,
@@ -1831,10 +1849,28 @@ void NoctuaryEditor::fillJourneyBox()
                                                      : h == "More"           ? 3 : h == "Yours" ? 4 : 2; };
     const juce::File mine = NoctuaryProcessor::userJourneyFolder();
     std::map<juce::String, std::vector<int>> groups;
+    // With a library that is not all here (25.12.2026: the starter) the journeys pass over the presets without their
+    // recordings, so each says how many of its steps are left.
+    m_journeyGone = m_proc.library().unplayable();
+    std::unordered_set<std::string> here;
+    if ( m_journeyGone > 0 )
+        for ( int i = 0; i < numPresets(); ++i )
+            if ( m_proc.library().playable( i ) ) here.insert( preset( i ).m_name );
+    std::vector<juce::String> names;
     for ( int i = 0; i < m_journeyFiles.size(); ++i )
-        groups[m_journeyFiles[i].isAChildOf( mine ) ? juce::String( "Yours" )
-                                                    : groupOf( m_journeyFiles[i].loadFileAsString().substring( 0, 600 ) )]
+    {
+        const juce::String text = m_journeyFiles[i].loadFileAsString();
+        groups[m_journeyFiles[i].isAChildOf( mine ) ? juce::String( "Yours" ) : groupOf( text.substring( 0, 600 ) )]
             .push_back( i );
+        names.push_back( m_journeyFiles[i].getFileNameWithoutExtension() );
+        ambient::Journey j;
+        if ( here.empty() || !j.parse( text.toRawUTF8() ) ) continue;
+        const auto left = std::count_if( j.m_steps.begin(), j.m_steps.end(), [&]( const ambient::JourneyStep &s )
+                                         { return here.count( s.m_preset ) > 0; } );
+        if ( left < static_cast<std::ptrdiff_t>( j.m_steps.size() ) )
+            names.back() << "   (" << static_cast<int>( left ) << " of " << static_cast<int>( j.m_steps.size() )
+                         << " here)";
+    }
     std::vector<juce::String> heads;
     for ( const auto &g : groups ) heads.push_back( g.first );
     std::stable_sort( heads.begin(), heads.end(),
@@ -1842,8 +1878,10 @@ void NoctuaryEditor::fillJourneyBox()
     for ( const auto &h : heads )
     {
         m_journeyBox->addSectionHeading( h );
-        for ( int i : groups[h] ) m_journeyBox->addItem( m_journeyFiles[i].getFileNameWithoutExtension(), i + 1 );
+        for ( int i : groups[h] ) m_journeyBox->addItem( names[static_cast<size_t>( i )], i + 1 );
     }
+    if ( const int again = m_journeyFiles.indexOf( kept ); kept != juce::File() && again >= 0 )
+        m_journeyBox->setSelectedId( again + 1, juce::dontSendNotification );
 }
 
 void NoctuaryEditor::saveJourneyAs()
@@ -4848,6 +4886,7 @@ void NoctuaryEditor::timerCallback()
              m_nearPresetBox->getSelectedId() != m_proc.nearPresetIndex() + 1 )
             m_nearPresetBox->setSelectedId( m_proc.nearPresetIndex() + 1, juce::dontSendNotification );
         if ( m_proc.nearPresetIndex() != m_nearTasteShown ) refreshNearTaste();   // the buttons follow the preset
+        if ( m_journeyGone != m_proc.library().unplayable() ) fillJourneyBox();
         if ( m_journeyStatus != nullptr )
         {
             const juce::String s =
@@ -5639,7 +5678,11 @@ void NoctuaryEditor::paint( juce::Graphics &g )
     }
     // A library older than the program comes first on the line, in orange (20.11.2026): Rene played the
     // program of 13.11. for weeks with the packs of 14.09. out of ProgramData, and nothing said so.
-    const juce::String libraryWarning( ambient::libraryNotice() );
+    // And a preset whose recordings are not here says which (25.12.2026).
+    const juce::String missing = m_proc.missingHere();
+    const juce::String libraryWarning = juce::String( ambient::libraryNotice() ) +
+                                        ( missing.isNotEmpty() && !ambient::libraryNotice().empty() ? "   " : "" ) +
+                                        missing;
     if ( libraryWarning.isNotEmpty() ) info = libraryWarning + "   " + info;
     g.setColour( libraryWarning.isNotEmpty() ? juce::Colours::orange : Dim );
     g.setFont( juce::Font( juce::FontOptions( juce::Font::getDefaultMonospacedFontName(), 11.0f,
@@ -5937,8 +5980,8 @@ std::vector<frame::CommandPalette::Command> NoctuaryEditor::paletteCommands()
                   revealParam( id );
               } } );
     }
-    // The player's own presets (18.12.2026), then every preset of the bank (the packs' too): the Sound box takes
-    // each, as a choice there does.
+    // The player's own presets (18.12.2026): the Sound box takes each, as a choice there does. The bank's and the
+    // packs' come from the words (presetCommands).
     for ( int k = 0; k < m_userPresets.size(); ++k )
         out.push_back( { m_userPresets[k].getFileNameWithoutExtension(), "your preset", "Preset", false,
                          [this, k]( const juce::String & )
@@ -5946,12 +5989,52 @@ std::vector<frame::CommandPalette::Command> NoctuaryEditor::paletteCommands()
                              if ( m_soundBox != nullptr )
                                  m_soundBox->setSelectedId( UserPresetId + k + 1, juce::sendNotificationSync );
                          } } );
-    for ( int i = 0; i < numPresets(); ++i )
-        out.push_back( { preset( i ).m_name, "sound preset", "Preset", false, [this, i]( const juce::String & )
-                         {
-                             if ( m_soundBox != nullptr )
-                                 m_soundBox->setSelectedId( i + 1, juce::sendNotificationSync );
-                         } } );
+    return out;
+}
+
+namespace
+{
+/**
+ * @brief Says how well a command made from the words fits, on the scale of the titles (Frame.h).
+ * @tparam C  the palette's command
+ * @param[in,out] c    the command
+ * @param[in]     fit  FoundPresetS::m_fit
+ */
+template <typename C>
+void setFit( C &c, float fit )
+{
+    if constexpr ( requires { c.m_fit; } ) c.m_fit = fit;
+}
+}   // namespace
+
+std::vector<frame::CommandPalette::Command> NoctuaryEditor::presetCommands( const juce::StringArray &words )
+{
+    constexpr size_t  Shown = 60;       // of the eighty rows the palette shows: the controls and pages of the word stay
+    constexpr float   NotHere = 0.6f;   // what a preset without its recordings stands behind one that has them
+    const std::string asked = words.joinIntoString( " " ).toStdString();
+    const ambient::PresetSearch       &index = ambient::PresetSearch::index();
+    std::vector<ambient::FoundPresetS> found = index.find( asked );
+    for ( ambient::FoundPresetS &f : found )
+        if ( !m_proc.library().playable( f.m_preset ) ) f.m_fit = std::max( 0.0f, f.m_fit - NotHere );
+    std::stable_sort( found.begin(), found.end(), []( const ambient::FoundPresetS &a, const ambient::FoundPresetS &b )
+                      { return a.m_fit > b.m_fit; } );
+    std::vector<frame::CommandPalette::Command> out;
+    for ( size_t k = 0; k < found.size() && k < Shown; ++k )
+    {
+        const int                      i = found[k].m_preset;
+        const juce::String             why = juce::String::fromUTF8( index.why( i, asked ).c_str() );
+        frame::CommandPalette::Command c;
+        c.m_title = preset( i ).m_name;
+        c.m_detail = why.isEmpty() ? juce::String( "sound preset" ) : why;
+        if ( !m_proc.library().playable( i ) ) c.m_detail << "   (its recordings are not here)";
+        c.m_kind = "Preset";
+        c.m_run = [this, i]( const juce::String & )
+        {
+            if ( m_soundBox != nullptr ) m_soundBox->setSelectedId( i + 1, juce::sendNotificationSync );
+        };
+        setFit( c, found[k].m_fit );
+        out.push_back( std::move( c ) );
+    }
     return out;
 }
 

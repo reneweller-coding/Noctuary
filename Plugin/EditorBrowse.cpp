@@ -29,6 +29,7 @@
  * @author Rene Weller
  */
 #include "EditorCommon.h"
+#include "ambient/PresetSearch.h"
 
 using namespace ambient;
 
@@ -90,7 +91,9 @@ juce::Colour familyColour( int f )
 
 NoctuaryEditor::BrowseView::BrowseView( NoctuaryProcessor &p ) : m_proc( p ), m_map( *this )
 {
-    m_search.setTextToShowWhenEmpty( "search", Dim );
+    m_search.setTextToShowWhenEmpty( "search: piano, Regen ...", Dim );
+    m_search.setTooltip(
+        "Finds presets by name and by what they sound like: the recordings they play (piano, choir, rain on a roof), their wavetable and room, their foreground, what a listening model said of them, their group and pack -- in English and German. Several words mean and. Behind each name stands why it was found; sorted by number, the best comes first." );
     m_search.onTextChange = [this] { applyFilter(); };
     addAndMakeVisible( m_search );
     m_family.addItem( "all families", 1 );
@@ -220,7 +223,21 @@ NoctuaryEditor::BrowseView::BrowseView( NoctuaryProcessor &p ) : m_proc( p ), m_
     m_hideDull.onClick = [this] { applyFilter(); };
     m_hideDull.setTooltip(
         "Hides presets that measured as barely moving and barely wide -- the dull tail of a generated library" );
-    for ( auto *b : { &m_load, &m_toA, &m_toB, &m_star, &m_never } ) addAndMakeVisible( *b );
+    m_night.setTooltip(
+        "The night director, drawing only from the presets this list shows: search for rain, or choose the favourites, and make a night of them" );
+    m_night.onClick = [this]
+    {
+        if ( m_onNight ) m_onNight();
+    };
+    for ( auto *b : { &m_load, &m_toA, &m_toB, &m_star, &m_never, &m_night } ) addAndMakeVisible( *b );
+    m_onlyPlayable.setToggleState( m_proc.onlyPlayable(), juce::dontSendNotification );
+    m_onlyPlayable.onClick = [this]
+    {
+        m_proc.setOnlyPlayable( m_onlyPlayable.getToggleState() );
+        m_proc.library().look();   // the setup may have brought some since
+        applyFilter();
+    };
+    addChildComponent( m_onlyPlayable );
     // The map already knows which presets are alike: its neighbours are the ones that measured
     // alike. This narrows the list to the selected preset's six nearest and zooms the map onto
     // them; off again, the list is what the other filters make it.
@@ -388,8 +405,21 @@ NoctuaryEditor::BrowseView::BrowseView( NoctuaryProcessor &p ) : m_proc( p ), m_
     addAndMakeVisible( m_modeClassic );
     addAndMakeVisible( m_modeMap );
     setMode( 0 );
-    applyFilter();
+    libraryLooked();
     startTimerHz( 15 );
+}
+
+void NoctuaryEditor::BrowseView::libraryLooked()
+{
+    m_looks = m_proc.library().looks();
+    const int gone = m_proc.library().unplayable();
+    m_onlyPlayable.setVisible( gone > 0 );
+    m_onlyPlayable.setTooltip(
+        juce::String( gone ) + " of the " + juce::String( numPresets() ) +
+        " presets name recordings that are not on this computer: dimmed in the list, hidden with this. The setup's full library brings them." );
+    m_infoFor = -2;   // its card says what is missing
+    resized();
+    applyFilter();
 }
 
 void NoctuaryEditor::BrowseView::setMode( int m )
@@ -495,15 +525,23 @@ void NoctuaryEditor::BrowseView::applyFilter()
 {
     ++m_filterGen;   // the map's cached cloud is drawn from this list
     m_filtered.clear();
-    const juce::String needle = m_search.getText().trim().toLowerCase();
+    m_why.clear();
+    // By what it sounds like (25.12.2026, PresetSearch.h); the names alone until then: "piano" found nothing.
+    m_words = m_search.getText().trim().toStdString();
+    std::vector<int> among;
+    if ( !m_words.empty() )
+        for ( const FoundPresetS &f : PresetSearch::index().find( m_words ) ) among.push_back( f.m_preset );
+    const bool         only = m_onlyPlayable.isVisible() && m_onlyPlayable.getToggleState();
     const int          fam = m_family.getSelectedId() - 2;
     uint32_t           need = 0;
     for ( int t = 0; t < NumPresetTags; ++t )
         if ( m_tagButtons[static_cast<size_t>( t )]->getToggleState() ) need |= ( 1u << t );
-    for ( int i = 0; i < numPresets(); ++i )
+    const int count = m_words.empty() ? numPresets() : static_cast<int>( among.size() );
+    for ( int k = 0; k < count; ++k )
     {
+        const int         i = m_words.empty() ? k : among[static_cast<size_t>( k )];   // the best found first
         const PresetMeta &m = presetMeta( i );
-        if ( needle.isNotEmpty() && !juce::String( preset( i ).m_name ).toLowerCase().contains( needle ) ) continue;
+        if ( only && !m_proc.library().playable( i ) ) continue;
         if ( m_onlyFavourites.getToggleState() && !m_proc.isFavourite( i ) ) continue;
         if ( m_onlyNever.getToggleState() && !m_proc.isNeverAgain( i ) ) continue;
         if ( !m_similarSet.empty() && std::find( m_similarSet.begin(), m_similarSet.end(), i ) == m_similarSet.end() )
@@ -667,6 +705,11 @@ void NoctuaryEditor::BrowseView::updateInfo()
     {
         m_info2.m_title = preset( want ).m_name;
         m_info2.m_body = juce::String( ambient::presetInfoText( want ) );
+        if ( const std::string gone = m_proc.library().missing( want ); !gone.empty() )
+            m_info2.m_body =
+                "NOT ON THIS COMPUTER\n" +
+                juce::String( gone ).replaceSection( 0, 1, juce::String( gone ).substring( 0, 1 ).toUpperCase() ) +
+                ". What names them stays silent.\n" + m_info2.m_body;
     }
     m_info2.repaint();
 }
@@ -734,10 +777,26 @@ void NoctuaryEditor::BrowseView::paintListBoxItem( int row, juce::Graphics &g, i
         g.drawEllipse( cx - r, cy - r, 2.0f * r, 2.0f * r, 1.6f );
         g.drawLine( cx - r * 0.7f, cy + r * 0.7f, cx + r * 0.7f, cy - r * 0.7f, 1.6f );
     }
-    g.setColour( never ? Dim.withAlpha( 0.6f ) : Text );
+    // Dimmed as well when its recordings are not here (25.12.2026); the card and the line at the top say which.
+    const bool dimmed = never || !m_proc.library().playable( i );
+    g.setColour( dimmed ? Dim.withAlpha( 0.6f ) : Text );
     g.setFont( juce::FontOptions( 13.0f ) );
-    g.drawText( never ? juce::String( preset( i ).m_name ) + "  (never again)" : juce::String( preset( i ).m_name ), 58,
-                0, w - 340, h, juce::Justification::centredLeft );
+    const juce::String name =
+        never ? juce::String( preset( i ).m_name ) + "  (never again)" : juce::String( preset( i ).m_name );
+    const int room = ( m_mode == 0 ? w - 328 : w - 184 ) - 58;
+    g.drawText( name, 58, 0, room, h, juce::Justification::centredLeft );
+    if ( !m_words.empty() )
+    {   // why it was found, where the name does not say it
+        const auto [at, fresh] = m_why.try_emplace( i );
+        if ( fresh ) at->second = juce::String::fromUTF8( PresetSearch::index().why( i, m_words ).c_str() );
+        const int from = juce::GlyphArrangement::getStringWidthInt( g.getCurrentFont(), name ) + 14;
+        if ( at->second.isNotEmpty() && room - from > 40 )
+        {
+            g.setColour( Dim.withAlpha( dimmed ? 0.6f : 1.0f ) );
+            g.setFont( juce::FontOptions( 11.0f ) );
+            g.drawText( at->second, 58 + from, 0, room - from, h, juce::Justification::centredLeft );
+        }
+    }
     if ( m_mode == 0 )
     {
         g.setColour( Dim );
@@ -803,6 +862,7 @@ void NoctuaryEditor::BrowseView::timerCallback()
     // watched, though: its dialog can stay open over another page.
     if ( isShowing() )
     {
+        if ( m_looks != m_proc.library().looks() ) libraryLooked();
         m_map.repaint();
         m_list.repaint();
         updateInfo();
@@ -918,6 +978,9 @@ void NoctuaryEditor::BrowseView::resized()
     m_morphOnSelect.setBounds( buttons.removeFromLeft( 130 ) );
     m_morphSeconds.setBounds( buttons.removeFromLeft( juce::jmin( 190, juce::jmax( 110, buttons.getWidth() / 3 ) ) ) );
     buttons.removeFromLeft( 12 );
+    m_night.setBounds( buttons.removeFromLeft( 130 ) );
+    buttons.removeFromLeft( 12 );
+    if ( m_onlyPlayable.isVisible() ) m_onlyPlayable.setBounds( buttons.removeFromLeft( 270 ) );
     if ( m_mode == 1 )
     {
         auto mapControls = buttons.removeFromRight( juce::jmax( 300, buttons.getWidth() * 3 / 5 ) );
@@ -1137,7 +1200,10 @@ void NoctuaryEditor::BrowseView::MapView::paint( juce::Graphics &g )
                 if ( !screen.contains( s ) ) continue;
                 const float  size = juce::jmax( 2.0f, ( 6.0f + 6.0f * m.m_density ) * dotScale );
                 juce::Colour c = groups ? clusterColour( presetClusterOf( m ) ) : familyColour( m.m_family );
-                if ( pass == 0 ) c = c.withAlpha( 0.18f );
+                if ( pass == 0 )
+                    c = c.withAlpha( 0.18f );
+                else if ( !m_owner.m_proc.library().playable( i ) )   // found, but its recordings are not here
+                    c = c.withAlpha( 0.45f );
                 cg.setColour( c );
                 if ( pass == 0 && many )
                     cg.fillRect( s.x - size / 2, s.y - size / 2, size, size );

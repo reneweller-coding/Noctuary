@@ -374,13 +374,22 @@ void JourneyTimeline::mouseUp( const juce::MouseEvent & )
 
 // ---------------------------------------------------------------- the night director's controls
 
+namespace
+{
+constexpr int BrowserListId = 10000;   ///< the choice "What the browser lists", past every choice of the director's
+}   // namespace
+
 NightBar::NightBar( NoctuaryProcessor &proc ) : m_proc( proc )
 {
     m_length.setTooltip( "How long the night is: until a wake time (counted from now), or so many hours" );
-    for ( int c = 0; c < ambient::numNightChoices(); ++c ) m_choice.addItem( ambient::nightChoiceName( c ), c + 1 );
+    for ( int c = 0; c < ambient::numNightChoices(); ++c )
+    {
+        m_choice.addItem( ambient::nightChoiceName( c ), c + 1 );
+        if ( c == 0 ) m_choice.addItem( "What the browser lists", BrowserListId );
+    }
     m_choice.setSelectedId( 1, juce::dontSendNotification );
     m_choice.setTooltip(
-        "Which presets the night draws from: every pack, the packs of one family of artists (Sleep, Deep, Ritual, Cold, British, Luminous, Space), or a single pack. The curve is in percentiles of what is chosen, so it fits any choice." );
+        "Which presets the night draws from: every pack, what the browser's list shows now (its search, its columns, the favourites), the packs of one family of artists (Sleep, Deep, Ritual, Cold, British, Luminous, Space), or a single pack. The curve is in percentiles of what is chosen, so it fits any choice." );
     m_favourites.setToggleState( true, juce::dontSendNotification );
     m_favourites.setTooltip( "The starred presets (the browser's favourites) are chosen a little more readily" );
     m_dice.setTooltip( "Another night of the same kind: new dice, made at once" );
@@ -451,6 +460,11 @@ void NightBar::refreshLengths()
     m_length.setSelectedId( again > 0 ? again : preselect, juce::dontSendNotification );
 }
 
+void NightBar::drawFromBrowser()
+{
+    m_choice.setSelectedId( BrowserListId, juce::dontSendNotification );
+}
+
 void NightBar::make( double hours, uint64_t seed )
 {
     if ( seed != 0 ) m_seed = seed;
@@ -464,12 +478,17 @@ void NightBar::make( double hours, uint64_t seed )
     const juce::String name = "Night " + juce::String( std::round( hours * 4.0 ) / 4.0 ) + " h (" +
                               now.formatted( "%d.%m." ) + ")";
     m_hours = hours;
-    m_plan = m_proc.makeNight( hours, std::max( 0, m_choice.getSelectedId() - 1 ), m_seed,
-                               m_favourites.getToggleState(), name.toStdString() );
+    const bool             listed = m_choice.getSelectedId() == BrowserListId && m_browserList != nullptr;
+    const std::vector<int> list = listed ? m_browserList() : std::vector<int>();
+    m_plan = m_proc.makeNight( hours, listed ? 0 : std::max( 0, m_choice.getSelectedId() - 1 ), m_seed,
+                               m_favourites.getToggleState(), name.toStdString(), listed ? &list : nullptr );
     if ( m_plan.m_journey.m_steps.empty() )
     {
-        m_summary.setText( "No preset to choose from: this library has none of the director's presets in that choice "
-                           "(or every one is marked never again).",
+        m_summary.setText( listed
+                               ? "No preset to choose from: the browser's list holds none of a pack that can be played "
+                                 "here (the built-in ones were never measured for a night)."
+                               : "No preset to choose from: this library has none of the director's presets in that "
+                                 "choice (or every one is marked never again, or its recordings are not here).",
                            juce::dontSendNotification );
         repaint();
         return;
