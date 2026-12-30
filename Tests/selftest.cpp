@@ -96,6 +96,7 @@
 #include <set>
 #include <array>
 #include <algorithm>
+#include <bit>
 #include <cctype>
 
 using namespace ambient;
@@ -15459,6 +15460,160 @@ void testBassMove()
 }
 
 /**
+ * @brief Self test: the pieces written out for deep and for mystic music (30.12.2026, ClusterBrain::Figure), at the
+ *        conductor's level.
+ *
+ * Each figure alone, two seeds of twenty minutes in 12-TET at 50 ms a tick: it is in force nearly all the time, two or
+ * more of its chords come, a note struck belongs to the chord in force -- the pivot tone apart that is struck while the centre is about to move --, under
+ * 200 Hz only the figure's bass and its fifth are struck and under 100 Hz the bass alone, a triad foreign to the fifth
+ * under it stands an octave and a half over that and softly, and no two notes sound a minor second or ninth. Then the
+ * kinds: Deep plays more than one figure and only its own, Mystic likewise, a pentatonic scale none at all, a bass
+ * that is held (m_bassFixed) not the one figure whose bass walks -- and without a kind there is none.
+ */
+void testFigures()
+{
+    std::printf( "\n--- pieces written out for deep and mystic music (30.12.2026) ---\n" );
+    FixedScale et, penta;
+    makeBuiltinScale( 0, et );
+    CHECK( parseScala( "pentatonic\n5\n9/8\n5/4\n3/2\n5/3\n2/1\n", penta ), "figures: the pentatonic scale is read" );
+    struct RunS
+    {
+        long     m_ticks = 0, m_on = 0;               ///< ticks with a frame; with a figure in force
+        long     m_struck = 0, m_outside = 0;         ///< notes begun in one; not of its chord
+        long     m_bassWrong = 0, m_highWrong = 0;    ///< under 200 Hz not the bass's; a foreign tone low or loud
+        long     m_rubs = 0;                          ///< ticks with a minor second or ninth
+        uint32_t m_figures = 0;                       ///< which figures came, bit i for number i
+        int      m_chords = 0;                        ///< chords of a figure
+    };
+    auto run = [&]( const FixedScale &scale, int kind, int figure, bool fixed, uint64_t seed, double minutes )
+    {
+        auto        freqOf = [&]( int n ) { return scaleFrequency( scale, n, 60, ConcertA, true ); };
+        BrainParams p;
+        p.m_frame = 1.0f;
+        p.m_pieceKind = kind;
+        p.m_figure = figure;
+        p.m_bassFixed = fixed;
+        p.m_scale = &scale;
+        p.m_octavePeriodic = true;
+        p.m_consecutive = false;
+        p.m_scaleRootHz = freqOf( 60 );
+        p.m_low = 36;
+        p.m_high = 88;
+        ClusterBrain b;
+        b.reset( seed, 48 );
+        RunS             r;
+        std::vector<int> on;
+        int              last = -1;
+        double           loud = 0.0, soft = 0.0;
+        long             louds = 0, softs = 0;
+        int              centre = -1;
+        std::vector<double> strays;   // when a note outside its chord was struck: a pivot if the centre moves soon after
+        for ( long step = 0; step < static_cast<long>( minutes * 1200.0 ); ++step )
+        {
+            b.update( 0.05, p, -1, freqOf, [&]( const BrainEvent &e )
+            {
+                const auto at = std::find( on.begin(), on.end(), e.m_note );
+                if ( e.m_type == BrainEvent::TypeE::NOTE_OFF )
+                {
+                    if ( at != on.end() ) on.erase( at );
+                    return;
+                }
+                on.push_back( e.m_note );
+                if ( b.pieceFigure() == 0 ) return;
+                const double hz = freqOf( e.m_note );
+                const int    rel = ( ( e.m_note - b.frameCentre() ) % 12 + 12 ) % 12;
+                const int    bass = b.frameBassOffset(), over = ( rel - bass + 12 ) % 12;
+                const bool   distant = std::string( ClusterBrain::figureName( b.pieceFigure() ) ) == "Distant triads";
+                ++r.m_struck;
+                if ( ( ( b.frameWhole() >> rel ) & 1u ) == 0u ) strays.push_back( 0.05 * static_cast<double>( step ) );
+                if ( hz < 100.0 ? over != 0 : hz < 200.0 && over != 0 && over != 7 ) ++r.m_bassWrong;
+                if ( distant && ( ( b.frameWhole() & ~b.frameChord() ) >> rel & 1u ) != 0u )
+                {
+                    if ( hz < 280.0 ) ++r.m_highWrong;
+                    soft += e.m_velocity;
+                    ++softs;
+                }
+                else
+                {
+                    loud += e.m_velocity;
+                    ++louds;
+                }
+            } );
+            const double t = 0.05 * static_cast<double>( step );
+            if ( b.frameCentre() != centre )
+                std::erase_if( strays, [&]( double at ) { return at > t - static_cast<double>( p.m_pivot ) - 1.0; } );
+            centre = b.frameCentre();
+            if ( b.pieceGrade() < 0 ) continue;
+            ++r.m_ticks;
+            const int f = b.pieceFigure();
+            if ( f > 0 )
+            {
+                ++r.m_on;
+                r.m_figures |= 1u << f;
+                if ( b.frameChanges() != last ) ++r.m_chords;
+                last = b.frameChanges();
+            }
+            bool rub = false;
+            for ( size_t i = 0; i < on.size(); ++i )
+                for ( size_t j = 0; j < i; ++j )
+                {
+                    const int d = std::abs( on[i] - on[j] );
+                    rub = rub || d == 1 || d == 13;
+                }
+            r.m_rubs += rub;
+        }
+        std::erase_if( strays, [&]( double at ) { return at > 60.0 * minutes - static_cast<double>( p.m_pivot ) - 1.0; } );
+        r.m_outside = static_cast<long>( strays.size() );
+        if ( softs > 0 && louds > 0 && soft / softs > 0.6 * loud / louds ) ++r.m_highWrong;
+        return r;
+    };
+    bool stands = true, moves = true, inside = true, bassOk = true, highOk = true, clean = true;
+    for ( int f = 1; f <= ClusterBrain::Figures; ++f )
+    {
+        RunS s;
+        for ( const uint64_t seed : { 0xDEE9u, 0x3157u } )
+        {
+            const RunS r = run( et, 0, f, false, seed, 20.0 );
+            stands = stands && r.m_on > 0.8 * r.m_ticks && r.m_figures == 1u << f;
+            moves = moves && r.m_chords >= 6;
+            inside = inside && r.m_struck > 20 && r.m_outside == 0;
+            bassOk = bassOk && r.m_bassWrong == 0;
+            highOk = highOk && r.m_highWrong == 0;
+            clean = clean && r.m_rubs == 0;
+            s.m_struck += r.m_struck;
+            s.m_outside += r.m_outside;
+            s.m_chords += r.m_chords;
+            s.m_bassWrong += r.m_bassWrong;
+            s.m_highWrong += r.m_highWrong;
+            s.m_rubs += r.m_rubs;
+            s.m_on += r.m_on;
+            s.m_ticks += r.m_ticks;
+        }
+        std::printf( "  [probe] %-26s in force %3.0f %%, %3d chords, %4ld notes, %ld outside, %ld wrong in the bass, "
+                     "%ld wrong on high, %ld ticks rubbing\n",
+                     ClusterBrain::figureName( f ), 100.0 * s.m_on / std::max( 1L, s.m_ticks ), s.m_chords, s.m_struck,
+                     s.m_outside, s.m_bassWrong, s.m_highWrong, s.m_rubs );
+    }
+    CHECK( stands, "figures: each one alone is in force at least 80 % of the time and no other comes" );
+    CHECK( moves, "figures: at least six chords in twenty minutes" );
+    CHECK( inside, "figures: the notes struck are the chord's, but for the pivots of a changeover" );
+    CHECK( bassOk, "figures: under 200 Hz the figure's bass and its fifth alone, under 100 Hz the bass" );
+    CHECK( highOk, "figures: a foreign triad stands high over its fifth, and softly" );
+    CHECK( clean, "figures: no minor second and no minor ninth" );
+    const RunS deep = run( et, 1, 0, false, 0xDEE9u, 180.0 ), mystic = run( et, 2, 0, false, 0xDEE9u, 180.0 ),
+               held = run( et, 2, 0, true, 0xDEE9u, 180.0 ), five = run( penta, 1, 0, false, 0xDEE9u, 30.0 ),
+               none = run( et, 0, 0, false, 0xDEE9u, 30.0 );
+    const uint32_t deepOnes = 0x207Eu, mysticOnes = 0x1F80u, mediants = 1u << 9;
+    std::printf( "  [probe] Deep %#x, Mystic %#x, with a held bass %#x, pentatonic %#x, no kind %#x\n", deep.m_figures,
+                 mystic.m_figures, held.m_figures, five.m_figures, none.m_figures );
+    CHECK( std::popcount( deep.m_figures ) >= 4 && ( deep.m_figures & ~deepOnes ) == 0u, "figures: Deep plays its own, more than three in three hours" );
+    CHECK( std::popcount( mystic.m_figures ) >= 4 && ( mystic.m_figures & ~mysticOnes ) == 0u, "figures: Mystic likewise" );
+    CHECK( ( held.m_figures & mediants ) == 0u && held.m_figures != 0u, "figures: under a held bass none whose bass walks" );
+    CHECK( five.m_figures == 0u && five.m_ticks > 0, "figures: a pentatonic scale plays its ordinary pieces" );
+    CHECK( none.m_figures == 0u, "figures: without a kind there is none" );
+}
+
+/**
  * @brief One ear instead of many vetoes, step 1 (plan B1, 20.11.2026): the tension of a note against a set
  *        (noteTension(), pairTension()) on fixed spectra.
  *
@@ -16219,6 +16374,7 @@ int main( int argc, char **argv )
         { "testCast", testCast },
         { "testFloorSpread", testFloorSpread },
         { "testBassMove", testBassMove },
+        { "testFigures", testFigures },
         { "testCalibrationMenuRecorder", testCalibrationMenuRecorder },
         { "testFeaturesRound7", testFeaturesRound7 },
         { "testOscAndGestures", testOscAndGestures },

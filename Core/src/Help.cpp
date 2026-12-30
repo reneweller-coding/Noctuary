@@ -182,12 +182,13 @@ const HelpEntry Help[] = {
       "Level of the sub voice, a sine (with Tone, a little more) one or two octaves under the brain's root, mono, injected after the mid/side stage so Bass Mono cannot thin it." },
     { "sub_octave",
       "How far under the root the sub sits: one octave (65-123 Hz under a C3-B3 root) or two (33-62 Hz). Two since 25.09.2026, which is the register a dark-ambient sub lives in -- 25 to 70 Hz, under the drone's own fundamental rather than inside it; one octave puts it where the pads' low end already is." },
-    { "sub_glide", "Seconds the sub takes to slide to a new root, in the log domain." },
+    { "sub_glide",
+      "Seconds the sub takes to slide to a new root, in the log domain. Under a harmonic frame it does not slide: it goes down, takes the new tone and comes back." },
     { "sub_binaural",
       "Offsets the sub's left and right frequencies by this many hertz -- a binaural beat inside the bass." },
     { "sub_tone", "Adds a little second and third harmonic to the sub so it is audible on small speakers." },
     { "sub_source",
-      "Root follows the brain's root. Difference follows the combination tone of the two lowest sounding voices (their frequency difference), folded into the sub's octave -- the ghost bass of a just chord." },
+      "Where the sub stands without a harmonic frame (Frame at 0) and in the scales that have none; under a frame it stands on the centre of the piece, whatever this says. Root follows the brain's root. Difference follows the combination tone of the two lowest sounding voices (their frequency difference), folded into the sub's octave -- the ghost bass of a just chord." },
     { "pad_low_cut",
       "Partials below this frequency fall away at 12 dB per octave, leaving the bottom to the sub and keeping wide pads out of the sub's register." },
 
@@ -1167,7 +1168,7 @@ WHO PLAYS is the list beside the stage (a column at its right, or a box in its c
 
 AIR is filtered noise inside each voice, at a multiple (Color) of the note's fundamental, with Q; in Ghost mode the noise runs through six sharp resonators on the harmonics 1 2 3 5 7 9, so the harmony is filtered out of the chaos.
 
-FOUNDATION is a mono sub voice one or two octaves under the brain's root (or, with Source = Difference, on the combination tone of the two lowest voices -- the ghost bass of a just chord), gliding in the log domain over Glide seconds, with Binaural offsetting left and right by a few hertz and Tone adding a little harmonic content. It is injected after the mid/side stage so Bass Mono cannot thin it. Pad Low Cut takes the pads out of its register (12 dB/oct below the cut).)" },
+FOUNDATION is a mono sub voice one or two octaves under the brain's root (or, with Source = Difference, on the combination tone of the two lowest voices -- the ghost bass of a just chord), gliding in the log domain over Glide seconds. Under a harmonic frame it is a pedal: it stands on the centre of the piece whatever the Source says, and goes to a new centre in a dip instead of a slide. Binaural offsets left and right by a few hertz, Tone adds a little harmonic content. It is injected after the mid/side stage so Bass Mono cannot thin it. Pad Low Cut takes the pads out of its register (12 dB/oct below the cut).)" },
 
         { "Effects: foreground and background",
           R"(The near bus (the dry plane) runs through ENSEMBLE (Mix, Depth, Rate or Sync, and a Mode: Chorus is three modulated taps, Microshift detunes the two channels a few cents in opposite directions with nothing moving -- the studio's way of widening a drone that survives a mono sum, where a deep chorus at 13 to 22 ms is a comb filter waiting to be summed), DELAY and DELAY 2 in series (independent left and right times or note values, Feedback, Cross for ping-pong, Damping in the loop, Mix onto the near bus and To Far into the background: echoes that recede), and the NEAR REVERB (a small room: Mix, Decay, Damping, Low Cut).

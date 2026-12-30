@@ -734,7 +734,8 @@ static int runOnce( int argc, char **argv )
     // goes on with "| sounding" (the keys), "| hz" (the note's pitch, then theirs, as the tuning plays
     // them) and, in a journey's crossfade, "| fading" (the pitches of the engine going out; 27.11.2026).
     bool    noteLog = false;
-    bool    groundPedal = false;
+    bool    groundPedal = true;
+    int     pieceKind = 0, pieceFigure = 0;   // --pieces, --figure
     NoteTap noteTap;
     // --cast (27.11.2026, docs/PLAN_MOTION.md M8): the guests that lend their sound to some of the conductors' notes.
     // auto: a journey's other steps, otherwise the map's neighbours (Cast.h); "Name;Name;Name" by hand; off (the
@@ -840,8 +841,14 @@ static int runOnce( int argc, char **argv )
             nearLog = true;
         else if ( a == "--note-log" )
             noteLog = true;
-        else if ( a == "--ground-pedal" )   // the Foundation on the centre, moving by a dip (Engine::setGroundPedal())
-            engine.setGroundPedal( groundPedal = true );
+        else if ( a == "--old-ground" )   // the Foundation after its Source, as until 30.12.2026 (Engine::setGroundPedal())
+            engine.setGroundPedal( groundPedal = false );
+        else if ( a == "--pieces" || a == "--figure" )   // --pieces deep|mystic, --figure N (Engine::setPieces())
+        {
+            const std::string v = next();
+            ( a == "--figure" ? pieceFigure : pieceKind ) = v == "deep" ? 1 : v == "mystic" ? 2 : std::atoi( v.c_str() );
+            engine.setPieces( pieceKind, pieceFigure );
+        }
         else if ( a == "--cast" )
             castMode = next();
         else if ( a == "--cast-levels" )
@@ -1665,6 +1672,7 @@ static int runOnce( int argc, char **argv )
             engineB = std::make_unique<Engine>();
             engineB->setArriveMask( arriveMask );
             engineB->setGroundPedal( groundPedal );
+            engineB->setPieces( pieceKind, pieceFigure );
         }
         Engine &in = ( liveEngine == &engine ) ? *engineB : engine;
         in.allNotesOff();
@@ -1736,6 +1744,7 @@ static int runOnce( int argc, char **argv )
     // toss. Sampled per block and averaged over the same half every other descriptor uses.
     double        voiceSum = 0.0;
     long          voiceBlocks = 0;
+    int           frameLogged = -1;            // --note-log: the frame's chord printed last
     const Engine *nearLogEngine = nullptr;   // --near-log: the engine whose count was read last
     int           nearLogCount = 0;
     if ( tonal )
@@ -1862,6 +1871,15 @@ static int runOnce( int argc, char **argv )
         if ( noteLog )
         {
             live().setNoteTap( nullptr );
+            if ( const ClusterBrain &br = live().conductor(); br.frameChanges() != frameLogged && br.frameCentre() >= 0 )
+            {   // the chord in force: its centre, its tones over it, the figure it belongs to
+                frameLogged = br.frameChanges();
+                std::printf( "chord %.3f centre %d tones", static_cast<double>( done ) / sr, br.frameCentre() );
+                for ( int k = 0; k < 12; ++k )
+                    if ( ( br.frameWhole() >> k ) & 1u ) std::printf( " %d", k );
+                std::printf( " bass %d %s\n", br.frameBassOffset(),
+                             br.pieceFigure() > 0 ? ClusterBrain::figureName( br.pieceFigure() ) : "-" );
+            }
             for ( int k = 0; k < noteTap.m_count; ++k )
             {
                 const NoteTap::Note &nt = noteTap.m_notes[k];

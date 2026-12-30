@@ -47,6 +47,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>   // the timbre scale names itself
+#include <initializer_list>
 
 namespace @NAMESPACE@
 {
@@ -1139,6 +1140,13 @@ struct BrainParams
      *        thirty seconds), those under it not at all (0.00 against 0.35).
      */
     float m_bassMove = 0.0f;
+    /**
+     * @brief Pieces (30.12.2026): which kinds of piece the frame plays: 0 as before; 1 Deep, 2 Mystic -- every piece is
+     *        then one of that kind's figures (ClusterBrain::figure()) as far as the tuning holds one, else as before.
+     */
+    int m_pieceKind = 0;
+    int m_figure = 0;          ///< only this figure, 1 .. ClusterBrain::Figures, for tests and samples; 0: drawn
+    bool m_bassFixed = false;  ///< the engine's foundation has a pedal of its own: no figure whose bass walks
     /** @} */
     // ---- the review against ambient harmony (25.09.2026)
     /**
@@ -1397,6 +1405,8 @@ public:
         m_frameRng.seed( seed ^ 0x6A09E667F3BCC909ull );   // its own stream: the frame's dice move none of the others
         m_answerRng.seed( seed ^ 0xBB67AE8584CAA73Bull );
         m_sectionRng.seed( seed ^ 0x3C6EF372FE94F82Bull );   // M34: no other stream moves
+        m_figureRng.seed( seed ^ 0xA54FF53A5F1D36F1ull );    // the figures', likewise
+        m_lastFigure = 0;
         m_answerSeen = 1.0e9;
         m_settled = false;
         m_ringingOut = false;
@@ -1526,13 +1536,16 @@ public:
             }
             if ( root < 0 ) return ThreadE::REFUSED;
             float          dev[12];
-            const uint16_t mode = static_cast<uint16_t>( frameScaleOf( root, freqOf, dev ) & t.m_frame.m_scale );
+            const uint16_t avail = frameScaleOf( root, freqOf, dev );
+            const uint16_t mode = static_cast<uint16_t>( avail & t.m_frame.m_scale );
             uint16_t       both = 0;   // of it, what the two tunings play as one tone
             for ( int k = 0; k < 12; ++k )
                 if ( ( mode >> k & 1u ) != 0u &&
                      std::fabs( off + static_cast<double>( dev[k] - t.m_frame.m_dev[k] ) ) <= ThreadCents )
                     both = static_cast<uint16_t>( both | ( 1u << k ) );
-            const uint16_t whole = static_cast<uint16_t>( t.m_frame.m_chord | 1u ), chord = static_cast<uint16_t>( whole & both );
+            // a figure's chord off its centre has no root to share, and its high tones are no one else's
+            if ( t.m_frame.m_strict && t.m_frame.m_bass != 0 ) return ThreadE::REFUSED;
+            const uint16_t whole = static_cast<uint16_t>( ( t.m_frame.m_chord & ~t.m_frame.m_high ) | 1u ), chord = static_cast<uint16_t>( whole & both );
             if ( ( chord & 1u ) == 0u || ( ( chord >> 7 & 1u ) == 0u && bitsOf( chord ) < std::min( 3, bitsOf( whole ) ) ) ||
                  bitsOf( chord ) < std::min( 2, bitsOf( whole ) ) )
                 return ThreadE::REFUSED;
@@ -1541,8 +1554,11 @@ public:
             // the harmony is the other's
             m_frame.m_on = true;
             m_frame.m_centre = root;
+            m_frame.m_centreHz = freqOf( root );
             m_frame.m_scaleOf = p.m_scale;
-            m_frame.m_scale = both;
+            leaveFigure();
+            m_frame.m_scale = m_frame.m_mode = both;
+            m_frame.m_avail = avail;
             m_frame.m_chord = chord;
             for ( int k = 0; k < 12; ++k ) m_frame.m_dev[k] = dev[k];
             for ( int k = 0; k < 3; ++k ) m_frame.m_prev[k] = t.m_frame.m_prev[k];
@@ -1578,15 +1594,18 @@ public:
     {
         if ( m_threadSerial >= 0 && m_frame.m_on && m_threadMode != 0u )
         {
-            m_frame.m_scale = m_threadMode;
+            m_frame.m_scale = m_frame.m_mode = m_threadMode;
             m_frame.m_chord = m_threadChord;
             const uint16_t field = fieldOf( m_threadMode );
             if ( m_frame.m_grade == PieceField && field != 0u ) m_frame.m_chord = field;
             if ( m_frame.m_grade <= PieceField ) m_frame.m_left = 1.0e9;   // this piece stands on it
             m_frame.m_loopPos = 0;
-            m_frame.m_loopFill = m_frame.m_grade >= PiecePendulum ? 1 : 0;
-            m_frame.m_loop[0] = m_frame.m_chord;
-            m_frame.m_loopRoot[0] = m_frame.m_root;
+            if ( m_frame.m_figure == 0 )   // a figure is written out: it begins with its first chord when this one has stood
+            {
+                m_frame.m_loopFill = m_frame.m_grade >= PiecePendulum ? 1 : 0;
+                m_frame.m_loop[0] = m_frame.m_chord;
+                m_frame.m_loopRoot[0] = m_frame.m_root;
+            }
             ++m_frame.m_serial;
         }
         m_threadSerial = m_threadCentre = -1;
@@ -1715,10 +1734,31 @@ public:
      */
     void followFrame( const ClusterBrain *leader ) { m_frameLeader = leader == this ? nullptr : leader; }
     /**
-     * @brief The chord the frame holds now, as pitch classes above its centre.
-     * @return bit k for k semitones above the centre, the pedal (bit 0) included; 0 without a frame
+     * @brief The chord the frame holds now, as pitch classes above its centre -- for whoever adds a tone to it: without
+     *        the high, soft tones of a figure's foreign triad (frameWhole() has them).
+     * @return bit k for k semitones above the centre, the pedal (bit 0) included except where a figure's bass has left
+     *         it; 0 without a frame
      */
-    uint16_t frameChord() const { return m_frame.m_on ? m_frame.m_chord : static_cast<uint16_t>( 0 ); }
+    uint16_t frameChord() const
+    {
+        return m_frame.m_on ? static_cast<uint16_t>( m_frame.m_chord & ~m_frame.m_high ) : static_cast<uint16_t>( 0 );
+    }
+    /**
+     * @brief The chord in force with all its tones, for the audit and the tests.
+     * @return bit k for k semitones above the centre; 0 without a frame
+     */
+    uint16_t frameWhole() const { return m_frame.m_on ? m_frame.m_chord : static_cast<uint16_t>( 0 ); }
+    /**
+     * @brief The figure the piece in force plays (30.12.2026, BrainParams::m_pieceKind).
+     * @return 1 .. Figures; 0 for an ordinary piece, without a frame, and while another preset's chord still stands
+     */
+    int pieceFigure() const { return m_frame.m_on && m_frame.m_strict ? m_frame.m_figure : 0; }
+    /**
+     * @brief What a figure is called.
+     * @param[in] i  1 .. Figures
+     * @return its name
+     */
+    static const char *figureName( int i ) { return figure( i ).m_name; }
     /**
      * @brief Every tone the frame lets sound above 200 Hz: the chord in force and the piece's colour (a dark piece's
      *        minor ninth). What an engine sounds under the conductors -- a floor's fifth, its octave -- asks this, so
@@ -1727,7 +1767,8 @@ public:
      */
     uint16_t frameTones() const
     {
-        return m_frame.m_on ? static_cast<uint16_t>( m_frame.m_chord | m_frame.m_colour ) : static_cast<uint16_t>( 0 );
+        return m_frame.m_on ? static_cast<uint16_t>( ( m_frame.m_chord & ~m_frame.m_high ) | m_frame.m_colour )
+                            : static_cast<uint16_t>( 0 );
     }
     /**
      * @brief The frame's tonal centre.
@@ -2110,7 +2151,7 @@ public:
     template <class FreqFnT>
     bool rubsOwn( double fc, const BrainParams &p, FreqFnT &&freqOf ) const
     {
-        if ( p.m_consonance < 0.5f ) return false;
+        if ( p.m_consonance < 0.5f && !m_frame.m_strict ) return false;   // a figure's chords are written, not clusters
         auto close = [fc]( double f )
         {
             const double d = std::fabs( 1200.0 * std::log2( fc / f ) );
@@ -2118,7 +2159,7 @@ public:
         };
         for ( const auto &s : m_slots )
             if ( s.m_note >= 0 && s.m_remaining >= 0.0 &&
-                 ( close( freqOf( s.m_note ) ) || sourcesRub( fc, freqOf( s.m_note ), p ) ) )
+                 ( close( freqOf( s.m_note ) ) || sourcesRub( fc, freqOf( s.m_note ), p, !m_frame.m_strict ) ) )
                 return true;
         for ( int k = 0; k < m_floorCount; ++k )
             if ( close( m_floorHz[k] ) ) return true;
@@ -2131,13 +2172,14 @@ public:
      *        The major seventh stays, as it does between notes.
      * @param[in] a  Hz
      * @param[in] b  Hz
+     * @param[in] tritones  false where a tritone is written: in a figure (30.12.2026), whose whole tones are made of them
      * @return true when they rub
      */
-    static bool rubPair( double a, double b )
+    static bool rubPair( double a, double b, bool tritones = true )
     {
         const double d = std::fabs( 1200.0 * std::log2( a / b ) );
-        return ( d > 25.0 && d < 150.0 ) || ( d > 1225.0 && d < 1350.0 ) || ( d > 550.0 && d < 650.0 ) ||
-               ( d > 1750.0 && d < 1850.0 );
+        return ( d > 25.0 && d < 150.0 ) || ( d > 1225.0 && d < 1350.0 ) ||
+               ( tritones && ( ( d > 550.0 && d < 650.0 ) || ( d > 1750.0 && d < 1850.0 ) ) );
     }
 
     /**
@@ -2149,16 +2191,17 @@ public:
      * @param[in] fc  the candidate, Hz
      * @param[in] g   a sounding note, Hz
      * @param[in] p   the knobs (their m_srcMul)
+     * @param[in] tritones  false in a figure, see rubPair()
      * @return true when some pair of their pitches rubs
      */
-    static bool sourcesRub( double fc, double g, const BrainParams &p )
+    static bool sourcesRub( double fc, double g, const BrainParams &p, bool tritones = true )
     {
         for ( int i = 0; i < p.m_srcMulCount; ++i )
         {
             const double mi = p.m_srcMul[i];
-            if ( rubPair( fc * mi, g ) || rubPair( fc, g * mi ) ) return true;
+            if ( rubPair( fc * mi, g, tritones ) || rubPair( fc, g * mi, tritones ) ) return true;
             for ( int j = 0; j < p.m_srcMulCount; ++j )
-                if ( j != i && rubPair( fc * mi, g * p.m_srcMul[j] ) ) return true;
+                if ( j != i && rubPair( fc * mi, g * p.m_srcMul[j], tritones ) ) return true;
         }
         return false;
     }
@@ -2258,12 +2301,13 @@ public:
         if ( m_otherCount == 0 || p.m_consonance < 0.5f ) return false;
         for ( int k = 0; k < m_otherCount; ++k )
         {
-            if ( sourcesRub( fc, m_otherHz[k], p ) ) return true;   // through the sources' pitches (29.11.2026)
+            const bool tritones = !m_frame.m_strict || k >= m_otherCount - m_heardCount;   // a figure's own are written
+            if ( sourcesRub( fc, m_otherHz[k], p, tritones ) ) return true;   // through the sources' pitches (29.11.2026)
             const double d = std::fabs( 1200.0 * std::log2( fc / m_otherHz[k] ) );
             if ( d >= 2400.0 ) continue;
             double c = std::fmod( d, 1200.0 );
             c = std::min( c, 1200.0 - c );
-            if ( ( c > 25.0 && c < 150.0 ) || ( c > 550.0 && c < 650.0 ) ) return true;
+            if ( ( c > 25.0 && c < 150.0 ) || ( tritones && c > 550.0 && c < 650.0 ) ) return true;
         }
         return false;
     }
@@ -4435,6 +4479,10 @@ private:
         if ( soft > 0.0f && high > low )
             vel *= 1.0f - 0.6f * soft * static_cast<float>( clampv( note, low, high ) - low ) /
                               static_cast<float>( high - low );
+        // a figure's foreign triad hangs far over its fifth, very quiet (30.12.2026)
+        if ( m_frame.m_strict && m_frame.m_high != 0u && m_frame.m_highFrom > 0.0 && m_frame.m_centreHz > 0.0 &&
+             static_cast<double>( note - m_frame.m_centre ) > 12.0 * std::log2( m_frame.m_highFrom / m_frame.m_centreHz ) - 0.5 )
+            vel *= HighSoft;
         return vel;
     }
 
@@ -5816,6 +5864,16 @@ private:
         bool        m_bassWalks = false;   ///< this piece's bass goes with its chords' roots (BrainParams::m_bassMove)
         float       m_thirds = 0.0f;       ///< the Thirds knob, for the chords' kinds (frameChordWeight())
         int         m_root = 0;            ///< the chord in force's root, semitones above the centre (26.11.2026)
+        uint16_t    m_avail = 0;           ///< every pitch class the tuning has over the centre, before a mode is drawn
+        uint16_t    m_mode = 0;            ///< the mode in force outside the figures (m_scale is the figure's in one)
+        double      m_centreHz = 0.0;      ///< the centre as the tuning plays it
+        int         m_figure = 0;          ///< the piece's figure, 1 .. Figures (30.12.2026); 0: an ordinary piece
+        bool        m_strict = false;      ///< a figure's chord is in force: its tones alone sound, no mode beside them
+        int         m_bass = 0;            ///< the bass under a figure's chord, semitones above the centre
+        uint16_t    m_high = 0;            ///< the tones of it that sound only from m_highFrom up, and softly
+        double      m_highFrom = 0.0;      ///< Hz: an octave and a half over the fifth under 200 Hz
+        uint16_t    m_heard = 0;           ///< the tones of a figure's chord that have sounded since it came in
+        double      m_waited = 0.0;        ///< seconds a figure's chord has stood over its time for the rest of them
     };
     /** @brief How far a tone may sound from another preset's and still be the same one, cents (takeThread). */
     static constexpr double ThreadCents = 15.0;
@@ -5901,6 +5959,270 @@ private:
         return kinds[clampv( i, 0, FrameKinds - 1 )];
     }
     /**
+     * @brief A figure (30.12.2026): a piece written out as two to four chords that go round, one the frame's own rules
+     *        would not find. Rene's two lists of that day, for deep and for mystic pieces, measured against 533 hours of
+     *        the conductors' logs: the pedal, the open fifths and the one or two voices a step were there, the turns
+     *        were not -- D/C is a dominant seventh to dominantIn(), A flat over C asks for a tone that comes from one
+     *        that stays, and augmented, whole-tone and foreign triads had no kind. So they are named instead of the
+     *        rules being loosened: within a figure its chord's tones alone sound, and the vetoes on close seconds,
+     *        ninths and the bass stand as they were.
+     */
+    struct Figure
+    {
+        const char *m_name;       ///< what it is called
+        int         m_kind;       ///< 1 Deep, 2 Mystic (BrainParams::m_pieceKind)
+        int         m_len;        ///< its chords, 2 .. 4
+        uint16_t    m_chord[4];   ///< their tones above the centre, bit k for k semitones
+        int         m_root[4];    ///< their roots, semitones above the centre
+        int         m_bass[4];    ///< what the bass stands on; 0 the pedal
+        uint16_t    m_high[4];    ///< the tones that sound high and softly only (a triad foreign to the fifth under it)
+    };
+    /**
+     * @brief A set of pitch classes written as semitones.
+     * @param[in] tones  0 .. 11 each
+     * @return bit k for k semitones
+     */
+    static constexpr uint16_t pcs( std::initializer_list<int> tones )
+    {
+        uint32_t m = 0;
+        for ( const int t : tones ) m |= 1u << t;
+        return static_cast<uint16_t>( m );
+    }
+
+public:
+    static constexpr int Figures = 13;   ///< the figures figure() knows
+
+private:
+    static constexpr double FigureLeast = 30.0;   ///< a figure's chord stands this long at least, seconds: it is to be heard whole
+    static constexpr double FigureMost = 90.0;    ///< and this long at most by its own time
+    static constexpr double FigureWait = 60.0;    ///< over that it waits this long at most, and no longer than its own time again, until all its tones have sounded
+    static constexpr double FigureWhole = 12.0;   ///< and once they have it stands this long at least
+    static constexpr float  HighSoft = 0.35f;     ///< the velocity of a figure's high tones against the others'
+    /**
+     * @brief The figures: over C, what each one plays.
+     * @param[in] i  1 .. Figures
+     * @return the figure
+     */
+    static const Figure &figure( int i )
+    {
+        static const Figure list[Figures] = {
+            // Deep. Cmaj7 - D/C: the Lydian second degree over the pedal
+            { "Lydian I-II", 1, 2, { pcs( { 0, 4, 7, 11 } ), pcs( { 0, 2, 6, 9 } ) }, { 0, 2 }, {}, {} },
+            // Cm9 - F13/C: the Dorian fourth degree
+            { "Dorian i-IV", 1, 2, { pcs( { 0, 2, 3, 7, 10 } ), pcs( { 0, 2, 3, 5, 9 } ) }, { 0, 5 }, {}, {} },
+            // G - F - Bb - Eb over C, and the same with the minor triad on the fifth where the mode has no leading note
+            { "Triads over a pedal", 1, 4,
+              { pcs( { 0, 2, 7, 11 } ), pcs( { 0, 5, 9 } ), pcs( { 0, 2, 5, 10 } ), pcs( { 0, 3, 7, 10 } ) },
+              { 7, 5, 10, 3 }, {}, {} },
+            { "Modal triads over a pedal", 1, 4,
+              { pcs( { 0, 2, 7, 10 } ), pcs( { 0, 5, 9 } ), pcs( { 0, 2, 5, 10 } ), pcs( { 0, 3, 7, 10 } ) },
+              { 7, 5, 10, 3 }, {}, {} },
+            // C G D A, the whole stack a minor third up and back: neither major nor minor
+            { "Stacked fifths", 1, 2, { pcs( { 0, 2, 7, 9 } ), pcs( { 0, 3, 5, 10 } ) }, { 0, 3 }, {}, {} },
+            // Cm(add9) - Abmaj7/C - Fm9/C: one or two tones a step
+            { "Common tones", 1, 3, { pcs( { 0, 2, 3, 7 } ), pcs( { 0, 3, 7, 8 } ), pcs( { 0, 3, 5, 7, 8 } ) }, { 0, 8, 5 }, {}, {} },
+            // Mystic. Cmaj7 - Cmaj7#5 - Am(maj7)/C
+            { "Lydian augmented", 2, 3, { pcs( { 0, 4, 7, 11 } ), pcs( { 0, 4, 8, 11 } ), pcs( { 0, 4, 8, 9 } ) }, { 0, 0, 9 }, {}, {} },
+            // C - G low, and far over it, softly, E major and F sharp major
+            { "Distant triads", 2, 2, { pcs( { 0, 4, 7, 8, 11 } ), pcs( { 0, 1, 6, 7, 10 } ) }, { 4, 6 }, {},
+              { pcs( { 4, 8, 11 } ), pcs( { 1, 6, 10 } ) } },
+            // Cm - Ebm - Gbm - Am, the bass with them: one tone stays each time
+            { "Chromatic mediants", 2, 4,
+              { pcs( { 0, 3, 7 } ), pcs( { 3, 6, 10 } ), pcs( { 6, 9, 1 } ), pcs( { 9, 0, 4 } ) },
+              { 0, 3, 6, 9 }, { 0, 3, 6, 9 }, {} },
+            // Cm - Ab/C - Db/C
+            { "Phrygian pedal", 2, 3, { pcs( { 0, 3, 7 } ), pcs( { 0, 3, 8 } ), pcs( { 0, 1, 5, 8 } ) }, { 0, 8, 1 }, {}, {} },
+            // C(add9) - Fm/C - Bb/C: Mixolydian with a minor sixth
+            { "Mixolydian flat six", 2, 3, { pcs( { 0, 2, 4, 7 } ), pcs( { 0, 5, 8 } ), pcs( { 0, 2, 5, 10 } ) }, { 0, 5, 10 }, {}, {} },
+            // C E F# Bb and its neighbours a whole tone up
+            { "Whole tones", 2, 3, { pcs( { 0, 4, 6, 10 } ), pcs( { 0, 2, 6, 8 } ), pcs( { 0, 2, 4, 8, 10 } ) }, { 0, 2, 4 }, {}, {} },
+            // Deep again: G - F - Am over C, for the scales that have the major mode's seven tones and no more
+            { "Major triads over a pedal", 1, 3, { pcs( { 0, 2, 7, 11 } ), pcs( { 0, 5, 9 } ), pcs( { 0, 4, 7, 9 } ) }, { 7, 5, 9 }, {}, {} },
+        };
+        return list[clampv( i, 1, Figures ) - 1];
+    }
+    /**
+     * @brief Whether the tuning, the register and the engine's bass can play a figure over this centre: every tone is
+     *        there, no two of a chord stand more than 35 cents from their tempered interval nor a fifth more than 15
+     *        (a wolf), the register reaches each of them over the bass's 200 Hz and has most of an octave for the high
+     *        ones, and the bass may go where it goes.
+     * @param[in] f  the figure
+     * @param[in] p  the knobs: the register, m_bassFixed
+     * @return true when it may be played
+     */
+    bool figureFits( const Figure &f, const BrainParams &p ) const
+    {
+        const double top = m_frame.m_centreHz * std::exp2( static_cast<double>( std::max( p.m_low, p.m_high ) - m_frame.m_centre ) / 12.0 );
+        for ( int i = 0; i < f.m_len; ++i )
+        {
+            const uint32_t c = f.m_chord[i];
+            if ( ( c & ~static_cast<uint32_t>( m_frame.m_avail ) ) != 0u || ( f.m_bass[i] != 0 && p.m_bassFixed ) ) return false;
+            for ( int a = 0; a < 12; ++a )
+            {
+                // its lowest place over the bass
+                double hz = m_frame.m_centreHz * std::exp2( ( static_cast<double>( a ) + 0.01 * static_cast<double>( m_frame.m_dev[a] ) ) / 12.0 );
+                if ( !( hz > 0.0 ) ) return false;
+                while ( hz >= 2.0 * FrameBassHz ) hz *= 0.5;
+                while ( hz < FrameBassHz ) hz *= 2.0;
+                if ( ( ( c >> a ) & 1u ) != 0u && a != f.m_bass[i] && hz > 1.01 * top ) return false;
+                for ( int k = 1; k < 12; ++k )
+                {
+                    const int t = ( a + k ) % 12;
+                    if ( ( ( c >> a ) & 1u ) == 0u || ( ( c >> t ) & 1u ) == 0u ) continue;
+                    if ( std::fabs( m_frame.m_dev[t] - m_frame.m_dev[a] ) > ( k == 7 ? 15.0f : 35.0f ) ) return false;
+                }
+            }
+            if ( f.m_high[i] != 0u && !( top >= 1.75 * highFrom() ) ) return false;
+        }
+        return true;
+    }
+    /**
+     * @brief Where a triad foreign to the fifth under it may begin: an octave and a half over that fifth, which stands
+     *        between 100 and 200 Hz.
+     * @return Hz
+     */
+    double highFrom() const
+    {
+        double f = m_frame.m_centreHz * std::exp2( ( 7.0 + 0.01 * static_cast<double>( m_frame.m_dev[7] ) ) / 12.0 );
+        if ( !( f > 0.0 ) ) return 0.0;
+        while ( f >= FrameBassHz ) f *= 0.5;
+        while ( f < 0.5 * FrameBassHz ) f *= 2.0;
+        return f * std::exp2( 1.5 );
+    }
+    /**
+     * @brief The piece's figure, where the knobs ask for one (drawPiece()): among those the tuning holds, not the last
+     *        one again while there is another; its chords fill the loop. From a stream of its own: without a kind
+     *        nothing is drawn and nothing moves.
+     * @param[in] p  the knobs: m_pieceKind, m_figure
+     */
+    void drawFigure( const BrainParams &p )
+    {
+        m_frame.m_figure = 0;
+        if ( p.m_pieceKind <= 0 && p.m_figure <= 0 ) return;
+        int fit[Figures], n = 0;
+        for ( int i = 1; i <= Figures; ++i )
+            if ( ( p.m_figure > 0 ? i == p.m_figure : figure( i ).m_kind == p.m_pieceKind ) && figureFits( figure( i ), p ) )
+                fit[n++] = i;
+        if ( n > 1 ) n = static_cast<int>( std::remove( fit, fit + n, m_lastFigure ) - fit );
+        if ( n == 0 ) return;
+        const int     pick = fit[m_figureRng.below( n )];
+        const Figure &f = figure( pick );
+        m_lastFigure = pick;
+        m_frame.m_figure = pick;
+        m_frame.m_grade = f.m_len == 2 ? PiecePendulum : PieceLoop;
+        m_frame.m_loopLen = m_frame.m_loopFill = f.m_len;
+        m_frame.m_loopPos = 0;
+        for ( int i = 0; i < f.m_len; ++i )
+        {
+            m_frame.m_loop[i] = f.m_chord[i];
+            m_frame.m_loopRoot[i] = f.m_root[i];
+        }
+        m_frame.m_colour = 0;
+        m_frame.m_bassWalks = false;
+        // round once and home again at the least
+        m_frame.m_pieceLeft = std::max( m_frame.m_pieceLeft, figureStand( p ) * static_cast<double>( f.m_len + 1 ) );
+        m_frame.m_pieceLen = m_frame.m_pieceLeft;
+    }
+    /**
+     * @brief How long a figure's chord stands in the mean: half as long again as an ordinary one's four units, within
+     *        FigureLeast .. FigureMost -- an ordinary chord has gone before its third voice arrived.
+     * @param[in] p  the knobs: the event rate, Pace
+     * @return seconds
+     */
+    static double figureStand( const BrainParams &p )
+    {
+        return clampv( 6.0 * clampv( static_cast<double>( p.m_rateSeconds ) / 3.0, 4.0, 20.0 ) / paceOf( p ), FigureLeast, FigureMost );
+    }
+    /**
+     * @brief Puts a figure's chord in force: its tones alone, its bass, what of it sounds high.
+     * @param[in] i  which of the figure's chords
+     * @param[in] p  the knobs
+     */
+    void setFigureChord( int i, const BrainParams &p )
+    {
+        const Figure &f = figure( m_frame.m_figure );
+        uint32_t      all = 0;
+        for ( int k = 0; k < f.m_len; ++k ) all |= f.m_chord[k];
+        m_frame.m_scale = static_cast<uint16_t>( all );
+        m_frame.m_strict = true;
+        m_frame.m_bass = f.m_bass[i];
+        m_frame.m_high = f.m_high[i];
+        m_frame.m_highFrom = highFrom();
+        setFrameChord( f.m_chord[i], f.m_root[i], p );
+        m_frame.m_left = figureStand( p ) * ( 0.85 + 0.3 * static_cast<double>( m_figureRng.uniform() ) );
+        m_frame.m_heard = 0;
+        m_frame.m_waited = 0.0;
+    }
+    /**
+     * @brief Whether a figure's chord whose time is up waits: until each of its tones has sounded, for FigureWait at
+     *        most. Over 60 hours of the library's presets a chord had been whole in 20 to 57 of a hundred cases when the
+     *        next one came, and a turn no one hears is none. Where every voice is taken, the one that doubles a tone
+     *        -- else the one that has sounded longest -- makes room, one at a time.
+     * @param[in] p       the knobs
+     * @param[in] freqOf  frequency of a MIDI note in the engine's current scale
+     * @tparam FreqFn  callable `double(int note)`
+     * @return true while it waits; m_left says until when
+     */
+    template <class FreqFnT>
+    bool figureWaits( const BrainParams &p, FreqFnT &&freqOf )
+    {
+        const uint32_t missing = m_frame.m_chord & ~static_cast<uint32_t>( m_frame.m_heard );
+        const double   gap = std::max( 2.0, 0.16 * tickSeconds( p ) );
+        if ( missing == 0u || m_frame.m_waited >= std::min( FigureWait, figureStand( p ) ) ) return false;
+        m_frame.m_left = 2.0 * gap;
+        m_frame.m_waited += m_frame.m_left;
+        m_timer = std::min( m_timer, gap );
+        if ( p.m_mode == BrainModeE::CHORDS ) return true;   // there the exchange makes the room
+        Slot  *room = nullptr;
+        double best = -1.0;
+        for ( auto &a : m_slots )
+        {
+            if ( a.m_note < 0 || a.m_remaining <= gap || a.m_age < a.m_arrival || freqOf( a.m_note ) < FrameBassHz ) continue;
+            const int pc = framePc( a.m_note, freqOf );
+            bool      twice = false;
+            for ( const auto &b : m_slots ) twice = twice || ( &b != &a && b.m_note >= 0 && framePc( b.m_note, freqOf ) == pc );
+            for ( int i = 0; i < m_otherCount; ++i ) twice = twice || framePcOfHz( m_otherHz[i], freqOf ) == pc;
+            const double score = a.m_age + ( twice ? 1.0e6 : 0.0 );
+            if ( score > best )
+            {
+                best = score;
+                room = &a;
+            }
+        }
+        if ( room != nullptr )
+        {
+            room->m_remaining = gap;
+            room->m_why = "frame";
+        }
+        return true;
+    }
+    /**
+     * @brief Notes which tones of a figure's chord sound; when the last of them has come it stands FigureWhole more at
+     *        the least.
+     * @param[in] freqOf  frequency of a MIDI note in the engine's current scale
+     * @tparam FreqFn  callable `double(int note)`
+     */
+    template <class FreqFnT>
+    void hearFigure( FreqFnT &&freqOf )
+    {
+        const uint32_t before = m_frame.m_heard & m_frame.m_chord;
+        if ( before == m_frame.m_chord ) return;
+        uint32_t now = before;
+        for ( const auto &sl : m_slots )
+            if ( sl.m_note >= 0 ) now |= 1u << framePc( sl.m_note, freqOf );
+        for ( int i = 0; i < m_otherCount; ++i ) now |= 1u << framePcOfHz( m_otherHz[i], freqOf );
+        m_frame.m_heard = static_cast<uint16_t>( now & m_frame.m_chord );
+        if ( m_frame.m_heard == m_frame.m_chord ) m_frame.m_left = std::max( m_frame.m_left, FigureWhole );
+    }
+    /** @brief Out of a figure: the mode is the centre's again, the bass the pedal. */
+    void leaveFigure()
+    {
+        if ( m_frame.m_strict ) m_frame.m_scale = m_frame.m_mode;
+        m_frame.m_strict = false;
+        m_frame.m_bass = 0;
+        m_frame.m_high = 0;
+    }
+    /**
      * @brief How many pitch classes a set holds.
      * @param[in] m  bit k for pitch class k
      * @return the count
@@ -5977,13 +6299,14 @@ private:
      */
     int frameBass() const
     {
+        if ( m_frame.m_strict ) return m_frame.m_bass;   // a figure says it itself
         const int r = ( ( m_frame.m_root % 12 ) + 12 ) % 12;
         return m_frame.m_bassWalks && ( r == 5 || r == 7 ) ? r : 0;
     }
     /**
      * @brief Whether the frame lets a pitch class sound at a height (Rene's rule of thumb for the bass, 25.11.2026):
      *        under 100 Hz the bass tone alone (frameBass(): the centre, or the chord's root); to 200 Hz it and its
-     *        fifth, where the chord holds the fifth or has no tone a semitone beside it; from 200 Hz the chord in
+     *        fifth, where the chord holds the fifth or -- outside a figure -- has no tone a semitone beside it; from 200 Hz the chord in
      *        force -- its thirds, sevenths and ninths -- and the mode's other tones beside it (29.11.2026).
      *
      * The mode's tones: measured against Robert Rich's arhythmic recordings, Empyrean's conductors sounded three to
@@ -6004,9 +6327,14 @@ private:
         if ( hz < FrameSubHz ) return low == 0;
         if ( hz < FrameBassHz )
             return low == 0 || ( low == 7 && ( ( ( chord >> ( ( base + 7 ) % 12 ) ) & 1u ) != 0u ||
-                                               ( ( chord >> ( ( base + 6 ) % 12 ) ) & 1u ) +
+                                               ( !m_frame.m_strict && ( ( chord >> ( ( base + 6 ) % 12 ) ) & 1u ) +
                                                        ( ( chord >> ( ( base + 8 ) % 12 ) ) & 1u ) ==
-                                                   0u ) );
+                                                   0u ) ) );
+        if ( m_frame.m_strict )
+        {   // a figure: its chord alone; a foreign triad high up only, and nothing of the fifth under it there
+            if ( m_frame.m_high != 0u ) return ( ( m_frame.m_high >> clampv( rel, 0, 11 ) ) & 1u ) != 0u && hz >= m_frame.m_highFrom;
+            return ( ( chord >> clampv( rel, 0, 11 ) ) & 1u ) != 0u;
+        }
         const uint32_t mode = m_frame.m_scale & ~( ( 1u << 1 ) | ( 1u << 11 ) );
         return ( ( ( chord | m_frame.m_colour | mode ) >> clampv( rel, 0, 11 ) ) & 1u ) != 0u;
     }
@@ -6300,7 +6628,9 @@ private:
         {
             m_frame.m_centre = m_root;
             m_frame.m_scaleOf = p.m_scale;
-            m_frame.m_scale = frameScaleOf( m_root, freqOf, m_frame.m_dev );
+            leaveFigure();
+            m_frame.m_scale = m_frame.m_avail = frameScaleOf( m_root, freqOf, m_frame.m_dev );
+            m_frame.m_centreHz = freqOf( m_root );
             // A scale of more than seven pitch classes (twelve-tone, Pythagorean) is given a mode for this centre --
             // modality rather than functional harmony: Dorian, Aeolian, Lydian, Ionian or Mixolydian, the dark families
             // (Seconds sought) Phrygian or Aeolian.
@@ -6329,6 +6659,7 @@ private:
                 const uint16_t mode = static_cast<uint16_t>( m_frame.m_scale & modes[pick] );
                 if ( bitsOf( mode ) >= 5 ) m_frame.m_scale = mode;
             }
+            m_frame.m_mode = m_frame.m_scale;
             const uint32_t sc = m_frame.m_scale;
             const bool     m3 = ( ( sc >> 3 ) & 1u ) != 0u, M3 = ( ( sc >> 4 ) & 1u ) != 0u,
                            b2 = ( ( sc >> 1 ) & 1u ) != 0u, b6 = ( ( sc >> 8 ) & 1u ) != 0u,
@@ -6386,8 +6717,16 @@ private:
                 return;
             }
         }
+        if ( m_frame.m_strict ) hearFigure( freqOf );
         m_frame.m_left -= dt;
         if ( m_frame.m_left > 0.0 || m_pivotLeft > 0.0 ) return;
+        if ( m_frame.m_figure > 0 )
+        {
+            if ( m_frame.m_strict && figureWaits( p, freqOf ) ) return;
+            setFigureChord( m_frame.m_loopPos++ % m_frame.m_loopLen, p );
+            retireOutOfFrame( p, freqOf );
+            return;
+        }
         int      r = 0;
         uint16_t next = 0;
         if ( m_frame.m_grade >= PiecePendulum && m_frame.m_loopFill >= m_frame.m_loopLen && m_frame.m_loopLen > 0 )
@@ -6496,6 +6835,12 @@ private:
     void beginPiece( bool opening, const BrainParams &p, FreqFnT &&freqOf )
     {
         drawPiece( p );
+        if ( m_frame.m_figure > 0 )
+        {
+            setFigureChord( m_frame.m_loopPos++, p );
+            retireOutOfFrame( p, freqOf );
+            return;
+        }
         int      r = 0;
         uint16_t chord = 0;
         if ( m_frame.m_grade == PieceField )
@@ -6542,6 +6887,7 @@ private:
      */
     void drawPiece( const BrainParams &p )
     {
+        leaveFigure();
         static const double at[7] = { 0.0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0 };
         static const double len[7] = { 180.0, 216.0, 312.0, 426.0, 660.0, 1026.0, 1320.0 };
         // The opening piece is one of the shorter ones (27.11.2026): three to seven minutes, the lower half of the
@@ -6584,6 +6930,7 @@ private:
         // a colour is the minor ninth over the CENTRE: over a bass on the fifth it would be a tritone, so such a
         // piece keeps its pedal (nothing is drawn for this)
         if ( m_frame.m_colour != 0u ) m_frame.m_bassWalks = false;
+        drawFigure( p );
     }
 
     Frame               m_frame;                   ///< the harmonic frame in force (stepFrame())
@@ -6591,6 +6938,8 @@ private:
     Rng                 m_frameRng;                ///< the frame's own stream, seeded by reset()
     Rng                 m_answerRng;               ///< Answer's own stream (answerClock())
     Rng                 m_sectionRng;              ///< the sections' own stream (M34), seeded by reset()
+    Rng                 m_figureRng;               ///< the figures' own stream (drawFigure())
+    int                 m_lastFigure = 0;          ///< the figure of the last piece that had one, 0 none yet
     double              m_answerSeen = 1.0e9;      ///< the leader's seconds since its last onset, a tick ago
 
     Slot   m_slots[Slots];          ///< the cluster: one voice per slot, note -1 when empty

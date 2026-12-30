@@ -1440,10 +1440,23 @@ public:
      * Two presets in three of the library have the Source Lowest, whose Foundation slides after the lowest voice with
      * its Glide (a median of 6.4 s). Over 118 three-hour logs of such presets' conductors it stood more than 35 cents
      * from its own tone 25 % of the time, in some 90 %, and on the centre 66 %, where the rule for the bass asks for
-     * the centre alone under 100 Hz.
+     * the centre alone under 100 Hz. On since that evening, by Rene's ear; off for comparisons. The Source speaks
+     * where there is no frame.
      * @param[in] on  true: a pedal; false: the Source and the Glide as they are
      */
     void setGroundPedal( bool on ) { m_groundPedal = on; }
+    /**
+     * @brief The kinds of piece the conductors play (30.12.2026): ordinary ones, or the figures written out for deep and
+     *        for mystic pieces (ClusterBrain::Figure), as far as the tuning holds them. From the next piece on; the
+     *        first after reset() too.
+     * @param[in] kind    0 ordinary, 1 Deep, 2 Mystic
+     * @param[in] figure  only this one, 1 .. ClusterBrain::Figures, for tests and samples; 0: drawn
+     */
+    void setPieces( int kind, int figure = 0 )
+    {
+        m_bp.m_pieceKind = m_bp2.m_pieceKind = kind;
+        m_bp.m_figure = m_bp2.m_figure = figure;
+    }
     /**
      * @brief Listens to the parts of the sound for scoreNotes() and scoreLayers(), or stops. Any thread. It changes not
      *        a sample; while it is off it costs nothing.
@@ -1534,6 +1547,8 @@ public:
      * @return the chord above the centre (bit k for k semitones), 0 without a frame
      */
     int frameChord() const { return m_brain.frameChord(); }
+    /** @brief The leading conductor (ClusterBrain), for the audit's questions about its pieces. @return it */
+    const ClusterBrain &conductor() const { return m_brain; }
     /**
      * @brief The frame's centre, for the audit.
      * @return MIDI, -1 without a frame
@@ -2032,7 +2047,7 @@ private:
     int          m_subWalkWanted = 0;         ///< where the frame wants it (ClusterBrain::frameBassOffset())
     bool         m_subWalkSet = false;        ///< m_subWalk has been read once
     bool         m_subJump = false;           ///< the Foundation takes its new tone at once: it is down
-    bool         m_groundPedal = false;       ///< setGroundPedal()
+    bool         m_groundPedal = true;        ///< setGroundPedal()
     bool         m_subMoves = false;          ///< the pedal waits for the dip to take another tone
     float        m_subDuck = 1.0f;            ///< the dip's gain, 1 at rest
     float        m_floorPresence = 0.0f;   ///< it fades in when the floor is first heard (0 .. 1)

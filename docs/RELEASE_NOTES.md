@@ -13,6 +13,10 @@ Noctuary Journeys renders from the same preset. Its clock runs on from buffer to
 nothing changes by a sample. With Quantize on the beat is read once a buffer: a note may stand up to 10 ms elsewhere, and
 now and then one falls differently.
 
+**The Foundation is a pedal** (30.12.2026). Under the harmonic frame it stands on the centre of the piece in every
+preset, whatever its Source says, and goes to a new centre in a dip instead of a slide. Two presets in three have the
+Source Lowest; their Foundation slid after the lowest voice and stood between two tones a quarter of the time.
+
 ## 2.14.0 (26.12.2026): every journey has an end, and the pictures see each note
 
 **A journey has an end.** The 255 built-in journeys went round until somebody stopped them. Now a night ends with its

@@ -15,6 +15,9 @@
  * engine's conductors are stepped at the control rate with the parameters exactly as a render
  * would read them, which is why this is an engine method and not a copy of its wiring.
  *
+ * `--pieces deep|mystic` plays the pieces written out for those (ClusterBrain::Figure), `--figure N` one of them only;
+ * a line `P,<seconds>,<figure>,<bass>,<name>` follows each of their chords.
+ *
  * `--presets file` audits every preset named in the file (one name per line) in turn, each on a fresh engine, each
  * introduced by its `# preset <name>` line (20.11.2026, Tools/library/music_audit.py): loading the library takes
  * longer than an hour of one preset's conductors, so a process per preset spent most of a full-library run loading.
@@ -162,6 +165,7 @@ int main( int argc, char **argv )
     ambient::ensureMainStack( argv, 64ull << 20 );   // Linux: the stack Windows and macOS link in (MainStack.h)
     double                                           hours = 1.0, dt = 0.005;
     long long                                        seed = -1;
+    int pieceKind = 0, pieceFigure = 0;   // --pieces, --figure (Engine::setPieces())
     int arrive = std::getenv( "AMBIENT_BRAIN_ARRIVE" ) ? std::atoi( std::getenv( "AMBIENT_BRAIN_ARRIVE" ) )
                                                        : -1;   // -1: the engine's own default
     std::vector<std::string>                         presetNames;
@@ -196,6 +200,11 @@ int main( int argc, char **argv )
             dt = std::atof( next().c_str() );
         else if ( a == "--seed" )
             seed = std::atoll( next().c_str() );
+        else if ( a == "--pieces" || a == "--figure" )
+        {
+            const std::string v = next();
+            ( a == "--figure" ? pieceFigure : pieceKind ) = v == "deep" ? 1 : v == "mystic" ? 2 : std::atoi( v.c_str() );
+        }
         else if ( a == "--arrive" )
             arrive = std::atoi( next().c_str() );
         else if ( a == "--jam-lead" )
@@ -327,6 +336,7 @@ int main( int argc, char **argv )
         auto engine = std::make_unique<Engine>();   // an Engine is large; the heap, not the stack -- and a fresh one each
         engine->prepare( ambient::DefaultSampleRate, 256 );
         if ( arrive >= 0 ) engine->setArriveMask( arrive );
+        engine->setPieces( pieceKind, pieceFigure );
         if ( presetIndex >= 0 ) engine->applyPreset( presetIndex );
         for ( const auto &kv : sets )
         {
@@ -396,11 +406,13 @@ int main( int argc, char **argv )
                              e.m_note, static_cast<double>( e.m_velocity ), pc, hz );
                 // The harmonic frame (25.11.2026): its centre and chord whenever they differ from the last line's.
                 static int lastFrame = -2;
-                const int  fr = eng->frameCentre() < 0 ? -1 : eng->frameCentre() * 4096 + eng->frameChord();
+                const int  fr = eng->frameCentre() < 0 ? -1 : eng->frameCentre() * 4096 + eng->conductor().frameWhole();
                 if ( fr != lastFrame )
                 {
                     lastFrame = fr;
-                    std::printf( "F,%.4f,%d,%d\n", t, eng->frameCentre(), eng->frameChord() );
+                    std::printf( "F,%.4f,%d,%d\n", t, eng->frameCentre(), eng->conductor().frameWhole() );
+                    if ( const int f = eng->conductor().pieceFigure(); f > 0 )   // the figure, and where its bass stands
+                        std::printf( "P,%.4f,%d,%d,%s\n", t, f, eng->conductor().frameBassOffset(), ClusterBrain::figureName( f ) );
                 }
             },
             [&root]( double t, int r )

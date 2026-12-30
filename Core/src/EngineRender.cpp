@@ -1498,9 +1498,9 @@ void Engine::renderChunk( float *L, float *R, int n )
         // centre's. It does not slide there: it goes down, takes the tone while it is down and comes back (the dip
         // below), a bass that speaks again rather than a siren. Without Bass Move the offset is always 0.
         {
-            // only the Foundation that stands on the root (Source 0): under Difference and Lowest its tone is the
-            // voices' doing, and a dip there would be a dip for nothing
-            int wanted = m_subSource == 0 ? m_brain.frameBassOffset() : 0;
+            // only the Foundation that stands on the root (Source 0, or a pedal): under Difference and Lowest its tone
+            // is the voices' doing, and a dip there would be a dip for nothing
+            int wanted = m_subSource == 0 || pedal ? m_brain.frameBassOffset() : 0;
             if ( wanted > 6 ) wanted -= 12;
             if ( !m_subWalkSet )
             {
