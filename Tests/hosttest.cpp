@@ -18,6 +18,7 @@
  * down by section). The exit code is the number of failed checks, clamped to one.
  * @author Rene Weller
  */
+#include "AudioStart.h"
 #include "PluginEditor.h"
 #include "TestRate.h"
 #include "PluginProcessor.h"
@@ -117,6 +118,45 @@ void feed( NoctuaryProcessor &p, juce::AudioBuffer<float> &buf, int blocks, bool
         p.processBlock( buf, midi );
     }
 }
+/** @brief What the standalone starts to play through (AudioStart.h): the driver it takes, and that a choice stays. */
+void audioStartTest()
+{
+    const juce::StringArray drivers{ "ASIO4ALL v2",      "Focusrite Thunderbolt ASIO",   "Focusrite USB ASIO",
+                                     "Realtek ASIO",     "Voicemeeter AUX Virtual ASIO", "Voicemeeter Virtual ASIO",
+                                     "Komplete Audio 6", "Generic Low Latency ASIO Driver" };
+    const juce::String      board = "Speakers (Realtek(R) Audio)", focusrite = "Speakers (Focusrite USB Audio)";
+    check( frame::asioDriver( drivers, focusrite, true ) == "Voicemeeter Virtual ASIO", "audio: Voicemeeter first, if it runs" );
+    check( frame::asioDriver( drivers, focusrite, false ) == "Focusrite USB ASIO",
+           "audio: else the driver of Windows' device" );
+    check( frame::asioDriver( drivers, "Lautsprecher (Komplete Audio 6)", false ) == "Komplete Audio 6",
+           "audio: whatever the language of the device's name" );
+    check( frame::asioDriver( drivers, board, false ).isEmpty() &&
+               frame::asioDriver( drivers, "CABLE-A Input (VB-Audio Cable A)", false ).isEmpty() &&
+               frame::asioDriver( drivers, "Voicemeeter Input (VB-Audio Voicemeeter VAIO)", false ).isEmpty() &&
+               frame::asioDriver( {}, focusrite, true ).isEmpty(),
+           "audio: and no driver where none belongs to the device" );
+    juce::PropertySet settings;
+    const auto        choose = [&settings]( const char *type, const char *device )
+    {
+        juce::XmlElement setup( "DEVICESETUP" );
+        setup.setAttribute( "deviceType", type );
+        setup.setAttribute( "audioOutputDeviceName", device );
+        settings.setValue( "audioSetup", &setup );
+    };
+    const auto chosen = [&settings]
+    {
+        const auto setup = settings.getXmlValue( "audioSetup" );
+        return setup != nullptr ? setup->getStringAttribute( "audioOutputDeviceName" ) : juce::String();
+    };
+    check( !frame::keepsChoice( settings, true ), "audio: a first start has no choice to keep" );
+    choose( "Windows Audio", "Headphones" );
+    check( frame::keepsChoice( settings, true ) && chosen() == "Headphones", "audio: a device chosen in the dialog stays" );
+    choose( "ASIO", "Voicemeeter AUX Virtual ASIO" );
+    const bool there = frame::keepsChoice( settings, true ), away = !frame::keepsChoice( settings, false );
+    check( there && away && chosen().isEmpty(), "audio: Voicemeeter's output is put aside while Voicemeeter does not run" );
+    check( frame::keepsChoice( settings, true ) && chosen() == "Voicemeeter AUX Virtual ASIO", "audio: and is back when it does" );
+}
+
 }   // namespace
 
 /**
@@ -132,6 +172,7 @@ int main()
     ambient::ensureMainStack( nullptr, 64ull << 20 );   // Linux: the stack Windows and macOS link in (MainStack.h)
     juce::ScopedJuceInitialiser_GUI juceInit;
     setTestEnv( "AMBIENT_NO_SETTINGS", "1" );   // the player's own choices neither read nor written (23.12.2026)
+    audioStartTest();
 
     // ---------------------------------------------------------------- rates and block sizes
     for ( double sr : { 44100.0, 48000.0, 96000.0 } )

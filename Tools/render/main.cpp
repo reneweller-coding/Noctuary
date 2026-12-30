@@ -734,6 +734,7 @@ static int runOnce( int argc, char **argv )
     // goes on with "| sounding" (the keys), "| hz" (the note's pitch, then theirs, as the tuning plays
     // them) and, in a journey's crossfade, "| fading" (the pitches of the engine going out; 27.11.2026).
     bool    noteLog = false;
+    bool    groundPedal = false;
     NoteTap noteTap;
     // --cast (27.11.2026, docs/PLAN_MOTION.md M8): the guests that lend their sound to some of the conductors' notes.
     // auto: a journey's other steps, otherwise the map's neighbours (Cast.h); "Name;Name;Name" by hand; off (the
@@ -839,6 +840,8 @@ static int runOnce( int argc, char **argv )
             nearLog = true;
         else if ( a == "--note-log" )
             noteLog = true;
+        else if ( a == "--ground-pedal" )   // the Foundation on the centre, moving by a dip (Engine::setGroundPedal())
+            engine.setGroundPedal( groundPedal = true );
         else if ( a == "--cast" )
             castMode = next();
         else if ( a == "--cast-levels" )
@@ -1661,6 +1664,7 @@ static int runOnce( int argc, char **argv )
         {
             engineB = std::make_unique<Engine>();
             engineB->setArriveMask( arriveMask );
+            engineB->setGroundPedal( groundPedal );
         }
         Engine &in = ( liveEngine == &engine ) ? *engineB : engine;
         in.allNotesOff();

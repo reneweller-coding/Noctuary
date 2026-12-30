@@ -1,5 +1,18 @@
 # Noctuary release notes
 
+## In the next version
+
+**48 kHz and ASIO from the first start** (30.12.2026). The standalone opens at 48 kHz, and on Windows through ASIO:
+Voicemeeter's output if Voicemeeter runs, else the ASIO driver of the device Windows plays through, else Windows' own
+output as before. A choice made in the audio settings stays; where Voicemeeter was chosen and does not run, its output is
+put aside until it does.
+
+**The same piece whatever the buffer** (30.12.2026). With a buffer that is no multiple of 64 samples -- 480, as Windows
+hands out -- the conductor's clock had taken half steps, and after a few notes the instrument played another piece than
+Noctuary Journeys renders from the same preset. Its clock runs on from buffer to buffer now; at 64, 128, 256, 512 ..
+nothing changes by a sample. With Quantize on the beat is read once a buffer: a note may stand up to 10 ms elsewhere, and
+now and then one falls differently.
+
 ## 2.14.0 (26.12.2026): every journey has an end, and the pictures see each note
 
 **A journey has an end.** The 255 built-in journeys went round until somebody stopped them. Now a night ends with its

@@ -49,6 +49,7 @@ SHARED = (
     ("Plugin/Jam.h", "noctuary", ALL), ("Plugin/Jam.cpp", "noctuary", ALL),
     ("Plugin/Tape.h", "noctuary", ALL), ("Plugin/Tape.cpp", "noctuary", ALL),
     ("Plugin/ScoreCues.h", "noctuary", ALL), ("Plugin/ScoreCues.cpp", "noctuary", ALL),
+    ("Plugin/AudioStart.h", "noctuary", ALL), ("Plugin/AudioStart.cpp", "noctuary", ALL),
     ("Plugin/NightDesk.h", "noctuary", ALL), ("Plugin/NightDesk.cpp", "noctuary", ALL),
     ("Plugin/Relaunch.h", "empyrean", ("zodiacal",)), ("Plugin/Relaunch.cpp", "empyrean", ("zodiacal",)),
     ("Tools/renderapp/RenderKit.h", "noctuary", ALL), ("Tools/renderapp/RenderKit.cpp", "noctuary", ALL),

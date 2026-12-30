@@ -28,6 +28,8 @@
  "Plugin/Tape.cpp": "4ba1b0af6476ba66745f11c40c235506a573cb220efea704ca4d4cc3600ad4d9",
  "Plugin/ScoreCues.h": "4753181cb2ae21e8ab20c7407eeb8e4d8b6f38b458b98406b1e7c52b20512634",
  "Plugin/ScoreCues.cpp": "dc2499a1e0d94423ad0e808b3a10ae97e1e1cb065510fcbf6cc495b1a47a6354",
+ "Plugin/AudioStart.h": "9f1a6316db28b05189fa1f236a4e7fa50a39c8f590dfe6e04d821b02cf64fcab",
+ "Plugin/AudioStart.cpp": "84a74c1028ce943525e09c731b98c2425e38d9364a8d05f9030face31aea2b3a",
  "Plugin/NightDesk.h": "10bcbc9f43b03ea8e3fc5a725da86d2278a536329c0c8b5902b052ea98fd5530",
  "Plugin/NightDesk.cpp": "327b89dd56e958ec312e436d5feed1698e23d3cc95499f81e38cd11fbc40047e",
  "Tools/renderapp/RenderKit.h": "0c5d4c9a073b03e87d7e8952645bc08a04871fab7eefe7cebcd2a992a6e81fe2",
@@ -37,7 +39,7 @@
  "Tools/renderapp/Mp3Writer.h": "f849b1e6e6f7ef10453f7f28a57c9b27d3caaa8b64188d308072a4865b6384fd",
  "Tools/renderapp/Mp3Writer.cpp": "fc88669aa076045b690d37805991b754c7c5f5de01c7a46c52ba17ba16ba3d03",
  "Tests/TestRate.h": "e8cedd862914a27ef037b5dca96364be3ed7c1f9248be20bb21ad106d341d224",
- "Tools/family/sync_shared.py": "25bb5c0ef427cce30de9e5ec36b8ea565d4b15477ae31dd814cb84a62ff98ea0",
+ "Tools/family/sync_shared.py": "cefc885310952104b8ae7011e991b3a91824e2c6ef2025a3fd2f76cd003dc864",
  "Tools/family/check_constants.py": "22e80206aae675c22a2c34efa10b046a6382bfa5992f23d547c8ff6ffd415878",
  "Tools/family/family_constants.py": "689a605bbccaedd25bd779857b7e740397fc95c8be936cc95d6d05a491251e50"
 }

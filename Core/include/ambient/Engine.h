@@ -1434,6 +1434,17 @@ public:
         SCORE_PARTS            ///< how many there are
     };
     /**
+     * @brief The Foundation as a pedal (30.12.2026): under the harmonic frame it stands on the frame's centre whatever
+     *        its Source says, and goes to a new centre in a dip instead of a slide.
+     *
+     * Two presets in three of the library have the Source Lowest, whose Foundation slides after the lowest voice with
+     * its Glide (a median of 6.4 s). Over 118 three-hour logs of such presets' conductors it stood more than 35 cents
+     * from its own tone 25 % of the time, in some 90 %, and on the centre 66 %, where the rule for the bass asks for
+     * the centre alone under 100 Hz.
+     * @param[in] on  true: a pedal; false: the Source and the Glide as they are
+     */
+    void setGroundPedal( bool on ) { m_groundPedal = on; }
+    /**
      * @brief Listens to the parts of the sound for scoreNotes() and scoreLayers(), or stops. Any thread. It changes not
      *        a sample; while it is off it costs nothing.
      * @param[in] on  whether to listen
@@ -2016,10 +2027,13 @@ private:
     double       m_floorFifthPhaseR = 0.0;    ///< and right
     double       m_floorOctavePhaseL = 0.0;   ///< the octave's phase, left
     double       m_floorOctavePhaseR = 0.0;   ///< and right
+    int          m_controlPhase = 0;          ///< samples into the control step in progress, 0 .. ControlBlock - 1
     int          m_subWalk = 0;               ///< semitones the Foundation stands from the centre's tone (Bass Move)
     int          m_subWalkWanted = 0;         ///< where the frame wants it (ClusterBrain::frameBassOffset())
     bool         m_subWalkSet = false;        ///< m_subWalk has been read once
     bool         m_subJump = false;           ///< the Foundation takes its new tone at once: it is down
+    bool         m_groundPedal = false;       ///< setGroundPedal()
+    bool         m_subMoves = false;          ///< the pedal waits for the dip to take another tone
     float        m_subDuck = 1.0f;            ///< the dip's gain, 1 at rest
     float        m_floorPresence = 0.0f;   ///< it fades in when the floor is first heard (0 .. 1)
     std::vector<float> m_floorAL;       ///< the Foundation at a level of one, left

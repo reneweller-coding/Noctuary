@@ -1457,6 +1457,8 @@ Gear > Pop out a section, or Ctrl-click a section's title
                     knobs are the panel's own: right-click, MIDI Learn, undo and a card dragged from the strip
                     work there as on the panel. The windows that were out open again with the editor.
 Options             (standalone) audio device, sample rate, MIDI input
+                    As long as nothing is chosen there it opens at 48 kHz and, on Windows, through ASIO:
+                    Voicemeeter's output if it runs, else the driver of the device Windows plays through
 Perform / Browse    the two other pages; the header stays
 
 TIPS

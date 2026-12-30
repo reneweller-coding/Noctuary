@@ -626,13 +626,21 @@ void Engine::renderChunk( float *L, float *R, int n )
     }
 
     bool anyVoice = false;
-    for ( int p = 0; p < n; p += ControlBlock )
+    int len = 0;
+    for ( int p = 0; p < n; p += len )
     {
-        const int len = std::min( ControlBlock, n - p );
+        // The control steps stand on one grid that runs on from block to block (30.12.2026). Every block had begun it
+        // anew, and with a device's 480 samples each eighth step was half a one: the conductor's dice fell a few
+        // samples elsewhere, and after a quarter of a minute the program played another piece than the renderer, which
+        // computes 512 at a time. At 64, 128, 256 .. nothing changes by a bit.
+        const bool step = m_controlPhase == 0;
+        len = std::min( ControlBlock - m_controlPhase, n - p );
+        m_controlPhase = ( m_controlPhase + len ) % ControlBlock;
+        if ( step )
         {   // Quantize: the decisions are held back and made at the next note value of the clock,
             // so the conductor lands on the grid instead of wherever the dice fell. All of the
             // waiting time is handed over at the tick, so the mean rate is unchanged.
-            const double dt = len / m_sr;
+            const double dt = ControlBlock / m_sr;
             // The foreground's asks are set inside stepNear: while a near Note or a Phrase speaks
             // the conductor begins no new note (its holds and releases run on), and under a
             // sequence it keeps its root and takes twice as long between events.
@@ -1482,6 +1490,7 @@ void Engine::renderChunk( float *L, float *R, int n )
     const bool subOn = m_subLevel > 0.0f || m_subLevelCur > 1e-4f || m_floor > 0.0f;   // the floor gives every preset one
     if ( subOn )
     {
+        const bool   pedal = m_groundPedal && m_brain.frameCentre() >= 0;   // setGroundPedal(): the centre, by a dip
         const double rootHz = frequencyOf( m_brain.root() );
         double       subHz = rootHz / ( m_subOctave == 1 ? 2.0 : 4.0 );
         // The bass goes with the chord (27.11.2026, plan M14): where the frame lets this piece's bass walk (Bass Move),
@@ -1505,7 +1514,10 @@ void Engine::renderChunk( float *L, float *R, int n )
                 if ( there > 0.0 ) subHz *= there / rootHz;
             }
         }
-        if ( m_subSource == 2 )
+        if ( pedal )
+        {   // the Source's tone is the voices' doing: a pedal has its own
+        }
+        else if ( m_subSource == 2 )
         {
             // Lowest: the Foundation stands under the note that is actually lowest, an octave or
             // two below it, and moves when the chord does.
@@ -1585,6 +1597,8 @@ void Engine::renderChunk( float *L, float *R, int n )
                                                   10.0 ) );   // the tide moves the sub with the voices
         if ( m_subFreqCur <= 0.0 || m_subJump ) m_subFreqCur = target;   // or it took its new tone while it was down
         m_subJump = false;
+        // a pedal's new tone, more than half a semitone away, waits for the dip; the tide and the tuning it follows
+        m_subMoves = pedal && std::fabs( target - m_subFreqCur ) > std::log( 2.0 ) / 24.0;
         const double glideC = 1.0 - std::exp( -1.0 / ( std::max( m_subGlide, 0.05f ) * m_sr ) );
         const float  levelC = 1.0f - std::exp( -1.0f / ( 2.0f * static_cast<float>( m_sr ) ) );
         // The floor's voice above the Foundation fades in and out over about 50 ms.
@@ -1663,7 +1677,7 @@ void Engine::renderChunk( float *L, float *R, int n )
         }
         // The glide is a one-pole in the log domain, so its end point over this block is known in
         // closed form: take exp twice and walk the frequency linearly, instead of an exp per sample.
-        const double reach = 1.0 - std::pow( 1.0 - glideC, static_cast<double>( n ) );
+        const double reach = m_subMoves ? 0.0 : 1.0 - std::pow( 1.0 - glideC, static_cast<double>( n ) );
         const double fBegin = std::exp( m_subFreqCur );
         const double freqEnd = m_subFreqCur + ( target - m_subFreqCur ) * reach;
         const double fEnd = std::exp( freqEnd );
@@ -1830,7 +1844,8 @@ void Engine::renderChunk( float *L, float *R, int n )
         // happens, to the bit, while the bass stays where it is.
         {
             // (an album step has one bass: the arriving engine's waits for the middle, the leaving one's goes there)
-            const float aim = m_stepPart != StepPartE::NONE ? 0.0f : m_subWalk != m_subWalkWanted ? 0.06f : 1.0f;
+            const bool  moves = m_subWalk != m_subWalkWanted || m_subMoves;
+            const float aim = m_stepPart != StepPartE::NONE ? 0.0f : moves ? 0.06f : 1.0f;
             if ( aim != 1.0f || m_subDuck != 1.0f )
             {
                 const float tau = aim < m_subDuck ? 0.9f : 2.0f;
@@ -1846,7 +1861,7 @@ void Engine::renderChunk( float *L, float *R, int n )
                     subR[i] *= gd;
                 }
                 m_subDuck = next;
-                if ( m_subWalk != m_subWalkWanted && m_subDuck < 0.1f )
+                if ( moves && m_subDuck < 0.1f )
                 {
                     m_subWalk = m_subWalkWanted;
                     m_subJump = true;

@@ -285,6 +285,7 @@ void Engine::prepare( double sampleRate, int maxBlockSize )
     m_stepPart = StepPartE::NONE;   // a step in flight has ended with the buffers it was fading (25.12.2026)
     m_threadWanted = m_threadTaken = m_bassComes = false;
     m_subDuck = 1.0f;
+    m_controlPhase = 0;
     readParams();
     m_brain.reset( m_rng.fork(), m_rootNote - 12 );   // the brain's root lives an octave below the key root
     m_brain2.reset( 0x2B2A1Full, m_rootNote - 12 );   // its own stream, so switching it on never moves the first one
@@ -299,6 +300,7 @@ void Engine::reset()
     m_threadWanted = m_threadTaken = m_bassComes = false;
     m_stepHolds[0] = m_stepHolds[1] = false;
     m_subDuck = 1.0f;
+    m_controlPhase = 0;
     m_brain.reset( m_rng.fork(), m_rootNote - 12 );
     // The second one too (25.12.2026): it kept the notes of the preset before while their voices had been killed above,
     // so an engine used again for a step began with a chord nobody heard, and filled up only as those holds ran out.

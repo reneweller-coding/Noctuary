@@ -1728,6 +1728,11 @@ public:
      */
     int frameCentre() const { return m_frame.m_on ? m_frame.m_centre : -1; }
     /**
+     * @brief Where the rule for the bass ends: under it only the frame's centre and its fifth sound.
+     * @return Hz
+     */
+    static constexpr double frameBassTop() { return FrameBassHz; }
+    /**
      * @brief How many pieces the frame has begun since reset() (27.11.2026): an engine that casts its sounds anew for
      *        every piece watches this number. A follower reports its leader's.
      * @return the count; 0 without a frame

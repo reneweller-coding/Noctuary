@@ -180,6 +180,9 @@ sonifications from NASA, 724 cylinder and early-radio transfers from the Library
 | `docs/concept.md` | Sound-design and architecture notes. | |
 | `docs/Doxyfile` | Doxygen configuration for the C++ sources (below). | Doxygen |
 
+**Sound out:** the standalone starts at 48 kHz and, on Windows, through ASIO: Voicemeeter's output if it runs, else the ASIO
+driver of the device Windows plays through, else Windows' own output. Options > Audio/MIDI Settings changes it for good.
+
 **Around the panel** (15.10.2026): Ctrl+K searches any knob, preset, page or action; the night mode, A|B held for the preset as loaded (and a star while the knobs have moved), the journeys over time, each route's depth in a knob's menu; the first steps on the first start; the standalone's window comes back where it was left, and its audio settings offer ASIO (Windows). The layout chosen last is the one a new instance opens with, and Settings > New seed with every preset lets a preset play differently each time it is loaded (23.12.2026).
 
 **Pop out a section** (09.12.2026): Settings > Pop out a section, or Ctrl-click a section's title, takes the section into a window of its own, as large as you like -- on a second screen, or beside the panel on a wide one. The panel closes up without it; closing the window puts it back. Its knobs are the panel's own (right-click, MIDI Learn, undo, a card dragged from the modulation strip), and the windows that were out open again with the editor. The modulation strip goes out the same way (23.12.2026): Settings > Modulation strip in a window of its own.
