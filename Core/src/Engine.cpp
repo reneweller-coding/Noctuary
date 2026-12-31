@@ -242,6 +242,7 @@ void Engine::prepare( double sampleRate, int maxBlockSize )
     m_smRoomToFar.snap( getParam( ParamIdE::ROOM_TO_FAR ) );
     m_farMidHp.reset();
     m_bassRest.reset();
+    m_pieceTone.reset();
     m_subPeak = 0.0f;
     m_subLimGain = 1.0f;
     m_airOsL.reset();

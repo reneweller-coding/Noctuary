@@ -36,6 +36,7 @@
 #include "Effects.h"
 #include "Balance.h"
 #include "BassRest.h"
+#include "PieceTone.h"
 #include "Floor.h"
 #include "Tame.h"
 #include "Image.h"
@@ -2570,6 +2571,7 @@ private:
     float m_noteVary = 0.0f;                     ///< note_vary (plan M6)
     float m_pieceForm = 0.0f;                    ///< piece_form (plan M4)
     int   m_pieceKindForced = -1;                ///< setPieces()'s kind; -1: the Harmony knob's
+    PieceTone m_pieceTone;                       ///< the piece's light and width on the whole mix
     BassRest m_bassRest;                         ///< the Foundation and the floor without their lows, while the bass rests
     CastLevelS m_castLvl[CastGuests + 1];        ///< the level measure per sound (castLevel)
     float m_castLvlSeconds[CastGuests + 1] = {};   ///< seconds of blocks with a holding note, per sound

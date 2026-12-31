@@ -875,7 +875,7 @@ const HelpEntry Help[] = {
     { "note_vary",
       "Every note of the conductors a little different, drawn as it starts and kept while it sounds: its brightness within 15 per cent either way, its strands' detune within a quarter, its attack between three quarters and one and a half of the written one, its plane a little nearer or farther, and a slow swell of its level -- up to 2 dB, once every 20 to 60 seconds. All of it at 1; at 0 every note is the preset's exactly." },
     { "piece_form",
-      "How far a piece goes along its shape (Shape): where it stands low its notes start softer and farther back (up to a fifth of the planes) and the conductors thin out, at its height they gather and start a little louder; the brightness goes a way of its own, down to a quarter of the preset's. Over a piece the level comes to that of the preset. A note keeps what it started with. The first piece sets out from the preset as it is. 0: every piece stands the same from end to end." },
+      "How far a piece goes along its shape (Shape): where it stands low its notes start softer and farther back (up to a fifth of the planes) and the conductors thin out, at its height they gather and start a little louder; the brightness goes a way of its own, new notes down to a quarter of the preset's and the whole mix over 500 Hz a few decibels, and so does the width. Over a piece the level comes to that of the preset. A note keeps what it started with. The first piece sets out from the preset as it is. 0: every piece stands the same from end to end." },
     { "brain_pace",
       "How often anything begins: gaps, holds and the chords' dwell divided by it -- as many voices, changing more often. 1 is the pace the presets were made with." },
     { "floor_spread",

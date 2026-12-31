@@ -66,9 +66,14 @@ shortened, nothing is compressed.
 
 **Rests.** The second conductor goes when the height is low and comes back when it rises. In some pieces the bass under
 100 Hz rests for one to two and a half minutes and returns at the height; the engine's floor goes with it over a slow
-crossfade. Between its rests the floor swells and recedes on a curve of its own, neither the height's nor the light's, 3 dB
-to either side of the preset's at the knobs' defaults and never faster than 0.4 dB a second. The near events come in
+crossfade. Between its rests the floor swells and recedes on a curve of its own, neither the height's nor the light's, 5 dB
+under the preset's to 3 dB over it at the knobs' defaults and never faster than 0.4 dB a second. The near events come in
 episodes, where the piece is thin. Never all of them at once.
+
+**Light and width of the whole mix.** The brightness of new notes says nothing to the layers that lie under them, and
+nothing moved the width. So the mix itself goes a slow way as well: over 500 Hz up to 4 dB darker and 2 dB brighter on the
+light's curve, its sides (over 150 Hz) 1.5 dB narrower and wider on a curve of their own, at the knobs' defaults and
+never faster than a tenth of a decibel a second (`PieceTone.h`).
 
 **What returns.** Of the pieces that could take the chords of one at least three before them, six in ten do: about one an
 hour. It is the only thing over such a time a listener may know again.

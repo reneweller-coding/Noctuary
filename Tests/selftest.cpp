@@ -15698,6 +15698,7 @@ void testPiecePlan()
     };
     double   hours = 0.0, empty = 0.0, longest = 0.0, bassAway = 0.0, secondAway = 0.0, episode = 0.0, between = 0.0;
     float    sunk = 0.0f, raised = 0.0f, jump = 0.0f;   // the bass's swell: its lowest, its highest, dB, and its fastest change a tick
+    float    dark = 0.0f, light = 0.0f, thin = 0.0f, broad = 0.0f, glide = 0.0f;   // the mix's light and width, likewise
     double   level = 0.0;                                // the piece's level, formGainDb(), summed
     int      pieces = 0, twice = 0, recalled = 0;
     uint32_t shapes = 0u;
@@ -15711,10 +15712,15 @@ void testPiecePlan()
         double            gap = 0.0;
         for ( double at = 0.0; at < 7200.0; at += 0.05 )
         {
-            const float swell = t.m_a.bassSwellDb();
+            const float swell = t.m_a.bassSwellDb(), tone = t.m_a.toneDb(), wide = t.m_a.wideDb();
             tick( t, p, 0.05 );
             sunk = std::min( sunk, t.m_a.bassSwellDb() );
             raised = std::max( raised, t.m_a.bassSwellDb() );
+            dark = std::min( dark, t.m_a.toneDb() );
+            light = std::max( light, t.m_a.toneDb() );
+            thin = std::min( thin, t.m_a.wideDb() );
+            broad = std::max( broad, t.m_a.wideDb() );
+            glide = std::max( { glide, std::fabs( t.m_a.toneDb() - tone ), std::fabs( t.m_a.wideDb() - wide ) } );
             level += 0.05 * static_cast<double>( t.m_a.formGainDb( 0.5f ) );
             jump = std::max( jump, std::fabs( t.m_a.bassSwellDb() - swell ) );
             if ( t.m_a.pieceCount() != before )
@@ -15753,7 +15759,13 @@ void testPiecePlan()
     level /= 3600.0 * hours;
     std::printf( "  [probe] the bass swells from %.1f to %.1f dB, by %.3f dB a tick at the most; the pieces' level %.2f dB on the average\n",
                  static_cast<double>( sunk ), static_cast<double>( raised ), static_cast<double>( jump ), level );
-    CHECK( sunk < -1.5f && sunk > -4.5f && raised > 1.5f && raised < 4.5f && jump < 0.021f, "plan: the bass swells and recedes, slowly, about the preset's" );
+    CHECK( sunk < -3.5f && sunk > -5.5f && raised > 2.0f && raised < 4.0f && jump < 0.021f, "plan: the bass swells and recedes, slowly, about the preset's" );
+    std::printf( "  [probe] the mix over 500 Hz from %.1f to %.1f dB, its sides from %.1f to %.1f dB, by %.4f dB a tick at the most\n",
+                 static_cast<double>( dark ), static_cast<double>( light ), static_cast<double>( thin ), static_cast<double>( broad ),
+                 static_cast<double>( glide ) );
+    CHECK( dark < -3.0f && dark > -5.0f && light > 1.0f && light < 2.5f && thin < -1.0f && thin > -2.0f && broad > 1.0f &&
+               broad < 2.0f && glide < 0.0051f,
+           "plan: the mix grows darker and brighter, narrower and wider, over minutes" );
     CHECK( std::fabs( level ) < 0.6, "plan: a piece is as loud as its preset on the average" );
 
     // A step of so many seconds: a piece begins within a quarter of a minute of its end, whatever its length.
