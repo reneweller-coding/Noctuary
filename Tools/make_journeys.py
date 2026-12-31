@@ -44,9 +44,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
+# The composer lives in the family's repository; one() alone imports it, so that what else is read from here (make_night.py
+# --check, on the CI's machine) needs only this one.
 sys.path.insert(0, "G:/Tools/VRAudio/Family/tools")
-import journey_form  # noqa: E402
-import scale_steps  # noqa: E402
 
 PACKS = os.path.join(ROOT, "Library", "Packs")
 OUT = os.path.join(ROOT, "Library", "Journeys")
@@ -268,6 +268,8 @@ USED = ("flux", "evo_level", "evo_tone", "rough", "centroid", "lufs_i")
 
 def one(job):
     """Composes one journey: (file, title, heading, form, its steps)."""
+    import journey_form
+    import scale_steps
     fn, title, heading, kind, mood, across, count, z, rows, owner, keys = job
 
     def cost(x, y):
