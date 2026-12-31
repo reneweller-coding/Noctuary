@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Star Streams
+# form: Night drive
 journey Procession of Stars: Journey
 cyclic off
-Ephemeris Expanse | 1:30-3:00 | 0:20-0:45
-Monument Signal | 3:00-6:00 | 0:30-1:15
-Ephemeris Vigil | 3:00-6:00 | 0:30-1:15
-Titan Interval | 1:30-3:00 | 0:20-0:45
-Titan Storm | 3:00-6:00 | 0:30-1:15
-Meteor Reach | 3:00-6:00 | 0:30-1:15
-Meteor Tide | 1:30-3:00 | 0:20-0:45
-Galaxy Storm | 6:00-10:00 | 0:45-1:30
-Magellan Span | 3:00-6:00 | 0:30-1:15
-Primeval Crossing | 6:00-10:00 | 0:45-1:30
-Meteor Field | 3:00-6:00 | 0:30-1:15
-Titan Drift | 6:00-10:00 | 0:45-1:30
+Leviathan Vigil | 3:25-5:05 | 0:55-1:25
+Meteor Procession | 4:55-7:20 | 1:10-1:40
+Nebula Bed | 3:05-4:35 | 1:00-1:30
+Magellan Expanse | 4:20-6:30 | 1:00-1:30
+Aeon Vigil | 3:05-4:35 | 1:00-1:30
+Cataclysm Span | 5:50-8:40 | 1:00-1:30
+Meteor Drift | 4:50-7:10 | 1:10-1:45
+Cataclysm Descent | 7:45-11:35 | 1:20-1:55
+Oceanid Bloom | 4:00-5:55 | 1:20-1:55
+Tempest Passage | 4:35-6:50 | 1:15-1:50
+Oceanid Expanse | 3:15-4:50 | 1:05-1:35
+Primeval Interval | 5:00-7:30 | 1:05-1:35

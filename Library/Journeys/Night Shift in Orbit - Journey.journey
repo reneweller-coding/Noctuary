@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Stations & Ships
+# form: Out and home
 journey Night Shift in Orbit: Journey
 cyclic off
-Grey Waterfront | 3:00-6:00 | 0:30-1:15
-Fog Hollow | 6:00-10:00 | 0:45-1:30
-Warehouse District | 3:00-6:00 | 0:30-1:15
-Overcast Haze | 3:00-6:00 | 0:30-1:15
-Gasworks Ward | 1:30-3:00 | 0:20-0:45
-Gasworks Veil | 6:00-10:00 | 0:45-1:30
-Smokestack Channel | 1:30-3:00 | 0:20-0:45
-Tugboat Basin | 3:00-6:00 | 0:30-1:15
-Container Bed | 3:00-6:00 | 0:30-1:15
-Seawall Expanse | 1:30-3:00 | 0:20-0:45
-Grey Descent | 3:00-6:00 | 0:30-1:15
-Breakwater Dusk | 6:00-10:00 | 0:45-1:30
+Streetlamp Drift | 3:35-5:20 | 0:55-1:25
+Grey Waterfront | 5:15-7:50 | 1:10-1:45
+Fog Channel | 3:25-5:05 | 1:10-1:40
+Smokestack Waterfront | 4:50-7:10 | 1:10-1:40
+Warehouse Threshold | 3:05-4:35 | 1:00-1:30
+Tugboat Horn | 4:35-6:45 | 1:00-1:30
+Container District | 4:15-6:20 | 1:25-2:05
+Container Drift | 8:10-12:05 | 1:15-1:55
+Refinery Haze | 4:05-6:05 | 1:10-1:40
+Container Passage | 4:35-6:45 | 1:20-2:00
+Warehouse Drift | 3:15-4:50 | 1:05-1:35
+Container City | 5:00-7:30 | 1:05-1:35

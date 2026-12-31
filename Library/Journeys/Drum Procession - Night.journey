@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Abyss
+# form: Night
 journey Drum Procession: Night
 cyclic off
-Stonefloor Night | 6:00-10:00 | 1:00-2:00
-Hood Threshold | 3:00-6:00 | 0:45-1:30
-Midnight Vow | 6:00-10:00 | 1:00-2:00
-Plaza March | 6:00-10:00 | 1:00-2:00
-Plaza Signal | 3:00-6:00 | 0:45-1:30
-Banner Bed | 6:00-10:00 | 1:00-2:00
-Banner Crowd | 10:00-15:00 | 1:30-2:30
-Drumroll March | 6:00-10:00 | 1:00-2:00
-Sackcloth Night | 3:00-6:00 | 0:45-1:30
-Penitent Signal | 10:00-15:00 | 1:30-2:30
-Banner Descent | 6:00-10:00 | 1:00-2:00
-Drumroll Hollow | 10:00-15:00 | 1:30-2:30
+Belfry Passage | 4:40-7:00 | 1:35-2:20
+Hood Bed | 7:10-10:40 | 1:35-2:20
+Banner March | 5:10-7:40 | 1:45-2:35
+Ashes Signal | 8:15-12:20 | 1:45-2:35
+Cortege Reach | 5:55-8:50 | 2:00-2:55
+Banner Drums | 9:10-13:40 | 2:00-2:55
+Candlelight March | 6:20-9:25 | 2:05-3:10
+Hood Threshold | 10:30-15:35 | 2:05-3:05
+Stonefloor Night | 8:05-12:00 | 1:55-2:55
+Stonefloor Hollow | 13:00-19:25 | 2:25-3:35
+Midnight Span | 8:30-12:35 | 2:10-3:10
+Mourner Field | 11:40-17:20 | 2:15-3:25

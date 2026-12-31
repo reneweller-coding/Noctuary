@@ -201,8 +201,7 @@ void Engine::prepare( double sampleRate, int maxBlockSize )
     // masters keep the bass at -5.2 .. -2.4 dB and the band 141 .. 449 Hz at -10 .. -5.6; Robert Rich's 228 recordings
     // the other way round (-10.6 .. -5.7 and -4.9 .. -2.4): the balance held the floor up and kept the body down
     // ("es fehlt der Basskoerper zwischen 100 und 200 Hz").
-    static const float BalanceLo[BalanceMatch::Bands] = { -14.2f, -8.2f, -10.0f, -14.0f, -21.2f, -30.2f };
-    static const float BalanceHi[BalanceMatch::Bands] = { -7.6f, -5.4f, -5.6f, -9.3f, -14.9f, -19.5f };
+    // (the numbers: BalanceLo and BalanceHi in the header, for leanBalance())
     m_balance.prepare( m_sr );
     m_tame.prepare( m_sr );
     {   // the mids as the user chose them (29.11.2026): C of hoerprobe2911
@@ -242,6 +241,7 @@ void Engine::prepare( double sampleRate, int maxBlockSize )
     m_smRoomToFar.setTime( 0.02f, m_sr );
     m_smRoomToFar.snap( getParam( ParamIdE::ROOM_TO_FAR ) );
     m_farMidHp.reset();
+    m_bassRest.reset();
     m_subPeak = 0.0f;
     m_subLimGain = 1.0f;
     m_airOsL.reset();
@@ -1230,10 +1230,12 @@ void Engine::startNote( int note, float velocity, int owner, float distance, flo
     {
         if ( m_pieceForm > 0.0f )
         {
-            const float lack = m_pieceForm * ( 1.0f - clampv( m_brain.pieceArc(), 0.0f, 1.0f ) );
-            shape.m_bright *= 1.0f - 0.3f * lack;
-            distance = clampv( distance + 0.2f * lack, 0.0f, 1.0f );
-            shaped = shaped || lack > 0.0f;
+            const float bright = m_brain.formBright( m_pieceForm ), far = m_brain.formFar( m_pieceForm ),
+                        gain = m_brain.formGainDb( m_pieceForm );
+            shape.m_bright *= bright;
+            shape.m_gain *= dbToGain( gain );
+            distance = clampv( distance + far, 0.0f, 1.0f );
+            shaped = shaped || bright < 1.0f || far > 0.0f || gain != 0.0f;
         }
         if ( m_noteVary > 0.0f )
         {

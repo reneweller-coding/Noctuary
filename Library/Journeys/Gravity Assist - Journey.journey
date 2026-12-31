@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Moons & Planets
+# form: Out and home
 journey Gravity Assist: Journey
 cyclic off
-Probe Bed | 3:00-6:00 | 0:30-1:15
-Waveguide Bloom | 3:00-6:00 | 0:30-1:15
-Ozone Span | 3:00-6:00 | 0:30-1:15
-Transit Window | 1:30-3:00 | 0:20-0:45
-Meteor Reach | 3:00-6:00 | 0:30-1:15
-Titan Storm | 1:30-3:00 | 0:20-0:45
-Stormcell Hollow | 6:00-10:00 | 0:45-1:30
-Harmonic Gate | 3:00-6:00 | 0:30-1:15
-Cavity Basin | 6:00-10:00 | 0:45-1:30
-Primeval Crossing | 3:00-6:00 | 0:30-1:15
-Titan Drift | 3:00-6:00 | 0:30-1:15
-Wormhole Interval | 1:30-3:00 | 0:20-0:45
+Meridian Circle | 3:35-5:20 | 0:55-1:25
+Leviathan Vigil | 5:15-7:50 | 1:10-1:45
+Celestial Drift | 3:25-5:05 | 1:10-1:40
+Primeval Passage | 4:50-7:10 | 1:10-1:40
+Firmament Gate | 3:05-4:35 | 1:00-1:30
+Eclipse Field | 4:35-6:45 | 1:00-1:30
+Celestial Circle | 4:15-6:20 | 1:25-2:05
+Celestial Sphere | 8:10-12:05 | 1:15-1:50
+Solstice Field | 4:05-6:05 | 1:10-1:40
+Stratos Rise | 4:35-6:45 | 1:20-2:00
+Primeval Interval | 3:15-4:50 | 1:05-1:35
+Probe Bed | 5:00-7:30 | 1:05-1:35

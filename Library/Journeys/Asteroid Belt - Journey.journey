@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Moons & Planets
+# form: Night drive
 journey Asteroid Belt: Journey
 cyclic off
-Sextant Vigil | 3:00-6:00 | 0:30-1:15
-Nebula Signal | 6:00-10:00 | 0:45-1:30
-Zodiac Basin | 3:00-6:00 | 0:30-1:15
-Groundwave Band | 3:00-6:00 | 0:30-1:15
-Monument Basin | 6:00-10:00 | 0:45-1:30
-Lagrange Descent | 1:30-3:00 | 0:20-0:45
-Voyager Cycle | 6:00-10:00 | 0:45-1:30
-Resonance Signal | 1:30-3:00 | 0:20-0:45
-Cavity Threshold | 3:00-6:00 | 0:30-1:15
-Meteor Crossing | 3:00-6:00 | 0:30-1:15
-Sextant Passage | 1:30-3:00 | 0:20-0:45
-Stormcell Night | 6:00-10:00 | 0:45-1:30
+Resonance Night | 3:25-5:05 | 0:55-1:25
+Nebula Vigil | 4:55-7:20 | 1:00-1:30
+Nebulous Interval | 3:05-4:35 | 1:00-1:30
+Stormcell Cavity | 4:20-6:30 | 1:00-1:30
+Prism Drift | 3:05-4:35 | 0:55-1:25
+Tweek Span | 5:50-8:40 | 1:00-1:30
+Galaxy Storm | 4:50-7:10 | 1:10-1:40
+Nebula Interval | 7:45-11:35 | 1:10-1:40
+Halcyon Gate | 4:00-5:55 | 1:15-1:50
+Cataclysm Descent | 4:35-6:50 | 1:20-2:00
+Oceanid Bloom | 3:15-4:50 | 1:05-1:35
+Meteor Procession | 5:00-7:30 | 1:05-1:35

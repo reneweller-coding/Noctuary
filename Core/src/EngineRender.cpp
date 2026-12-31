@@ -1868,6 +1868,8 @@ void Engine::renderChunk( float *L, float *R, int n )
                 }
             }
         }
+        // the bass that rests, and swells with the piece (31.12.2026)
+        m_bassRest.process( m_brain.bassPresence(), dbToGain( m_brain.bassSwellDb() ), subL, subR, n, m_sr );
         const float master = dbToGain( m_masterGain );
         const float ceiling = dbToGain( m_subCeiling ) / std::max( master, 1.0e-3f );
         const float hold = std::exp( -1.0f / ( 0.5f * static_cast<float>( m_sr ) ) );
@@ -1899,6 +1901,7 @@ void Engine::renderChunk( float *L, float *R, int n )
     }
     // The tonal balance (Balance.h, 21.10.2026), on everything with the Foundation in it: its floor is part of what
     // the bands are measured by.
+    leanBalance( m_balance, BalanceLo, BalanceHi, m_brain.bassPresence(), m_brain.bassSwellDb() );
     m_balance.process( L, R, n );
     // The mids as the user chose them by ear (29.11.2026, hoerprobe2911 C): -6 dB at 775 Hz.
     m_midDip.process( m_midDipState, L, R, n );

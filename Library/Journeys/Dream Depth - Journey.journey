@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Rites
+# form: Night drive
 journey Dream Depth: Journey
 cyclic off
-Nocturne Drift | 1:30-3:00 | 0:20-0:45
-Trance Descent | 3:00-6:00 | 0:30-1:15
-Oneiric Vigil | 3:00-6:00 | 0:30-1:15
-Mirage Bed | 6:00-10:00 | 0:45-1:30
-Slumber Current | 3:00-6:00 | 0:30-1:15
-Somnolent Gathering | 6:00-10:00 | 0:45-1:30
-Hypnagogia Sea | 1:30-3:00 | 0:20-0:45
-Twilight Passage | 3:00-6:00 | 0:30-1:15
-Undertow Night | 3:00-6:00 | 0:30-1:15
-Phantasm Night | 6:00-10:00 | 0:45-1:30
-Phantasm Span | 1:30-3:00 | 0:20-0:45
-Reverie Bloom | 3:00-6:00 | 0:30-1:15
+Nocturne Drift | 3:25-5:05 | 0:55-1:25
+Maelstrom Span | 4:55-7:20 | 1:10-1:40
+Undertow Bloom | 3:05-4:35 | 1:00-1:30
+Somnolent Mass | 4:20-6:30 | 1:00-1:30
+Maelstrom Field | 3:05-4:35 | 1:00-1:30
+Reverie Signal | 5:50-8:40 | 1:00-1:30
+Somnolent Wave | 4:50-7:10 | 1:10-1:45
+Phantasm Interval | 7:45-11:35 | 1:20-2:00
+Reverie Drift | 4:00-5:55 | 1:05-1:40
+Twilight Mass | 4:35-6:50 | 1:20-2:00
+Threnody Gathering | 3:15-4:50 | 1:05-1:35
+Threnody Sea | 5:00-7:30 | 1:05-1:35

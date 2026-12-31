@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Sun & Comets
+# form: Night
 journey Solar Flare: Night
 cyclic off
-Corona Song | 6:00-10:00 | 1:00-2:00
-Daystar Chorus | 6:00-10:00 | 1:00-2:00
-Limb Field | 6:00-10:00 | 1:00-2:00
-Chromosphere Veil | 3:00-6:00 | 0:45-1:30
-Aureole Span | 6:00-10:00 | 1:00-2:00
-Limb Vigil | 10:00-15:00 | 1:30-2:30
-Photosphere Span | 3:00-6:00 | 0:45-1:30
-Aureole Field | 10:00-15:00 | 1:30-2:30
-Photosphere Modes | 6:00-10:00 | 1:00-2:00
-Prominence Breath | 10:00-15:00 | 1:30-2:30
-Sunrise Hollow | 3:00-6:00 | 0:45-1:30
-Spicule Veil | 10:00-15:00 | 1:30-2:30
+Photosphere Vigil | 4:40-7:00 | 1:35-2:20
+Helio Span | 7:10-10:40 | 1:35-2:20
+Aureole Ringing | 5:10-7:40 | 1:45-2:35
+Corona Song | 8:15-12:20 | 1:45-2:35
+Limb Vigil | 5:55-8:50 | 2:00-2:55
+Lumen Hymn | 9:10-13:40 | 2:00-2:55
+Limb Passage | 6:20-9:25 | 2:05-3:10
+Radiance Song | 10:30-15:35 | 2:05-3:10
+Chromosphere Interval | 8:05-12:00 | 2:30-3:45
+Photosphere Span | 13:00-19:25 | 2:15-3:25
+Aureole Span | 8:30-12:35 | 2:20-3:25
+Chromosphere Veil | 11:40-17:20 | 2:15-3:20

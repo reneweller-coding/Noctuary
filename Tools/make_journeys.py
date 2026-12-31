@@ -9,31 +9,32 @@ rebuild) and the packs:
     python Tools/make_journeys.py                                   # every template
     python Tools/make_journeys.py --cache G:/.../work/library/packs.json
 
+How a journey is composed stands in one place for the three synths (Family/tools/journey_form.py, 31.12.2026;
+docs/ARRANGEMENT.md): along a curve of energy and one of brightness, in steps of a third to a half of a random pair's
+distance with two or three doors in it, the last preset in the first one's colour, no two neighbours equally long, and
+no pause anywhere. Before, twelve spread presets were chained by nearest neighbour.
+
 For every pack, two journeys of twelve:
 
-  <Pack> - Journey    twelve presets spread across the pack's own space -- farthest-point
-                      sampling on the standardised descriptors, so the twelve are the pack's
-                      different faces and not its centre twelve times -- ordered as a chain of
-                      nearest neighbours from the pack's medoid, so every crossfade is a step
-                      to something close. A minute and a half to ten minutes each, by how much
-                      the preset moves by itself (timings()), fades of twenty seconds to a
-                      minute and a half.
-  <Pack> - Night      the twelve stillest (the least flux, the least evolution, the lowest
-                      centroid), chained the same way, three to fifteen minutes each, fades of
-                      under a minute to two and a half: the version for falling asleep to.
-
-    python Tools/make_journeys.py --retime    # only the dwells and fades of the templates there are
+  <Pack> - Journey    twelve of the pack's presets in one of four forms (out and home, a night drive, a slow descent,
+                      two sides), five and a half minutes each in the mean, the longest at its height.
+  <Pack> - Night      from the pack's stillest third: down to its emptiest three quarters of the way, growing slower
+                      and darker, the steps ten minutes in the mean and longer towards the end.
 
 And for every family of artists (the sleep records, the deep ones, the ritual ones, the cold,
 the British, the luminous, the space ones -- Tools/library/near_by_artist.json says which pack
-is which), a crossing: twelve presets, every step the nearest neighbour in a different pack from
-the last two, so the evening walks from artist to artist without a seam.
+is which), a crossing: a journey whose every step goes to another pack, so the evening walks from
+artist to artist. Then the sixty-four themes of space (Family/tools/space_themes.py), a Journey and a Night each.
 
-Nothing here listens. The descriptors are what the map is built from, and a nearest neighbour
-in that space is a preset that measures alike -- which is the promise of a gentle crossfade,
-not of a good one. Rene's own journeys, written in the plugin, go beside these.
+What a step costs beyond the sound: the tones the two scales do not share (Family/tools/scale_steps.py), a loudness
+that jumps by more than a decibel.
+
+Nothing here listens. The descriptors are what the map is built from, and a small step in that
+space is a preset that measures alike -- which is the promise of a gentle crossfade, not of a
+good one. Rene's own journeys, written in the plugin, go beside these.
 """
 import argparse
+import concurrent.futures
 import importlib.util
 import json
 import math
@@ -43,6 +44,10 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
+sys.path.insert(0, "G:/Tools/VRAudio/Family/tools")
+import journey_form  # noqa: E402
+import scale_steps  # noqa: E402
+
 PACKS = os.path.join(ROOT, "Library", "Packs")
 OUT = os.path.join(ROOT, "Library", "Journeys")
 #: The journey box's headings per family (04.12.2026, Rene: "eine noch kleinteiligere Unterteilung ... mit coolem Namen")
@@ -72,6 +77,25 @@ def pack_presets():
                 names.append(t.split("|", 1)[0].strip())
         if title and names:
             out[title] = names
+    return out
+
+
+def preset_keys():
+    """preset -> (its scale's name, its root 0 .. 11), from the packs."""
+    roots = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+    out = {}
+    for f in sorted(os.listdir(PACKS)):
+        if not f.endswith(".ambientpack"):
+            continue
+        with open(os.path.join(PACKS, f), encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                name, bar, rest = line.partition("|")
+                if not bar or line.startswith("#"):
+                    continue
+                scale = re.search(r"(?:^|[;|])scale=([^;|]+)", rest)
+                root = re.search(r"(?:^|[;|])root=([^;|]+)", rest)
+                r = root.group(1).strip() if root else "D"   # the parameters' defaults
+                out[name.strip()] = (scale.group(1).strip() if scale else "JI 7-limit", roots.index(r) if r in roots else 0)
     return out
 
 
@@ -118,106 +142,37 @@ def dist(a, b):
     return math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b)))
 
 
-def medoid(idx, vecs):
-    best, bestd = idx[0], float("inf")
-    for i in idx:
-        s = sum(dist(vecs[i], vecs[j]) for j in idx)
-        if s < bestd:
-            best, bestd = i, s
-    return best
+def energy(row):
+    """How much goes on in a preset: its motion from the moment to the minute, and how rough it is. Not how bright: the
+    brightness goes a way of its own (in 131 pieces of the reference albums it has nothing to do with the loudness: -0.05)."""
+    return (row.get("flux", 0.5) * 2.0 + math.log1p(max(row.get("evo_level", 1.0), 0.0)) +
+            2.0 * row.get("evo_tone", 0.3) + 10.0 * row.get("rough", 0.01))
 
 
-def farthest_points(idx, vecs, k, start):
-    chosen = [start]
-    while len(chosen) < min(k, len(idx)):
-        far, fard = None, -1.0
-        for i in idx:
-            if i in chosen:
-                continue
-            d = min(dist(vecs[i], vecs[c]) for c in chosen)
-            if d > fard:
-                far, fard = i, d
-        chosen.append(far)
-    return chosen
+def brightness(row):
+    return math.log(max(row.get("centroid", 500.0), 30.0))
 
 
-def chain(chosen, vecs, start):
-    """Nearest-neighbour order from `start`: every crossfade a step to something close."""
-    left = [c for c in chosen if c != start]
-    order = [start]
-    while left:
-        nxt = min(left, key=lambda i: dist(vecs[i], vecs[order[-1]]))
-        order.append(nxt)
-        left.remove(nxt)
-    return order
+def motion(row):
+    """How much a preset moves by itself over the minute: what stands still is left sooner."""
+    return math.log1p(max(row.get("evo_level", 1.6), 0.0)) + 2.0 * row.get("evo_tone", 0.42)
 
 
-# How long each step stays (19.11.2026). Rene: "In den Journeys scheinen die Presets auch alle genau gleich
-# lang aktiv zu sein (und das auch noch sehr, sehr lange). Waere da nicht etwas mehr Abwechslung
-# spannender?" Every step had the journey's one range, five to ten minutes (eight to fifteen at night),
-# drawn evenly: twelve stays of seven and a half minutes on average, none short. Now a step's length is
-# its preset's: one that moves by itself (its level and its tone evolving over the minute, the map's
-# evo_level and evo_tone) can carry a long stay, a still one says what it has to say sooner. The four
-# that move least of the twelve get a short range, the four that move most a long one, the rest a middle
-# one; two long ones never follow each other, nor two short ones, and the fade grows with the stay.
-TIMINGS = {   # short, middle, long: (dwell, fade)
-    "journey": [("1:30-3:00", "0:20-0:45"), ("3:00-6:00", "0:30-1:15"), ("6:00-10:00", "0:45-1:30")],
-    "night": [("3:00-6:00", "0:45-1:30"), ("6:00-10:00", "1:00-2:00"), ("10:00-15:00", "1:30-2:30")],
-}
+def stillness(row):
+    """Lower is stiller: low flux, little evolution, a low centroid, a low roughness."""
+    return (row.get("flux", 0.5) * 2.0 + math.log1p(max(row.get("evo_level", 1.0), 0.0)) +
+            brightness(row) * 0.5 + row.get("rough", 0.01) * 20.0)
 
 
-def timings(presets, cache, kind):
-    """(dwell, fade) for each of `presets`, in their order, by how much each moves by itself."""
-    def motion(p):
-        r = cache.get(p, {})
-        return math.log1p(max(r.get("evo_level", 1.6), 0.0)) + 2.0 * r.get("evo_tone", 0.42)
-    n = len(presets)
-    rank = sorted(range(n), key=lambda i: motion(presets[i]))
-    third = max(1, n // 3)
-    cls = [1] * n
-    for i in rank[:third]:
-        cls[i] = 0
-    for i in rank[n - third:]:
-        cls[i] = 2
-    # No two long and no two short ones in a row (the last meets the first: a journey can be played round and round).
-    for i in range(n):
-        j = (i + 1) % n
-        if j != i and cls[i] == cls[j] and cls[j] != 1:
-            cls[j] = 1
-    return [TIMINGS[kind][c] for c in cls]
-
-
-def retime(cache):
-    """Rewrites the dwell and fade of every template in Library/Journeys by timings(), keeping its presets, their
-    order and anything after the fade (a near= field). Only the generated templates are touched."""
-    changed = 0
-    for fn in sorted(os.listdir(OUT)):
-        if not fn.endswith(".journey"):
-            continue
-        path = os.path.join(OUT, fn)
-        lines = open(path, encoding="utf-8").read().split("\n")
-        if not any(l.startswith("# Made by Tools/make_journeys.py") for l in lines):
-            continue
-        steps = [i for i, l in enumerate(lines) if l.strip() and not l.startswith("#") and "|" in l]
-        kind = "night" if fn.endswith(" - Night.journey") else "journey"
-        times = timings([lines[i].split("|")[0].strip() for i in steps], cache, kind)
-        for i, (dwell, fade) in zip(steps, times):
-            parts = [x.strip() for x in lines[i].split("|")]
-            parts[1:3] = [dwell, fade]
-            lines[i] = " | ".join(parts)
-        with open(path, "w", encoding="utf-8", newline="\n") as f:
-            f.write("\n".join(lines))
-        changed += 1
-    print("retimed %d journeys in %s" % (changed, OUT))
-
-
-def write(path, name, steps, cyclic=False, group=None):
+def write(path, name, steps, cyclic=False, group=None, form=None):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write("# Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]\n")
         f.write("# Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.\n")
         if group:   # the journey box's heading (04.12.2026: "# group: Space")
             f.write(group + "\n")
+        if form:
+            f.write("# form: %s\n" % form)
         f.write("journey %s\n" % name)
         f.write("cyclic %s\n" % ("on" if cyclic else "off"))
         for preset, dwell, fade in steps:
@@ -228,21 +183,22 @@ def safe(s):
     return re.sub(r"[^A-Za-z0-9 \-_.']+", " ", s).strip()
 
 
+JOURNEY_MEAN = 330.0   # seconds a journey's step stays, in the mean: twelve make an hour and six minutes
+NIGHT_MEAN = 600.0     # a night's: two hours
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", default=os.path.join(ROOT, "work", "library", "packs.json"))
     ap.add_argument("--per-journey", type=int, default=12)
-    ap.add_argument("--retime", action="store_true",
-                    help="only rewrite the dwell and fade of the templates there are (timings())")
+    ap.add_argument("--out", default=OUT, help="another folder than Library/Journeys, for a look first")
+    ap.add_argument("--jobs", type=int, default=3)
     a = ap.parse_args()
     with open(a.cache, encoding="utf-8") as f:
         cache = json.load(f)
-    if a.retime:
-        retime(cache)
-        return
     packs = pack_presets()
     fams = pack_families()
-    names, vecs, owner = [], [], []
+    names, vecs, owner = [], [], {}
     for title, plist in packs.items():
         for p in plist:
             row = cache.get(p)
@@ -253,100 +209,76 @@ def main():
             # SILENT_GAP; fix_silent.py opens such presets).
             if row.get("lufs_i", -200.0) > -100.0 and "rms_db" in row and row["lufs_i"] - row["rms_db"] > 8.0:
                 continue
-            names.append(p); vecs.append(features(row)); owner.append(title)
+            names.append(p); vecs.append(features(row)); owner[p] = title
     print("%d presets of %d packs measured" % (len(names), len(packs)))
-    z = standardise(vecs)
-    written = 0
+    keys = preset_keys()
+    vec = dict(zip(names, vecs))
+    of_pack = {}
+    for n in names:
+        of_pack.setdefault(owner[n], []).append(n)
+    jobs = []   # (file, title, heading, pool, kind, mood, across the packs)
+
+    def both(title, pool, heading, mood=None):
+        jobs.append(("%s - Journey" % safe(title), "%s: Journey" % title, heading, pool, "journey", mood, False))
+        still = sorted(pool, key=lambda n: stillness(cache[n]))[:max(3 * a.per_journey, len(pool) // 3)]
+        jobs.append(("%s - Night" % safe(title), "%s: Night" % title, heading, still, "night", mood, False))
+
     for title in packs:
-        idx = [i for i in range(len(names)) if owner[i] == title]
-        if len(idx) < a.per_journey:
-            continue
-        zt = standardise([vecs[i] for i in idx])          # the pack's own scale: its faces, not the library's
-        local = {i: zt[k] for k, i in enumerate(idx)}
-        med = medoid(idx, local)
-        chosen = farthest_points(idx, local, a.per_journey, med)
-        order = chain(chosen, local, med)
-        heading = "# group: " + FAMILY_HEADINGS.get(fams.get(title), "More")
-        write(os.path.join(OUT, "%s - Journey.journey" % safe(title)), "%s: Journey" % title,
-              [(names[i],) + t for i, t in zip(order, timings([names[i] for i in order], cache, "journey"))],
-              group=heading)
-        # The stillest: low flux, little evolution, a low centroid, a low roughness.
-        def stillness(i):
-            r = cache[names[i]]
-            return r.get("flux", 0.5) * 2.0 + math.log1p(max(r.get("evo_level", 1.0), 0.0)) + math.log(max(r.get("centroid", 500.0), 30.0)) * 0.5 + r.get("rough", 0.01) * 20.0
-        still = sorted(idx, key=stillness)[:a.per_journey]
-        smed = medoid(still, local)
-        write(os.path.join(OUT, "%s - Night.journey" % safe(title)), "%s: Night" % title,
-              [(names[i],) + t for i, t in zip(chain(still, local, smed),
-                                               timings([names[i] for i in chain(still, local, smed)], cache, "night"))],
-              group=heading)
-        written += 2
-    # The crossings: per family, a walk from pack to pack through the library's space.
+        if len(of_pack.get(title, [])) >= a.per_journey:
+            both(title, of_pack[title], "# group: " + FAMILY_HEADINGS.get(fams.get(title), "More"))
     for fam, ftitle in FAMILY_TITLES.items():
-        idx = [i for i in range(len(names)) if fams.get(owner[i]) == fam]
-        if len(idx) < a.per_journey:
-            continue
-        med = medoid(idx[::max(1, len(idx) // 400)], z)   # a medoid of a thinning, the full one is quadratic
-        # Every pack of the family once before any comes again: the nearest neighbour in a pack
-        # not yet visited, and when all have been, the round begins anew (keeping the last two
-        # out, so a family of three still alternates).
-        order, visited = [med], [owner[med]]
-        while len(order) < a.per_journey:
-            cands = [i for i in idx if i not in order and owner[i] not in visited]
-            if not cands:
-                visited = visited[-2:]
-                cands = [i for i in idx if i not in order and owner[i] not in visited]
-                if not cands:
-                    break
-            nxt = min(cands, key=lambda i: dist(z[i], z[order[-1]]))
-            order.append(nxt); visited.append(owner[nxt])
-        write(os.path.join(OUT, "%s - Crossing.journey" % ftitle), "%s: Crossing" % ftitle,
-              [(names[i],) + t for i, t in zip(order, timings([names[i] for i in order], cache, "journey"))],
-              group="# group: " + ("Space: Crossing" if fam == "space" else "Crossings"))
-        print("  %s crossing: %s" % (ftitle, " > ".join(owner[i] for i in order)))
-        written += 1
+        pool = [n for n in names if fams.get(owner[n]) == fam]
+        if len(pool) >= a.per_journey:
+            jobs.append(("%s - Crossing" % ftitle, "%s: Crossing" % ftitle,
+                         "# group: " + ("Space: Crossing" if fam == "space" else "Crossings"),
+                         pool[::max(1, len(pool) // 600)], "journey", None, True))
     # 04.12.2026 (Rene: "ca 128 Weltraum-Journeys pro Synth"): sixty-four themes of space, each a Journey and a Night
     # (Family/tools/space_themes.py: sixteen places of the space packs, four moods), tagged for the journey box.
-    sys.path.insert(0, "G:/Tools/VRAudio/Family/tools")
     import space_themes as st  # noqa: E402
     mine = {"%s - %s" % (safe(n), k) for n, _, _ in st.themes("noct") for k in ("Journey", "Night")}
     existing = {fn[:-len(".journey")] for fn in os.listdir(OUT) if fn.endswith(".journey")} - mine
     clash = st.check_names("noct", existing)
     if clash:
         sys.exit("space themes collide with journeys there are: %s" % clash)
-
-    def stillness_of(i):
-        r = cache[names[i]]
-        return (r.get("flux", 0.5) * 2.0 + math.log1p(max(r.get("evo_level", 1.0), 0.0)) +
-                math.log(max(r.get("centroid", 500.0), 30.0)) * 0.5 + r.get("rough", 0.01) * 20.0)
-
     for name, mood, pool in st.themes("noct"):
-        idx = [i for i in range(len(names)) if owner[i] in pool]
-        if len(idx) < a.per_journey:
-            print("  %s: only %d presets in %s, skipped" % (name, len(idx), pool))
+        pn = [n for n in names if owner[n] in pool]
+        if len(pn) < a.per_journey:
+            print("  %s: only %d presets in %s, skipped" % (name, len(pn), pool))
             continue
-        key = {names[i]: i for i in idx}
-        rows = {names[i]: cache[names[i]] for i in idx}
-        pn = list(rows)
-        cand = st.candidates(pn, {n: math.log(max(rows[n].get("centroid", 500.0), 30.0)) for n in pn},
-                             {n: rows[n].get("flux", 0.5) * 2.0 + math.log1p(max(rows[n].get("evo_level", 1.0), 0.0))
+        cand = st.candidates(pn, {n: brightness(cache[n]) for n in pn},
+                             {n: cache[n].get("flux", 0.5) * 2.0 + math.log1p(max(cache[n].get("evo_level", 1.0), 0.0))
                               for n in pn},
-                             {n: rows[n].get("rough", 0.01) for n in pn}, mood)
-        cidx = [key[n] for n in cand]
-        zt = standardise([vecs[i] for i in cidx])
-        local = {i: zt[k] for k, i in enumerate(cidx)}
-        med = medoid(cidx, local)
-        order = chain(farthest_points(cidx, local, a.per_journey, med), local, med)
-        write(os.path.join(OUT, "%s - Journey.journey" % safe(name)), "%s: Journey" % name,
-              [(names[i],) + t for i, t in zip(order, timings([names[i] for i in order], cache, "journey"))],
-              group=st.group_line(st.region_of("noct", name)))
-        still = sorted(cidx, key=stillness_of)[:a.per_journey]
-        sorder = chain(still, local, medoid(still, local))
-        write(os.path.join(OUT, "%s - Night.journey" % safe(name)), "%s: Night" % name,
-              [(names[i],) + t for i, t in zip(sorder, timings([names[i] for i in sorder], cache, "night"))],
-              group=st.group_line(st.region_of("noct", name)))
-        written += 2
-    print("wrote %d journeys into %s" % (written, OUT))
+                             {n: cache[n].get("rough", 0.01) for n in pn}, mood, least=48)
+        both(name, cand, st.group_line(st.region_of("noct", name)), mood)
+
+    work = []
+    for fn, title, heading, pool, kind, mood, across in jobs:
+        z = dict(zip(pool, standardise([vec[n] for n in pool])))   # the pool's own scale: its faces, not the library's
+        work.append((fn, title, heading, kind, mood, across, a.per_journey, z,
+                     {n: {k: cache[n].get(k) for k in USED if k in cache[n]} for n in pool},
+                     {n: owner[n] for n in pool}, {n: keys.get(n, ("", 0)) for n in pool}))
+    with concurrent.futures.ProcessPoolExecutor(a.jobs) as ex:
+        for fn, title, heading, form, steps in ex.map(one, work, chunksize=4):
+            write(os.path.join(a.out, fn + ".journey"), title, steps, group=heading, form=form)
+    print("wrote %d journeys into %s" % (len(work), a.out))
+
+
+USED = ("flux", "evo_level", "evo_tone", "rough", "centroid", "lufs_i")
+
+
+def one(job):
+    """Composes one journey: (file, title, heading, form, its steps)."""
+    fn, title, heading, kind, mood, across, count, z, rows, owner, keys = job
+
+    def cost(x, y):
+        c = 0.3 * (1.0 - scale_steps.shared(*keys[x], *keys[y]))
+        return c + (0.8 if across and owner[x] == owner[y] else 0.0)
+    j = journey_form.compose(title, list(z), lambda x, y: dist(z[x], z[y]), {n: energy(r) for n, r in rows.items()},
+                             {n: brightness(r) for n, r in rows.items()}, {n: motion(r) for n, r in rows.items()},
+                             kind=kind, count=count, mean=NIGHT_MEAN if kind == "night" else JOURNEY_MEAN, mood=mood,
+                             cost=cost, loud={n: r.get("lufs_i", -20.0) for n, r in rows.items()},
+                             rough={n: r.get("rough", 0.01) for n, r in rows.items()})
+    return fn, title, heading, j.form, [(n,) + r for n, r in zip(j.names, j.ranges())]
 
 
 if __name__ == "__main__":

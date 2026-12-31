@@ -83,6 +83,9 @@ const char *const BinauralNames[2] = { "Off", "Headphones" };
 const char *const BrainModeNames[NumBrainModes] = { "Free", "Chords" };
 const char *const StrikeTypeNames[3] = { "String", "Wood", "Metal" };
 const char *const StrikeWhoNames[2] = { "Keys", "Keys + Brain" };
+const char *const PieceShapeNames[9] = { "Auto",  "Arch",   "Level",   "Growth", "Weathering",
+                                         "Waves", "Valley", "Plateau", "Period" };
+const char *const PieceHarmonyNames[6] = { "Free", "Deep", "Mystic", "Dark", "Light", "Auto" };
 const char *const NearKindNames[3] = { "Note", "Phrase", "Sequence" };
 const char *const NearPitchNames[5] = { "Consonant", "Highest", "Lowest", "Root", "Cluster" };
 const char *const StackNames[NumStacks] = { "Detune", "Octaves", "Fifths",    "Major",
@@ -971,6 +974,10 @@ const std::array<ParamDesc, NumParams> Table = { {
     F( ParamIdE::BRAIN_PACE, "brain_pace", "Pace", "Cluster Brain", 0.5f, 4.f, 1.f, 1.f, "x" ),   // 27.11.2026
     F( ParamIdE::FLOOR_SPREAD, "floor_spread", "Spread", "Foundation", 0.f, 1.f, 0.6f, 1.f, "" ),   // plan M15
     F( ParamIdE::BRAIN_BASS_MOVE, "brain_bass_move", "Bass Move", "Cluster Brain", 0.f, 1.f, 0.f, 1.f, "" ),   // plan M14
+    // A piece's plan (31.12.2026, docs/ARRANGEMENT.md)
+    C( ParamIdE::PIECE_SHAPE, "piece_shape", "Shape", "Cluster Brain", PieceShapeNames, 9, 0 ),
+    F( ParamIdE::PIECE_RESTS, "piece_rests", "Rests", "Cluster Brain", 0.f, 1.f, 0.5f, 1.f, "" ),
+    C( ParamIdE::PIECE_HARMONY, "piece_harmony", "Harmony", "Cluster Brain", PieceHarmonyNames, 6, 5 ),
 } };
 }   // namespace
 

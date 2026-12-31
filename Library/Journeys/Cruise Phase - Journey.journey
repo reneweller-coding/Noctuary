@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Stations & Ships
+# form: Night drive
 journey Cruise Phase: Journey
 cyclic off
-Probe Bed | 3:00-6:00 | 0:30-1:15
-Tether Expanse | 6:00-10:00 | 0:45-1:30
-Perihelion Signal | 3:00-6:00 | 0:30-1:15
-Heliosphere Reach | 1:30-3:00 | 0:20-0:45
-Telemetry Span | 3:00-6:00 | 0:30-1:15
-Transit Window | 3:00-6:00 | 0:30-1:15
-Exoplanet Signal | 6:00-10:00 | 0:45-1:30
-Hibernation Cycle | 3:00-6:00 | 0:30-1:15
-Wormhole Interval | 3:00-6:00 | 0:30-1:15
-Sextant Veil | 1:30-3:00 | 0:20-0:45
-Payload Expanse | 3:00-6:00 | 0:30-1:15
-Starboard Veil | 1:30-3:00 | 0:20-0:45
+Perihelion Expanse | 3:25-5:05 | 0:55-1:25
+Tether Passage | 4:55-7:20 | 1:10-1:40
+Ecliptic Drift | 3:05-4:35 | 1:00-1:30
+Relay Window | 4:20-6:30 | 1:00-1:30
+Probe Bed | 3:05-4:35 | 1:00-1:30
+Hibernation Sleep | 5:50-8:40 | 1:00-1:30
+Lagrange Channel | 4:50-7:10 | 1:15-1:50
+Telemetry Interval | 7:45-11:35 | 1:05-1:40
+Relay Sleep | 4:00-5:55 | 1:05-1:35
+Perihelion Threshold | 4:35-6:50 | 1:20-2:00
+Voyager Passage | 3:15-4:50 | 1:05-1:35
+Tether Cycle | 5:00-7:30 | 1:05-1:35

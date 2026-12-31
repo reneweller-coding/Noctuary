@@ -973,6 +973,7 @@ void NoctuaryProcessor::renderBlock( juce::AudioBuffer<float> &buffer, juce::Mid
         m_stepFade.lead( *m_engines[m_fading], live(), fadeSeconds );
     else
         live().setFadeHeard( nullptr, 0 );
+    live().setStay( m_journeyStay.load( std::memory_order_relaxed ) );   // the engine that is leaving keeps its last
     live().process( m_scratch.getWritePointer( 0 ), m_scratch.getWritePointer( 1 ), n );
     if ( m_fading >= 0 )
     {
@@ -2172,11 +2173,14 @@ void NoctuaryProcessor::journeyTick()
     {   // over by itself: the player's own Near Auto again
         if ( m_stepAuto.moved() )
             setNearAuto( m_stepAuto.leave( m_raw[static_cast<size_t>( ParamIdE::FORE_AUTO )]->load() >= 0.5f ) );
+        m_journeyStay.store( 0.0, std::memory_order_relaxed );
         return;
     }
     ambient::JourneyStep st;
     double               fade = 30.0;
-    if ( !m_journeyPlayer.advance( dt, st, fade ) ) return;
+    const bool           begins = m_journeyPlayer.advance( dt, st, fade );
+    m_journeyStay.store( m_journeyPlayer.stay(), std::memory_order_relaxed );   // the new step's before its engine plays
+    if ( !begins ) return;
     int index = -1;
     for ( int i = 0; i < numPresets(); ++i )
         if ( st.m_preset == preset( i ).m_name )
@@ -2662,7 +2666,9 @@ void NoctuaryProcessor::setStateInformation( const void *data, int sizeInBytes )
                                                 { "cast_split", 0.35f },   { "cast_level", 0.0f },
                                                 { "note_vary", 0.3f },     { "piece_form", 0.5f },
                                                 { "brain2_answer", 0.5f }, { "brain_pace", 1.0f },
-                                                { "floor_spread", 0.6f },  { "brain_bass_move", 0.0f } };
+                                                { "floor_spread", 0.6f },  { "brain_bass_move", 0.0f },
+                                                { "piece_shape", 0.0f },   { "piece_rests", 0.5f },
+                                                { "piece_harmony", 5.0f } };
             for ( const NeutralS &n : Neutral )
             {
                 const ambient::ParamDesc *dp = ambient::findParam( n.m_key );

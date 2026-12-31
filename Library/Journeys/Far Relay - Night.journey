@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: The Packs
+# form: Night
 journey Far Relay: Night
 cyclic off
-Starfield Bed | 6:00-10:00 | 1:00-2:00
-Vela Signal | 10:00-15:00 | 1:30-2:30
-Vela Beacon | 6:00-10:00 | 1:00-2:00
-Quasar Reach | 10:00-15:00 | 1:30-2:30
-Deneb Span | 6:00-10:00 | 1:00-2:00
-Hyades Transit | 3:00-6:00 | 0:45-1:30
-Quasar Passage | 6:00-10:00 | 1:00-2:00
-Pulsar Expanse | 10:00-15:00 | 1:30-2:30
-Quasar Veil | 6:00-10:00 | 1:00-2:00
-Zenith Band | 3:00-6:00 | 0:45-1:30
-Vela Bloom | 6:00-10:00 | 1:00-2:00
-Carina Passage | 3:00-6:00 | 0:45-1:30
+Zenith Array | 4:40-7:00 | 1:35-2:20
+Hyades Signal | 7:10-10:40 | 1:35-2:20
+Orbit Veil | 5:10-7:40 | 1:45-2:35
+Carina Band | 8:15-12:20 | 1:45-2:35
+Deneb Interval | 5:55-8:50 | 2:00-2:55
+Quasar Signal | 9:10-13:40 | 2:00-2:55
+Vela Signal | 6:20-9:25 | 2:05-3:10
+Starfield Bed | 10:30-15:35 | 2:05-3:05
+Vela Descent | 8:05-12:00 | 2:20-3:30
+Andromeda Dock | 13:00-19:25 | 2:20-3:30
+Starfield Descent | 8:30-12:35 | 2:00-2:55
+Zenith Passage | 11:40-17:20 | 2:05-3:05

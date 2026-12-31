@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Earth's Sky
+# form: Night drive
 journey Earth's Cavity: Journey
 cyclic off
-Waveguide Veil | 3:00-6:00 | 0:30-1:15
-Stormcell Bloom | 1:30-3:00 | 0:20-0:45
-Stormcell Vigil | 3:00-6:00 | 0:30-1:15
-Discharge Passage | 3:00-6:00 | 0:30-1:15
-Tweek Field | 1:30-3:00 | 0:20-0:45
-Resonance Field | 3:00-6:00 | 0:30-1:15
-Ozone Passage | 6:00-10:00 | 0:45-1:30
-Groundwave Bloom | 3:00-6:00 | 0:30-1:15
-Ionosphere Threshold | 3:00-6:00 | 0:30-1:15
-Cavity Basin | 6:00-10:00 | 0:45-1:30
-Stormcell Hollow | 3:00-6:00 | 0:30-1:15
-Waveguide Bloom | 3:00-6:00 | 0:30-1:15
+Fulgur Reach | 3:25-5:05 | 0:55-1:25
+Waveguide Veil | 4:55-7:20 | 1:10-1:40
+Stormcell Vigil | 3:05-4:35 | 1:00-1:30
+Waveguide Field | 4:20-6:30 | 1:00-1:30
+Resonance Descent | 3:05-4:35 | 1:00-1:30
+Isokeraunic Cavity | 5:50-8:40 | 1:00-1:30
+Tweek Bed | 4:50-7:10 | 1:15-1:55
+Resonance Night | 7:45-11:35 | 1:10-1:45
+Discharge Passage | 4:00-5:55 | 1:15-1:50
+Stormcell Span | 4:35-6:50 | 1:20-2:00
+Isokeraunic Field | 3:15-4:50 | 1:05-1:35
+Tweek Reach | 5:00-7:30 | 1:05-1:35

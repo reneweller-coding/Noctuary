@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Slumber
+# form: Night
 journey Vast Chord: Night
 cyclic off
-Lotus Threshold | 3:00-6:00 | 0:45-1:30
-Resin Veil | 6:00-10:00 | 1:00-2:00
-Bodhi Hollow | 6:00-10:00 | 1:00-2:00
-Kailash Expanse | 3:00-6:00 | 0:45-1:30
-Ashram Drift | 10:00-15:00 | 1:30-2:30
-Radiance Expanse | 6:00-10:00 | 1:00-2:00
-Tamboura Field | 3:00-6:00 | 0:45-1:30
-Summit Field | 6:00-10:00 | 1:00-2:00
-Kailash Veil | 10:00-15:00 | 1:30-2:30
-Dhyana Descent | 6:00-10:00 | 1:00-2:00
-Resin Breath | 10:00-15:00 | 1:30-2:30
-Lotus Wall | 6:00-10:00 | 1:00-2:00
+Tamboura Vigil | 4:40-7:00 | 1:35-2:20
+Bodhi Breath | 7:10-10:40 | 1:35-2:20
+Samadhi Drift | 5:10-7:40 | 1:45-2:35
+Ashram Drift | 8:15-12:20 | 1:45-2:35
+Incense Wall | 5:55-8:50 | 2:00-2:55
+Anahata Chord | 9:10-13:40 | 2:00-2:55
+Summit Interval | 6:20-9:25 | 2:05-3:10
+Kailash Expanse | 10:30-15:35 | 2:05-3:10
+Dhyana Bloom | 8:05-12:00 | 2:05-3:05
+Pilgrim Hollow | 13:00-19:25 | 2:05-3:05
+Lotus Bed | 8:30-12:35 | 2:25-3:35
+Resin Veil | 11:40-17:20 | 2:10-3:15

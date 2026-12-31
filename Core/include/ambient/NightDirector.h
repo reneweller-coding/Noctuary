@@ -1,7 +1,7 @@
 /**
  * @file NightDirector.h
  * @brief The night director (20.11.2026, plan D3): a night of so many hours as a journey with a form -- falling
- *        asleep, a deep middle in waves of about ninety minutes, a morning -- composed from the library along a curve
+ *        asleep, a middle in waves whose fullest hours are early, a morning -- composed from the library along a curve
  *        of measured stillness and brightness, every crossfade a step to something that measures alike.
  *
  * A journey of the library is twelve presets of one pack, round and round, the same all through the evening. A night
@@ -11,11 +11,14 @@
  * serves the whole library, one family of packs or a single pack:
  *
  *  - **falling asleep**, the first 8 % of the night (30 to 45 minutes, at most a quarter of it): the stillness eases
- *    from the 55th percentile down to the 6th, the brightness from the 50th to the 12th (a half cosine each);
- *  - **the middle**: deep, with waves -- as many as fit at about ninety minutes each (round( middle / 90 min ), one at
- *    the least), each rising from the deep and falling back, ((1 - cos 2 pi f) / 2)^2 so most of a wave lies near the
- *    deep, up to 30 points of stillness and 15 of brightness at the crest, the later waves a little higher (0.6 of that
- *    at the first, all of it at the last: sleep grows lighter towards the morning);
+ *    from the 55th percentile down to the 6th, the brightness from the 50th to the 24th (a half cosine each);
+ *  - **the middle**: deep, with two sets of waves that never keep step (31.12.2026, docs/ARRANGEMENT.md) -- the
+ *    stillness's, as many as fit at about ninety minutes each (one at the least), ((1 - cos 2 pi f) / 2)^2 so most of a
+ *    wave is near the deep, up to 36 points; and the brightness's of about two hours and a quarter, up to 18 points. A
+ *    sleep concert's fullest hours are its early ones and its emptiest come after the middle: the waves stand at their
+ *    full height for the first third, and at a quarter of it from two thirds on -- thin there, not silent. The
+ *    brightness's floor sinks from the 24th percentile to the 10th on the way. (Until then both moved in the same waves,
+ *    the last the highest: the night was richest where it should be emptiest.)
  *  - **the morning**, the last 8 % (30 to 45 minutes): from the deep up to the 65th percentile of stillness and the
  *    85th of brightness -- brighter, and moving a little more.
  *
@@ -37,7 +40,7 @@
  * Euclidean; divided by 5.7, a random pair's median) -- less 0.1 for a preferred preset (a favourite), plus a die of up
  * to 0.04 (the seed's: another seed, another night). A preset excluded (never again) is never taken, nor one twice.
  *
- * A step stays as the journeys' Nights do (make_journeys.py's timings()): by how much the preset moves by itself over
+ * A step stays as the journeys' Nights do (Tools/make_night.py): by how much the preset moves by itself over
  * the minute -- the third of the candidates that moves least 3-6 minutes with a fade of 0:45-1:30, the third that moves
  * most 10-15 minutes (1:30-2:30), the rest 6-10 (1:00-2:00), never two short or two long ones in a row -- and the target
  * is read at the middle of that stay. When the night is full, every dwell is scaled by the same factor (near one) so

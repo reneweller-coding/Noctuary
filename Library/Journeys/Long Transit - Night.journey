@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: The Packs
+# form: Night
 journey Long Transit: Night
 cyclic off
-Relay Transit | 6:00-10:00 | 1:00-2:00
-Wormhole Signal | 3:00-6:00 | 0:45-1:30
-Payload Basin | 6:00-10:00 | 1:00-2:00
-Perihelion Interval | 6:00-10:00 | 1:00-2:00
-Telemetry Descent | 6:00-10:00 | 1:00-2:00
-Exoplanet Basin | 3:00-6:00 | 0:45-1:30
-Wormhole Basin | 10:00-15:00 | 1:30-2:30
-Module Interval | 3:00-6:00 | 0:45-1:30
-Telemetry Sleep | 10:00-15:00 | 1:30-2:30
-Hibernation Threshold | 6:00-10:00 | 1:00-2:00
-Exoplanet Vigil | 6:00-10:00 | 1:00-2:00
-Payload Passage | 10:00-15:00 | 1:30-2:30
+Transit Bed | 4:40-7:00 | 1:35-2:20
+Tether Cycle | 7:10-10:40 | 1:35-2:20
+Exoplanet Log | 5:10-7:40 | 1:45-2:35
+Probe Field | 8:15-12:20 | 1:45-2:35
+Capsule Cycle | 5:55-8:50 | 2:00-2:55
+Telemetry Orbit | 9:10-13:40 | 2:00-2:55
+Module Expanse | 6:20-9:25 | 2:05-3:05
+Capsule Hollow | 10:30-15:35 | 1:45-2:35
+Module Orbit | 8:05-12:00 | 2:10-3:15
+Payload Threshold | 13:00-19:25 | 2:15-3:25
+Wormhole Signal | 8:30-12:35 | 2:25-3:35
+Voyager Reach | 11:40-17:20 | 2:20-3:30

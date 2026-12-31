@@ -350,6 +350,7 @@ public:
                 m_stepFade.lead( *m_fading, *m_live, m_fadeSeconds );
             else
                 m_live->setFadeHeard( nullptr, 0 );
+            m_live->setStay( m_player.stay() );
             m_live->process( L, R, n );
             if ( m_fading != nullptr ) crossfade( L, R, n );
             at += n;

@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: The Packs
+# form: Two sides
 journey Fog City: Journey
 cyclic off
-Foghorn Bed | 3:00-6:00 | 0:30-1:15
-Drainage Bloom | 6:00-10:00 | 0:45-1:30
-Seawall Channel | 3:00-6:00 | 0:30-1:15
-Container Bed | 3:00-6:00 | 0:30-1:15
-Seawall Expanse | 1:30-3:00 | 0:20-0:45
-Breakwater Dusk | 3:00-6:00 | 0:30-1:15
-Tugboat Basin | 1:30-3:00 | 0:20-0:45
-Gasworks Veil | 3:00-6:00 | 0:30-1:15
-Seawall Dusk | 3:00-6:00 | 0:30-1:15
-Foghorn Dusk | 6:00-10:00 | 0:45-1:30
-Fog Field | 3:00-6:00 | 0:30-1:15
-Drainage Bed | 1:30-3:00 | 0:20-0:45
+Seawall Descent | 3:30-5:15 | 0:55-1:25
+Gasworks Passage | 5:20-7:55 | 1:10-1:45
+Gasworks Drift | 3:40-5:30 | 1:10-1:45
+Refinery District | 5:35-8:20 | 1:10-1:45
+Container Veil | 3:20-5:00 | 1:05-1:40
+Container Passage | 4:05-6:10 | 1:05-1:40
+Overcast Haze | 2:55-4:15 | 1:00-1:25
+Smokestack Veil | 6:15-9:15 | 1:00-1:25
+Streetlamp Reach | 5:15-7:50 | 1:10-1:40
+Gasworks Field | 6:20-9:25 | 1:10-1:45
+Fog Descent | 2:50-4:15 | 0:55-1:25
+Drainage Ward | 4:55-7:20 | 0:55-1:25

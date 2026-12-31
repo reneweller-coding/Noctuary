@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Radiance
+# form: Night
 journey Strings at Rest: Night
 cyclic off
-Lull Decrescendo | 3:00-6:00 | 0:45-1:30
-Velvet Veil | 6:00-10:00 | 1:00-2:00
-Sepia Horns | 10:00-15:00 | 1:30-2:30
-Lament Hall | 6:00-10:00 | 1:00-2:00
-Waning Veil | 3:00-6:00 | 0:45-1:30
-Velvet Horns | 10:00-15:00 | 1:30-2:30
-Sepia Strings | 6:00-10:00 | 1:00-2:00
-Lament Bloom | 3:00-6:00 | 0:45-1:30
-Somnolent Drift | 6:00-10:00 | 1:00-2:00
-Rosin Vigil | 6:00-10:00 | 1:00-2:00
-Viola Movement | 3:00-6:00 | 0:45-1:30
-Dimmer Horns | 10:00-15:00 | 1:30-2:30
+Lull Drift | 4:40-7:00 | 1:35-2:20
+Drowsy Interval | 7:10-10:40 | 1:35-2:20
+Drowsy Bed | 5:10-7:40 | 1:45-2:35
+Dimmer Signal | 8:15-12:20 | 1:45-2:35
+Lull Strings | 5:55-8:50 | 2:00-2:55
+Curtain Hall | 9:10-13:40 | 2:00-2:55
+Velvet Span | 6:20-9:25 | 2:05-3:10
+Sepia Afternoon | 10:30-15:35 | 2:05-3:10
+Lament Hall | 8:05-12:00 | 2:05-3:10
+Waning Veil | 13:00-19:25 | 2:20-3:25
+Lull Interval | 8:30-12:35 | 2:20-3:25
+Velvet Drift | 11:40-17:20 | 2:15-3:20

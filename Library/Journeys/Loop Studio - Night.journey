@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Albion
+# form: Night
 journey Loop Studio: Night
 cyclic off
-Headstock Vigil | 6:00-10:00 | 1:00-2:00
-Bias Field | 10:00-15:00 | 1:30-2:30
-Capstan Expanse | 6:00-10:00 | 1:00-2:00
-Echo Bed | 10:00-15:00 | 1:30-2:30
-Patchbay Passage | 3:00-6:00 | 0:45-1:30
-Bias Signal | 6:00-10:00 | 1:00-2:00
-Echo Bloom | 6:00-10:00 | 1:00-2:00
-Reel Expanse | 6:00-10:00 | 1:00-2:00
-Leader Vigil | 3:00-6:00 | 0:45-1:30
-Crossfade Field | 6:00-10:00 | 1:00-2:00
-Splice Bed | 3:00-6:00 | 0:45-1:30
-Static Studio | 10:00-15:00 | 1:30-2:30
+Signal Descent | 4:40-7:00 | 1:35-2:20
+Tapehead Bloom | 7:10-10:40 | 1:35-2:20
+Splice Interval | 5:10-7:40 | 1:45-2:35
+Capstan Interval | 8:15-12:20 | 1:45-2:35
+Varispeed Veil | 5:55-8:50 | 2:00-2:55
+Patchbay Interval | 9:10-13:40 | 2:00-2:55
+Headstock Vigil | 6:20-9:25 | 2:05-3:10
+Hiss Studio | 10:30-15:35 | 2:05-3:05
+Echo Bed | 8:05-12:00 | 2:05-3:05
+Capstan Expanse | 13:00-19:25 | 2:10-3:10
+Headstock Hollow | 8:30-12:35 | 2:15-3:20
+Tapehead Span | 11:40-17:20 | 1:55-2:55

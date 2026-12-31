@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Albion
+# form: Night
 journey Painted Field: Night
 cyclic off
-Buttercup Drift | 3:00-6:00 | 0:45-1:30
-Loosestrife Drift | 6:00-10:00 | 1:00-2:00
-Parchment Vigil | 6:00-10:00 | 1:00-2:00
-Parchment Descent | 10:00-15:00 | 1:30-2:30
-Willow Field | 6:00-10:00 | 1:00-2:00
-Loosestrife Hollow | 3:00-6:00 | 0:45-1:30
-Loosestrife Reach | 10:00-15:00 | 1:30-2:30
-Gouache Bloom | 6:00-10:00 | 1:00-2:00
-Linen Air | 3:00-6:00 | 0:45-1:30
-Rushes Window | 10:00-15:00 | 1:30-2:30
-Ochre Field | 6:00-10:00 | 1:00-2:00
-Painted Window | 10:00-15:00 | 1:30-2:30
+Gouache Hollow | 4:40-7:00 | 1:35-2:20
+Linen Hollow | 7:10-10:40 | 1:35-2:20
+Parchment Interval | 5:10-7:40 | 1:45-2:35
+Parchment Descent | 8:15-12:20 | 1:45-2:35
+Hedgerow Interval | 5:55-8:50 | 2:00-2:55
+Buttercup Garden | 9:10-13:40 | 2:00-2:55
+Hedgerow Expanse | 6:20-9:25 | 2:05-3:10
+Rushes Drift | 10:30-15:35 | 2:05-3:10
+Loosestrife Drift | 8:05-12:00 | 2:10-3:15
+Parchment Window | 13:00-19:25 | 2:25-3:40
+Loosestrife Hollow | 8:30-12:35 | 2:35-3:50
+Loosestrife Reach | 11:40-17:20 | 2:20-3:25

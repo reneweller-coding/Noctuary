@@ -15,7 +15,10 @@
  * engine's conductors are stepped at the control rate with the parameters exactly as a render
  * would read them, which is why this is an engine method and not a copy of its wiring.
  *
- * `--pieces deep|mystic` plays the pieces written out for those (ClusterBrain::Figure), `--figure N` one of them only;
+ * A line L holds a piece's plan (31.12.2026): time, piece, shape, length, centre, section, whether the second conductor
+ * rests, how present the bass is, whether the foreground is welcome, whether its chords came back, how high it stands.
+ *
+ * `--pieces deep|mystic|dark|light|auto` plays the pieces written out for those (ClusterBrain::Figure), `--figure N` one of them only;
  * a line `P,<seconds>,<figure>,<bass>,<name>` follows each of their chords.
  *
  * `--presets file` audits every preset named in the file (one name per line) in turn, each on a fresh engine, each
@@ -165,7 +168,7 @@ int main( int argc, char **argv )
     ambient::ensureMainStack( argv, 64ull << 20 );   // Linux: the stack Windows and macOS link in (MainStack.h)
     double                                           hours = 1.0, dt = 0.005;
     long long                                        seed = -1;
-    int pieceKind = 0, pieceFigure = 0;   // --pieces, --figure (Engine::setPieces())
+    int pieceKind = -1, pieceFigure = 0;   // --pieces, --figure (Engine::setPieces())
     int arrive = std::getenv( "AMBIENT_BRAIN_ARRIVE" ) ? std::atoi( std::getenv( "AMBIENT_BRAIN_ARRIVE" ) )
                                                        : -1;   // -1: the engine's own default
     std::vector<std::string>                         presetNames;
@@ -203,7 +206,7 @@ int main( int argc, char **argv )
         else if ( a == "--pieces" || a == "--figure" )
         {
             const std::string v = next();
-            ( a == "--figure" ? pieceFigure : pieceKind ) = v == "deep" ? 1 : v == "mystic" ? 2 : std::atoi( v.c_str() );
+            ( a == "--figure" ? pieceFigure : pieceKind ) = v == "deep" ? 1 : v == "mystic" ? 2 : v == "dark" ? 3 : v == "light" ? 4 : v == "auto" ? 5 : std::atoi( v.c_str() );
         }
         else if ( a == "--arrive" )
             arrive = std::atoi( next().c_str() );
@@ -404,6 +407,24 @@ int main( int argc, char **argv )
                 const int    pc = pitchClassOf( hz );
                 std::printf( "E,%.4f,%d,%d,%d,%.3f,%d,%.3f\n", t, which, e.m_type == BrainEvent::TypeE::NOTE_ON ? 1 : 0,
                              e.m_note, static_cast<double>( e.m_velocity ), pc, hz );
+                // The piece's plan (31.12.2026): L,time,piece,shape,length,centre,sections,second away,bass presence,near,
+                // recalled,arc -- whenever one of them but the last differs from the last line's.
+                {
+                    const ClusterBrain &br = eng->conductor();
+                    static long long    last = -1;
+                    const long long     now2 = br.pieceCount() * 100000LL + br.pieceShape() * 10000LL + br.sectionCount() * 100LL +
+                                          ( br.secondAway() ? 10 : 0 ) + ( br.bassPresence() < 0.5f ? 5 : 0 ) +
+                                          ( br.pieceNear() > 0.0f ? 1 : 0 );
+                    if ( br.pieceCount() > 0 && now2 != last )
+                    {
+                        last = now2;
+                        std::printf( "L,%.4f,%d,%s,%.0f,%d,%d,%d,%.2f,%.0f,%d,%.2f\n", t, br.pieceCount(),
+                                     ClusterBrain::shapeName( br.pieceShape() ), br.pieceLength(), eng->frameCentre(),
+                                     br.sectionCount(), br.secondAway() ? 1 : 0, static_cast<double>( br.bassPresence() ),
+                                     static_cast<double>( br.pieceNear() ), br.pieceRecalled() ? 1 : 0,
+                                     static_cast<double>( br.pieceArc() ) );
+                    }
+                }
                 // The harmonic frame (25.11.2026): its centre and chord whenever they differ from the last line's.
                 static int lastFrame = -2;
                 const int  fr = eng->frameCentre() < 0 ? -1 : eng->frameCentre() * 4096 + eng->conductor().frameWhole();

@@ -337,7 +337,7 @@ inline bool isPerformanceParam( ParamIdE id )
 /**
  * @brief The listener knobs of the cast and the motion (27.11.2026): no preset sets or clears them.
  * @param[in] id  the parameter
- * @return true for cast_on .. brain_bass_move
+ * @return true for cast_on .. piece_harmony
  */
 inline bool isListenerParam( ParamIdE id )
 {
@@ -352,7 +352,10 @@ inline bool isListenerParam( ParamIdE id )
     case ParamIdE::BRAIN2_ANSWER:
     case ParamIdE::BRAIN_PACE:
     case ParamIdE::FLOOR_SPREAD:
-    case ParamIdE::BRAIN_BASS_MOVE: return true;
+    case ParamIdE::BRAIN_BASS_MOVE:
+    case ParamIdE::PIECE_SHAPE:
+    case ParamIdE::PIECE_RESTS:
+    case ParamIdE::PIECE_HARMONY: return true;
     default: return false;
     }
 }

@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Slumber
+# form: Slow descent
 journey Silk Road Space: Journey
 cyclic off
-Lapis Threshold | 3:00-6:00 | 0:30-1:15
-Caravanserai Garden | 6:00-10:00 | 0:45-1:30
-Oasis Wind | 3:00-6:00 | 0:30-1:15
-Starlit Journey | 3:00-6:00 | 0:30-1:15
-Pistachio Drift | 6:00-10:00 | 0:45-1:30
-Frankincense Dream | 3:00-6:00 | 0:30-1:15
-Silk Vigil | 3:00-6:00 | 0:30-1:15
-Pistachio Tribe | 1:30-3:00 | 0:20-0:45
-Indigo Field | 3:00-6:00 | 0:30-1:15
-Silk Descent | 1:30-3:00 | 0:20-0:45
-Dunescape Hollow | 3:00-6:00 | 0:30-1:15
-Starlit Field | 1:30-3:00 | 0:20-0:45
+Bazaar Passage | 3:30-5:15 | 0:55-1:25
+Tapestry Interval | 5:00-7:25 | 1:10-1:45
+Caravanserai Night | 3:00-4:25 | 1:00-1:30
+Sandalwood Passage | 4:05-6:00 | 1:00-1:30
+Nomad Signal | 2:45-4:10 | 0:55-1:25
+Silk Night | 4:30-6:45 | 0:55-1:25
+Frankincense Hollow | 3:20-5:00 | 1:05-1:40
+Indigo Space | 5:15-7:45 | 1:05-1:40
+Spice Tribe | 4:20-6:25 | 1:10-1:45
+Mosaicwork Veil | 8:05-12:00 | 1:00-1:30
+Frankincense Reach | 4:40-6:55 | 1:10-1:45
+Henna Reach | 5:40-8:30 | 1:05-1:35

@@ -1128,6 +1128,7 @@ private:
     ambient::Journey       m_journey;             ///< the journey being edited or played
     ambient::JourneyPlayer m_journeyPlayer;       ///< its clock and step counter
     double                 m_journeyLastTick = 0.0;   ///< seconds (the hi-res counter) at the last tick
+    std::atomic<double>    m_journeyStay{ 0.0 };      ///< JourneyPlayer::stay() at the last tick, for the live engine
     ambient::EventQueue    m_presetEvents;            ///< OSC preset changes, waiting for the message thread
 public:
     void servePendingPreset();    ///< message thread; does nothing until an engine is free

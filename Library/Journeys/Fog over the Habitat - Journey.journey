@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Stations & Ships
+# form: Night drive
 journey Fog over the Habitat: Journey
 cyclic off
-Foghorn Bed | 3:00-6:00 | 0:30-1:15
-Container Ward | 3:00-6:00 | 0:30-1:15
-Drainage Span | 3:00-6:00 | 0:30-1:15
-Container Waterfront | 3:00-6:00 | 0:30-1:15
-Overcast Descent | 3:00-6:00 | 0:30-1:15
-Wharfside City | 6:00-10:00 | 0:45-1:30
-Gasworks Vigil | 3:00-6:00 | 0:30-1:15
-Foghorn Reach | 6:00-10:00 | 0:45-1:30
-Quayside Hollow | 1:30-3:00 | 0:20-0:45
-Streetlamp Interval | 3:00-6:00 | 0:30-1:15
-Drainage City | 6:00-10:00 | 0:45-1:30
-Drainage Bed | 1:30-3:00 | 0:20-0:45
+Gasworks Passage | 3:25-5:05 | 0:55-1:25
+Tugboat Drift | 4:55-7:20 | 1:10-1:40
+Tugboat Threshold | 3:05-4:35 | 1:00-1:30
+Foghorn Bed | 4:20-6:30 | 1:00-1:30
+Seawall Haze | 3:05-4:35 | 1:00-1:30
+Rustbelt City | 5:50-8:40 | 1:00-1:30
+Seawall Passage | 4:50-7:10 | 1:15-1:50
+Foghorn Drift | 7:45-11:35 | 1:15-1:50
+Streetlamp Dusk | 4:00-5:55 | 1:15-1:50
+Foghorn Haze | 4:35-6:50 | 1:20-2:00
+Container Descent | 3:15-4:50 | 1:05-1:35
+Gasworks Hollow | 5:00-7:30 | 1:05-1:35

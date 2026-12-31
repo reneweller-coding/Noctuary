@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Signals from the Deep
+# form: Slow descent
 journey Beyond the Heliopause: Journey
 cyclic off
-Zenith Hollow | 3:00-6:00 | 0:30-1:15
-Carina Passage | 1:30-3:00 | 0:20-0:45
-Skyline Void | 6:00-10:00 | 0:45-1:30
-Vela Bloom | 1:30-3:00 | 0:20-0:45
-Protein Grid | 3:00-6:00 | 0:30-1:15
-Hyades Vigil | 1:30-3:00 | 0:20-0:45
-Neon Signal | 6:00-10:00 | 0:45-1:30
-Vector Threshold | 1:30-3:00 | 0:20-0:45
-Grid Reach | 3:00-6:00 | 0:30-1:15
-Sodium Vigil | 6:00-10:00 | 0:45-1:30
-Megastructure Bed | 3:00-6:00 | 0:30-1:15
-Parsec Dock | 3:00-6:00 | 0:30-1:15
+Corona Threshold | 3:30-5:15 | 0:55-1:25
+Deneb Belt | 5:00-7:25 | 0:55-1:25
+Neuron Interval | 3:00-4:25 | 1:00-1:30
+Cipher Reach | 4:05-6:00 | 1:00-1:30
+Photon Expanse | 2:45-4:10 | 0:55-1:25
+Conduit Passage | 4:30-6:45 | 0:55-1:25
+Lattice Pulse | 3:20-5:00 | 1:05-1:35
+Sputnik Matrix | 5:15-7:45 | 1:05-1:40
+Filament Basin | 4:20-6:25 | 1:10-1:40
+Megastructure Stars | 8:05-12:00 | 1:05-1:40
+Arcology Expanse | 4:40-6:55 | 0:55-1:20
+Neuron Threshold | 5:40-8:30 | 1:20-1:55

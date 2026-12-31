@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Stations & Ships
+# form: Two sides
 journey Station Wake: Journey
 cyclic off
-Arcology District | 3:00-6:00 | 0:30-1:15
-Neon Stars | 3:00-6:00 | 0:30-1:15
-Neon Vigil | 3:00-6:00 | 0:30-1:15
-Monorail Bloom | 6:00-10:00 | 0:45-1:30
-Grid Expanse | 3:00-6:00 | 0:30-1:15
-Skyline Hollow | 6:00-10:00 | 0:45-1:30
-Monorail Signal | 1:30-3:00 | 0:20-0:45
-Megastructure Veil | 6:00-10:00 | 0:45-1:30
-Overpass Signal | 3:00-6:00 | 0:30-1:15
-Megastructure City | 3:00-6:00 | 0:30-1:15
-Monorail Reach | 6:00-10:00 | 0:45-1:30
-Arcology Descent | 1:30-3:00 | 0:20-0:45
+Arcology District | 3:30-5:15 | 0:55-1:25
+Skyline Drift | 5:20-7:55 | 1:10-1:45
+Arcology Void | 3:40-5:30 | 1:05-1:35
+Arc Signal | 5:35-8:20 | 1:10-1:45
+Filament Descent | 3:20-5:00 | 1:05-1:40
+Arcology Threshold | 4:05-6:10 | 1:05-1:40
+Relay Span | 2:55-4:15 | 1:00-1:25
+Plasma Field | 6:15-9:15 | 1:00-1:25
+Pneumatic Interval | 5:15-7:50 | 1:10-1:40
+Monorail Threshold | 6:20-9:25 | 1:20-1:55
+Megastructure Level | 2:50-4:15 | 0:55-1:25
+Conduit Light | 4:55-7:20 | 0:55-1:25

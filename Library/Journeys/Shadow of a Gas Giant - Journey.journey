@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Moons & Planets
+# form: Slow descent
 journey Shadow of a Gas Giant: Journey
 cyclic off
-Meridian Reach | 3:00-6:00 | 0:30-1:15
-Prism Vigil | 6:00-10:00 | 0:45-1:30
-Celestial Bloom | 3:00-6:00 | 0:30-1:15
-Seismometer Coda | 3:00-6:00 | 0:30-1:15
-Anorthosite Interval | 3:00-6:00 | 0:30-1:15
-Mare Quake | 1:30-3:00 | 0:20-0:45
-Regolith Veil | 3:00-6:00 | 0:30-1:15
-Rille Descent | 3:00-6:00 | 0:30-1:15
-Aeon Reach | 1:30-3:00 | 0:20-0:45
-Rille Ringing | 3:00-6:00 | 0:30-1:15
-Perigee Reach | 6:00-10:00 | 0:45-1:30
-Heliacal Descent | 3:00-6:00 | 0:30-1:15
+Orbital Threshold | 3:30-5:15 | 0:55-1:25
+Orbital Bloom | 5:00-7:25 | 1:10-1:45
+Aeon Rise | 3:00-4:25 | 1:00-1:30
+Meridian Reach | 4:05-6:00 | 0:50-1:15
+Gaia Bed | 2:45-4:10 | 0:55-1:25
+Basalt Field | 4:30-6:45 | 0:55-1:25
+Ejecta Descent | 3:20-5:00 | 1:05-1:40
+Anorthosite Dust | 5:15-7:45 | 1:05-1:40
+Highland Dust | 4:20-6:25 | 1:15-1:50
+Celestial Light | 8:05-12:00 | 1:05-1:35
+Meridian Rise | 4:40-6:55 | 1:10-1:40
+Eclipse Reach | 5:40-8:30 | 1:10-1:45

@@ -51,16 +51,21 @@ constexpr int         NumFamilies = static_cast<int>( sizeof( Families ) / sizeo
 // The curve (NightDirector.h), percentiles of the candidates.
 constexpr double StillEvening = 0.55;    ///< the stillness the night begins at
 constexpr double StillDeep = 0.06;       ///< the deep
-constexpr double StillWave = 0.30;       ///< a wave's crest above the deep (the last wave's; the first 0.6 of it)
+constexpr double StillWave = 0.36;       ///< a wave's crest above the deep, in the night's fullest hours
 constexpr double StillMorning = 0.65;    ///< the stillness the night ends at
 constexpr double BrightEvening = 0.50;   ///< the brightness the night begins at
-constexpr double BrightDeep = 0.12;      ///< the deep's
-constexpr double BrightWave = 0.15;      ///< a wave's crest above it
+constexpr double BrightAsleep = 0.24;    ///< the brightness one falls asleep to ...
+constexpr double BrightDeep = 0.10;      ///< ... and the deep's, two thirds of the way
+constexpr double BrightWave = 0.18;      ///< a wave's crest above it
 constexpr double BrightMorning = 0.85;   ///< the brightness the night ends at
 constexpr double PhaseShare = 0.08;      ///< falling asleep and the morning, each a share of the night ...
 constexpr double PhaseLeast = 30.0;      ///< ... 30 minutes at the least ...
 constexpr double PhaseMost = 45.0;       ///< ... and 45 at the most (and a quarter of the night at the most)
 constexpr double WaveMinutes = 90.0;     ///< a wave of the middle, about
+constexpr double BrightMinutes = 135.0;  ///< a wave of the brightness, about: never in step with the stillness's
+constexpr double RichUntil = 0.35;       ///< up to here of the middle the waves stand at their full height ...
+constexpr double RestFrom = 0.65;        ///< ... and from here on
+constexpr double WaveRest = 0.25;        ///< at this share of it: the emptiest hours -- thin, not silent
 // The choice.
 constexpr double BrightWeight = 0.7;   ///< the brightness's distance from the curve counts this much of the stillness's
 constexpr double SoundWeight = 0.3;    ///< the distance in sound from the step before, against the curve's
@@ -86,6 +91,17 @@ double ease( double a, double b, double u )
 {
     u = std::clamp( u, 0.0, 1.0 );
     return a + ( b - a ) * ( 0.5 - 0.5 * std::cos( PiD * u ) );
+}
+
+/**
+ * @brief How long a step stays at a point of the night against its class's range: shorter while one falls asleep, longer
+ *        in the deep, as the pieces of a sleep concert grow.
+ * @param[in] x  the position in the night, 0 .. 1
+ * @return the factor, 0.8 .. 1.35
+ */
+double lengthAt( double x )
+{
+    return x < RestFrom ? ease( 0.8, 1.35, x / RestFrom ) : ease( 1.35, 1.0, ( x - RestFrom ) / ( 1.0 - RestFrom ) );
 }
 
 /**
@@ -150,7 +166,7 @@ void nightCurve( double x, double hours, double &still, double &bright )
     if ( x < asleep )
     {
         still = ease( StillEvening, StillDeep, x / asleep );
-        bright = ease( BrightEvening, BrightDeep, x / asleep );
+        bright = ease( BrightEvening, BrightAsleep, x / asleep );
         return;
     }
     const double end = 1.0 - morning;
@@ -160,13 +176,16 @@ void nightCurve( double x, double hours, double &still, double &bright )
         bright = ease( BrightDeep, BrightMorning, ( x - end ) / morning );
         return;
     }
-    // The middle: waves from the deep and back, mostly near the deep, the later ones a little higher.
-    const double u = ( x - asleep ) / std::max( end - asleep, 1e-9 ) * waves;
-    const double f = u - std::floor( u );
-    const double w = std::pow( 0.5 - 0.5 * std::cos( TwoPiD * f ), 2.0 );
-    const double grow = 0.6 + 0.4 * std::clamp( u / waves, 0.0, 1.0 );
-    still = StillDeep + grow * StillWave * w;
-    bright = BrightDeep + grow * BrightWave * w;
+    // The middle: two sets of waves that do not keep step -- the stillness's of about ninety minutes, the brightness's of
+    // about two hours and a quarter -- over a floor that grows darker until two thirds of the way. They stand highest in
+    // the first hours and sink to a quarter of it: the night's fullest hours are early, its emptiest after its middle.
+    const double u = ( x - asleep ) / std::max( end - asleep, 1e-9 );
+    const double rich = ease( 1.0, WaveRest, ( u - RichUntil ) / ( RestFrom - RichUntil ) );
+    const double middle = ( 1.0 - asleep - morning ) * std::max( hours, 0.25 ) * 60.0;
+    const double slow = std::max( 1.0, std::round( middle / BrightMinutes ) );
+    still = StillDeep + rich * StillWave * std::pow( 0.5 - 0.5 * std::cos( TwoPiD * u * waves ), 2.0 );
+    bright = ease( BrightAsleep, BrightDeep, u / RestFrom ) +
+             rich * BrightWave * ( 0.5 - 0.5 * std::cos( TwoPiD * u * slow ) );
 }
 
 int nightRowCount()
@@ -306,7 +325,7 @@ NightPlan composeNight( const NightRequest &request )
                     if ( c.m_used ) continue;
                     int cls = c.m_class;
                     if ( cls == prevClass && cls != 1 ) cls = 1;   // never two short or two long ones in a row
-                    const double stay = 0.5 * ( DwellLo[cls] + DwellHi[cls] );
+                    const double stay = 0.5 * ( DwellLo[cls] + DwellHi[cls] ) * lengthAt( t / total );
                     const double x = std::min( 1.0, ( t + 0.5 * stay ) / total );
                     double       ts = 0.0, tb = 0.0;
                     nightCurve( x, hours, ts, tb );
@@ -328,7 +347,7 @@ NightPlan composeNight( const NightRequest &request )
             NightStep st;
             st.m_row = c.m_row;
             st.m_at = t;
-            st.m_stay = 0.5 * ( DwellLo[bestClass] + DwellHi[bestClass] );
+            st.m_stay = 0.5 * ( DwellLo[bestClass] + DwellHi[bestClass] ) * lengthAt( t / total );
             nightCurve( std::min( 1.0, ( t + 0.5 * st.m_stay ) / total ), hours, st.m_targetStill,
                         st.m_targetBright );
             st.m_still = c.m_still;
@@ -346,7 +365,7 @@ NightPlan composeNight( const NightRequest &request )
     };
     // The stays. A night wants still presets, and still presets move little by themselves: by the thirds of every
     // candidate's motion almost none of the night's would stay long. The journeys' rule is the thirds of the presets
-    // the journey itself plays (make_journeys.py's timings()), and which those are is known only once the night is
+    // the journey itself plays (Tools/make_night.py), and which those are is known only once the night is
     // chosen -- so the walk lays every step out at a middle stay, then the night's own thirds of motion give each step
     // its class (the third that moves least short, the third that moves most long, never two short or two long ones
     // in a row), and the steps are laid out again at their stays, the curve read anew at the middle of each.
@@ -376,8 +395,9 @@ NightPlan composeNight( const NightRequest &request )
         st.m_stay *= plan.m_scale;
         JourneyStep js;
         js.m_preset = NightRows[st.m_row].m_name;
-        js.m_dwellLo = std::round( DwellLo[st.m_class] * plan.m_scale );
-        js.m_dwellHi = std::round( DwellHi[st.m_class] * plan.m_scale );
+        const double grown = st.m_stay / ( 0.5 * ( DwellLo[st.m_class] + DwellHi[st.m_class] ) );
+        js.m_dwellLo = std::round( DwellLo[st.m_class] * grown );
+        js.m_dwellHi = std::round( DwellHi[st.m_class] * grown );
         js.m_fadeLo = FadeLo[st.m_class];
         js.m_fadeHi = FadeHi[st.m_class];
         j.m_steps.push_back( js );

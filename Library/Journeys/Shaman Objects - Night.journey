@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Slumber
+# form: Night
 journey Shaman Objects: Night
 cyclic off
-Coyote Objects | 3:00-6:00 | 0:45-1:30
-Adobe Night | 6:00-10:00 | 1:00-2:00
-Rattle Circle | 6:00-10:00 | 1:00-2:00
-Turquoise Expanse | 3:00-6:00 | 0:45-1:30
-Rawhide Hollow | 10:00-15:00 | 1:30-2:30
-Canyon Night | 6:00-10:00 | 1:00-2:00
-Canyon Bed | 10:00-15:00 | 1:30-2:30
-Smudge Hollow | 6:00-10:00 | 1:00-2:00
-Totem Basin | 6:00-10:00 | 1:00-2:00
-Smudge Ceremony | 3:00-6:00 | 0:45-1:30
-Petroglyph Bed | 6:00-10:00 | 1:00-2:00
-Arroyo Objects | 10:00-15:00 | 1:30-2:30
+Adobe Veil | 4:40-7:00 | 1:35-2:20
+Sandstone Smoke | 7:10-10:40 | 1:35-2:20
+Sandstone Interval | 5:10-7:40 | 1:45-2:35
+Rawhide Reach | 8:15-12:20 | 1:45-2:35
+Feather Circle | 5:55-8:50 | 2:00-2:55
+Juniper Drum | 9:10-13:40 | 2:00-2:55
+Sandstone Journey | 6:20-9:25 | 2:05-3:10
+Canyon Passage | 10:30-15:35 | 2:00-2:55
+Rawhide Drift | 8:05-12:00 | 2:10-3:10
+Smudge Veil | 13:00-19:25 | 2:15-3:25
+Sandstone Expanse | 8:30-12:35 | 2:20-3:25
+Petroglyph Hollow | 11:40-17:20 | 2:10-3:15

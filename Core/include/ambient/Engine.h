@@ -35,6 +35,7 @@
 #include "Voice.h"
 #include "Effects.h"
 #include "Balance.h"
+#include "BassRest.h"
 #include "Floor.h"
 #include "Tame.h"
 #include "Image.h"
@@ -1454,9 +1455,17 @@ public:
      */
     void setPieces( int kind, int figure = 0 )
     {
+        m_pieceKindForced = kind;   // over the knob (Harmony)
         m_bp.m_pieceKind = m_bp2.m_pieceKind = kind;
         m_bp.m_figure = m_bp2.m_figure = figure;
     }
+    /**
+     * @brief How long this instrument is still heard before a journey's next step has taken over (JourneyPlayer::stay();
+     *        31.12.2026): a piece that begins is cut to it, so that a step does not end in the middle of one. Audio
+     *        thread, every block while a journey plays.
+     * @param[in] seconds  that long from now; 0: nothing is known, the pieces are as long as they are drawn
+     */
+    void setStay( double seconds ) { m_bp.m_stay = m_bp2.m_stay = seconds; }
     /**
      * @brief Listens to the parts of the sound for scoreNotes() and scoreLayers(), or stops. Any thread. It changes not
      *        a sample; while it is off it costs nothing.
@@ -1837,6 +1846,7 @@ private:
         in.m_sinceOnset = m_brain.sinceOnset();
         in.m_frameCentre = m_brain.frameCentre();   // the harmonic frame (25.11.2026)
         in.m_frameChord = m_brain.frameChord();
+        in.m_welcome = m_brain.pieceNear();   // the foreground comes in episodes (31.12.2026)
         in.m_fadeCount = std::min( m_fadeHeardCount, 24 );   // a crossfade's leaving notes (setFadeHeard, 27.11.2026)
         for ( int k = 0; k < in.m_fadeCount; ++k ) in.m_fadeHz[k] = m_fadeHeard[k];
         {   // where the near source plays a note: its ratio and its octave (27.11.2026)
@@ -2019,6 +2029,10 @@ private:
     Smoother m_smBody;                                 ///< per-sample smoothing of m_bodyLevel
     MidSide  m_midSide;                                ///< the mid/side stage: bass mono, side air, width, tilt
     ImageMatch m_image;   ///< the width per band toward Ultimae's and Polymorph's masters (image, Image.h)
+    /** @brief The balance's ranges, dB of the whole (where they come from: prepare()): the lower edges. */
+    static constexpr float BalanceLo[BalanceMatch::Bands] = { -14.2f, -8.2f, -10.0f, -14.0f, -21.2f, -30.2f };
+    /** @brief And the upper ones. */
+    static constexpr float BalanceHi[BalanceMatch::Bands] = { -7.6f, -5.4f, -5.6f, -9.3f, -14.9f, -19.5f };
     BalanceMatch m_balance;   ///< the tonal balance toward them (balance, Balance.h)
     TameHighs          m_tame;   ///< the highs over Robert Rich's calm recordings taken down (tame, Tame.h, 25.11.2026)
     /// The mids as the user chose them by ear (29.11.2026, hoerprobe2911 C): a bell at 775 Hz, Q 1.1, -6 dB after the
@@ -2555,6 +2569,8 @@ private:
     float       m_castLevelDb = 0.0f;       ///< cast_level
     float m_noteVary = 0.0f;                     ///< note_vary (plan M6)
     float m_pieceForm = 0.0f;                    ///< piece_form (plan M4)
+    int   m_pieceKindForced = -1;                ///< setPieces()'s kind; -1: the Harmony knob's
+    BassRest m_bassRest;                         ///< the Foundation and the floor without their lows, while the bass rests
     CastLevelS m_castLvl[CastGuests + 1];        ///< the level measure per sound (castLevel)
     float m_castLvlSeconds[CastGuests + 1] = {};   ///< seconds of blocks with a holding note, per sound
     std::atomic<unsigned> m_castHomeAsked{ 0 };  ///< bumped by castNewHome

@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: The Packs
+# form: Slow descent
 journey Far Relay: Journey
 cyclic off
-Corona Threshold | 1:30-3:00 | 0:20-0:45
-Cepheid Span | 3:00-6:00 | 0:30-1:15
-Lyra Band | 6:00-10:00 | 0:45-1:30
-Altair Descent | 3:00-6:00 | 0:30-1:15
-Carina Passage | 1:30-3:00 | 0:20-0:45
-Vela Bloom | 3:00-6:00 | 0:30-1:15
-Parsec Dock | 1:30-3:00 | 0:20-0:45
-Lyra Veil | 3:00-6:00 | 0:30-1:15
-Parsec Relay | 3:00-6:00 | 0:30-1:15
-Ion Span | 6:00-10:00 | 0:45-1:30
-Quasar Interval | 3:00-6:00 | 0:30-1:15
-Helix Expanse | 6:00-10:00 | 0:45-1:30
+Vela Transit | 3:30-5:15 | 0:55-1:25
+Corona Expanse | 5:00-7:25 | 1:05-1:35
+Andromeda Band | 3:00-4:25 | 1:00-1:30
+Pulsar Relay | 4:05-6:00 | 1:00-1:30
+Nadir Threshold | 2:45-4:10 | 0:55-1:25
+Andromeda Veil | 4:30-6:45 | 0:55-1:25
+Altair Veil | 3:20-5:00 | 1:05-1:35
+Deneb Belt | 5:15-7:45 | 1:05-1:40
+Corona Threshold | 4:20-6:25 | 0:55-1:25
+Andromeda Interval | 8:05-12:00 | 1:15-1:50
+Ion Passage | 4:40-6:55 | 1:15-1:50
+Hyades Signal | 5:40-8:30 | 1:10-1:45

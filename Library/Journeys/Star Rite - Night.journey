@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Abyss
+# form: Night
 journey Star Rite: Night
 cyclic off
-Sigil Drift | 6:00-10:00 | 1:00-2:00
-Orrery Field | 6:00-10:00 | 1:00-2:00
-Obelisk Dimension | 10:00-15:00 | 1:30-2:30
-Obelisk Order | 6:00-10:00 | 1:00-2:00
-Ziggurat Threshold | 6:00-10:00 | 1:00-2:00
-Hierophant Hollow | 3:00-6:00 | 0:45-1:30
-Nebulae Bed | 6:00-10:00 | 1:00-2:00
-Ziggurat Bed | 10:00-15:00 | 1:30-2:30
-Nebulae Gate | 6:00-10:00 | 1:00-2:00
-Occult Vigil | 10:00-15:00 | 1:30-2:30
-Ziggurat Vigil | 6:00-10:00 | 1:00-2:00
-Sigil Rite | 3:00-6:00 | 0:45-1:30
+Celestial Basin | 4:40-7:00 | 1:35-2:20
+Pleiades Span | 7:10-10:40 | 1:35-2:20
+Sirius Bloom | 5:10-7:40 | 1:45-2:35
+Orrery Field | 8:15-12:20 | 1:45-2:35
+Nebulae Gate | 5:55-8:50 | 2:00-2:55
+Nebulae Wall | 9:10-13:40 | 2:00-2:55
+Pyramid Bed | 6:20-9:25 | 2:05-3:10
+Sigil Drift | 10:30-15:35 | 2:05-3:10
+Ziggurat Veil | 8:05-12:00 | 2:35-3:50
+Pleiades Hollow | 13:00-19:25 | 2:35-3:50
+Pleiades Field | 8:30-12:35 | 2:05-3:05
+Sigil Vigil | 11:40-17:20 | 2:25-3:40

@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Slumber
+# form: Night
 journey Sleep Concert: Night
 cyclic off
-Canopy Mirage | 6:00-10:00 | 1:00-2:00
-Steel Signal | 3:00-6:00 | 0:45-1:30
-Dream Hours | 6:00-10:00 | 1:00-2:00
-Lattice Current | 3:00-6:00 | 0:45-1:30
-Glide Descent | 6:00-10:00 | 1:00-2:00
-Moss Basin | 10:00-15:00 | 1:30-2:30
-Night Vigil | 3:00-6:00 | 0:45-1:30
-Hypnagogic Span | 10:00-15:00 | 1:30-2:30
-Rainfall Chorus | 6:00-10:00 | 1:00-2:00
-Bamboo Threshold | 6:00-10:00 | 1:00-2:00
-Dream Cycle | 6:00-10:00 | 1:00-2:00
-Steel Mirage | 10:00-15:00 | 1:30-2:30
+Mist Vapour | 4:40-7:00 | 1:35-2:20
+Glide Bed | 7:10-10:40 | 1:35-2:20
+Rainfall Span | 5:10-7:40 | 1:45-2:35
+Steel Interval | 8:15-12:20 | 1:45-2:35
+Ratio Chorus | 5:55-8:50 | 2:00-2:55
+Somnia Signal | 9:10-13:40 | 2:00-2:55
+Dream Drift | 6:20-9:25 | 2:05-3:10
+Seventh Expanse | 10:30-15:35 | 2:05-3:10
+Seventh Field | 8:05-12:00 | 2:05-3:05
+Steel Signal | 13:00-19:25 | 2:25-3:35
+Night Signal | 8:30-12:35 | 1:45-2:35
+Lattice Current | 11:40-17:20 | 2:15-3:20

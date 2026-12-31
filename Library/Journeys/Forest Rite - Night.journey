@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Abyss
+# form: Night
 journey Forest Rite: Night
 cyclic off
-Marrow Hollow | 3:00-6:00 | 0:45-1:30
-Cairn Drift | 6:00-10:00 | 1:00-2:00
-Deadfall Fire | 10:00-15:00 | 1:30-2:30
-Hearth Tide | 6:00-10:00 | 1:00-2:00
-Deadfall Expanse | 10:00-15:00 | 1:30-2:30
-Wolfden Fire | 3:00-6:00 | 0:45-1:30
-Forest Veil | 6:00-10:00 | 1:00-2:00
-Birch Tide | 10:00-15:00 | 1:30-2:30
-Deadfall Passage | 6:00-10:00 | 1:00-2:00
-Marrow Interval | 3:00-6:00 | 0:45-1:30
-Bog Bloom | 6:00-10:00 | 1:00-2:00
-Wolfden Descent | 6:00-10:00 | 1:00-2:00
+Birch Path | 4:40-7:00 | 1:35-2:20
+Lichen Hollow | 7:10-10:40 | 1:35-2:20
+Cairn Fire | 5:10-7:40 | 1:45-2:35
+Bog Passage | 8:15-12:20 | 1:45-2:35
+Moor Lodge | 5:55-8:50 | 2:00-2:55
+Lichen Veil | 9:10-13:40 | 2:00-2:55
+Bog Field | 6:20-9:25 | 2:05-3:10
+Pine Bed | 10:30-15:35 | 2:00-3:00
+Deadfall Passage | 8:05-12:00 | 2:05-3:05
+Lichen Fire | 13:00-19:25 | 2:05-3:10
+Birch Clearing | 8:30-12:35 | 2:05-3:10
+Marrow Hollow | 11:40-17:20 | 2:20-3:30

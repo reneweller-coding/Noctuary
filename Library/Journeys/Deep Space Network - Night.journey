@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Signals from the Deep
+# form: Night
 journey Deep Space Network: Night
 cyclic off
-Carina Hollow | 3:00-6:00 | 0:45-1:30
-Integer Passage | 6:00-10:00 | 1:00-2:00
-Integer Pulse | 10:00-15:00 | 1:30-2:30
-Cepheid Transit | 6:00-10:00 | 1:00-2:00
-Plasma Reach | 10:00-15:00 | 1:30-2:30
-Helix Basin | 3:00-6:00 | 0:45-1:30
-Genome Threshold | 6:00-10:00 | 1:00-2:00
-Hyades Field | 6:00-10:00 | 1:00-2:00
-Sodium Descent | 10:00-15:00 | 1:30-2:30
-Ion Veil | 6:00-10:00 | 1:00-2:00
-Starfield Field | 3:00-6:00 | 0:45-1:30
-Zenith Descent | 6:00-10:00 | 1:00-2:00
+Mitosis Grid | 4:40-7:00 | 1:35-2:20
+Carina Pulse | 7:10-10:40 | 1:35-2:20
+Hyades Field | 5:10-7:40 | 1:45-2:35
+Enzyme Reach | 8:15-12:20 | 1:45-2:35
+Lattice Bloom | 5:55-8:50 | 2:00-2:55
+Conduit Light | 9:10-13:40 | 2:00-2:55
+Carina Hollow | 6:20-9:25 | 2:05-3:10
+Axon Bed | 10:30-15:35 | 2:05-3:10
+Plasma Reach | 8:05-12:00 | 2:25-3:35
+Genome Drift | 13:00-19:25 | 2:00-3:00
+Helix Drift | 8:30-12:35 | 2:35-3:50
+Sodium Descent | 11:40-17:20 | 2:25-3:35

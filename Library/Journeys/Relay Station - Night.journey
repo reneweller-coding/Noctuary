@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Signals from the Deep
+# form: Night
 journey Relay Station: Night
 cyclic off
-Orbit Veil | 3:00-6:00 | 0:45-1:30
-Carina Band | 6:00-10:00 | 1:00-2:00
-Nadir Field | 6:00-10:00 | 1:00-2:00
-Nadir Veil | 6:00-10:00 | 1:00-2:00
-Zenith Hollow | 6:00-10:00 | 1:00-2:00
-Hyades Signal | 3:00-6:00 | 0:45-1:30
-Cepheid Beacon | 6:00-10:00 | 1:00-2:00
-Zenith Reach | 3:00-6:00 | 0:45-1:30
-Zenith Dock | 10:00-15:00 | 1:30-2:30
-Altair Band | 6:00-10:00 | 1:00-2:00
-Deneb Descent | 10:00-15:00 | 1:30-2:30
-Lyra Signal | 6:00-10:00 | 1:00-2:00
+Nadir Veil | 4:40-7:00 | 1:35-2:20
+Parsec Array | 7:10-10:40 | 1:35-2:20
+Starfield Transit | 5:10-7:40 | 1:45-2:35
+Zenith Hollow | 8:15-12:20 | 1:45-2:35
+Cepheid Beacon | 5:55-8:50 | 2:00-2:55
+Quasar Drift | 9:10-13:40 | 2:00-2:55
+Hyades Signal | 6:20-9:25 | 2:05-3:10
+Orbit Veil | 10:30-15:35 | 2:05-3:10
+Carina Band | 8:05-12:00 | 2:15-3:20
+Orbit Descent | 13:00-19:25 | 2:40-4:00
+Vela Array | 8:30-12:35 | 2:15-3:25
+Parsec Drift | 11:40-17:20 | 2:35-3:50

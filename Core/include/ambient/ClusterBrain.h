@@ -1134,12 +1134,33 @@ struct BrainParams
      */
     float m_bassMove = 0.0f;
     /**
-     * @brief Pieces (30.12.2026): which kinds of piece the frame plays: 0 as before; 1 Deep, 2 Mystic -- every piece is
-     *        then one of that kind's figures (ClusterBrain::figure()) as far as the tuning holds one, else as before.
+     * @brief Harmony (30.12.2026): which kinds of piece the frame plays: 0 as before; 1 Deep, 2 Mystic, 3 Dark, 4 Light
+     *        -- every piece is then one of that kind's figures (ClusterBrain::figure()) as far as the tuning holds one,
+     *        else as before; 5 Auto (31.12.2026): not quite every second piece is a figure, of a kind that goes with
+     *        the scale's mood and without a minor second, a major seventh or a minor ninth in any of its chords.
      */
     int m_pieceKind = 0;
     int m_figure = 0;          ///< only this figure, 1 .. ClusterBrain::Figures, for tests and samples; 0: drawn
     bool m_bassFixed = false;  ///< the engine's foundation has a pedal of its own: no figure whose bass walks
+    /**
+     * @brief Shape (31.12.2026): how a piece goes from its beginning to its end (ClusterBrain::PieceShapeE). -1 as
+     *        before, one arch for every piece; 0 Auto: each piece another shape than the two before it; 1 .. a shape by
+     *        its number. In force with Form alone.
+     *
+     * Why: in recordings of (dark) ambient, space ambient and drone the loudest twelfth lies anywhere; about a quarter
+     * are nearly level, a fifth rise and fall, others begin quietly and stay, wear away or grow to the end. Analyses
+     * and the artists themselves name about a dozen forms, the single arch one of them (docs/ARRANGEMENT.md).
+     */
+    int m_shape = -1;
+    /**
+     * @brief Rests (31.12.2026): how much steps out of a piece and comes back -- the second conductor for a part of it,
+     *        the bass under 100 Hz for one to two and a half minutes, the foreground between its episodes. Never all of
+     *        them at once and never silence: one piece goes over into the next (the user, 31.12.2026). 0 as before:
+     *        whoever plays plays on.
+     */
+    float  m_rests = 0.0f;
+    double m_stay = 0.0;          ///< seconds until this preset leaves (a journey's step); a piece ends there. 0: unknown
+    int    m_scaleSerial = 0;     ///< counts the changes of the scale or its key where one engine plays through a journey: the frame reads its tones anew
     /** @} */
     // ---- the review against ambient harmony (25.09.2026)
     /**
@@ -1368,6 +1389,7 @@ public:
         m_lastLean = 0.0f;
         for ( float &w : m_ic ) w = 0.0f;
         m_homeRoot = rootNote;
+        m_homeCall = false;
         m_age = 0.0;
         m_rootAge = 0.0;
         m_pivotLeft = 0.0;
@@ -1399,7 +1421,13 @@ public:
         m_answerRng.seed( seed ^ 0xBB67AE8584CAA73Bull );
         m_sectionRng.seed( seed ^ 0x3C6EF372FE94F82Bull );   // M34: no other stream moves
         m_figureRng.seed( seed ^ 0xA54FF53A5F1D36F1ull );    // the figures', likewise
+        m_planRng.seed( seed ^ 0x510E527FADE682D1ull );      // the plan's, likewise (31.12.2026)
         m_lastFigure = 0;
+        m_lastShape[0] = m_lastShape[1] = 0;
+        m_bassPresence = 1.0f;
+        m_bassSwell = 0.0f;
+        m_away = false;
+        m_kept = 0;
         m_answerSeen = 1.0e9;
         m_settled = false;
         m_ringingOut = false;
@@ -1678,13 +1706,17 @@ public:
     /**
      * @brief Another key to come home to, the music where it is: for a conductor that plays on while the preset, and
      *        with it the key, changes under it (Empyrean's and Zodiacal's journeys). The home moves to that pitch
-     *        class's nearest key, six semitones at most, so its register stays.
+     *        class's nearest key, six semitones at most, so its register stays. Under the frame it goes there with the
+     *        next change of ground (31.12.2026): when the new tuning arrives (BrainParams::m_scaleSerial), else when the
+     *        piece ends. Until then the home was known and nothing went there -- Home stands at 0 in both -- so a step's
+     *        chords stood on another degree of its just scale than the one it was built on.
      * @param[in] pc  the pitch class, 0 .. 11 (C .. B)
      */
     void setHome( int pc )
     {
         const int up = ( ( pc - m_homeRoot ) % 12 + 12 ) % 12;   // 0 .. 11 semitones up to it
         m_homeRoot = clampv( up > 6 ? m_homeRoot + up - 12 : m_homeRoot + up, 0, 127 );
+        m_homeCall = ( m_homeRoot - m_root ) % 12 != 0;
     }
     /** @} */
 
@@ -1746,6 +1778,12 @@ public:
      * @return 1 .. Figures; 0 for an ordinary piece, without a frame, and while another preset's chord still stands
      */
     int pieceFigure() const { return m_frame.m_on && m_frame.m_strict ? m_frame.m_figure : 0; }
+    /**
+     * @brief Which kind of piece a figure belongs to (BrainParams::m_pieceKind).
+     * @param[in] i  1 .. Figures
+     * @return 1 Deep, 2 Mystic, 3 Dark, 4 Light; 0 for a number that is no figure
+     */
+    static int figureKind( int i ) { return i >= 1 && i <= Figures ? figure( i ).m_kind : 0; }
     /**
      * @brief What a figure is called.
      * @param[in] i  1 .. Figures
@@ -1818,12 +1856,215 @@ public:
     {
         if ( !m_frame.m_on || m_frame.m_pieces <= 0 ) return 1.0f;
         const double   ph = piecePhase();
+        if ( m_frame.m_shape > 0 )
+        {
+            const float h = shapeCurve( m_frame.m_shape, m_frame.m_peak, static_cast<float>( ph ) );
+            // the first piece is there when the preset is: it sets out from where it sounds and then goes its way
+            return m_frame.m_pieces == 1 ? std::max( h, 0.85f * ( 1.0f - smooth01( static_cast<float>( ph ) / 0.3f ) ) ) : h;
+        }
         const uint32_t h = static_cast<uint32_t>( m_frame.m_pieces ) * 2654435761u;
         const double   peak = 0.45 + 0.25 * static_cast<double>( h >> 8 ) / 16777216.0;
         double         x = ph < peak ? ph / peak : ( 1.0 - ph ) / ( 1.0 - peak );
         if ( m_frame.m_pieces == 1 && ph < peak ) x = 1.0;
         return static_cast<float>( 0.5 - 0.5 * std::cos( PiD * clampv( x, 0.0, 1.0 ) ) );
     }
+    /**
+     * @brief The shapes a piece can take (31.12.2026). What the numbers of the references and the analyses in
+     *        docs/ARRANGEMENT.md name most; the curves are shapeCurve()'s.
+     */
+    enum PieceShapeE
+    {
+        SHAPE_BEFORE = 0,   ///< the arch by the piece's number, as until 31.12.2026
+        SHAPE_ARCH,         ///< up to one height somewhere between a third and five sixths, and back
+        SHAPE_LEVEL,        ///< even; what happens happens by who plays
+        SHAPE_GROWTH,       ///< from little to its height shortly before the end
+        SHAPE_WEATHERING,   ///< full early, then less and less
+        SHAPE_WAVES,        ///< three swells, the last the highest
+        SHAPE_VALLEY,       ///< full, thin in the middle, full again
+        SHAPE_PLATEAU,      ///< a quiet sixth, a door, a long plain, a door, out
+        SHAPE_PERIOD,       ///< few single near tones; from the middle on they are the background they left behind
+        SHAPE_COUNT         ///< one past the last
+    };
+    /**
+     * @brief What a shape is called.
+     * @param[in] i  PieceShapeE
+     * @return its name
+     */
+    static const char *shapeName( int i )
+    {
+        static const char *names[SHAPE_COUNT] = { "Arch (before)", "Arch",   "Level",   "Growth", "Weathering",
+                                                  "Waves",         "Valley", "Plateau", "Period" };
+        return names[clampv( i, 0, SHAPE_COUNT - 1 )];
+    }
+    /** @brief The shape of the piece in force. @return PieceShapeE; 0 without a frame or a plan */
+    int pieceShape() const { return m_frame.m_on ? m_frame.m_shape : 0; }
+    /** @brief The seconds the piece in force was drawn to last. @return seconds; 0 without a frame */
+    double pieceLength() const { return m_frame.m_on ? m_frame.m_pieceLen : 0.0; }
+    /** @brief Whether its chords are an earlier piece's. @return true when they came back */
+    bool pieceRecalled() const { return m_frame.m_on && m_frame.m_recalled; }
+    /**
+     * @brief The piece's light: how bright its new notes are, a curve of its own. Over the references brightness,
+     *        density and width do not follow the loudness (correlations of -0.05, 0.17 and 0.02), and a listener hears a
+     *        new section by timbre and register before anything else.
+     * @return 0 darkest .. 1 as the preset is; pieceArc() for a piece without a plan
+     */
+    float pieceLight() const
+    {
+        if ( !m_frame.m_on || m_frame.m_pieces <= 0 || m_frame.m_shape <= 0 ) return pieceArc();
+        const float ph = static_cast<float>( piecePhase() );
+        return std::max( lightCurve( m_frame.m_light, ph ), 1.0f - settingOut( ph ) );
+    }
+    /**
+     * @brief The first piece is there when the preset is: it sets out from the preset as it was made and measured, and
+     *        goes its own way over its first third.
+     * @param[in] ph  where the piece stands, 0 .. 1
+     * @return 0 the preset .. 1 the piece; always 1 from the second piece on
+     */
+    float settingOut( float ph ) const { return m_frame.m_pieces == 1 ? smooth01( ph / 0.3f ) : 1.0f; }
+    /**
+     * @name What Form makes of a piece for a new note: one place for the three engines
+     * @{ */
+    /** @brief The factor on a new note's brightness. @param[in] form  Form, 0 .. 1. @return 1 as the preset is, never more */
+    float formBright( float form ) const
+    {
+        const float lack = clampv( form, 0.0f, 1.0f ) * ( 1.0f - clampv( pieceLight(), 0.0f, 1.0f ) );
+        return 1.0f - ( m_frame.m_shape > 0 ? FormBright : 0.3f ) * lack;
+    }
+    /** @brief How much farther a new note stands. @param[in] form  Form, 0 .. 1. @return 0 .. 0.2 */
+    float formFar( float form ) const
+    {
+        return 0.2f * clampv( form, 0.0f, 1.0f ) * ( 1.0f - clampv( pieceArc(), 0.0f, 1.0f ) );
+    }
+    /**
+     * @brief How much softer or louder a new note begins; what sounds already keeps its level and its tail. Over a piece
+     *        it comes to nothing: the presets are measured and levelled one against the other, and a piece that only
+     *        took away stood 2.5 LU under them over eight minutes (31.12.2026). A darker note needs nothing back: at the
+     *        darkest light eight presets lost 0.1 LU at the median.
+     * @param[in] form  Form, 0 .. 1
+     * @return decibels; 0 for a piece without a plan
+     */
+    float formGainDb( float form ) const
+    {
+        if ( !m_frame.m_on || m_frame.m_shape <= 0 ) return 0.0f;
+        const float f = clampv( form, 0.0f, 1.0f ), out = settingOut( static_cast<float>( piecePhase() ) );
+        return f * FormGainDb * out * ( clampv( pieceArc(), 0.0f, 1.0f ) - ArcMean );
+    }
+    /** @} */
+    /**
+     * @brief How present the bass under 100 Hz is: an engine multiplies its floor's and its foundation's root by this.
+     *        What stands from 100 Hz up stays, or the piece would be thin and not merely light.
+     * @return 1 there .. 0 away, gliding over BassGlideSeconds
+     */
+    float bassPresence() const { return smooth01( m_bassPresence ); }
+    /**
+     * @brief How far the bass under 100 Hz has sunk: it swells and recedes over a piece, on a curve of its own. Measured
+     *        31.12.2026: in 2,827 pieces its share of the whole moves by 5 dB at the median, in our journeys by 1 to 3 --
+     *        it lay there from end to end like a hum. Along with the piece's height, as it first went, the share stayed
+     *        where it was: both sank together. In the measured pieces it keeps no step with the loudness (correlation .1).
+     * @return decibels, as far over 0 as under it over a piece; 0 without a plan
+     */
+    float bassSwellDb() const { return m_bassSwell; }
+    /**
+     * @brief Whether the foreground is welcome (Rests): it comes in episodes, stays out of a piece's first seconds, its
+     *        last eighth, and leads the first half of a Period.
+     * @return 1 in an episode, 0 between two; -1 where the plan has no say
+     */
+    float pieceNear() const
+    {
+        if ( !m_frame.m_on || m_frame.m_nearLeft <= 0.0 ) return -1.0f;
+        const double ph = piecePhase();
+        if ( ph > 0.88 || ph * m_frame.m_pieceLen < 20.0 ) return 0.0f;
+        if ( m_frame.m_shape == SHAPE_PERIOD ) return ph < 0.5 ? 1.0f : 0.0f;
+        return m_frame.m_nearOn ? 1.0f : 0.0f;
+    }
+    /**
+     * @brief Whether the second conductor rests now (Rests).
+     * @return true inside one of the piece's rests
+     */
+    bool secondAway() const
+    {
+        if ( !m_frame.m_on || m_frame.m_shape <= 0 ) return false;
+        const float ph = static_cast<float>( piecePhase() );
+        for ( int i = 0; i < 2; ++i )
+            if ( m_frame.m_awayTo[i] > m_frame.m_awayFrom[i] && ph >= m_frame.m_awayFrom[i] && ph < m_frame.m_awayTo[i] )
+                return true;
+        return false;
+    }
+    /**
+     * @brief A piece's shape: how high it stands along its way -- how many voices, how often, how loud, how near.
+     * @param[in] shape  PieceShapeE, 1 ..
+     * @param[in] peak   an arch's highest place, 0 .. 1
+     * @param[in] ph     how far through the piece, 0 .. 1
+     * @return 0 .. 1
+     */
+    static float shapeCurve( int shape, float peak, float ph )
+    {
+        // Points and what stands between them. Waves after Niblock's "3 to 7 - 196" (its layers over 25 minutes, from
+        // Straebel's figure); Growth, Weathering and Plateau after the kinds the references' loudness falls into;
+        // Valley and Period after what Niblock and Coleclough are described to do. None begins or ends near nothing: the
+        // pieces go over into each other, and a hole at each seam would be heard as a pause.
+        struct Curve
+        {
+            int   m_n;
+            float m_at[10], m_h[10];
+        };
+        static const Curve curves[SHAPE_COUNT] = {
+            { 2, { 0.f, 1.f }, { 1.f, 1.f } },
+            { 2, { 0.f, 1.f }, { 1.f, 1.f } },
+            { 6, { 0.f, .08f, .35f, .6f, .88f, 1.f }, { .5f, .72f, .62f, .75f, .65f, .45f } },
+            { 6, { 0.f, .2f, .45f, .7f, .9f, 1.f }, { .25f, .32f, .5f, .74f, 1.f, .6f } },
+            { 8, { 0.f, .12f, .3f, .45f, .6f, .75f, .9f, 1.f }, { .55f, 1.f, .95f, .7f, .78f, .5f, .35f, .28f } },
+            { 10, { 0.f, .1f, .2f, .27f, .41f, .52f, .63f, .77f, .88f, 1.f }, { .35f, .55f, .75f, .4f, .78f, .4f, .75f, 1.f, .6f, .35f } },
+            { 7, { 0.f, .14f, .3f, .48f, .62f, .82f, 1.f }, { .45f, .9f, .75f, .25f, .3f, .95f, .45f } },
+            { 7, { 0.f, .16f, .25f, .5f, .84f, .9f, 1.f }, { .3f, .35f, .78f, .7f, .82f, .5f, .35f } },
+            { 6, { 0.f, .1f, .44f, .6f, .82f, 1.f }, { .3f, .28f, .25f, .65f, .8f, .4f } },
+        };
+        ph = clampv( ph, 0.0f, 1.0f );
+        if ( shape <= SHAPE_ARCH || shape >= SHAPE_COUNT )
+        {
+            const float at = clampv( peak, 0.1f, 0.9f );
+            return 0.3f + 0.7f * smooth01( ph < at ? ph / at : ( 1.0f - ph ) / ( 1.0f - at ) );
+        }
+        const Curve &c = curves[shape];
+        for ( int i = 1; i < c.m_n; ++i )
+            if ( ph <= c.m_at[i] )
+                return c.m_h[i - 1] + ( c.m_h[i] - c.m_h[i - 1] ) * smooth01( ( ph - c.m_at[i - 1] ) / ( c.m_at[i] - c.m_at[i - 1] ) );
+        return c.m_h[c.m_n - 1];
+    }
+    /**
+     * @brief A piece's light along its way.
+     * @param[in] kind  0 rises, 1 falls, 2 a hump, 3 a valley, 4 two humps
+     * @param[in] ph    how far through the piece, 0 .. 1
+     * @return 0 darkest .. 1 as the preset is
+     */
+    static float lightCurve( int kind, float ph )
+    {
+        ph = clampv( ph, 0.0f, 1.0f );
+        switch ( kind )
+        {
+            case 0: return smooth01( ph / 0.85f );
+            case 1: return 1.0f - smooth01( ( ph - 0.1f ) / 0.85f );
+            case 2: return smooth01( ph < 0.5f ? ph / 0.5f : ( 1.0f - ph ) / 0.5f );
+            case 3: return 1.0f - smooth01( ph < 0.5f ? ph / 0.5f : ( 1.0f - ph ) / 0.5f );
+            default: return 0.5f - 0.5f * std::cos( 4.0f * static_cast<float>( PiD ) * ph );
+        }
+    }
+    /**
+     * @brief An even way from 0 to 1 that sets out and arrives at rest.
+     * @param[in] x  clamped to 0 .. 1
+     * @return 0 .. 1
+     */
+    static float smooth01( float x )
+    {
+        return 0.5f - 0.5f * std::cos( static_cast<float>( PiD ) * clampv( x, 0.0f, 1.0f ) );
+    }
+    static constexpr double SeamPull = 2.5;      ///< what a root under which every sounding tone may stay is worth, in semitones off the drawn step
+    static constexpr float FormGainDb = 9.0f;    ///< at Form 1 a note at a piece's lowest begins this much under one at its highest
+    static constexpr float ArcMean = 0.63f;      ///< where the shapes' curves stand on the average (0.46 .. 0.69)
+    static constexpr float FormBright = 0.75f;   ///< at Form 1 and the darkest light a new note's brightness loses this share
+    static constexpr float BassGlideSeconds = 12.0f;   ///< the bass goes and comes back over this long
+    static constexpr float BassSwellDb = 12.0f;        ///< from the foot of its curve to the height, at Form 1 and Rests 0.5
+    static constexpr float BassSwellStep = 0.4f;       ///< dB a second at the most, across a piece's border as well
     /**
      * @brief How many chords the frame has stood on since reset(), for the tests and the audit.
      * @return the count
@@ -2152,7 +2393,7 @@ public:
         };
         for ( const auto &s : m_slots )
             if ( s.m_note >= 0 && s.m_remaining >= 0.0 &&
-                 ( close( freqOf( s.m_note ) ) || sourcesRub( fc, freqOf( s.m_note ), p, !m_frame.m_strict ) ) )
+                 ( close( freqOf( s.m_note ) ) || sourcesRub( fc, freqOf( s.m_note ), p, !tritoneWritten() ) ) )
                 return true;
         for ( int k = 0; k < m_floorCount; ++k )
             if ( close( m_floorHz[k] ) ) return true;
@@ -2294,7 +2535,7 @@ public:
         if ( m_otherCount == 0 || p.m_consonance < 0.5f ) return false;
         for ( int k = 0; k < m_otherCount; ++k )
         {
-            const bool tritones = !m_frame.m_strict || k >= m_otherCount - m_heardCount;   // a figure's own are written
+            const bool tritones = !tritoneWritten() || k >= m_otherCount - m_heardCount;
             if ( sourcesRub( fc, m_otherHz[k], p, tritones ) ) return true;   // through the sources' pitches (29.11.2026)
             const double d = std::fabs( 1200.0 * std::log2( fc / m_otherHz[k] ) );
             if ( d >= 2400.0 ) continue;
@@ -2761,6 +3002,30 @@ public:
         }
         stepFrame( dt, p, freqOf );   // the chord in force and its changes (25.11.2026)
         answerClock( p );             // a follower answers its leader (27.11.2026)
+        if ( m_frameLeader == nullptr )
+        {
+            const float step = static_cast<float>( dt ) / BassGlideSeconds;
+            m_bassPresence = clampv( m_bassPresence + ( m_frame.m_on && m_frame.m_bassAway ? -step : step ), 0.0f, 1.0f );
+            const float deep = BassSwellDb * clampv( p.m_form, 0.0f, 1.0f ) * clampv( 2.0f * p.m_rests, 0.0f, 1.0f );
+            const float ph = static_cast<float>( piecePhase() );
+            const float want = m_frame.m_on && m_frame.m_shape > 0 ? deep * settingOut( ph ) * ( lightCurve( m_frame.m_low, ph ) - 0.5f ) : 0.0f;
+            const float most = BassSwellStep * static_cast<float>( dt );
+            m_bassSwell += clampv( want - m_bassSwell, -most, most );
+        }
+        else if ( const bool away = secondAway(); away != m_away )
+        {   // The second conductor steps out: its voices go one after another, eight seconds apart, and it begins nothing
+            // until its rest is over; then it comes back at a top-up's pace.
+            m_away = away;
+            if ( away )
+            {
+                int k = 0;
+                for ( auto &s : m_slots )
+                    if ( s.m_note >= 0 ) letGo( s, std::max( 8.0 * ++k, arrivesIn( s, p ) ), p, "rest" );
+            }
+            else if ( m_silenceLeft <= 0.0 )
+                m_filling = m_topUp = true;
+        }
+        const bool steppedOut = m_frameLeader != nullptr && m_away;   // the first conductor plays on under it
         if ( m_bassLeft > 0.0 ) beginBass( dt, p, freqOf, emit );   // (25.12.2026)
         if ( p.m_mode == BrainModeE::CHORDS )
         {
@@ -2789,12 +3054,13 @@ public:
             if ( p.m_overlap > 0.0f )
             {
                 const bool heard = s.m_why == HeardWhy;   // yieldToHeard(): another instrument stands against it
-                if ( activeCount() <= 1 && !heard )
+                // (in the second conductor's rest its last one goes too: the first conductor's chord is there)
+                if ( activeCount() <= 1 && !heard && !steppedOut )
                 {
                     lastVoiceDue = true;
                     continue;
                 }
-                const double wait = heard ? 0.0
+                const double wait = heard || steppedOut ? 0.0
                                     : stepRubs( m_lastNote, s.m_note, p, freqOf )
                                         ? std::min( static_cast<double>( p.m_overlap ), 2.0 )
                                         : static_cast<double>( p.m_overlap );
@@ -2829,6 +3095,7 @@ public:
             }
             return;
         }
+        if ( steppedOut ) return;
 
         const double mean = tickSeconds( p );
         m_lastLean = leanOf( p );
@@ -2906,9 +3173,10 @@ public:
             // Arrival, Free (20.11.2026, plan F1b): neither way of choosing asked how long the voice had been
             // sounding, and the one that would end soonest was often one Layers had just given a short hold -- 3699 of
             // the library's notes went before their attack was over. With the bit on, only a voice that has arrived
-            // (or is due anyway) may be retired; when none has, the decision waits until the first one arrives. Only
-            // at the target: above it Density came down, and that shedding is left as it was.
-            const bool spare = p.arriving( BrainParams::ArriveFree ) && activeCount() == density;
+            // (or is due anyway) may be retired; when none has, the decision waits until the first one arrives. Above
+            // the target too (31.12.2026): that shedding had been left as it was while Density seldom came down, but a
+            // piece's shape thins the chord many times an hour, and the notes let go before their attack had doubled.
+            const bool spare = p.arriving( BrainParams::ArriveFree );
             auto       may = [&]( const Slot &s ) { return !spare || s.m_remaining <= 0.0 || arrived( s, p ); };
             // Which one leaves is half the question. By the clock alone -- the note that would end
             // soonest -- whatever the additions gained in harmonicity is given back one voice at a
@@ -3268,6 +3536,8 @@ private:
             m_sinceOff = 0.0;
             l.m_note = -1;
         }
+
+        if ( m_frameLeader != nullptr && m_away ) return;   // the second conductor's rest
 
         // Fill an empty chord one note per tick, so the first bars are an entrance and not a chord.
         int sounding = activeCount();
@@ -4963,6 +5233,15 @@ private:
             if ( m_rootAge < p.m_rootEvery && !goingHome && !framePieces( p ) ) return;
         }
         m_rootAsked = true;   // a piece's end has its answer, a move or none (27.11.2026)
+        if ( m_homeCall && framePieces( p ) )
+        {   // a journey's step has brought its key: that is where this piece leads (31.12.2026)
+            m_homeCall = false;
+            if ( ( m_homeRoot - m_root ) % 12 != 0 )
+            {
+                moveRoot( m_homeRoot, p );
+                return;
+            }
+        }
         const float  keyAmount = p.m_key;
         const double target = drawRootTarget( p.m_rootTargets );
         const double rootFreq = freqOf( m_root );
@@ -5027,6 +5306,24 @@ private:
                         score += 2.0 * static_cast<double>( p.m_leading );
                         break;
                     }
+            // The seam between two planned pieces (31.12.2026): a new root under tones that go on -- each voice that
+            // is consonant with it speaks for it, one that rubs or stands a tritone from it against it. The
+            // references keep three quarters of their tones over a change of chord, and between two pieces listeners
+            // preferred the key with the least roughness to the one that matched by name (Gebhardt et al. 2016).
+            if ( m_frame.m_shape > 0 && framePieces( p ) )
+            {
+                if ( a == 0 ) continue;   // an octave away is the same ground
+                double carried = 0.0;
+                int    heard = 0;
+                for ( const auto &s : m_slots )
+                {
+                    if ( s.m_note < 0 ) continue;
+                    const int ic = icOf( s.m_note, c, p, freqOf );
+                    carried += ic == 3 || ic == 4 || ic == 8 || ic == 9 ? 1.0 : ic == 0 || ic == 5 || ic == 7 ? 0.9 : ic == 2 || ic == 10 ? 0.2 : -1.0;
+                    ++heard;
+                }
+                if ( heard > 0 ) score -= SeamPull * carried / static_cast<double>( heard );
+            }
             // The way home (R6.4). It grows with the hours since the night began and with how far
             // the root has travelled, so a piece left running returns to where it started without
             // ever being told to -- and a piece switched off after ten minutes never notices.
@@ -5077,21 +5374,29 @@ private:
                  best == m_root )
                 return;
         }
+        moveRoot( best, p );
+    }
+
+    /**
+     * @brief The changeover (R6.3). Without Pivot the root simply moves, as it always did. With it the new root is
+     *        announced rather than declared: a tone belonging to both is started at once, the root itself follows
+     *        halfway through the window, and the voice on the old root is let go only at the end of it.
+     * @param[in] to  the new root, MIDI
+     * @param[in] p   the knobs: Pivot, Degree Swap
+     */
+    void moveRoot( int to, const BrainParams &p )
+    {
         ++m_rootMoves;
-        // The changeover (R6.3). Without Pivot the root simply moves, as it always did. With it the
-        // new root is announced rather than declared: a tone belonging to both is started at once,
-        // the root itself follows halfway through the window, and the voice on the old root is let
-        // go only at the end of it.
         if ( p.m_pivot > 0.0f )
         {
-            m_pivotTo = best;
+            m_pivotTo = to;
             m_pivotOld = m_root;
             m_pivotLeft = static_cast<double>( p.m_pivot );
             m_pivotAnnounced = false;
             m_pivotTone = -1;
             return;
         }
-        setRoot( best, p );
+        setRoot( to, p );
     }
 
     /**
@@ -5800,6 +6105,8 @@ private:
     }
 
     // ---- the harmonic frame (25.11.2026)
+    static constexpr int LoopMost = 6;   ///< a loop's chords at the most: a figure's; the frame's own have four
+
     /**
      * @brief The harmonic frame: the chord the conductor keeps to, and how it moves on (25.11.2026).
      *
@@ -5831,6 +6138,7 @@ private:
         bool        m_on = false;          ///< a frame is in force
         int         m_centre = -1;         ///< the tonal centre, MIDI: the leading conductor's root
         const void *m_scaleOf = nullptr;   ///< the scale it was read from (BrainParams::m_scale), to notice a new one
+        int         m_scaleSerial = 0;     ///< and BrainParams::m_scaleSerial then: the same scale object, other tones in it
         uint16_t    m_scale = 0;           ///< the scale's pitch classes above the centre, bit k for k semitones
         float       m_dev[12] = {};        ///< each pitch class's distance from equal temperament, cents (7/4: -31)
         uint16_t    m_chord = 0;           ///< the chord in force above the centre, the pedal (bit 0) included
@@ -5848,8 +6156,8 @@ private:
         double      m_secLeft = 0.0;       ///< seconds the section in force still has
         bool        m_pieceDue = false;    ///< the piece is over: the root is asked to move
         double      m_dueFor = 0.0;        ///< seconds it has been over
-        uint16_t    m_loop[4] = {};        ///< a pendulum's or a loop's chords as they were first drawn
-        int         m_loopRoot[4] = {};    ///< their roots, semitones above the centre
+        uint16_t    m_loop[LoopMost] = {};       ///< a pendulum's or a loop's chords as they were first drawn
+        int         m_loopRoot[LoopMost] = {};   ///< their roots, semitones above the centre
         int         m_loopLen = 0;         ///< how many (2 a pendulum, 3 or 4 a loop)
         int         m_loopFill = 0;        ///< how many are drawn yet
         int         m_loopPos = 0;         ///< the next to play once all are drawn
@@ -5867,6 +6175,19 @@ private:
         double      m_highFrom = 0.0;      ///< Hz: an octave and a half over the fifth under 200 Hz
         uint16_t    m_heard = 0;           ///< the tones of a figure's chord that have sounded since it came in
         double      m_waited = 0.0;        ///< seconds a figure's chord has stood over its time for the rest of them
+        // ---- the piece's plan (31.12.2026), drawn before its first note
+        int    m_shape = 0;                ///< PieceShapeE; 0: the one arch of before
+        float  m_peak = 0.0f;              ///< where an arch stands highest, 0 .. 1 of the piece
+        int    m_light = 0;                ///< the way its brightness goes (lightCurve()), of its own
+        int    m_low = 0;                  ///< and the way its bass swells and recedes, neither the light's nor the height's
+        float  m_awayFrom[2] = {};         ///< the second conductor rests from here ..
+        float  m_awayTo[2] = {};           ///< .. to here, 0 .. 1 of the piece; equal: no such rest
+        float  m_bassFrom = 0.0f;          ///< the bass under FrameSubHz rests from here ..
+        float  m_bassTo = 0.0f;            ///< .. to here; equal: it does not
+        bool   m_bassAway = false;         ///< it rests now
+        bool   m_nearOn = true;            ///< an episode of the foreground is on
+        double m_nearLeft = 0.0;           ///< seconds until that changes
+        bool   m_recalled = false;         ///< its chords are an earlier piece's
     };
     /** @brief How far a tone may sound from another preset's and still be the same one, cents (takeThread). */
     static constexpr double ThreadCents = 15.0;
@@ -5963,12 +6284,13 @@ private:
     struct Figure
     {
         const char *m_name;       ///< what it is called
-        int         m_kind;       ///< 1 Deep, 2 Mystic (BrainParams::m_pieceKind)
-        int         m_len;        ///< its chords, 2 .. 4
-        uint16_t    m_chord[4];   ///< their tones above the centre, bit k for k semitones
-        int         m_root[4];    ///< their roots, semitones above the centre
-        int         m_bass[4];    ///< what the bass stands on; 0 the pedal
-        uint16_t    m_high[4];    ///< the tones that sound high and softly only (a triad foreign to the fifth under it)
+        int         m_kind;       ///< 1 Deep, 2 Mystic, 3 Dark, 4 Light (BrainParams::m_pieceKind)
+        int         m_len;        ///< its chords, 2 .. LoopMost
+        uint16_t    m_chord[LoopMost];   ///< their tones above the centre, bit k for k semitones
+        int         m_root[LoopMost];    ///< their roots, semitones above the centre
+        int         m_bass[LoopMost];    ///< what the bass stands on; 0 the pedal
+        uint16_t    m_high[LoopMost];    ///< the tones that sound high and softly only (a triad foreign to the fifth under it)
+        bool        m_seventh = false;   ///< its tone on 10 has to be the harmonic seventh, 7/4 (a tempered one asks to resolve)
     };
     /**
      * @brief A set of pitch classes written as semitones.
@@ -5983,9 +6305,12 @@ private:
     }
 
 public:
-    static constexpr int Figures = 13;   ///< the figures figure() knows
+    static constexpr int Figures = 29;   ///< the figures figure() knows
+    static constexpr int KindAuto = 5;   ///< BrainParams::m_pieceKind: by the scale's mood, not every piece
 
 private:
+    static constexpr double LongStaySeconds = 600.0;   ///< a step that stays longer than this begins with longer pieces
+    static constexpr float  FigureShare = 0.45f;  ///< Auto: this share of the pieces is a figure; the rest finds its own way
     static constexpr double FigureLeast = 30.0;   ///< a figure's chord stands this long at least, seconds: it is to be heard whole
     static constexpr double FigureMost = 90.0;    ///< and this long at most by its own time
     static constexpr double FigureWait = 60.0;    ///< over that it waits this long at most, and no longer than its own time again, until all its tones have sounded
@@ -6031,12 +6356,50 @@ private:
             { "Whole tones", 2, 3, { pcs( { 0, 4, 6, 10 } ), pcs( { 0, 2, 6, 8 } ), pcs( { 0, 2, 4, 8, 10 } ) }, { 0, 2, 4 }, {}, {} },
             // Deep again: G - F - Am over C, for the scales that have the major mode's seven tones and no more
             { "Major triads over a pedal", 1, 3, { pcs( { 0, 2, 7, 11 } ), pcs( { 0, 5, 9 } ), pcs( { 0, 4, 7, 9 } ) }, { 7, 5, 9 }, {}, {} },
+            // From here (31.12.2026, docs/ARRANGEMENT.md) no chord holds a minor second, a major seventh or a minor
+            // ninth, its pedal included; what a voice left sounding a semitone beside the next chord's tone goes first
+            // (tailForbids()). Deep: the harmonic series opens and closes over its own fundamental, 4:5:6:7:9
+            { "Natural bloom", 1, 4, { pcs( { 0, 7 } ), pcs( { 0, 4, 7 } ), pcs( { 0, 2, 4, 7, 10 } ), pcs( { 0, 4, 7, 10 } ) }, {}, {}, {}, true },
+            // C - Gm/C: one of the two pairs of triads that may sound into each other for as long as they like
+            { "Fifth minor over a pedal", 1, 2, { pcs( { 0, 4, 7 } ), pcs( { 0, 2, 7, 10 } ) }, { 0, 7 }, {}, {} },
+            // three open chords along the circle of fifths, two tones staying each time
+            { "Open fifths", 1, 3, { pcs( { 0, 2, 7 } ), pcs( { 0, 5, 7 } ), pcs( { 0, 5, 10 } ) }, { 0, 5, 10 }, {}, {} },
+            // Eno's five of the seven white notes, the only four sets of them without a semitone: a ring, one voice a step
+            { "Ring of fives", 1, 4,
+              { pcs( { 0, 3, 5, 7, 10 } ), pcs( { 0, 2, 5, 7, 10 } ), pcs( { 0, 2, 5, 7, 9 } ), pcs( { 0, 3, 5, 7, 9 } ) },
+              { 0, 0, 0, 0 }, {}, {} },
+            // the same tones over a new low root (Radigue's Kailasha: D flat major, B flat minor seventh)
+            { "New ground", 1, 2, { pcs( { 0, 4, 7 } ), pcs( { 0, 4, 7, 9 } ) }, { 0, 9 }, { 0, 9 }, {} },
+            // Dark. Cm7 - Ab(add9)/C: one voice moves, by a semitone
+            { "Minor and its sixth", 3, 2, { pcs( { 0, 3, 7, 10 } ), pcs( { 0, 3, 8, 10 } ) }, { 0, 8 }, {}, {} },
+            // Cm - Ab/C - Fm/C, the dark half of the wheel round one tone
+            { "Dark turn", 3, 3, { pcs( { 0, 3, 7 } ), pcs( { 0, 3, 8 } ), pcs( { 0, 5, 8 } ) }, { 0, 8, 5 }, {}, {} },
+            // five tones of which one goes a semitone up and the whole darker, twice; the first has no third
+            { "Darkening ladder", 3, 3,
+              { pcs( { 0, 2, 5, 7, 10 } ), pcs( { 0, 3, 5, 7, 10 } ), pcs( { 0, 3, 5, 8, 10 } ) }, { 0, 0, 0 }, {}, {} },
+            // Cm - Bb/C - Ab/C, and the way up again
+            { "Aeolian fall", 3, 3, { pcs( { 0, 3, 7 } ), pcs( { 0, 2, 5, 10 } ), pcs( { 0, 3, 8 } ) }, { 0, 10, 8 }, {}, {} },
+            { "Aeolian rise", 3, 3, { pcs( { 0, 3, 8 } ), pcs( { 0, 2, 5, 10 } ), pcs( { 0, 3, 7 } ) }, { 8, 10, 0 }, {}, {} },
+            // Am - Fm over the tone they share
+            { "Two minors, one tone", 3, 2, { pcs( { 0, 4, 9 } ), pcs( { 0, 5, 8 } ) }, { 9, 5 }, {}, {} },
+            // Light. C - Cm - Ab - Fm - F - Am over C: every triad that has the pedal in it, one voice a step, all of it
+            // pure over the pedal and without a comma's drift
+            { "Wheel round one tone", 4, 6,
+              { pcs( { 0, 4, 7 } ), pcs( { 0, 3, 7 } ), pcs( { 0, 3, 8 } ), pcs( { 0, 5, 8 } ), pcs( { 0, 5, 9 } ), pcs( { 0, 4, 9 } ) },
+              { 0, 0, 8, 5, 5, 9 }, {}, {} },
+            // F - C - G over G ("An Ending (Ascent)"): the pedal is the last one's root
+            { "Ascent", 4, 3, { pcs( { 0, 2, 5, 10 } ), pcs( { 0, 5, 9 } ), pcs( { 0, 4, 7 } ) }, { 10, 5, 0 }, {}, {} },
+            // F - Am7 - G over G ("Rhubarb")
+            { "Remembering", 4, 3, { pcs( { 0, 2, 5, 10 } ), pcs( { 0, 2, 5, 9 } ), pcs( { 0, 4, 7 } ) }, { 10, 2, 0 }, {}, {} },
+            // C - Am over C, the other pair that may blur; and with the fourth between
+            { "Double tonic", 4, 2, { pcs( { 0, 4, 7 } ), pcs( { 0, 4, 9 } ) }, { 0, 9 }, {}, {} },
+            { "Major turn", 4, 3, { pcs( { 0, 4, 7 } ), pcs( { 0, 5, 9 } ), pcs( { 0, 4, 9 } ) }, { 0, 5, 9 }, {}, {} },
         };
         return list[clampv( i, 1, Figures ) - 1];
     }
     /**
      * @brief Whether the tuning, the register and the engine's bass can play a figure over this centre: every tone is
-     *        there, no two of a chord stand more than 35 cents from their tempered interval nor a fifth more than 15
+     *        there, no two of a chord stand more than 36 cents from their tempered interval nor a fifth more than 15
      *        (a wolf), the register reaches each of them over the bass's 200 Hz and has most of an octave for the high
      *        ones, and the bass may go where it goes.
      * @param[in] f  the figure
@@ -6045,6 +6408,7 @@ private:
      */
     bool figureFits( const Figure &f, const BrainParams &p ) const
     {
+        if ( f.m_seventh && 1000.0f + m_frame.m_dev[10] > 985.0f ) return false;
         const double top = m_frame.m_centreHz * std::exp2( static_cast<double>( std::max( p.m_low, p.m_high ) - m_frame.m_centre ) / 12.0 );
         for ( int i = 0; i < f.m_len; ++i )
         {
@@ -6062,7 +6426,8 @@ private:
                 {
                     const int t = ( a + k ) % 12;
                     if ( ( ( c >> a ) & 1u ) == 0u || ( ( c >> t ) & 1u ) == 0u ) continue;
-                    if ( std::fabs( m_frame.m_dev[t] - m_frame.m_dev[a] ) > ( k == 7 ? 15.0f : 35.0f ) ) return false;
+                    // (36: the harmonic series' own 9:7 lies 35.1 cents from four steps)
+                    if ( std::fabs( m_frame.m_dev[t] - m_frame.m_dev[a] ) > ( k == 7 ? 15.0f : 36.0f ) ) return false;
                 }
             }
             if ( f.m_high[i] != 0u && !( top >= 1.75 * highFrom() ) ) return false;
@@ -6092,10 +6457,18 @@ private:
     {
         m_frame.m_figure = 0;
         if ( p.m_pieceKind <= 0 && p.m_figure <= 0 ) return;
+        const bool mixed = p.m_figure <= 0 && p.m_pieceKind >= KindAuto;
+        if ( mixed && !( m_figureRng.uniform() < FigureShare ) ) return;
         int fit[Figures], n = 0;
         for ( int i = 1; i <= Figures; ++i )
-            if ( ( p.m_figure > 0 ? i == p.m_figure : figure( i ).m_kind == p.m_pieceKind ) && figureFits( figure( i ), p ) )
-                fit[n++] = i;
+        {
+            const Figure &f = figure( i );
+            bool          asked = p.m_figure > 0 ? i == p.m_figure : f.m_kind == p.m_pieceKind;
+            if ( mixed )   // Deep goes with every mood; Dark over a dark scale or one that is neither, Light the same way
+                asked = ( f.m_kind == 1 || ( f.m_kind == 3 && m_frame.m_mood <= 0 ) || ( f.m_kind == 4 && m_frame.m_mood >= 0 ) ) &&
+                        rubFree( f );
+            if ( asked && figureFits( f, p ) ) fit[n++] = i;
+        }
         if ( n > 1 ) n = static_cast<int>( std::remove( fit, fit + n, m_lastFigure ) - fit );
         if ( n == 0 ) return;
         const int     pick = fit[m_figureRng.below( n )];
@@ -6112,9 +6485,38 @@ private:
         }
         m_frame.m_colour = 0;
         m_frame.m_bassWalks = false;
-        // round once and home again at the least
-        m_frame.m_pieceLeft = std::max( m_frame.m_pieceLeft, figureStand( p ) * static_cast<double>( f.m_len + 1 ) );
+        // round once and home again at the least; a wheel of six its half
+        m_frame.m_pieceLeft = std::max( m_frame.m_pieceLeft, figureStand( p ) * static_cast<double>( std::min( f.m_len, 4 ) + 1 ) );
         m_frame.m_pieceLen = m_frame.m_pieceLeft;
+    }
+    /**
+     * @brief Whether the chord in force is a figure's that holds a tritone itself: only then may the voices stand in one.
+     *        Under any figure they might (30.12.2026), and a tone the last chord had left sounding stood a tritone from
+     *        the next one's between the conductors, half a hundredth of the time.
+     * @return true while such a chord is in force
+     */
+    bool tritoneWritten() const
+    {
+        const uint16_t c = static_cast<uint16_t>( m_frame.m_chord );
+        return m_frame.m_strict && ( c & rotated( c, 6 ) ) != 0u;
+    }
+    /**
+     * @brief Whether no chord of a figure holds two tones a semitone or a tritone apart in any octave: what Auto may
+     *        draw. The two conductors share a chord between them, and each keeps clear of the other's tritone as of its
+     *        semitone (againstOther()) except where the chord is written so -- the harmonic series' 7:5 in Natural bloom,
+     *        the fourth of the Ring of fives. Those are for whoever asks for Deep; Auto had brought the 7:5 between the
+     *        conductors into 1.9 % of their time over 200 of Zodiacal's presets, which had none before.
+     * @param[in] f  the figure
+     * @return true without a minor second, a major seventh, a minor ninth and a tritone
+     */
+    static bool rubFree( const Figure &f )
+    {
+        for ( int i = 0; i < f.m_len; ++i )
+        {
+            const uint16_t c = static_cast<uint16_t>( f.m_chord[i] | ( 1u << f.m_bass[i] ) );
+            if ( ( c & ( rotated( c, 1 ) | rotated( c, 6 ) ) ) != 0u || f.m_high[i] != 0u ) return false;
+        }
+        return true;
     }
     /**
      * @brief How long a figure's chord stands in the mean: half as long again as an ordinary one's four units, within
@@ -6143,6 +6545,9 @@ private:
         m_frame.m_highFrom = highFrom();
         setFrameChord( f.m_chord[i], f.m_root[i], p );
         m_frame.m_left = figureStand( p ) * ( 0.85 + 0.3 * static_cast<double>( m_figureRng.uniform() ) );
+        // The plan (31.12.2026): slower at the piece's edges, and home stands longer than the chords it goes out to
+        if ( m_frame.m_shape > 0 )
+            m_frame.m_left = clampv( m_frame.m_left * formPace( p ) * ( f.m_root[i] == 0 ? 1.25 : 0.9 ), FigureLeast * 0.8, FigureMost * 1.5 );
         m_frame.m_heard = 0;
         m_frame.m_waited = 0.0;
     }
@@ -6317,7 +6722,7 @@ private:
         const uint32_t chord = m_frame.m_chord;
         const int      base = frameBass();   // the centre, or the chord's root where the bass walks
         const int      low = ( ( rel - base ) % 12 + 12 ) % 12;
-        if ( hz < FrameSubHz ) return low == 0;
+        if ( hz < FrameSubHz ) return low == 0 && !m_frame.m_bassAway;   // the bass may rest (Rests, 31.12.2026)
         if ( hz < FrameBassHz )
             return low == 0 || ( low == 7 && ( ( ( chord >> ( ( base + 7 ) % 12 ) ) & 1u ) != 0u ||
                                                ( !m_frame.m_strict && ( ( chord >> ( ( base + 6 ) % 12 ) ) & 1u ) +
@@ -6525,7 +6930,92 @@ private:
         // rate lay between 4 and 20 s -- the notes went twice as fast and the chords stood as long as before.
         const double unit = clampv( static_cast<double>( p.m_rateSeconds ) / 3.0, 4.0, 20.0 ) / paceOf( p );
         m_frame.m_left = unit * static_cast<double>( 3 + m_frameRng.below( 3 ) ) * ( m_frame.m_mood < 0 ? 1.25 : 1.0 );
+        if ( m_frame.m_shape > 0 ) m_frame.m_left *= formPace( p );   // the harmony moves with the piece, slower at its edges
         ++m_frame.m_serial;
+    }
+    /**
+     * @brief The plan's clock (31.12.2026), the leader's: the bass goes and comes back, the foreground's episodes, a new
+     *        section where the second conductor comes back in.
+     * @param[in] dt      seconds since the last tick
+     * @param[in] p       the knobs
+     * @param[in] freqOf  frequency of a MIDI note in the engine's current scale
+     * @tparam FreqFn  callable `double(int note)`
+     */
+    template <class FreqFnT>
+    void stepPlan( double dt, const BrainParams &p, FreqFnT &&freqOf )
+    {
+        const float ph = static_cast<float>( piecePhase() );
+        const bool  bass = m_frame.m_bassTo > m_frame.m_bassFrom && ph >= m_frame.m_bassFrom && ph < m_frame.m_bassTo;
+        if ( bass != m_frame.m_bassAway )
+        {
+            m_frame.m_bassAway = bass;
+            if ( bass )
+                retireOutOfFrame( p, freqOf );   // one after another, as a chord's voices go
+            else if ( bassRoom( p, freqOf ) > 0 )
+                askBass();   // it comes back as an event: the next note is one of its own
+        }
+        const bool away = secondAway();
+        if ( away != m_away )
+        {
+            m_away = away;
+            if ( !away && m_frame.m_pieceLeft > 45.0 )
+            {   // it comes back with another guest: two things a listener hears a new section by
+                ++m_frame.m_sections;
+                m_frame.m_secLeft = 75.0 + 135.0 * static_cast<double>( m_sectionRng.uniform() );
+            }
+        }
+        if ( m_frame.m_nearLeft > 0.0 && ( m_frame.m_nearLeft -= dt ) <= 0.0 )
+        {
+            m_frame.m_nearOn = !m_frame.m_nearOn;
+            const double u = static_cast<double>( m_planRng.uniform() );
+            m_frame.m_nearLeft = m_frame.m_nearOn ? 60.0 + 120.0 * u : 75.0 + 165.0 * u;
+        }
+    }
+    /**
+     * @brief A voice is to go in so many seconds, whatever the mode counts: Free cuts its hold, Chords puts it among
+     *        those sounding out.
+     * @param[in] s        the voice
+     * @param[in] seconds  until its note-off, at the most
+     * @param[in] p        the knobs: the mode
+     * @param[in] why      for M_OffWhy
+     */
+    void letGo( Slot &s, double seconds, const BrainParams &p, const char *why )
+    {
+        if ( s.m_note < 0 ) return;
+        if ( s.m_startIn > 0.0 )
+        {   // chosen, not begun: it does not begin
+            s = Slot{};
+            return;
+        }
+        if ( p.m_mode != BrainModeE::CHORDS )
+        {
+            if ( seconds < s.m_remaining )
+            {
+                s.m_remaining = seconds;
+                s.m_why = why;
+            }
+            return;
+        }
+        for ( auto &l : m_leaving )
+            if ( l.m_note < 0 )
+            {
+                l.m_note = s.m_note;
+                l.m_in = seconds;
+                l.m_why = why;
+                l.m_age = s.m_remaining;
+                s.m_note = -1;
+                return;
+            }
+    }
+    /**
+     * @brief Seconds until a voice's attack has brought it in, half a second more: none goes before that.
+     * @param[in] s  the voice
+     * @param[in] p  the knobs: the mode, whose slots count age or time left
+     * @return seconds, 0.5 for one that has arrived
+     */
+    static double arrivesIn( const Slot &s, const BrainParams &p )
+    {
+        return std::max( 0.0, s.m_arrival - ( p.m_mode == BrainModeE::CHORDS ? s.m_remaining : s.m_age ) ) + 0.5;
     }
     /**
      * @brief After a change of chord, the voices it left go one at a time: in Free mode their holds are cut to a few
@@ -6612,13 +7102,29 @@ private:
             const Frame &f = m_frameLeader->m_frame;
             const bool   changed =
                 f.m_on && ( f.m_serial != m_frame.m_serial || f.m_centre != m_frame.m_centre || !m_frame.m_on );
+            const bool bass = f.m_bassAway != m_frame.m_bassAway;
             m_frame = f;
-            if ( changed ) retireOutOfFrame( p, freqOf );
+            m_bassPresence = m_frameLeader->m_bassPresence;
+            m_bassSwell = m_frameLeader->m_bassSwell;
+            if ( changed || ( bass && f.m_bassAway ) ) retireOutOfFrame( p, freqOf );
             return;
         }
         m_frame.m_thirds = p.m_thirds;
-        if ( m_root != m_frame.m_centre || p.m_scale != m_frame.m_scaleOf )
+        const bool retuned = p.m_scaleSerial != m_frame.m_scaleSerial;
+        if ( retuned && m_homeCall && !m_rootHold )
+        {   // the tuning under the music is another now: onto the key it is built on, with it and not a piece later
+            m_homeCall = false;
+            m_pivotLeft = 0.0;
+            m_pivotTo = m_pivotOld = -1;
+            m_pivotAnnounced = false;
+            m_pivotTone = -1;
+            if ( m_root != m_homeRoot ) ++m_rootMoves;
+            m_root = m_homeRoot;
+            m_rootAge = 0.0;
+        }
+        if ( m_root != m_frame.m_centre || p.m_scale != m_frame.m_scaleOf || retuned )
         {
+            m_frame.m_scaleSerial = p.m_scaleSerial;
             m_frame.m_centre = m_root;
             m_frame.m_scaleOf = p.m_scale;
             leaveFigure();
@@ -6687,6 +7193,7 @@ private:
             ++m_frame.m_sections;
             m_frame.m_secLeft = 75.0 + 135.0 * static_cast<double>( m_sectionRng.uniform() );
         }
+        if ( m_frame.m_shape > 0 ) stepPlan( dt, p, freqOf );
         if ( m_frame.m_pieceLeft <= 0.0 && !m_frame.m_pieceDue )
         {
             // the measured albums kept the centre from one piece to the next 15 times in a hundred
@@ -6853,7 +7360,13 @@ private:
             m_frame.m_left = 10.0;
             return;
         }
-        if ( m_frame.m_grade >= PiecePendulum )
+        if ( m_frame.m_recalled )
+        {   // an earlier piece's chords, from their first
+            chord = m_frame.m_loop[0];
+            r = m_frame.m_loopRoot[0];
+            m_frame.m_loopPos = 1;
+        }
+        else if ( m_frame.m_grade >= PiecePendulum )
         {
             m_frame.m_loop[0] = chord;
             m_frame.m_loopRoot[0] = r;
@@ -6880,6 +7393,7 @@ private:
      */
     void drawPiece( const BrainParams &p )
     {
+        if ( p.m_shape >= 0 ) keepLoop();
         leaveFigure();
         static const double at[7] = { 0.0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0 };
         static const double len[7] = { 180.0, 216.0, 312.0, 426.0, 660.0, 1026.0, 1320.0 };
@@ -6924,6 +7438,198 @@ private:
         // piece keeps its pedal (nothing is drawn for this)
         if ( m_frame.m_colour != 0u ) m_frame.m_bassWalks = false;
         drawFigure( p );
+        drawPlan( p );
+    }
+    /**
+     * @brief Keeps the chords of the piece that ends, for a later one to come back to them (recall()).
+     */
+    void keepLoop()
+    {
+        if ( !m_frame.m_on || m_frame.m_figure > 0 || m_frame.m_pieces <= 0 || m_frame.m_loopLen < 2 ||
+             m_frame.m_loopFill < m_frame.m_loopLen )
+            return;
+        const int len = m_frame.m_loopLen;
+        for ( auto &k : m_keep )
+            if ( k.m_len == len && std::equal( k.m_chord, k.m_chord + len, m_frame.m_loop ) )
+            {
+                k.m_piece = m_frame.m_pieces;   // it has just been back
+                return;
+            }
+        Kept &k = m_keep[m_kept++ % KeptMost];
+        k = Kept{};
+        k.m_len = len;
+        k.m_piece = m_frame.m_pieces;
+        for ( int i = 0; i < len; ++i )
+        {
+            k.m_chord[i] = m_frame.m_loop[i];
+            k.m_root[i] = m_frame.m_loopRoot[i];
+        }
+    }
+    /**
+     * @brief One piece in three that swings or goes round takes an earlier one's chords, not the last two pieces', where
+     *        this mode has all their tones. Four fifths of the songs that were counted hold a third of new material or
+     *        less; a machine that only ever goes on is heard to wander.
+     */
+    void recall()
+    {
+        m_frame.m_recalled = false;
+        if ( m_frame.m_grade < PiecePendulum || m_frame.m_figure > 0 || m_kept == 0 ) return;
+        if ( !( m_planRng.uniform() < RecallShare ) ) return;
+        int fit[KeptMost], n = 0;
+        for ( int i = 0; i < std::min( m_kept, KeptMost ); ++i )
+        {
+            const Kept &k = m_keep[i];
+            uint32_t    all = 0;
+            for ( int c = 0; c < k.m_len; ++c ) all |= k.m_chord[c];
+            if ( k.m_len >= 2 && k.m_piece + 2 < m_frame.m_pieces && ( all & ~static_cast<uint32_t>( m_frame.m_scale ) ) == 0u )
+                fit[n++] = i;
+        }
+        if ( n == 0 ) return;
+        const Kept &k = m_keep[fit[m_planRng.below( n )]];
+        m_frame.m_loopLen = m_frame.m_loopFill = k.m_len;
+        m_frame.m_grade = k.m_len == 2 ? PiecePendulum : PieceLoop;
+        for ( int c = 0; c < k.m_len; ++c )
+        {
+            m_frame.m_loop[c] = k.m_chord[c];
+            m_frame.m_loopRoot[c] = k.m_root[c];
+        }
+        m_frame.m_recalled = true;
+    }
+    /**
+     * @brief The piece's plan (31.12.2026), drawn before its first note and known to everything that plays: its shape,
+     *        its light, who steps out of it and when, how it ends. From a stream of its own; without Form or with
+     *        BrainParams::m_shape at -1 nothing is drawn and a piece is as it was.
+     * @param[in] p  the knobs: Form, Shape, Rests, the register, the stay
+     */
+    void drawPlan( const BrainParams &p )
+    {
+        m_frame.m_shape = 0;
+        m_frame.m_awayFrom[0] = m_frame.m_awayTo[0] = m_frame.m_awayFrom[1] = m_frame.m_awayTo[1] = 0.0f;
+        m_frame.m_bassFrom = m_frame.m_bassTo = 0.0f;
+        m_frame.m_bassAway = m_frame.m_recalled = false;
+        m_frame.m_nearLeft = 0.0;
+        m_frame.m_nearOn = true;
+        if ( p.m_shape < 0 || p.m_form <= 0.0f ) return;
+        auto between = [this]( float lo, float hi ) { return lo + ( hi - lo ) * m_planRng.uniform(); };
+        // ---- how long. A step's last piece ends where the step does; a rest of under three minutes is no piece.
+        if ( p.m_stay > 0.0 )
+        {
+            m_frame.m_pieceLen *= clampv( std::sqrt( p.m_stay / LongStaySeconds ), 1.0, 1.6 );   // a night's are longer
+            const double least = StandingMinSeconds;
+            if ( p.m_stay < 2.0 * least || m_frame.m_pieceLen > p.m_stay - 0.5 * least )
+                m_frame.m_pieceLen = std::max( 60.0, p.m_stay );
+            else if ( p.m_stay - m_frame.m_pieceLen < least )
+                m_frame.m_pieceLen = p.m_stay - least;
+        }
+        m_frame.m_pieceLeft = m_frame.m_pieceLen;
+        const double len = m_frame.m_pieceLen;
+        const bool   opening = m_frame.m_pieces == 1;
+        // ---- which shape
+        if ( p.m_shape > 0 )
+            m_frame.m_shape = std::min( p.m_shape, SHAPE_COUNT - 1 );
+        else
+        {
+            //                                  -     arch  level grow  weath waves valley plat  period
+            static const float w[SHAPE_COUNT] = { 0.0f, 0.22f, 0.13f, 0.14f, 0.15f, 0.13f, 0.07f, 0.12f, 0.04f };
+            float              wt[SHAPE_COUNT], total = 0.0f;
+            for ( int i = 1; i < SHAPE_COUNT; ++i )
+            {
+                wt[i] = i == m_lastShape[0] || i == m_lastShape[1] ? 0.0f : w[i];
+                if ( len < 300.0 && ( i == SHAPE_WAVES || i == SHAPE_VALLEY || i == SHAPE_PLATEAU ) ) wt[i] = 0.0f;
+                if ( i == SHAPE_PERIOD ) wt[i] *= m_frame.m_grade <= PieceField ? 3.0f : 0.6f;   // it wants one ground
+                if ( opening && ( i == SHAPE_GROWTH || i == SHAPE_PLATEAU || i == SHAPE_PERIOD ) ) wt[i] = 0.0f;
+                total += wt[i];
+            }
+            float u = m_planRng.uniform() * total;
+            int   pick = SHAPE_ARCH;
+            for ( int i = 1; i < SHAPE_COUNT; ++i )
+                if ( wt[i] > 0.0f )
+                {
+                    pick = i;
+                    if ( ( u -= wt[i] ) < 0.0f ) break;
+                }
+            m_frame.m_shape = pick;
+        }
+        m_lastShape[1] = m_lastShape[0];
+        m_lastShape[0] = m_frame.m_shape;
+        m_frame.m_peak = between( 0.35f, 0.85f );
+        // Its light goes another way than its height: not the hump under an arch, not the fall of a weathering.
+        m_frame.m_light = m_planRng.below( 5 );
+        if ( ( m_frame.m_shape == SHAPE_ARCH && m_frame.m_light == 2 ) || ( m_frame.m_shape == SHAPE_WEATHERING && m_frame.m_light == 1 ) ||
+             ( m_frame.m_shape == SHAPE_GROWTH && m_frame.m_light == 0 ) || ( m_frame.m_shape == SHAPE_VALLEY && m_frame.m_light == 3 ) )
+            m_frame.m_light = 4;
+        // Its bass a third way. Nothing is drawn for it: the notes are the same with it and without.
+        for ( int k = 0; k < 4; ++k )
+        {
+            const int low = ( m_frame.m_light + 1 + ( m_frame.m_pieces + k ) % 4 ) % 5;
+            const bool same = ( m_frame.m_shape == SHAPE_ARCH && low == 2 ) || ( m_frame.m_shape == SHAPE_WEATHERING && low == 1 ) ||
+                              ( m_frame.m_shape == SHAPE_GROWTH && low == 0 ) || ( m_frame.m_shape == SHAPE_VALLEY && low == 3 ) ||
+                              ( m_frame.m_shape == SHAPE_WAVES && low == 4 );
+            m_frame.m_low = low;
+            if ( !same ) break;
+        }
+        recall();
+        // ---- who steps out
+        const float rests = clampv( p.m_rests, 0.0f, 1.0f );
+        if ( rests <= 0.0f ) return;
+        const bool gone = m_away;   // the piece before ended without it: then it is back soon, or both edges were bare
+        auto       rest = [&]( int i, float from, float to )
+        {   // three quarters of a minute at the least, or no one hears that someone was gone
+            if ( gone && from <= 0.0f ) to *= 0.4f;
+            if ( static_cast<double>( to - from ) * len < 45.0 ) return;
+            m_frame.m_awayFrom[i] = from;
+            m_frame.m_awayTo[i] = to;
+        };
+        if ( m_planRng.uniform() < std::min( 1.0f, 1.7f * rests ) )
+        {
+            const float a = m_planRng.uniform(), b = m_planRng.uniform();
+            switch ( m_frame.m_shape )
+            {
+                case SHAPE_GROWTH: rest( 0, 0.0f, 0.3f + 0.2f * a ); break;
+                case SHAPE_WEATHERING: rest( 0, 0.55f + 0.15f * a, 1.0f ); break;
+                case SHAPE_WAVES:
+                    rest( 0, 0.2f + 0.03f * a, 0.33f + 0.04f * b );
+                    rest( 1, 0.45f + 0.03f * a, 0.58f + 0.04f * b );
+                    break;
+                case SHAPE_VALLEY: rest( 0, 0.33f + 0.06f * a, 0.62f + 0.08f * b ); break;
+                case SHAPE_PLATEAU:
+                    rest( 0, 0.0f, 0.18f + 0.05f * a );
+                    rest( 1, 0.84f + 0.04f * b, 1.0f );
+                    break;
+                case SHAPE_PERIOD: rest( 0, 0.0f, 0.42f + 0.08f * a ); break;
+                case SHAPE_LEVEL:
+                {
+                    const float from = 0.18f + 0.3f * a;
+                    rest( 0, from, from + 0.25f + 0.15f * b );
+                    break;
+                }
+                default:   // the arch: it comes in on the way up and leaves on the way down
+                    if ( !opening ) rest( 0, 0.0f, 0.3f * m_frame.m_peak + 0.15f * a );
+                    rest( 1, 1.0f - ( 0.35f + 0.3f * b ) * ( 1.0f - m_frame.m_peak ), 1.0f );
+                    break;
+            }
+        }
+        // The bass: gone for one to two and a half minutes, back towards the height -- never while the second conductor
+        // rests, and not where the register ends before the body of the sound begins.
+        const double top = m_frame.m_centreHz * std::exp2( static_cast<double>( std::max( p.m_low, p.m_high ) - m_frame.m_centre ) / 12.0 );
+        if ( len >= 240.0 && top >= 3.0 * FrameSubHz && m_planRng.uniform() < 0.8f * rests )
+        {
+            const float width = static_cast<float>( std::min( 60.0 + 90.0 * static_cast<double>( m_planRng.uniform() ), 0.35 * len ) / len );
+            for ( int attempt = 0; attempt < 6; ++attempt )
+            {
+                const float from = between( 0.15f, 0.8f - width ), to = from + width;
+                bool        free = true;
+                for ( int i = 0; i < 2; ++i )
+                    free = free && !( m_frame.m_awayTo[i] > m_frame.m_awayFrom[i] && from < m_frame.m_awayTo[i] && to > m_frame.m_awayFrom[i] );
+                if ( !free ) continue;
+                m_frame.m_bassFrom = from;
+                m_frame.m_bassTo = to;
+                break;
+            }
+        }
+        // The foreground in episodes; a piece begins between two of them, or in one where it is thin.
+        m_frame.m_nearOn = m_planRng.uniform() < 0.4f;
+        m_frame.m_nearLeft = static_cast<double>( between( 45.0f, 150.0f ) );
     }
 
     Frame               m_frame;                   ///< the harmonic frame in force (stepFrame())
@@ -6933,6 +7639,23 @@ private:
     Rng                 m_sectionRng;              ///< the sections' own stream (M34), seeded by reset()
     Rng                 m_figureRng;               ///< the figures' own stream (drawFigure())
     int                 m_lastFigure = 0;          ///< the figure of the last piece that had one, 0 none yet
+    Rng                 m_planRng;                 ///< the plan's own stream (drawPlan())
+    int                 m_lastShape[2] = {};       ///< the shapes of the two pieces before, the last first
+    float               m_bassPresence = 1.0f;     ///< bassPresence() before its smoothing
+    float               m_bassSwell = 0.0f;        ///< bassSwellDb()
+    bool                m_away = false;            ///< a follower: it rests (secondAway()), noticed
+    /** @brief One earlier piece's way round its chords. */
+    struct Kept
+    {
+        uint16_t m_chord[4] = {};   ///< the chords above their centre
+        int      m_root[4] = {};    ///< their roots
+        int      m_len = 0;         ///< how many, 2 .. 4
+        int      m_piece = 0;       ///< the piece they were last played in
+    };
+    static constexpr float RecallShare = 0.6f;   ///< of the pieces that could take an earlier one's chords, so many do: about one an hour
+    static constexpr int KeptMost = 5;    ///< a listener's evening holds three to five things to come back to
+    Kept                 m_keep[KeptMost];   ///< the loops of earlier pieces, for one to return (recall())
+    int                  m_kept = 0;         ///< loops kept since reset()
     double              m_answerSeen = 1.0e9;      ///< the leader's seconds since its last onset, a tick ago
 
     Slot   m_slots[Slots];          ///< the cluster: one voice per slot, note -1 when empty
@@ -7013,6 +7736,7 @@ private:
     uint16_t m_threadChord = 0;                     ///< its chord as this tuning has it (leadThread)
     // ---- root and long form
     int    m_homeRoot = 48;   ///< the root the night began on
+    bool   m_homeCall = false;   ///< setHome() named another key and the frame has not gone there yet
     double m_age = 0.0;       ///< seconds since the conductor was reset
     double m_rootAge = 0.0;   ///< seconds since the root last moved
     bool   m_rootAsked = false;   ///< wanderRoot() got past its floor since the piece ended (27.11.2026)

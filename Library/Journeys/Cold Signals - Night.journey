@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Signals from the Deep
+# form: Night
 journey Cold Signals: Night
 cyclic off
-Neuron Threshold | 6:00-10:00 | 1:00-2:00
-Protein Descent | 6:00-10:00 | 1:00-2:00
-Bacillus Pulse | 10:00-15:00 | 1:30-2:30
-Neuron Bed | 6:00-10:00 | 1:00-2:00
-Axon Expanse | 3:00-6:00 | 0:45-1:30
-Enzyme Drift | 6:00-10:00 | 1:00-2:00
-Quantum Matrix | 3:00-6:00 | 0:45-1:30
-Helix Span | 6:00-10:00 | 1:00-2:00
-Axon Grid | 3:00-6:00 | 0:45-1:30
-Bacillus Matrix | 6:00-10:00 | 1:00-2:00
-Photon Basin | 3:00-6:00 | 0:45-1:30
-Vector Bloom | 10:00-15:00 | 1:30-2:30
+Microbe Wave | 4:40-7:00 | 1:35-2:20
+Algorithm Veil | 7:10-10:40 | 1:35-2:20
+Neuron Threshold | 5:10-7:40 | 1:45-2:35
+Genome Reach | 8:15-12:20 | 1:45-2:35
+Neuron Expanse | 5:55-8:50 | 2:00-2:55
+Lattice Pulse | 9:10-13:40 | 2:00-2:55
+Neuron Hollow | 6:20-9:25 | 2:05-3:10
+Cipher Reach | 10:30-15:35 | 2:05-3:10
+Genome Basin | 8:05-12:00 | 2:30-3:45
+Helix Span | 13:00-19:25 | 2:25-3:35
+Quantum Matrix | 8:30-12:35 | 2:35-3:50
+Enzyme Drift | 11:40-17:20 | 2:35-3:55

@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Abyss
+# form: Night drive
 journey Pulsar Field: Journey
 cyclic off
-Pulsar Drift | 1:30-3:00 | 0:20-0:45
-Cyclotron Bloom | 3:00-6:00 | 0:30-1:15
-Sidereal Interval | 6:00-10:00 | 0:45-1:30
-Cyclotron Vigil | 3:00-6:00 | 0:30-1:15
-Quasar Bloom | 6:00-10:00 | 0:45-1:30
-Blazar Signal | 3:00-6:00 | 0:30-1:15
-Magnetar Reach | 3:00-6:00 | 0:30-1:15
-Telescope Vigil | 6:00-10:00 | 0:45-1:30
-Occultation Drift | 3:00-6:00 | 0:30-1:15
-Cyclotron Signal | 3:00-6:00 | 0:30-1:15
-Millisecond Drift | 1:30-3:00 | 0:20-0:45
-Cyclotron Veil | 3:00-6:00 | 0:30-1:15
+Hydrogen Source | 3:25-5:05 | 0:55-1:25
+Millisecond Threshold | 4:55-7:20 | 1:10-1:40
+Wavelength Drift | 3:05-4:35 | 1:00-1:30
+Dish Drift | 4:20-6:30 | 1:00-1:30
+Wavelength Band | 3:05-4:35 | 1:00-1:30
+Hydrogen Vigil | 5:50-8:40 | 1:00-1:30
+Pulsar Drift | 4:50-7:10 | 1:10-1:45
+Pulsar Hollow | 7:45-11:35 | 1:10-1:50
+Sidereal Bed | 4:00-5:55 | 1:10-1:45
+Pulsar Span | 4:35-6:50 | 1:20-2:00
+Radiant Signal | 3:15-4:50 | 1:00-1:30
+Occultation Burst | 5:00-7:30 | 1:05-1:35

@@ -735,7 +735,7 @@ static int runOnce( int argc, char **argv )
     // them) and, in a journey's crossfade, "| fading" (the pitches of the engine going out; 27.11.2026).
     bool    noteLog = false;
     bool    groundPedal = true;
-    int     pieceKind = 0, pieceFigure = 0;   // --pieces, --figure
+    int     pieceKind = -1, pieceFigure = 0;   // --pieces, --figure
     NoteTap noteTap;
     // --cast (27.11.2026, docs/PLAN_MOTION.md M8): the guests that lend their sound to some of the conductors' notes.
     // auto: a journey's other steps, otherwise the map's neighbours (Cast.h); "Name;Name;Name" by hand; off (the
@@ -846,7 +846,7 @@ static int runOnce( int argc, char **argv )
         else if ( a == "--pieces" || a == "--figure" )   // --pieces deep|mystic, --figure N (Engine::setPieces())
         {
             const std::string v = next();
-            ( a == "--figure" ? pieceFigure : pieceKind ) = v == "deep" ? 1 : v == "mystic" ? 2 : std::atoi( v.c_str() );
+            ( a == "--figure" ? pieceFigure : pieceKind ) = v == "deep" ? 1 : v == "mystic" ? 2 : v == "dark" ? 3 : v == "light" ? 4 : v == "auto" ? 5 : std::atoi( v.c_str() );
             engine.setPieces( pieceKind, pieceFigure );
         }
         else if ( a == "--cast" )
@@ -1867,6 +1867,7 @@ static int runOnce( int argc, char **argv )
             stepFade.lead( *fadingEngine, live(), fadeSeconds );
         else
             live().setFadeHeard( nullptr, 0 );
+        live().setStay( haveJourney ? journeyPlayer.stay() : 0.0 );
         live().process( L.data(), R.data(), n );
         if ( noteLog )
         {

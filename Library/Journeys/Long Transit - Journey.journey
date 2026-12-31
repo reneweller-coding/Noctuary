@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: The Packs
+# form: Slow descent
 journey Long Transit: Journey
 cyclic off
-Ecliptic Bloom | 3:00-6:00 | 0:30-1:15
-Tether Veil | 6:00-10:00 | 0:45-1:30
-Transit Silence | 3:00-6:00 | 0:30-1:15
-Ecliptic Log | 6:00-10:00 | 0:45-1:30
-Voyager Cycle | 3:00-6:00 | 0:30-1:15
-Lagrange Descent | 1:30-3:00 | 0:20-0:45
-Sextant Veil | 3:00-6:00 | 0:30-1:15
-Ecliptic Sleep | 3:00-6:00 | 0:30-1:15
-Wormhole Interval | 3:00-6:00 | 0:30-1:15
-Payload Passage | 3:00-6:00 | 0:30-1:15
-Sextant Sleep | 3:00-6:00 | 0:30-1:15
-Sextant Passage | 1:30-3:00 | 0:20-0:45
+Voyager Passage | 3:30-5:15 | 0:55-1:25
+Capsule Reach | 5:00-7:25 | 1:05-1:40
+Telemetry Drift | 3:00-4:25 | 1:00-1:30
+Ecliptic Veil | 4:05-6:00 | 1:00-1:30
+Probe Reach | 2:45-4:10 | 0:55-1:25
+Relay Sleep | 4:30-6:45 | 0:55-1:25
+Tether Silence | 3:20-5:00 | 1:05-1:40
+Probe Basin | 5:15-7:45 | 1:05-1:40
+Starboard Log | 4:20-6:25 | 1:05-1:40
+Module Expanse | 8:05-12:00 | 1:15-1:55
+Capsule Hollow | 4:40-6:55 | 0:55-1:20
+Perihelion Cycle | 5:40-8:30 | 1:10-1:40

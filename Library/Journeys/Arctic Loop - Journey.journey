@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Frost
+# form: Night drive
 journey Arctic Loop: Journey
 cyclic off
-Midwinter Interval | 1:30-3:00 | 0:20-0:45
-Arctic Bed | 3:00-6:00 | 0:30-1:15
-Isobar Threshold | 1:30-3:00 | 0:20-0:45
-Floe Hollow | 3:00-6:00 | 0:30-1:15
-Aurora Expanse | 6:00-10:00 | 0:45-1:30
-Tundra Span | 3:00-6:00 | 0:30-1:15
-Floe Bloom | 6:00-10:00 | 0:45-1:30
-Cirrus Bed | 3:00-6:00 | 0:30-1:15
-Isobar Interval | 1:30-3:00 | 0:20-0:45
-Isobar Field | 3:00-6:00 | 0:30-1:15
-Tundra Pole | 6:00-10:00 | 0:45-1:30
-Midwinter Signal | 3:00-6:00 | 0:30-1:15
+Radiosonde Descent | 3:25-5:05 | 0:55-1:25
+Isobar Reach | 4:55-7:20 | 1:10-1:40
+Frost Signal | 3:05-4:35 | 1:00-1:30
+Skerry Bed | 4:20-6:30 | 1:00-1:30
+Boreal Bloom | 3:05-4:35 | 1:00-1:30
+Aurora Signal | 5:50-8:40 | 1:00-1:30
+Aurora Pole | 4:50-7:10 | 1:05-1:35
+Cirrus Pole | 7:45-11:35 | 1:15-1:50
+Isobar Vigil | 4:00-5:55 | 1:10-1:45
+Boreal Hollow | 4:35-6:50 | 1:20-2:00
+Fell Coast | 3:15-4:50 | 1:05-1:35
+Polar Shelf | 5:00-7:30 | 1:05-1:35

@@ -112,6 +112,7 @@ struct NearInputs
     double m_fadeHz[24] = {};      ///< the notes that leave and still sound, Hz: a crossfade's leaving engine (27.11.2026), Zodiacal's tails
     int    m_fadeCount = 0;        ///< how many (0: none)
     double m_sourceRatio = 1.0;    ///< what the near source plays a note at: its ratio and octave (27.11.2026)
+    float  m_welcome = -1.0f;      ///< the piece's say (ClusterBrain::pieceNear()): 1 in an episode, 0 between two, -1 none (31.12.2026)
 };
 
 /**
@@ -257,8 +258,15 @@ public:
             return;
         }
         m_timer = std::min( m_timer, m_rate );   // the first wait is never longer than the rate itself
-        m_timer -= dt;
+        // The foreground in episodes (31.12.2026): between two of them nothing begins, inside one the clock runs that
+        // much faster, so an hour holds about as many events as before -- together, and then for minutes none.
+        m_timer -= dt * ( in.m_welcome > 0.0f ? EpisodePace : 1.0 );
         if ( m_timer > 0.0 ) return;
+        if ( in.m_welcome == 0.0f )
+        {
+            m_timer = 2.0;
+            return;
+        }
         // Due. The rules first: not in a silence, not just after a root change, not into nothing.
         if ( in.m_silence || in.m_rootAge < 6.0 || in.m_count <= 0 )
         {
@@ -289,6 +297,7 @@ public:
     }
 
 private:
+    static constexpr double EpisodePace = 2.4;   ///< an episode's clock against the usual one (NearInputs::m_welcome)
     /** @brief One step of the sequence ring. */
     struct Step
     {

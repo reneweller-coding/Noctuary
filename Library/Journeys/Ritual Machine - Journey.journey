@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Rites
+# form: Out and home
 journey Ritual Machine: Journey
 cyclic off
-Engine Interval | 3:00-6:00 | 0:30-1:15
-Lever Signal | 3:00-6:00 | 0:30-1:15
-Smoke Passage | 1:30-3:00 | 0:20-0:45
-Smoke Mass | 3:00-6:00 | 0:30-1:15
-Furnace Signal | 6:00-10:00 | 0:45-1:30
-Piston Bloom | 3:00-6:00 | 0:30-1:15
-Bellows Field | 1:30-3:00 | 0:20-0:45
-Piston Basin | 3:00-6:00 | 0:30-1:15
-Hammer Descent | 6:00-10:00 | 0:45-1:30
-Siren Veil | 3:00-6:00 | 0:30-1:15
-Chain Reach | 1:30-3:00 | 0:20-0:45
-Furnace Loop | 6:00-10:00 | 0:45-1:30
+Rust Field | 3:35-5:20 | 0:55-1:25
+Soot Vigil | 5:15-7:50 | 1:10-1:45
+Iron Mass | 3:25-5:05 | 1:10-1:40
+Engine Hollow | 4:50-7:10 | 1:10-1:40
+Gear Works | 3:05-4:35 | 1:00-1:30
+Engine Loop | 4:35-6:45 | 1:00-1:30
+Chain Interval | 4:15-6:20 | 1:20-2:00
+Boilerplate Yard | 8:10-12:05 | 1:10-1:45
+Siren Basin | 4:05-6:05 | 1:10-1:45
+Hammer Drum | 4:35-6:45 | 1:20-2:00
+Siren Interval | 3:15-4:50 | 1:05-1:35
+Iron Veil | 5:00-7:30 | 1:05-1:35

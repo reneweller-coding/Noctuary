@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Albion
+# form: Night drive
 journey Slow Carousel: Journey
 cyclic off
-Arcade Dream | 1:30-3:00 | 0:20-0:45
-Pinwheel Reach | 3:00-6:00 | 0:30-1:15
-Flicker Descent | 3:00-6:00 | 0:30-1:15
-Circus Descent | 1:30-3:00 | 0:20-0:45
-Warp Descent | 3:00-6:00 | 0:30-1:15
-Calliope Organ | 6:00-10:00 | 0:45-1:30
-Calliope Loop | 3:00-6:00 | 0:30-1:15
-Pinwheel Field | 3:00-6:00 | 0:30-1:15
-Pinwheel Circle | 1:30-3:00 | 0:20-0:45
-Tinsel Expanse | 6:00-10:00 | 0:45-1:30
-Calliope Bed | 3:00-6:00 | 0:30-1:15
-Sideshow Bloom | 6:00-10:00 | 0:45-1:30
+Reel Dream | 3:25-5:05 | 0:55-1:25
+Sideshow Ride | 4:55-7:20 | 1:10-1:40
+Parlour Loop | 3:05-4:35 | 1:00-1:30
+Circus Interval | 4:20-6:30 | 1:00-1:30
+Sideshow Float | 3:05-4:35 | 1:00-1:30
+Arcade Ride | 5:50-8:40 | 1:00-1:30
+Carousel Field | 4:50-7:10 | 1:10-1:45
+Circus Ride | 7:45-11:35 | 1:10-1:45
+Gramophone Threshold | 4:00-5:55 | 1:10-1:40
+Pinwheel Veil | 4:35-6:50 | 1:20-2:00
+Arcade Dream | 3:15-4:50 | 1:00-1:35
+Flicker Hollow | 5:00-7:30 | 1:05-1:35

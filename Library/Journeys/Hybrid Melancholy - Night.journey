@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Abyss
+# form: Night
 journey Hybrid Melancholy: Night
 cyclic off
-Chamfer Shade | 6:00-10:00 | 1:00-2:00
-Wire Bloom | 6:00-10:00 | 1:00-2:00
-Facet Veil | 6:00-10:00 | 1:00-2:00
-Octahedron Veil | 10:00-15:00 | 1:30-2:30
-Facet Field | 6:00-10:00 | 1:00-2:00
-Mosaic Fold | 10:00-15:00 | 1:30-2:30
-Rhombus Threshold | 3:00-6:00 | 0:45-1:30
-Edge Expanse | 6:00-10:00 | 1:00-2:00
-Vertex Basin | 6:00-10:00 | 1:00-2:00
-Chamfer Plane | 3:00-6:00 | 0:45-1:30
-Octahedron Fold | 6:00-10:00 | 1:00-2:00
-Facet Span | 10:00-15:00 | 1:30-2:30
+Wire Expanse | 4:40-7:00 | 1:35-2:20
+Shard Form | 7:10-10:40 | 1:35-2:20
+Tessera Veil | 5:10-7:40 | 1:45-2:35
+Angle Veil | 8:15-12:20 | 1:45-2:35
+Vertex Shade | 5:55-8:50 | 2:00-2:55
+Edge Hollow | 9:10-13:40 | 2:00-2:55
+Bevel Drift | 6:20-9:25 | 2:05-3:10
+Contour Field | 10:30-15:35 | 2:05-3:10
+Rhombus Threshold | 8:05-12:00 | 2:10-3:10
+Chamfer Shade | 13:00-19:25 | 2:15-3:25
+Mosaic Melancholy | 8:30-12:35 | 1:40-2:35
+Octahedron Span | 11:40-17:20 | 2:20-3:25

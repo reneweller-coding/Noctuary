@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Frost
+# form: Night
 journey Sustain: Night
 cyclic off
-Stilled Line | 10:00-15:00 | 1:30-2:30
-Unmoving Field | 6:00-10:00 | 1:00-2:00
-Steady Note | 3:00-6:00 | 0:45-1:30
-Constant Reach | 6:00-10:00 | 1:00-2:00
-Even Vigil | 3:00-6:00 | 0:45-1:30
-Sustained Bed | 6:00-10:00 | 1:00-2:00
-Level Tone | 3:00-6:00 | 0:45-1:30
-Even Expanse | 10:00-15:00 | 1:30-2:30
-Pedal Veil | 6:00-10:00 | 1:00-2:00
-Sustained Field | 6:00-10:00 | 1:00-2:00
-Standing Veil | 10:00-15:00 | 1:30-2:30
-Endless Pitch | 6:00-10:00 | 1:00-2:00
+Single Line | 4:40-7:00 | 1:35-2:20
+Unmoving Hollow | 7:10-10:40 | 1:35-2:20
+Standing Field | 5:10-7:40 | 1:45-2:35
+Sustained Hour | 8:15-12:20 | 1:45-2:35
+Pedal Glacier | 5:55-8:50 | 2:00-2:55
+Sustained Basin | 9:10-13:40 | 2:00-2:55
+Sustained Threshold | 6:20-9:25 | 2:05-3:10
+Patient Basin | 10:30-15:35 | 2:05-3:10
+Sustained Field | 8:05-12:00 | 2:10-3:15
+Long Horizon | 13:00-19:25 | 2:15-3:20
+Level Drift | 8:30-12:35 | 2:10-3:15
+Unbroken Line | 11:40-17:20 | 2:00-3:00

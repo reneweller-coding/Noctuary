@@ -955,9 +955,14 @@ enum class ParamIdE : int
     BRAIN_PACE,    ///< 0.5 .. 4: how often anything begins (BrainParams::m_pace; 1 neutral)
     FLOOR_SPREAD,  ///< 0 .. 1: the floor's bass voice shares its power with its fifth and octave (plan M15)
     BRAIN_BASS_MOVE,   ///< 0 .. 1: the chance a piece's bass goes with its chords (plan M14; BrainParams::m_bassMove)
+    PIECE_SHAPE,       ///< how a piece goes from its beginning to its end (31.12.2026, docs/ARRANGEMENT.md; BrainParams::m_shape)
+    PIECE_RESTS,       ///< 0 .. 1: who plays steps out for a while and comes back (BrainParams::m_rests)
+    PIECE_HARMONY,     ///< the pieces' harmony: free, a kind of chord figures, or by the scale's mood (BrainParams::m_pieceKind)
     COUNT          ///< one past the last: NumParams
 };
 
+extern const char *const PieceShapeNames[9];     ///< "Auto", then ClusterBrain::shapeName(1) .. (8)
+extern const char *const PieceHarmonyNames[6];   ///< "Free", "Deep", "Mystic", "Dark", "Light", "Auto": BrainParams::m_pieceKind
 extern const char *const NearKindNames[3];    ///< "Note", "Phrase", "Sequence"
 extern const char *const NearPitchNames[5];   ///< "Consonant", "Highest", "Lowest", "Root", "Cluster"
 

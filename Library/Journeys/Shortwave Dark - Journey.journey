@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Abyss
+# form: Night drive
 journey Shortwave Dark: Journey
 cyclic off
-Frequency Expanse | 1:30-3:00 | 0:20-0:45
-Numbers Burst | 3:00-6:00 | 0:30-1:15
-Dial Expanse | 3:00-6:00 | 0:30-1:15
-Heterodyne Bloom | 3:00-6:00 | 0:30-1:15
-Wavetrap Descent | 3:00-6:00 | 0:30-1:15
-Sideband Night | 3:00-6:00 | 0:30-1:15
-Ionospheric Reach | 6:00-10:00 | 0:45-1:30
-Callsign Veil | 3:00-6:00 | 0:30-1:15
-Ionospheric Expanse | 6:00-10:00 | 0:45-1:30
-Jammer Hollow | 3:00-6:00 | 0:30-1:15
-Numbers Vigil | 1:30-3:00 | 0:20-0:45
-Morse Expanse | 3:00-6:00 | 0:30-1:15
+Morse Vigil | 3:25-5:05 | 0:55-1:25
+Antenna Field | 4:55-7:20 | 1:05-1:40
+Shortwave Night | 3:05-4:35 | 1:00-1:30
+Ionospheric Drift | 4:20-6:30 | 1:00-1:30
+Jammer Burst | 3:05-4:35 | 1:00-1:30
+Morse Basin | 5:50-8:40 | 1:00-1:25
+Antenna Veil | 4:50-7:10 | 1:00-1:30
+Numbers Bloom | 7:45-11:35 | 1:05-1:40
+Longwave Call | 4:00-5:55 | 1:05-1:35
+Numbers Span | 4:35-6:50 | 1:20-2:00
+Heterodyne Night | 3:15-4:50 | 1:05-1:35
+Sideband Drift | 5:00-7:30 | 1:05-1:35

@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Abyss
+# form: Out and home
 journey Corridor: Journey
 cyclic off
-Doorway Reach | 1:30-3:00 | 0:20-0:45
-Hallway Veil | 6:00-10:00 | 0:45-1:30
-Cloakroom Sleep | 3:00-6:00 | 0:30-1:15
-Tunnel Expanse | 1:30-3:00 | 0:20-0:45
-Landing Vigil | 3:00-6:00 | 0:30-1:15
-Tunnel Hour | 3:00-6:00 | 0:30-1:15
-Balustrade Veil | 1:30-3:00 | 0:20-0:45
-Vestibule Reach | 3:00-6:00 | 0:30-1:15
-Crevice Hour | 3:00-6:00 | 0:30-1:15
-Balustrade Bed | 6:00-10:00 | 0:45-1:30
-Doorway Bloom | 3:00-6:00 | 0:30-1:15
-Undercroft Sleep | 3:00-6:00 | 0:30-1:15
+Colonnade Refuge | 3:35-5:20 | 0:55-1:25
+Doorway Passage | 5:15-7:50 | 1:05-1:40
+Stairwell Bed | 3:25-5:05 | 1:10-1:40
+Colonnade Hollow | 4:50-7:10 | 1:05-1:40
+Undercroft Hollow | 3:05-4:35 | 1:00-1:30
+Wellspring Span | 4:35-6:45 | 1:00-1:30
+Lantern Refuge | 4:15-6:20 | 1:25-2:05
+Undercroft Hour | 8:10-12:05 | 1:10-1:45
+Recess Bloom | 4:05-6:05 | 1:10-1:45
+Vestibule Expanse | 4:35-6:45 | 1:20-2:00
+Crevice Bloom | 3:15-4:50 | 1:05-1:35
+Balustrade Signal | 5:00-7:30 | 1:05-1:35

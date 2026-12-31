@@ -406,6 +406,20 @@ public:
     int passes() const { return m_passes; }
     /** @brief Seconds left in the current step's dwell (the crossfade included). @return seconds, 0 or below once it is due */
     double remaining() const { return m_left; }
+    /**
+     * @brief How long the step that plays is still heard (31.12.2026): its dwell, and the crossfade into the step after
+     *        it at its longest. What the conductor cuts its last piece to (Engine::setStay), so that a step does not
+     *        end in the middle of one.
+     * @return seconds; 0 while no journey runs, and in the last step of a journey that ends (it plays on)
+     */
+    double stay() const
+    {
+        const int n = static_cast<int>( m_journey.m_steps.size() );
+        if ( !m_running || n == 0 || m_step < 0 ) return 0.0;
+        const int next = m_step + 1 < n ? m_step + 1 : m_journey.m_cyclic ? 0 : -1;
+        if ( next < 0 ) return 0.0;
+        return std::max( 0.0, m_left ) + std::max( 0.0, m_journey.m_steps[static_cast<size_t>( next )].m_fadeHi );
+    }
     /** @brief The journey being played, as start() copied it. @return the copy */
     const Journey &journey() const { return m_journey; }
 

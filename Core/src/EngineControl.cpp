@@ -1219,6 +1219,13 @@ void Engine::readParams()
     m_bp.m_bassMove = g( ParamIdE::BRAIN_BASS_MOVE );   // 27.11.2026: the bass goes with the chord (plan M14)
     m_bp2.m_bassMove = m_bp.m_bassMove;
     m_bp2.m_pace = m_bp.m_pace;
+    // A piece's plan (31.12.2026, docs/ARRANGEMENT.md): its shape, who rests in it, its chords
+    m_bp.m_shape = static_cast<int>( std::lround( g( ParamIdE::PIECE_SHAPE ) ) );
+    m_bp.m_rests = g( ParamIdE::PIECE_RESTS );
+    m_bp.m_pieceKind = m_pieceKindForced >= 0 ? m_pieceKindForced : static_cast<int>( std::lround( g( ParamIdE::PIECE_HARMONY ) ) );
+    m_bp2.m_shape = m_bp.m_shape;
+    m_bp2.m_rests = m_bp.m_rests;
+    m_bp2.m_pieceKind = m_bp.m_pieceKind;
     m_noteVary = g( ParamIdE::NOTE_VARY );
     m_bp2.m_memory = m_bp.m_memory;
     m_bp.m_degreeSwap = g( ParamIdE::BRAIN_DEGREE_SWAP );

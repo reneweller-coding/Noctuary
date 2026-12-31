@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Slumber
+# form: Slow descent
 journey Temple of Air: Journey
 cyclic off
-Labyrinth Expanse | 3:00-6:00 | 0:30-1:15
-Cedar Basin | 6:00-10:00 | 0:45-1:30
-Ancient Basin | 3:00-6:00 | 0:30-1:15
-Oracle Circle | 3:00-6:00 | 0:30-1:15
-Hermetic Veil | 3:00-6:00 | 0:30-1:15
-Delphi Veil | 1:30-3:00 | 0:20-0:45
-Lagoon Bloom | 6:00-10:00 | 0:45-1:30
-Temple Drift | 3:00-6:00 | 0:30-1:15
-Chime Signal | 1:30-3:00 | 0:20-0:45
-Myrrh Echo | 6:00-10:00 | 0:45-1:30
-Lagoon Memory | 1:30-3:00 | 0:20-0:45
-Aether Echo | 3:00-6:00 | 0:30-1:15
+Oracle Interval | 3:30-5:15 | 0:55-1:25
+Mist Passage | 5:00-7:25 | 1:10-1:45
+Chime Passage | 3:00-4:25 | 1:00-1:30
+Aether Descent | 4:05-6:00 | 1:00-1:30
+Cedar Reach | 2:45-4:10 | 0:55-1:25
+Grotto Veil | 4:30-6:45 | 0:55-1:25
+Sibyl Bed | 3:20-5:00 | 1:05-1:40
+Amphora Hours | 5:15-7:45 | 1:05-1:40
+Myrrh Signal | 4:20-6:25 | 1:10-1:40
+Sanctuary Reach | 8:05-12:00 | 1:15-1:55
+Amphora Circle | 4:40-6:55 | 1:10-1:45
+Sibyl Dream | 5:40-8:30 | 1:15-1:50

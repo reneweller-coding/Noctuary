@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Frost
+# form: Night drive
 journey Ghost Signal: Journey
 cyclic off
-Needle Drift | 1:30-3:00 | 0:20-0:45
-Shellac Interval | 6:00-10:00 | 0:45-1:30
-Phonograph Basin | 3:00-6:00 | 0:30-1:15
-Ghost Reach | 3:00-6:00 | 0:30-1:15
-Phonograph Reach | 3:00-6:00 | 0:30-1:15
-Wax Memory | 6:00-10:00 | 0:45-1:30
-Needle Memory | 3:00-6:00 | 0:30-1:15
-Groove Expanse | 6:00-10:00 | 0:45-1:30
-Ghost Signal | 1:30-3:00 | 0:20-0:45
-Needle Bed | 3:00-6:00 | 0:30-1:15
-Ghost Basin | 1:30-3:00 | 0:20-0:45
-Shellac Reach | 3:00-6:00 | 0:30-1:15
+Phonograph Transmission | 3:25-5:05 | 0:55-1:25
+Ghost Threshold | 4:55-7:20 | 1:05-1:40
+Ouija Basin | 3:05-4:35 | 1:00-1:30
+Shellac Hollow | 4:20-6:30 | 1:00-1:30
+Shellac Vigil | 3:05-4:35 | 1:00-1:30
+Ouija Haunt | 5:50-8:40 | 1:00-1:30
+Wireless Voice | 4:50-7:10 | 1:15-1:50
+Ouija Room | 7:45-11:35 | 1:05-1:40
+Gramophone Passage | 4:00-5:55 | 1:10-1:45
+Needle Room | 4:35-6:50 | 1:20-2:00
+Wireless Haunt | 3:15-4:50 | 1:05-1:35
+Groove Haunt | 5:00-7:30 | 1:05-1:35

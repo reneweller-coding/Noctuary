@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: The Packs
+# form: Night
 journey Comet Song: Night
 cyclic off
-Coma Orbit | 6:00-10:00 | 1:00-2:00
-Outgassing Glow | 6:00-10:00 | 1:00-2:00
-Iontail Chatter | 6:00-10:00 | 1:00-2:00
-Sublimation Basin | 10:00-15:00 | 1:30-2:30
-Aphelion Song | 3:00-6:00 | 0:45-1:30
-Philae Bloom | 6:00-10:00 | 1:00-2:00
-Visitor Voice | 10:00-15:00 | 1:30-2:30
-Outgassing Basin | 6:00-10:00 | 1:00-2:00
-Wanderer Interval | 6:00-10:00 | 1:00-2:00
-Dusttail Veil | 6:00-10:00 | 1:00-2:00
-Jetstream Chatter | 10:00-15:00 | 1:30-2:30
-Comet Glow | 3:00-6:00 | 0:45-1:30
+Philae Voice | 4:40-7:00 | 1:35-2:20
+Jetstream Hollow | 7:10-10:40 | 1:35-2:20
+Volatile Bed | 5:10-7:40 | 1:45-2:35
+Sungrazer Voice | 8:15-12:20 | 1:45-2:35
+Sublimation Glow | 5:55-8:50 | 2:00-2:55
+Iontail Expanse | 9:10-13:40 | 2:00-2:55
+Iontail Hollow | 6:20-9:25 | 2:05-3:10
+Sungrazer Bed | 10:30-15:35 | 1:55-2:55
+Aphelion Song | 8:05-12:00 | 2:20-3:25
+Visitor Voice | 13:00-19:25 | 2:15-3:25
+Philae Threshold | 8:30-12:35 | 2:15-3:20
+Jetstream Bed | 11:40-17:20 | 2:00-2:55

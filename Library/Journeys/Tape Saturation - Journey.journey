@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Radiance
+# form: Out and home
 journey Tape Saturation: Journey
 cyclic off
-Degrade Hollow | 3:00-6:00 | 0:30-1:15
-Fuse Basin | 3:00-6:00 | 0:30-1:15
-Fuse Signal | 6:00-10:00 | 0:45-1:30
-Fuse Hymn | 3:00-6:00 | 0:30-1:15
-Grit Nave | 1:30-3:00 | 0:20-0:45
-Overload Veil | 3:00-6:00 | 0:30-1:15
-Shatter Hymn | 3:00-6:00 | 0:30-1:15
-Grit Descent | 6:00-10:00 | 0:45-1:30
-Rupture Field | 3:00-6:00 | 0:30-1:15
-Crush Drift | 3:00-6:00 | 0:30-1:15
-Smear Threshold | 6:00-10:00 | 0:45-1:30
-Rupture Vigil | 1:30-3:00 | 0:20-0:45
+Saturate Expanse | 3:35-5:20 | 0:55-1:25
+Bitrot Descent | 5:15-7:50 | 1:05-1:40
+Grit Chapel | 3:25-5:05 | 1:05-1:35
+Artefact Field | 4:50-7:10 | 1:05-1:35
+Shatter Field | 3:05-4:35 | 1:00-1:30
+Smear Veil | 4:35-6:45 | 1:00-1:30
+Overload Chapel | 4:15-6:20 | 1:20-2:00
+Rupture Span | 8:10-12:05 | 1:05-1:35
+Bleach Drift | 4:05-6:05 | 1:10-1:45
+Smear Nave | 4:35-6:45 | 1:20-2:00
+Fracture Fog | 3:15-4:50 | 1:05-1:35
+Degrade Hollow | 5:00-7:30 | 1:05-1:35

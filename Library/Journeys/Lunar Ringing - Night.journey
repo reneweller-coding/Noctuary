@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Abyss
+# form: Night
 journey Lunar Ringing: Night
 cyclic off
-Ejecta Ringing | 6:00-10:00 | 1:00-2:00
-Rille Silence | 10:00-15:00 | 1:30-2:30
-Highland Dust | 3:00-6:00 | 0:45-1:30
-Ejecta Span | 6:00-10:00 | 1:00-2:00
-Libration Reach | 6:00-10:00 | 1:00-2:00
-Rille Expanse | 10:00-15:00 | 1:30-2:30
-Ejecta Bloom | 6:00-10:00 | 1:00-2:00
-Lunation Passage | 6:00-10:00 | 1:00-2:00
-Selene Dust | 6:00-10:00 | 1:00-2:00
-Copernicus Vigil | 10:00-15:00 | 1:30-2:30
-Regolith Bed | 6:00-10:00 | 1:00-2:00
-Lunation Field | 3:00-6:00 | 0:45-1:30
+Lunation Bed | 4:40-7:00 | 1:35-2:20
+Tranquility Expanse | 7:10-10:40 | 1:35-2:20
+Regolith Bed | 5:10-7:40 | 1:45-2:35
+Apogee Passage | 8:15-12:20 | 1:45-2:35
+Copernicus Bell | 5:55-8:50 | 2:00-2:55
+Seismometer Quake | 9:10-13:40 | 2:00-2:55
+Tranquility Bloom | 6:20-9:25 | 2:05-3:10
+Ejecta Reach | 10:30-15:35 | 2:05-3:10
+Lunation Hollow | 8:05-12:00 | 2:15-3:20
+Highland Dust | 13:00-19:25 | 2:20-3:30
+Rille Silence | 8:30-12:35 | 2:10-3:10
+Selene Dust | 11:40-17:20 | 2:25-3:35

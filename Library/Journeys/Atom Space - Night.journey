@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Abyss
+# form: Night
 journey Atom Space: Night
 cyclic off
-Cathode Core | 10:00-15:00 | 1:30-2:30
-Reactor Veil | 6:00-10:00 | 1:00-2:00
-Atom Field | 3:00-6:00 | 0:45-1:30
-Quark Glow | 6:00-10:00 | 1:00-2:00
-Atom Span | 3:00-6:00 | 0:45-1:30
-Quark Field | 6:00-10:00 | 1:00-2:00
-Nucleus Pulse | 6:00-10:00 | 1:00-2:00
-Lepton Drift | 10:00-15:00 | 1:30-2:30
-Crater Veil | 6:00-10:00 | 1:00-2:00
-Gamma Core | 10:00-15:00 | 1:30-2:30
-Positron Signal | 6:00-10:00 | 1:00-2:00
-Plasma Interval | 6:00-10:00 | 1:00-2:00
+Quark Glow | 4:40-7:00 | 1:35-2:20
+Isotope Veil | 7:10-10:40 | 1:35-2:20
+Deuterium Veil | 5:10-7:40 | 1:45-2:35
+Fission Drift | 8:15-12:20 | 1:45-2:35
+Atom Space | 5:55-8:50 | 2:00-2:55
+Gamma Signal | 9:10-13:40 | 2:00-2:55
+Plasma Bloom | 6:20-9:25 | 2:05-3:10
+Reactor Veil | 10:30-15:35 | 2:05-3:10
+Atom Span | 8:05-12:00 | 2:15-3:20
+Atom Field | 13:00-19:25 | 2:10-3:10
+Cathode Core | 8:30-12:35 | 2:10-3:10
+Nucleus Pulse | 11:40-17:20 | 2:20-3:30

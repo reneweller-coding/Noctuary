@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Albion
+# form: Slow descent
 journey Loop Studio: Journey
 cyclic off
-Splice Veil | 3:00-6:00 | 0:30-1:15
-Leader Machine | 6:00-10:00 | 0:45-1:30
-Flutter Span | 1:30-3:00 | 0:20-0:45
-Oscillator Passage | 3:00-6:00 | 0:30-1:15
-Oscillator Field | 3:00-6:00 | 0:30-1:15
-Static Session | 3:00-6:00 | 0:30-1:15
-Oscillator Studio | 3:00-6:00 | 0:30-1:15
-Signal Drift | 1:30-3:00 | 0:20-0:45
-Splice Span | 3:00-6:00 | 0:30-1:15
-Signal Field | 6:00-10:00 | 0:45-1:30
-Echo Threshold | 3:00-6:00 | 0:30-1:15
-Capstan Studio | 6:00-10:00 | 0:45-1:30
+Oscillator Machine | 3:30-5:15 | 0:55-1:25
+Flutter Room | 5:00-7:25 | 1:10-1:45
+Signal Span | 3:00-4:25 | 1:00-1:30
+Capstan Reach | 4:05-6:00 | 1:00-1:30
+Headstock Delay | 2:45-4:10 | 0:55-1:25
+Varispeed Hollow | 4:30-6:45 | 0:55-1:25
+Varispeed Bloom | 3:20-5:00 | 1:05-1:40
+Splice Interval | 5:15-7:45 | 1:05-1:40
+Tapehead Passage | 4:20-6:25 | 1:05-1:40
+Varispeed Signal | 8:05-12:00 | 1:05-1:40
+Tapehead Span | 4:40-6:55 | 1:00-1:25
+Tapehead Bloom | 5:40-8:30 | 1:10-1:45

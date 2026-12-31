@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Abyss
+# form: Night drive
 journey Machine Depths: Journey
 cyclic off
-Gasket Bed | 1:30-3:00 | 0:20-0:45
-Flue Bed | 3:00-6:00 | 0:30-1:15
-Boiler Drift | 6:00-10:00 | 0:45-1:30
-Hopper Reach | 3:00-6:00 | 0:30-1:15
-Manifold Drift | 3:00-6:00 | 0:30-1:15
-Sludge Reach | 3:00-6:00 | 0:30-1:15
-Hopper Basin | 6:00-10:00 | 0:45-1:30
-Sluicegate Drift | 3:00-6:00 | 0:30-1:15
-Pumphouse Pit | 1:30-3:00 | 0:20-0:45
-Kiln Veil | 3:00-6:00 | 0:30-1:15
-Catwalk Flow | 1:30-3:00 | 0:20-0:45
-Gasket Expanse | 6:00-10:00 | 0:45-1:30
+Pumphouse Interval | 3:25-5:05 | 0:55-1:25
+Foundry Passage | 4:55-7:20 | 1:05-1:40
+Flue Expanse | 3:05-4:35 | 1:00-1:30
+Flue Depth | 4:20-6:30 | 1:00-1:30
+Foundry Pit | 3:05-4:35 | 1:00-1:30
+Gasket Signal | 5:50-8:40 | 1:00-1:30
+Pumphouse Bed | 4:50-7:10 | 1:05-1:40
+Flue Pressure | 7:45-11:35 | 1:15-1:55
+Cistern Veil | 4:00-5:55 | 1:15-1:50
+Boiler Hum | 4:35-6:50 | 1:20-2:00
+Sludge Hum | 3:15-4:50 | 1:05-1:35
+Cistern Chamber | 5:00-7:30 | 1:05-1:35

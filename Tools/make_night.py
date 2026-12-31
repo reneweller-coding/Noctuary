@@ -14,7 +14,7 @@ a 60 s render of every pack preset, Tools/library/map_all.py):
   brightness  the spectral centroid, log (the map's Bright is its rank).
   roughness   Plomp-Levelt roughness of the preset's own spectrum: the director keeps the rough ones out of the falling
               asleep and the deep.
-  moving      how much a preset moves by itself over the minute, make_journeys.timings()'s measure
+  moving      how much a preset moves by itself over the minute, the measure of how long it may stay
               (log1p evo_level + 2 evo_tone): what a step's length is made of.
   features    make_journeys.features(), standardised over the whole library (the crossings' scale): the 18 numbers a
               journey's "sounds alike" is measured in -- centroid, flatness, flux, bass, width, the two evolutions,

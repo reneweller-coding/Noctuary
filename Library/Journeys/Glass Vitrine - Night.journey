@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Albion
+# form: Night
 journey Glass Vitrine: Night
 cyclic off
-Lens Interval | 6:00-10:00 | 1:00-2:00
-Glasshouse Case | 3:00-6:00 | 0:45-1:30
-Pane Breath | 6:00-10:00 | 1:00-2:00
-Harmonium Descent | 10:00-15:00 | 1:30-2:30
-Quartz Glass | 6:00-10:00 | 1:00-2:00
-Quartz Basin | 3:00-6:00 | 0:45-1:30
-Vitrine Room | 6:00-10:00 | 1:00-2:00
-Lacquer Case | 6:00-10:00 | 1:00-2:00
-Vitrine Hollow | 3:00-6:00 | 0:45-1:30
-Pearl Vigil | 10:00-15:00 | 1:30-2:30
-Frost Breath | 6:00-10:00 | 1:00-2:00
-Mirrored Bloom | 6:00-10:00 | 1:00-2:00
+Glasshouse Veil | 4:40-7:00 | 1:35-2:20
+Opal Veil | 7:10-10:40 | 1:35-2:20
+Glasshouse Tone | 5:10-7:40 | 1:45-2:35
+Pearl Glass | 8:15-12:20 | 1:45-2:35
+Harmonium Basin | 5:55-8:50 | 2:00-2:55
+Opal Breath | 9:10-13:40 | 2:00-2:55
+Pale Case | 6:20-9:25 | 2:05-3:10
+Harmonium Water | 10:30-15:35 | 2:05-3:10
+Quartz Glass | 8:05-12:00 | 2:15-3:20
+Harmonium Descent | 13:00-19:25 | 2:35-3:50
+Pane Breath | 8:30-12:35 | 2:20-3:30
+Mirrored Room | 11:40-17:20 | 2:15-3:20

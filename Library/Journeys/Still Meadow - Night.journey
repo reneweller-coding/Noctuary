@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Albion
+# form: Night
 journey Still Meadow: Night
 cyclic off
-Brook Drift | 6:00-10:00 | 1:00-2:00
-Dusk Span | 6:00-10:00 | 1:00-2:00
-Hazel Passage | 3:00-6:00 | 0:45-1:30
-Bramble Stillness | 6:00-10:00 | 1:00-2:00
-Cowslip Threshold | 6:00-10:00 | 1:00-2:00
-Bramble Expanse | 10:00-15:00 | 1:30-2:30
-Dusk Bed | 6:00-10:00 | 1:00-2:00
-Barley Reach | 6:00-10:00 | 1:00-2:00
-Loam Descent | 10:00-15:00 | 1:30-2:30
-Dusk Hour | 6:00-10:00 | 1:00-2:00
-Heron Hour | 10:00-15:00 | 1:30-2:30
-Dusk Air | 3:00-6:00 | 0:45-1:30
+Stile Drift | 4:40-7:00 | 1:35-2:20
+Cowslip Bloom | 7:10-10:40 | 1:35-2:20
+Thistle Interval | 5:10-7:40 | 1:45-2:35
+Bramble Mist | 8:15-12:20 | 1:45-2:35
+Brook Passage | 5:55-8:50 | 2:00-2:55
+Meadow Reach | 9:10-13:40 | 2:00-2:55
+Thistle Mist | 6:20-9:25 | 2:05-3:10
+Rookery Veil | 10:30-15:35 | 2:05-3:10
+Bramble Stillness | 8:05-12:00 | 2:00-2:55
+Hazel Passage | 13:00-19:25 | 1:55-2:55
+Dew Air | 8:30-12:35 | 2:00-3:00
+Cowslip Threshold | 11:40-17:20 | 1:55-2:50

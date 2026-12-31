@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Frost
+# form: Night
 journey Field Recordings: Night
 cyclic off
-Saltmarsh Morning | 3:00-6:00 | 0:45-1:30
-Tideline Reach | 6:00-10:00 | 1:00-2:00
-Plover Chorus | 6:00-10:00 | 1:00-2:00
-Kelp Signal | 6:00-10:00 | 1:00-2:00
-Whalesong Expanse | 6:00-10:00 | 1:00-2:00
-Estuary Vigil | 10:00-15:00 | 1:30-2:30
-Wetland Hollow | 3:00-6:00 | 0:45-1:30
-Glacier Hollow | 6:00-10:00 | 1:00-2:00
-Bittern Vigil | 10:00-15:00 | 1:30-2:30
-Birdsong Threshold | 6:00-10:00 | 1:00-2:00
-Birdsong Span | 10:00-15:00 | 1:30-2:30
-Plover Expanse | 6:00-10:00 | 1:00-2:00
+Wetland Migration | 4:40-7:00 | 1:35-2:20
+Sealion Shore | 7:10-10:40 | 1:35-2:20
+Bittern Migration | 5:10-7:40 | 1:45-2:35
+Dawn Interval | 8:15-12:20 | 1:45-2:35
+Whalesong Drift | 5:55-8:50 | 2:00-2:55
+Estuary Vigil | 9:10-13:40 | 2:00-2:55
+Wetland Reach | 6:20-9:25 | 2:00-3:00
+Plover Veil | 10:30-15:35 | 2:05-3:10
+Plover Chorus | 8:05-12:00 | 2:10-3:15
+Tundra Colony | 13:00-19:25 | 2:00-2:55
+Saltmarsh Morning | 8:30-12:35 | 2:20-3:30
+Estuary Hollow | 11:40-17:20 | 2:15-3:25

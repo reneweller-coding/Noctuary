@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Signals from the Deep
+# form: Two sides
 journey Deep Space Network: Journey
 cyclic off
-Neuron Pulse | 1:30-3:00 | 0:20-0:45
-Deneb Relay | 3:00-6:00 | 0:30-1:15
-Hyades Passage | 1:30-3:00 | 0:20-0:45
-Zenith Drift | 6:00-10:00 | 0:45-1:30
-Arcology Descent | 1:30-3:00 | 0:20-0:45
-Ion Span | 3:00-6:00 | 0:30-1:15
-Quantum Span | 6:00-10:00 | 0:45-1:30
-Quantum Basin | 3:00-6:00 | 0:30-1:15
-Helix Expanse | 3:00-6:00 | 0:30-1:15
-Protein Bed | 3:00-6:00 | 0:30-1:15
-Skyline Hollow | 6:00-10:00 | 0:45-1:30
-Lyra Band | 3:00-6:00 | 0:30-1:15
+Neuron Pulse | 3:30-5:15 | 0:55-1:25
+Filament Descent | 5:20-7:55 | 1:05-1:40
+Quantum Expanse | 3:40-5:30 | 1:10-1:45
+Arc Signal | 5:35-8:20 | 1:05-1:40
+Arcology Void | 3:20-5:00 | 1:05-1:40
+Carina Dock | 4:05-6:10 | 1:05-1:35
+Lattice Bloom | 2:55-4:15 | 1:00-1:25
+Mitosis Bloom | 6:15-9:15 | 1:00-1:25
+Quantum Descent | 5:15-7:50 | 1:15-1:50
+Algorithm Passage | 6:20-9:25 | 1:15-1:50
+Overpass Station | 2:50-4:15 | 0:55-1:25
+Starfield Expanse | 4:55-7:20 | 0:55-1:25

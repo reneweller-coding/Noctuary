@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Signals from the Deep
+# form: Two sides
 journey Relay Station: Journey
 cyclic off
-Lyra Expanse | 3:00-6:00 | 0:30-1:15
-Corona Array | 3:00-6:00 | 0:30-1:15
-Altair Basin | 6:00-10:00 | 0:45-1:30
-Deneb Array | 3:00-6:00 | 0:30-1:15
-Ion Bloom | 3:00-6:00 | 0:30-1:15
-Cepheid Drift | 1:30-3:00 | 0:20-0:45
-Zenith Dock | 3:00-6:00 | 0:30-1:15
-Ion Drift | 6:00-10:00 | 0:45-1:30
-Corona Basin | 3:00-6:00 | 0:30-1:15
-Lyra Signal | 6:00-10:00 | 0:45-1:30
-Altair Band | 3:00-6:00 | 0:30-1:15
-Corona Bed | 1:30-3:00 | 0:20-0:45
+Starfield Relay | 3:30-5:15 | 0:55-1:25
+Carina Belt | 5:20-7:55 | 1:10-1:45
+Corona Expanse | 3:40-5:30 | 1:10-1:45
+Vela Transit | 5:35-8:20 | 1:15-1:50
+Nadir Veil | 3:20-5:00 | 1:05-1:40
+Orbit Veil | 4:05-6:10 | 1:05-1:40
+Starfield Transit | 2:55-4:15 | 1:00-1:25
+Quasar Hollow | 6:15-9:15 | 1:00-1:25
+Nadir Threshold | 5:15-7:50 | 1:10-1:45
+Lyra Expanse | 6:20-9:25 | 1:10-1:45
+Parsec Array | 2:50-4:15 | 0:55-1:25
+Quasar Drift | 4:55-7:20 | 0:55-1:25

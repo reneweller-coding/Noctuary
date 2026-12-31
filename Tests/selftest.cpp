@@ -11423,6 +11423,7 @@ static void testNearLayer()
         e.setParam( ParamIdE::FORE_LEVEL, 0.8f );
         e.setParam( ParamIdE::FORE_TYPE, 10.0f );
         e.setParam( ParamIdE::FORE_RATE, 20.0f );
+        e.setParam( ParamIdE::PIECE_RESTS, 0.0f );   // no episodes: the foreground's own clock is what is asked here
         e.setParam( ParamIdE::FORE_LENGTH, 6.0f );
         e.reset();
         std::vector<std::pair<double, double>> nearSpans;   // on, off
@@ -11485,6 +11486,7 @@ static void testNearLayer()
         e.setParam( ParamIdE::FORE_TYPE, recording ? static_cast<float>( SourceTypeE::CLIP ) : 10.0f );
         e.setParam( ParamIdE::FORE_FOLLOW, 0.0f );
         e.setParam( ParamIdE::FORE_RATE, 20.0f );
+        e.setParam( ParamIdE::PIECE_RESTS, 0.0f );   // no episodes: the foreground's own clock is what is asked here
         e.setParam( ParamIdE::FORE_LENGTH, 120.0f );
         e.reset();
         std::vector<std::pair<double, double>> spans;
@@ -11540,6 +11542,7 @@ static void testNearLayer()
         e.setParam( ParamIdE::FORE_LEVEL, 0.8f );
         e.setParam( ParamIdE::FORE_TYPE, 10.0f );   // the flute
         e.setParam( ParamIdE::FORE_RATE, 10.0f );
+        e.setParam( ParamIdE::PIECE_RESTS, 0.0f );   // no episodes: the foreground's own clock is what is asked here
         e.setParam( ParamIdE::FORE_LENGTH, 3.0f );
         e.setParam( ParamIdE::FORE_ATTACK, 0.2f );
         e.setParam( ParamIdE::FORE_RELEASE, 1.0f );
@@ -11603,6 +11606,7 @@ static void testNearLayer()
         e.setParam( ParamIdE::FORE_FOLLOW, 0.0f );     // at its own speed
         e.setParam( ParamIdE::FORE_POSITION, 0.0f );   // from its start
         e.setParam( ParamIdE::FORE_RATE, 10.0f );
+        e.setParam( ParamIdE::PIECE_RESTS, 0.0f );   // no episodes: the foreground's own clock is what is asked here
         e.setParam( ParamIdE::FORE_LENGTH, 6.0f );
         e.setParam( ParamIdE::FORE_ATTACK, 0.01f );
         e.setParam( ParamIdE::FORE_RELEASE, 0.1f );
@@ -12030,6 +12034,7 @@ static void testNearLayer()
         e.setParam( ParamIdE::FORE_LEVEL, 0.8f );
         e.setParam( ParamIdE::FORE_TYPE, 11.0f );   // Flute
         e.setParam( ParamIdE::FORE_RATE, 45.0f );
+        e.setParam( ParamIdE::PIECE_RESTS, 0.0f );   // no episodes: the foreground's own clock is what is asked here
         e.setParam( ParamIdE::FORE_AUTO, 0.0f );   // the player's switch, not a preset's to make
         e.setParam( ParamIdE::DEPTH, 0.77f );
         CHECK( e.applyPreset( 1 ), "a full preset applies over a foreground that is playing" );
@@ -12070,6 +12075,7 @@ static void testNearLayer()
             e.setParam( ParamIdE::FORE_TYPE, 5.0f );
             e.setParam( ParamIdE::FORE_PARTIALS, 1.0f );   // a sine
             e.setParam( ParamIdE::FORE_RATE, 10.0f );
+            e.setParam( ParamIdE::PIECE_RESTS, 0.0f );   // no episodes: the foreground's own clock is what is asked here
             e.setParam( ParamIdE::FORE_LENGTH, 4.0f );
             e.setParam( ParamIdE::FORE_ATTACK, 0.01f );
             e.setParam( ParamIdE::FORE_RELEASE, 0.1f );
@@ -12117,6 +12123,7 @@ static void testNearLayer()
             e.setParam( ParamIdE::FORE_TYPE, 5.0f );
             e.setParam( ParamIdE::FORE_PARTIALS, 1.0f );   // a sine
             e.setParam( ParamIdE::FORE_RATE, 10.0f );
+            e.setParam( ParamIdE::PIECE_RESTS, 0.0f );   // no episodes: the foreground's own clock is what is asked here
             e.setParam( ParamIdE::FORE_LENGTH, 4.0f );
             e.setParam( ParamIdE::FORE_ATTACK, 0.01f );
             e.setParam( ParamIdE::FORE_RELEASE, 0.1f );
@@ -12193,6 +12200,7 @@ static void testNearLayer()
             e.setParam( ParamIdE::FORE_TYPE, 5.0f );
             e.setParam( ParamIdE::FORE_PARTIALS, 1.0f );
             e.setParam( ParamIdE::FORE_RATE, 10.0f );
+            e.setParam( ParamIdE::PIECE_RESTS, 0.0f );   // no episodes: the foreground's own clock is what is asked here
             e.setParam( ParamIdE::FORE_LENGTH, 3.0f );
             e.setParam( ParamIdE::FORE_ATTACK, 0.01f );
             e.setParam( ParamIdE::FORE_RELEASE, 0.1f );
@@ -13333,6 +13341,7 @@ void testWhoPlaysTicker()
     e.setParam( ParamIdE::FORE_LEVEL, 0.8f );
     e.setParam( ParamIdE::FORE_KIND, 2.0f );   // Sequence
     e.setParam( ParamIdE::FORE_RATE, 20.0f );
+    e.setParam( ParamIdE::PIECE_RESTS, 0.0f );   // no episodes: the foreground's own clock is what is asked here
     e.setParam( ParamIdE::FORE_LENGTH, 40.0f );
     e.setParam( ParamIdE::FORE_SCATTER, 1.0f );   // ghosts between the steps
     e.reset();
@@ -13434,6 +13443,7 @@ void testConductorsListen()
         e.setParam( ParamIdE::BRAIN2_INTERVAL, 7.0f );
         e.setParam( ParamIdE::BRAIN2_DENSITY, 2.0f );
         e.setParam( ParamIdE::BRAIN2_RATE, 15.0f );
+        e.setParam( ParamIdE::PIECE_RESTS, 0.0f );   // both all the time: what they do to each other is asked here
         e.reset();
         std::map<int, double> held[3];   // per conductor: note -> Hz
         double                last = 0.0;
@@ -15473,8 +15483,11 @@ void testBassMove()
 void testFigures()
 {
     std::printf( "\n--- pieces written out for deep and mystic music (30.12.2026) ---\n" );
-    FixedScale et, penta;
+    FixedScale et, penta, seven;
     makeBuiltinScale( 0, et );
+    for ( int i = 0; i < NumScaleChoices; ++i )
+        if ( std::string( ScaleNames[i] ) == "JI 7-limit" ) makeBuiltinScale( i, seven );
+    CHECK( seven.m_count > 0, "figures: the seven-limit scale is there" );
     CHECK( parseScala( "pentatonic\n5\n9/8\n5/4\n3/2\n5/3\n2/1\n", penta ), "figures: the pentatonic scale is read" );
     struct RunS
     {
@@ -15521,7 +15534,8 @@ void testFigures()
                 on.push_back( e.m_note );
                 if ( b.pieceFigure() == 0 ) return;
                 const double hz = freqOf( e.m_note );
-                const int    rel = ( ( e.m_note - b.frameCentre() ) % 12 + 12 ) % 12;
+                const int    away = static_cast<int>( std::lround( 12.0 * std::log2( hz / freqOf( b.frameCentre() ) ) ) );
+                const int    rel = ( away % 12 + 12 ) % 12;   // as it sounds: a scale of eleven has a key too many
                 const int    bass = b.frameBassOffset(), over = ( rel - bass + 12 ) % 12;
                 const bool   distant = std::string( ClusterBrain::figureName( b.pieceFigure() ) ) == "Distant triads";
                 ++r.m_struck;
@@ -15557,7 +15571,7 @@ void testFigures()
             for ( size_t i = 0; i < on.size(); ++i )
                 for ( size_t j = 0; j < i; ++j )
                 {
-                    const int d = std::abs( on[i] - on[j] );
+                    const int d = std::abs( static_cast<int>( std::lround( 12.0 * std::log2( freqOf( on[i] ) / freqOf( on[j] ) ) ) ) );
                     rub = rub || d == 1 || d == 13;
                 }
             r.m_rubs += rub;
@@ -15567,15 +15581,18 @@ void testFigures()
         if ( softs > 0 && louds > 0 && soft / softs > 0.6 * loud / louds ) ++r.m_highWrong;
         return r;
     };
+    constexpr int NaturalBloom = 14, NewGround = 18;   // one for a tuning with a 7/4, one of a pentatonic's own tones
     bool stands = true, moves = true, inside = true, bassOk = true, highOk = true, clean = true;
     for ( int f = 1; f <= ClusterBrain::Figures; ++f )
     {
         RunS s;
         for ( const uint64_t seed : { 0xDEE9u, 0x3157u } )
         {
-            const RunS r = run( et, 0, f, false, seed, 20.0 );
-            stands = stands && r.m_on > 0.8 * r.m_ticks && r.m_figures == 1u << f;
-            moves = moves && r.m_chords >= 6;
+            // the harmonic series asks for a harmonic seventh, which twelve equal steps do not have
+            const RunS r = run( f == NaturalBloom ? seven : et, 0, f, false, seed, 20.0 );
+            // (and has it over the key alone: a piece on the scale's fourth or fifth plays its ordinary chords)
+            stands = stands && r.m_on > ( f == NaturalBloom ? 0.2 : 0.8 ) * r.m_ticks && r.m_figures == 1u << f;
+            moves = moves && r.m_chords >= ( f == NaturalBloom ? 3 : 6 );
             inside = inside && r.m_struck > 20 && r.m_outside == 0;
             bassOk = bassOk && r.m_bassWrong == 0;
             highOk = highOk && r.m_highWrong == 0;
@@ -15603,14 +15620,189 @@ void testFigures()
     const RunS deep = run( et, 1, 0, false, 0xDEE9u, 180.0 ), mystic = run( et, 2, 0, false, 0xDEE9u, 180.0 ),
                held = run( et, 2, 0, true, 0xDEE9u, 180.0 ), five = run( penta, 1, 0, false, 0xDEE9u, 30.0 ),
                none = run( et, 0, 0, false, 0xDEE9u, 30.0 );
-    const uint32_t deepOnes = 0x207Eu, mysticOnes = 0x1F80u, mediants = 1u << 9;
+    uint32_t deepOnes = 0u, mysticOnes = 0u;
+    for ( int f = 1; f <= ClusterBrain::Figures; ++f )
+    {
+        deepOnes |= ClusterBrain::figureKind( f ) == 1 ? 1u << f : 0u;
+        mysticOnes |= ClusterBrain::figureKind( f ) == 2 ? 1u << f : 0u;
+    }
+    const uint32_t mediants = 1u << 9;
     std::printf( "  [probe] Deep %#x, Mystic %#x, with a held bass %#x, pentatonic %#x, no kind %#x\n", deep.m_figures,
                  mystic.m_figures, held.m_figures, five.m_figures, none.m_figures );
     CHECK( std::popcount( deep.m_figures ) >= 4 && ( deep.m_figures & ~deepOnes ) == 0u, "figures: Deep plays its own, more than three in three hours" );
     CHECK( std::popcount( mystic.m_figures ) >= 4 && ( mystic.m_figures & ~mysticOnes ) == 0u, "figures: Mystic likewise" );
     CHECK( ( held.m_figures & mediants ) == 0u && held.m_figures != 0u, "figures: under a held bass none whose bass walks" );
-    CHECK( five.m_figures == 0u && five.m_ticks > 0, "figures: a pentatonic scale plays its ordinary pieces" );
+    CHECK( ( five.m_figures & ~( 1u << NewGround ) ) == 0u && five.m_ticks > 0, "figures: a pentatonic scale plays its ordinary pieces, and the one figure of its own tones" );
     CHECK( none.m_figures == 0u, "figures: without a kind there is none" );
+}
+
+/**
+ * @brief A piece's plan (31.12.2026, docs/ARRANGEMENT.md), on two conductors as an engine runs them: the shapes change
+ *        from piece to piece; who plays steps out and comes back, and yet there is never silence; under a bass that
+ *        rests nothing begins under 100 Hz; a journey's step ends with a piece, and where one engine plays through a
+ *        journey the key goes with the tuning.
+ */
+void testPiecePlan()
+{
+    std::printf( "\n--- a piece's plan: shapes, rests, the end of a step, the next key (31.12.2026) ---\n" );
+    FixedScale et;
+    makeBuiltinScale( 0, et );
+    auto freqOf = [&]( int n ) { return scaleFrequency( et, n, 60, ConcertA, true ); };
+    auto knobs = [&]
+    {
+        BrainParams p;
+        p.m_frame = 1.0f;
+        p.m_form = 0.5f;
+        p.m_shape = 0;
+        p.m_rests = 0.5f;
+        p.m_pieceKind = ClusterBrain::KindAuto;
+        p.m_scale = &et;
+        p.m_octavePeriodic = true;
+        p.m_consecutive = false;
+        p.m_scaleRootHz = freqOf( 60 );
+        p.m_low = 36;
+        p.m_high = 88;
+        return p;
+    };
+    struct TwoS   // the two conductors, and what they hold
+    {
+        ClusterBrain     m_a, m_b;
+        std::vector<int> m_on[2];
+    };
+    int lowBegun = 0;   // notes begun under 100 Hz while the bass was away
+    auto tick = [&]( TwoS &t, const BrainParams &p, double dt )
+    {
+        const float had = t.m_a.bassPresence();
+        int         low = 0;
+        BrainParams q = p;   // the second: slow, high, free
+        q.m_low += 12;
+        q.m_rateSeconds *= 2.0f;
+        for ( int k = 0; k < 2; ++k )
+        {
+            ClusterBrain &b = k == 0 ? t.m_a : t.m_b;
+            if ( k == 1 ) b.followFrame( &t.m_a );
+            b.update( dt, k == 0 ? p : q, -1, freqOf, [&]( const BrainEvent &e )
+            {
+                auto &on = t.m_on[k];
+                if ( e.m_type == BrainEvent::TypeE::NOTE_OFF )
+                    std::erase( on, e.m_note );
+                else
+                {
+                    on.push_back( e.m_note );
+                    low += freqOf( e.m_note ) < 100.0;
+                }
+            } );
+        }
+        const float here = t.m_a.bassPresence();
+        if ( here < 0.5f && here <= had ) lowBegun += low;   // away or going, not coming back
+    };
+    double   hours = 0.0, empty = 0.0, longest = 0.0, bassAway = 0.0, secondAway = 0.0, episode = 0.0, between = 0.0;
+    float    sunk = 0.0f, raised = 0.0f, jump = 0.0f;   // the bass's swell: its lowest, its highest, dB, and its fastest change a tick
+    double   level = 0.0;                                // the piece's level, formGainDb(), summed
+    int      pieces = 0, twice = 0, recalled = 0;
+    uint32_t shapes = 0u;
+    for ( const uint64_t seed : { 0x5EEDu, 0xA11u, 0xD20u } )
+    {
+        TwoS t;
+        t.m_a.reset( seed, 48 );
+        t.m_b.reset( seed ^ 0xB2u, 60 );
+        const BrainParams p = knobs();
+        int               before = -1, shape = -1;
+        double            gap = 0.0;
+        for ( double at = 0.0; at < 7200.0; at += 0.05 )
+        {
+            const float swell = t.m_a.bassSwellDb();
+            tick( t, p, 0.05 );
+            sunk = std::min( sunk, t.m_a.bassSwellDb() );
+            raised = std::max( raised, t.m_a.bassSwellDb() );
+            level += 0.05 * static_cast<double>( t.m_a.formGainDb( 0.5f ) );
+            jump = std::max( jump, std::fabs( t.m_a.bassSwellDb() - swell ) );
+            if ( t.m_a.pieceCount() != before )
+            {
+                before = t.m_a.pieceCount();
+                ++pieces;
+                twice += t.m_a.pieceShape() == shape;
+                shape = t.m_a.pieceShape();
+                shapes |= 1u << shape;
+                recalled += t.m_a.pieceRecalled();
+            }
+            if ( at < 60.0 ) continue;   // the first notes arrive
+            const bool none = t.m_on[0].empty() && t.m_on[1].empty();
+            empty += none ? 0.05 : 0.0;
+            gap = none ? gap + 0.05 : 0.0;
+            longest = std::max( longest, gap );
+            bassAway += t.m_a.bassPresence() < 0.5f ? 0.05 : 0.0;
+            secondAway += t.m_a.secondAway() ? 0.05 : 0.0;
+            episode += t.m_a.pieceNear() > 0.5f ? 0.05 : 0.0;
+            between += t.m_a.pieceNear() == 0.0f ? 0.05 : 0.0;
+        }
+        hours += 2.0;
+    }
+    const double all = 36.0 * hours;   // a hundredth of the seconds
+    std::printf( "  [probe] %.0f h: %d pieces, shapes %#x, %d twice running, %d with an earlier piece's chords; no note held %.1f s "
+                 "in all (%.1f s the longest); the bass away %.0f %%, the second conductor %.0f %%, the foreground welcome %.0f "
+                 "%%, not %.0f %%\n",
+                 hours, pieces, shapes, twice, recalled, empty, longest, bassAway / all, secondAway / all, episode / all, between / all );
+    CHECK( std::popcount( shapes ) >= 6 && twice == 0, "plan: six shapes or more in six hours, none twice running" );
+    CHECK( longest <= 3.0 && empty <= 0.001 * 3600.0 * hours, "plan: never silence -- no pause, no second without a note but for a breath" );
+    CHECK( lowBegun == 0, "plan: nothing begins under 100 Hz while the bass goes and rests" );
+    CHECK( bassAway > 0.5 * all && bassAway < 20.0 * all, "plan: the bass steps out, for a small part of the time" );
+    CHECK( secondAway > 5.0 * all && secondAway < 50.0 * all, "plan: and so does the second conductor" );
+    CHECK( episode > 15.0 * all && between > 15.0 * all, "plan: the foreground comes in episodes" );
+    CHECK( recalled > 0, "plan: earlier chords come back" );
+    level /= 3600.0 * hours;
+    std::printf( "  [probe] the bass swells from %.1f to %.1f dB, by %.3f dB a tick at the most; the pieces' level %.2f dB on the average\n",
+                 static_cast<double>( sunk ), static_cast<double>( raised ), static_cast<double>( jump ), level );
+    CHECK( sunk < -1.5f && sunk > -4.5f && raised > 1.5f && raised < 4.5f && jump < 0.021f, "plan: the bass swells and recedes, slowly, about the preset's" );
+    CHECK( std::fabs( level ) < 0.6, "plan: a piece is as loud as its preset on the average" );
+
+    // A step of so many seconds: a piece begins within a quarter of a minute of its end, whatever its length.
+    double worst = 0.0;
+    for ( const double stay : { 150.0, 330.0, 610.0, 900.0 } )
+        for ( const uint64_t seed : { 1u, 2u, 3u, 4u } )
+        {
+            TwoS t;
+            t.m_a.reset( seed, 48 );
+            t.m_b.reset( seed ^ 0xB2u, 60 );
+            BrainParams p = knobs();
+            double      nearest = 1.0e9;
+            int         before = -1;
+            for ( double at = 0.0; at < stay + 90.0; at += 0.05 )
+            {
+                p.m_stay = at < stay ? stay - at : 0.0;
+                tick( t, p, 0.05 );
+                // (a piece that ends goes over into the next within its last chord: its clock is what the step cuts)
+                if ( t.m_a.pieceCount() != before && before >= 0 ) nearest = std::min( nearest, std::fabs( at - stay ) );
+                before = t.m_a.pieceCount();
+            }
+            worst = std::max( worst, nearest );
+        }
+    std::printf( "  [probe] steps of 150 .. 900 s: the next piece begins %.0f s from the step's end at the worst\n", worst );
+    CHECK( worst <= 75.0, "plan: a step ends with a piece" );
+
+    // One engine through a journey: another key and another tuning, the scale object the same.
+    TwoS t;
+    t.m_a.reset( 7u, 48 );
+    t.m_b.reset( 9u, 60 );
+    BrainParams p = knobs();
+    for ( double at = 0.0; at < 200.0; at += 0.05 ) tick( t, p, 0.05 );
+    const int was = t.m_a.frameCentre(), pc = ( was + 5 ) % 12;
+    t.m_a.setHome( pc );
+    for ( double at = 0.0; at < 5.0; at += 0.05 ) tick( t, p, 0.05 );
+    CHECK( t.m_a.frameCentre() == was, "plan: a key to come alone leaves the piece where it is" );
+    ++p.m_scaleSerial;
+    for ( double at = 0.0; at < 1.0; at += 0.05 ) tick( t, p, 0.05 );
+    CHECK( t.m_a.frameCentre() % 12 == pc && t.m_b.frameCentre() % 12 == pc, "plan: with the new tuning both conductors stand on its key" );
+    t.m_a.setHome( was % 12 );
+    int home = -1;
+    for ( double at = 0.0; at < 2400.0 && home < 0; at += 0.05 )
+    {
+        tick( t, p, 0.05 );
+        if ( t.m_a.frameCentre() % 12 == was % 12 ) home = static_cast<int>( at );
+        else if ( t.m_a.frameCentre() % 12 != pc ) break;
+    }
+    std::printf( "  [probe] a key called without a new tuning: there after %d s\n", home );
+    CHECK( home >= 0, "plan: without one the next piece that moves goes there, and nowhere else first" );
 }
 
 /**
@@ -16375,6 +16567,7 @@ int main( int argc, char **argv )
         { "testFloorSpread", testFloorSpread },
         { "testBassMove", testBassMove },
         { "testFigures", testFigures },
+        { "testPiecePlan", testPiecePlan },
         { "testCalibrationMenuRecorder", testCalibrationMenuRecorder },
         { "testFeaturesRound7", testFeaturesRound7 },
         { "testOscAndGestures", testOscAndGestures },

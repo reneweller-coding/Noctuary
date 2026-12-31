@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Slumber
+# form: Night drive
 journey Guitar Twilight: Journey
 cyclic off
-Violet Threshold | 3:00-6:00 | 0:30-1:15
-Gloaming Basin | 3:00-6:00 | 0:30-1:15
-Owlcall Swell | 3:00-6:00 | 0:30-1:15
-Gloaming Loop | 3:00-6:00 | 0:30-1:15
-Gloaming Tide | 6:00-10:00 | 0:45-1:30
-Moonrise Reach | 3:00-6:00 | 0:30-1:15
-Gloaming Reach | 6:00-10:00 | 0:45-1:30
-Dusk Tide | 3:00-6:00 | 0:30-1:15
-Violet Passage | 1:30-3:00 | 0:20-0:45
-Hearthside Descent | 3:00-6:00 | 0:30-1:15
-Solace Expanse | 3:00-6:00 | 0:30-1:15
-Lantern Swell | 1:30-3:00 | 0:20-0:45
+Hymnal Span | 3:25-5:05 | 0:55-1:25
+Twilight Arc | 4:55-7:20 | 1:00-1:30
+Violet Basin | 3:05-4:35 | 1:00-1:30
+Dewfall Field | 4:20-6:30 | 1:00-1:30
+Hearthside Tide | 3:05-4:35 | 1:00-1:30
+Violet Veil | 5:50-8:40 | 1:00-1:30
+Hearthside Bed | 4:50-7:10 | 1:00-1:25
+Vesperal Sustain | 7:45-11:35 | 1:10-1:45
+Vesperal Threshold | 4:00-5:55 | 1:10-1:45
+Owlcall Tide | 4:35-6:50 | 1:20-2:00
+Hearthside Threshold | 3:15-4:50 | 1:00-1:30
+Starling Passage | 5:00-7:30 | 1:05-1:35

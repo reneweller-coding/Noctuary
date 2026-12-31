@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Slumber
+# form: Night
 journey Desert Ember: Night
 cyclic off
-Coyote Plain | 3:00-6:00 | 0:45-1:30
-Desert Interval | 6:00-10:00 | 1:00-2:00
-Heat Walk | 3:00-6:00 | 0:45-1:30
-Arroyo Bed | 6:00-10:00 | 1:00-2:00
-Arroyo Reach | 10:00-15:00 | 1:30-2:30
-Monsoon Hollow | 6:00-10:00 | 1:00-2:00
-Basin Interval | 6:00-10:00 | 1:00-2:00
-Coyote Drift | 6:00-10:00 | 1:00-2:00
-Outback Walk | 6:00-10:00 | 1:00-2:00
-Spirit Night | 10:00-15:00 | 1:30-2:30
-Basin Plain | 6:00-10:00 | 1:00-2:00
-Basin Crossing | 10:00-15:00 | 1:30-2:30
+Dune Walk | 4:40-7:00 | 1:35-2:20
+Heat Circle | 7:10-10:40 | 1:35-2:20
+Redrock Basin | 5:10-7:40 | 1:45-2:35
+Sunstone Circle | 8:15-12:20 | 1:45-2:35
+Spirit Bed | 5:55-8:50 | 2:00-2:55
+Monsoon Descent | 9:10-13:40 | 2:00-2:55
+Canyon Drift | 6:20-9:25 | 2:05-3:05
+Canyon Reach | 10:30-15:35 | 2:05-3:10
+Ochre Expanse | 8:05-12:00 | 2:20-3:25
+Coyote Plain | 13:00-19:25 | 2:10-3:15
+Heat Walk | 8:30-12:35 | 2:20-3:25
+Redrock Reach | 11:40-17:20 | 2:10-3:15

@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Slumber
+# form: Night
 journey Bowl Temple: Night
 cyclic off
-Rosewater Signal | 6:00-10:00 | 1:00-2:00
-Pomegranate Span | 6:00-10:00 | 1:00-2:00
-Saffron Vigil | 6:00-10:00 | 1:00-2:00
-Tanpura Dance | 6:00-10:00 | 1:00-2:00
-Minaret Breath | 3:00-6:00 | 0:45-1:30
-Amber Reach | 6:00-10:00 | 1:00-2:00
-Rose Hollow | 3:00-6:00 | 0:45-1:30
-Santur Hollow | 10:00-15:00 | 1:30-2:30
-Minaret Mystic | 6:00-10:00 | 1:00-2:00
-Tanpura Vigil | 10:00-15:00 | 1:30-2:30
-Amber Veil | 6:00-10:00 | 1:00-2:00
-Pomegranate Circle | 3:00-6:00 | 0:45-1:30
+Minaret Descent | 4:40-7:00 | 1:35-2:20
+Dervish Dance | 7:10-10:40 | 1:35-2:20
+Sufi Field | 5:10-7:40 | 1:45-2:35
+Rosewater Expanse | 8:15-12:20 | 1:45-2:35
+Tanpura Bowl | 5:55-8:50 | 2:00-2:55
+Zenith Interval | 9:10-13:40 | 2:00-2:55
+Santur Hollow | 6:20-9:25 | 2:05-3:10
+Tanpura Basin | 10:30-15:35 | 2:05-3:10
+Cypress Circle | 8:05-12:00 | 2:20-3:30
+Tanpura Dance | 13:00-19:25 | 2:20-3:30
+Minaret Drift | 8:30-12:35 | 2:15-3:25
+Tanpura Vigil | 11:40-17:20 | 2:20-3:30

@@ -14,11 +14,12 @@
  "Core/include/@/Effects.h": "af510dc378ae20b9cae0553c95a3696724395734a133498a8161cf00bb237988",
  "Core/src/Effects.cpp": "d99798b24d5f0aec78692b90e8dff8c6650dacdc6d3c962b6cbf36808856fd37",
  "Core/include/@/Tame.h": "a8536ef8fd7a16470ee77628d4741e646c889f23d3e9b4f4370fe8827d9bbf28",
+ "Core/include/@/BassRest.h": "243c88b365f7725db21d1feb3848033411910e99b082303393b47adc84b386b5",
  "Core/include/@/Convolution.h": "a941ef41c5eb14986f983931678909a2101e78c992d01255051a36e2c5ce9797",
  "Core/src/Convolution.cpp": "cdb01b264d872fa007b5131d11ac394002ee6579202046e01310793391141dab",
  "Core/include/@/Listening.h": "0f7ae76c350ecd1603e1a8493239e905bca748b8f1cd7b31105a10cb741688f5",
  "Core/include/@/ScoreNotes.h": "b328842f165ab9d43f84a8836775ac8cc20294e6f48cd384319fbcd63d03bb65",
- "Core/include/@/Near.h": "3b5850cf24e96e6ad22f56e281a2285e239fcd1f74fdc4f4157091fe936ccc65",
+ "Core/include/@/Near.h": "c151867a6a363488f38eef9b2bbc8653ed87d54e793385220d084e238c049078",
  "Plugin/Frame.h": "a282c7bc73ef1d9bae601d068c5b7e0122438ef92b13e20eea88c2c32cc4cb26",
  "Plugin/Frame.cpp": "9ad1e11bf3f753f3c617d2fe0c00c337219a7c94806b1589f5c2b40332679ad7",
  "Plugin/JamNotes.h": "7840877a9d9dfdf0d49d94e5471991b9aa6bf7687b82473446405490f5f50be4",
@@ -39,7 +40,7 @@
  "Tools/renderapp/Mp3Writer.h": "f849b1e6e6f7ef10453f7f28a57c9b27d3caaa8b64188d308072a4865b6384fd",
  "Tools/renderapp/Mp3Writer.cpp": "fc88669aa076045b690d37805991b754c7c5f5de01c7a46c52ba17ba16ba3d03",
  "Tests/TestRate.h": "e8cedd862914a27ef037b5dca96364be3ed7c1f9248be20bb21ad106d341d224",
- "Tools/family/sync_shared.py": "cefc885310952104b8ae7011e991b3a91824e2c6ef2025a3fd2f76cd003dc864",
+ "Tools/family/sync_shared.py": "b6e38379007055f9206ea7beab4b4c7fb4d27edef2bd6bfde468a4d680a6a0d8",
  "Tools/family/check_constants.py": "22e80206aae675c22a2c34efa10b046a6382bfa5992f23d547c8ff6ffd415878",
  "Tools/family/family_constants.py": "689a605bbccaedd25bd779857b7e740397fc95c8be936cc95d6d05a491251e50"
 }

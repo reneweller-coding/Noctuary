@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Frost
+# form: Two sides
 journey Field Recordings: Journey
 cyclic off
-Glacier Veil | 1:30-3:00 | 0:20-0:45
-Saltmarsh Migration | 3:00-6:00 | 0:30-1:15
-Glacier Shore | 6:00-10:00 | 0:45-1:30
-Bittern Expanse | 1:30-3:00 | 0:20-0:45
-Birdsong Basin | 3:00-6:00 | 0:30-1:15
-Nightjar Descent | 6:00-10:00 | 0:45-1:30
-Birdsong Bloom | 3:00-6:00 | 0:30-1:15
-Birdsong Signal | 3:00-6:00 | 0:30-1:15
-Kelp Chorus | 3:00-6:00 | 0:30-1:15
-Plover Expanse | 3:00-6:00 | 0:30-1:15
-Birdsong Threshold | 1:30-3:00 | 0:20-0:45
-Gannet Interval | 6:00-10:00 | 0:45-1:30
+Tideline Season | 3:30-5:15 | 0:55-1:25
+Bittern Morning | 5:20-7:55 | 1:05-1:40
+Tideline Expanse | 3:40-5:30 | 1:05-1:40
+Kelp Interval | 5:35-8:20 | 1:10-1:45
+Tundra Threshold | 3:20-5:00 | 1:00-1:30
+Tundra Chorus | 4:05-6:10 | 1:05-1:40
+Reedbed Expanse | 2:55-4:15 | 1:00-1:25
+Moor Chorus | 6:15-9:15 | 1:00-1:25
+Tideline Drift | 5:15-7:50 | 1:10-1:40
+Saltmarsh Night | 6:20-9:25 | 1:10-1:45
+Glacier Veil | 2:50-4:15 | 0:55-1:25
+Saltmarsh Span | 4:55-7:20 | 0:55-1:25

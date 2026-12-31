@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Sun & Comets
+# form: Out and home
 journey Photosphere Drift: Journey
 cyclic off
-Faculae Descent | 3:00-6:00 | 0:30-1:15
-Spicule Drift | 3:00-6:00 | 0:30-1:15
-Halo Span | 1:30-3:00 | 0:20-0:45
-Sunrise Signal | 3:00-6:00 | 0:30-1:15
-Aureole Descent | 6:00-10:00 | 0:45-1:30
-Daystar Threshold | 1:30-3:00 | 0:20-0:45
-Radiance Hymn | 3:00-6:00 | 0:30-1:15
-Sunspot Field | 1:30-3:00 | 0:20-0:45
-Prominence Drift | 3:00-6:00 | 0:30-1:15
-Helio Veil | 6:00-10:00 | 0:45-1:30
-Limb Veil | 3:00-6:00 | 0:30-1:15
-Faculae Breath | 6:00-10:00 | 0:45-1:30
+Sunspot Drift | 3:35-5:20 | 0:55-1:25
+Lumen Passage | 5:15-7:50 | 1:10-1:45
+Helio Song | 3:25-5:05 | 1:10-1:40
+Chromosphere Field | 4:50-7:10 | 1:05-1:40
+Photosphere Field | 3:05-4:35 | 1:00-1:30
+Lumen Vigil | 4:35-6:45 | 1:00-1:30
+Sunrise Bed | 4:15-6:20 | 1:25-2:05
+Sunrise Bloom | 8:10-12:05 | 1:05-1:35
+Daystar Expanse | 4:05-6:05 | 1:10-1:50
+Prominence Vigil | 4:35-6:45 | 1:20-2:00
+Faculae Descent | 3:15-4:50 | 1:05-1:35
+Chromosphere Ringing | 5:00-7:30 | 1:05-1:35

@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Frost
+# form: Night
 journey Weather Station: Night
 cyclic off
-Static Bloom | 6:00-10:00 | 1:00-2:00
-Barometer Threshold | 3:00-6:00 | 0:45-1:30
-Downdraft Veil | 6:00-10:00 | 1:00-2:00
-Hail Descent | 10:00-15:00 | 1:30-2:30
-Static Log | 3:00-6:00 | 0:45-1:30
-Static Reading | 10:00-15:00 | 1:30-2:30
-Front Reach | 6:00-10:00 | 1:00-2:00
-Gale Bloom | 3:00-6:00 | 0:45-1:30
-Squall Station | 10:00-15:00 | 1:30-2:30
-Downdraft Field | 6:00-10:00 | 1:00-2:00
-Gale Expanse | 6:00-10:00 | 1:00-2:00
-Whirlwind Reading | 3:00-6:00 | 0:45-1:30
+Barometer Span | 4:40-7:00 | 1:35-2:20
+Pylon Passage | 7:10-10:40 | 1:35-2:20
+Lightning Expanse | 5:10-7:40 | 1:45-2:35
+Transformer Reading | 8:15-12:20 | 1:45-2:35
+Pylon Signal | 5:55-8:50 | 2:00-2:55
+Barometer Log | 9:10-13:40 | 2:00-2:55
+Downdraft Veil | 6:20-9:25 | 2:05-3:10
+Static Bloom | 10:30-15:35 | 2:05-3:10
+Downdraft Span | 8:05-12:00 | 2:10-3:15
+Hail Descent | 13:00-19:25 | 2:10-3:15
+Isotherm Signal | 8:30-12:35 | 2:25-3:35
+Transformer Log | 11:40-17:20 | 2:10-3:15

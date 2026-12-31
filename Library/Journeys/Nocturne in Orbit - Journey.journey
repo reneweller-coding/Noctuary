@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Stations & Ships
+# form: Two sides
 journey Nocturne in Orbit: Journey
 cyclic off
-Offset Veil | 3:00-6:00 | 0:30-1:15
-Knob Bloom | 1:30-3:00 | 0:20-0:45
-Voltage Passage | 3:00-6:00 | 0:30-1:15
-Voltage Span | 6:00-10:00 | 0:45-1:30
-Jack Threshold | 3:00-6:00 | 0:30-1:15
-Filter Basin | 6:00-10:00 | 0:45-1:30
-Clock Passage | 1:30-3:00 | 0:20-0:45
-Offset Field | 3:00-6:00 | 0:30-1:15
-Multiple Pattern | 1:30-3:00 | 0:20-0:45
-Jack Signal | 3:00-6:00 | 0:30-1:15
-Knob Span | 3:00-6:00 | 0:30-1:15
-Multiple Signal | 6:00-10:00 | 0:45-1:30
+Slew Bed | 3:30-5:15 | 0:55-1:25
+Trigger Threshold | 5:20-7:55 | 1:10-1:40
+Offset Veil | 3:40-5:30 | 1:00-1:30
+Patch Field | 5:35-8:20 | 1:05-1:35
+Patch Veil | 3:20-5:00 | 1:05-1:40
+Trigger Basin | 4:05-6:10 | 1:05-1:40
+Gate Night | 2:55-4:15 | 1:00-1:25
+Jack Circuit | 6:15-9:15 | 1:00-1:25
+Attenuator Vigil | 5:15-7:50 | 1:10-1:45
+Patch Passage | 6:20-9:25 | 1:10-1:40
+Patch Descent | 2:50-4:15 | 0:55-1:25
+Envelope Interval | 4:55-7:20 | 0:55-1:25

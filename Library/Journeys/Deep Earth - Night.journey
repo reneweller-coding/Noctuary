@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Abyss
+# form: Night
 journey Deep Earth: Night
 cyclic off
-Sulphur Veil | 10:00-15:00 | 1:30-2:30
-Nadir Bloom | 6:00-10:00 | 1:00-2:00
-Chthonic Threshold | 3:00-6:00 | 0:45-1:30
-Ossuary Shaft | 6:00-10:00 | 1:00-2:00
-Mantle Vigil | 10:00-15:00 | 1:30-2:30
-Seismic Passage | 6:00-10:00 | 1:00-2:00
-Chthonic Weight | 6:00-10:00 | 1:00-2:00
-Subterranean Reach | 6:00-10:00 | 1:00-2:00
-Catacomb Bloom | 3:00-6:00 | 0:45-1:30
-Tectonic Field | 6:00-10:00 | 1:00-2:00
-Ossuary Threshold | 10:00-15:00 | 1:30-2:30
-Chthonic Well | 3:00-6:00 | 0:45-1:30
+Bedrock Expanse | 4:40-7:00 | 1:35-2:20
+Nadir Pressure | 7:10-10:40 | 1:35-2:20
+Subterranean Threshold | 5:10-7:40 | 1:45-2:35
+Basalt Bed | 8:15-12:20 | 1:45-2:35
+Seismic Fault | 5:55-8:50 | 2:00-2:55
+Sulphur Veil | 9:10-13:40 | 2:00-2:55
+Seismic Drift | 6:20-9:25 | 2:05-3:10
+Fumarole Passage | 10:30-15:35 | 2:05-3:10
+Sulphur Threshold | 8:05-12:00 | 2:30-3:40
+Ossuary Shaft | 13:00-19:25 | 2:25-3:35
+Chthonic Threshold | 8:30-12:35 | 2:25-3:35
+Bedrock Field | 11:40-17:20 | 2:05-3:05

@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Signals from the Deep
+# form: Out and home
 journey Algorithmic Sky: Journey
 cyclic off
-Axon Interval | 1:30-3:00 | 0:20-0:45
-Algorithm Vigil | 3:00-6:00 | 0:30-1:15
-Photon Veil | 1:30-3:00 | 0:20-0:45
-Photon Vigil | 6:00-10:00 | 0:45-1:30
-Parity Threshold | 3:00-6:00 | 0:30-1:15
-Neuron Matrix | 6:00-10:00 | 0:45-1:30
-Quantum Reach | 3:00-6:00 | 0:30-1:15
-Parity Vigil | 3:00-6:00 | 0:30-1:15
-Bacillus Wave | 1:30-3:00 | 0:20-0:45
-Sputnik Threshold | 3:00-6:00 | 0:30-1:15
-Microbe Reach | 3:00-6:00 | 0:30-1:15
-Integer Sequence | 6:00-10:00 | 0:45-1:30
+Bacillus Field | 3:35-5:20 | 0:55-1:25
+Lattice Bloom | 5:15-7:50 | 1:05-1:40
+Axon Interval | 3:25-5:05 | 1:10-1:40
+Enzyme Span | 4:50-7:10 | 1:10-1:40
+Integer Code | 3:05-4:35 | 1:00-1:30
+Sputnik Interval | 4:35-6:45 | 1:00-1:30
+Sputnik Sequence | 4:15-6:20 | 1:20-2:00
+Enzyme Sequence | 8:10-12:05 | 1:05-1:40
+Quantum Sequence | 4:05-6:05 | 1:15-1:50
+Genome Code | 4:35-6:45 | 1:20-2:00
+Sputnik Bed | 3:15-4:50 | 1:05-1:35
+Lattice Descent | 5:00-7:30 | 1:05-1:35

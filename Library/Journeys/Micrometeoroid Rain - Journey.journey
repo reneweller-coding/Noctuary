@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Stations & Ships
+# form: Night drive
 journey Micrometeoroid Rain: Journey
 cyclic off
-Perihelion Orbit | 3:00-6:00 | 0:30-1:15
-Ecliptic Log | 6:00-10:00 | 0:45-1:30
-Transit Cycle | 3:00-6:00 | 0:30-1:15
-Hibernation Descent | 3:00-6:00 | 0:30-1:15
-Lagrange Field | 1:30-3:00 | 0:20-0:45
-Hibernation Basin | 3:00-6:00 | 0:30-1:15
-Starboard Bloom | 1:30-3:00 | 0:20-0:45
-Sextant Passage | 3:00-6:00 | 0:30-1:15
-Starboard Span | 6:00-10:00 | 0:45-1:30
-Probe Bloom | 3:00-6:00 | 0:30-1:15
-Voyager Cycle | 6:00-10:00 | 0:45-1:30
-Ecliptic Sleep | 3:00-6:00 | 0:30-1:15
+Exoplanet Transit | 3:25-5:05 | 0:55-1:25
+Heliosphere Sleep | 4:55-7:20 | 1:00-1:35
+Wormhole Veil | 3:05-4:35 | 1:00-1:30
+Sextant Vigil | 4:20-6:30 | 1:00-1:30
+Payload Span | 3:05-4:35 | 1:00-1:30
+Payload Sleep | 5:50-8:40 | 1:00-1:30
+Payload Channel | 4:50-7:10 | 1:15-1:50
+Telemetry Expanse | 7:45-11:35 | 1:15-1:55
+Capsule Bloom | 4:00-5:55 | 1:20-2:00
+Starboard Transit | 4:35-6:50 | 1:20-2:00
+Transit Sleep | 3:15-4:50 | 1:00-1:30
+Perihelion Orbit | 5:00-7:30 | 1:05-1:35

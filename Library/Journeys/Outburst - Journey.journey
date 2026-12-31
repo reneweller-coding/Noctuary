@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Sun & Comets
+# form: Two sides
 journey Outburst: Journey
 cyclic off
-Nucleus Span | 3:00-6:00 | 0:30-1:15
-Comet Bloom | 1:30-3:00 | 0:20-0:45
-Apparition Drift | 6:00-10:00 | 0:45-1:30
-Dusttail Bloom | 3:00-6:00 | 0:30-1:15
-Iontail Passage | 6:00-10:00 | 0:45-1:30
-Jetstream Basin | 3:00-6:00 | 0:30-1:15
-Iontail Bed | 6:00-10:00 | 0:45-1:30
-Comet Return | 3:00-6:00 | 0:30-1:15
-Kuiper Song | 1:30-3:00 | 0:20-0:45
-Coma Song | 3:00-6:00 | 0:30-1:15
-Jetstream Tail | 3:00-6:00 | 0:30-1:15
-Aphelion Veil | 1:30-3:00 | 0:20-0:45
+Iontail Orbit | 3:30-5:15 | 0:55-1:25
+Outgassing Voice | 5:20-7:55 | 1:10-1:45
+Philae Veil | 3:40-5:30 | 1:15-1:50
+Nucleus Basin | 5:35-8:20 | 1:00-1:25
+Coma Drift | 3:20-5:00 | 1:05-1:40
+Dusttail Reach | 4:05-6:10 | 1:05-1:40
+Kuiper Return | 2:55-4:15 | 1:00-1:25
+Iontail Glow | 6:15-9:15 | 1:00-1:25
+Philae Chatter | 5:15-7:50 | 1:15-1:55
+Nucleus Span | 6:20-9:25 | 1:10-1:40
+Wanderer Bed | 2:50-4:15 | 0:55-1:25
+Comet Song | 4:55-7:20 | 0:55-1:25

@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Stations & Ships
+# form: Night
 journey Micrometeoroid Rain: Night
 cyclic off
-Exoplanet Expanse | 3:00-6:00 | 0:45-1:30
-Voyager Field | 6:00-10:00 | 1:00-2:00
-Transit Vigil | 10:00-15:00 | 1:30-2:30
-Lagrange Basin | 6:00-10:00 | 1:00-2:00
-Capsule Expanse | 10:00-15:00 | 1:30-2:30
-Hibernation Basin | 6:00-10:00 | 1:00-2:00
-Starboard Log | 3:00-6:00 | 0:45-1:30
-Probe Basin | 6:00-10:00 | 1:00-2:00
-Heliosphere Reach | 3:00-6:00 | 0:45-1:30
-Starboard Bloom | 6:00-10:00 | 1:00-2:00
-Sextant Passage | 6:00-10:00 | 1:00-2:00
-Ecliptic Sleep | 10:00-15:00 | 1:30-2:30
+Transit Sleep | 4:40-7:00 | 1:35-2:20
+Perihelion Orbit | 7:10-10:40 | 1:35-2:20
+Starboard Transit | 5:10-7:40 | 1:45-2:35
+Tether Descent | 8:15-12:20 | 1:45-2:35
+Lagrange Orbit | 5:55-8:50 | 2:00-2:55
+Starboard Silence | 9:10-13:40 | 2:00-2:55
+Ecliptic Drift | 6:20-9:25 | 2:05-3:10
+Voyager Field | 10:30-15:35 | 2:05-3:10
+Exoplanet Expanse | 8:05-12:00 | 2:20-3:25
+Starboard Log | 13:00-19:25 | 2:35-3:45
+Probe Basin | 8:30-12:35 | 2:00-3:00
+Lagrange Descent | 11:40-17:20 | 2:25-3:30

@@ -1,17 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Moons & Planets
+# form: Night
 journey Jovian Storm: Night
 cyclic off
-Eclipse Bloom | 6:00-10:00 | 1:00-2:00
-Corona Signal | 3:00-6:00 | 0:45-1:30
-Zodiac Threshold | 10:00-15:00 | 1:30-2:30
-Firmament Light | 3:00-6:00 | 0:45-1:30
-Zodiac Sphere | 6:00-10:00 | 1:00-2:00
-Gaia Drift | 3:00-6:00 | 0:45-1:30
-Axis Signal | 6:00-10:00 | 1:00-2:00
-Stratos Rise | 6:00-10:00 | 1:00-2:00
-Precession Reach | 10:00-15:00 | 1:30-2:30
-Harmonic Arc | 6:00-10:00 | 1:00-2:00
-Celestial Hollow | 6:00-10:00 | 1:00-2:00
-Harmonic Bed | 10:00-15:00 | 1:30-2:30
+Harmonic Arc | 4:40-7:00 | 1:35-2:20
+Azimuth Reach | 7:10-10:40 | 1:35-2:20
+Stratos Rise | 5:10-7:40 | 1:45-2:35
+Eclipse Bloom | 8:15-12:20 | 1:45-2:35
+Stratos Ocean | 5:55-8:50 | 2:00-2:55
+Harmonic Drift | 9:10-13:40 | 2:00-2:55
+Firmament Vigil | 6:20-9:25 | 2:05-3:05
+Corona Signal | 10:30-15:35 | 2:05-3:10
+Firmament Beam | 8:05-12:00 | 2:35-3:55
+Firmament Light | 13:00-19:25 | 2:15-3:20
+Heliacal Bed | 8:30-12:35 | 2:10-3:10
+Celestial Expanse | 11:40-17:20 | 2:30-3:45
