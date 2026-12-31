@@ -102,6 +102,21 @@ if the scale holds it within 36 cents (15 for the fifth); in a scale of five ton
 Eight of the list have a semitone inside a chord on purpose, and two a tritone: Natural bloom the harmonic series' own 7:5,
 the Ring of fives one in its fourth chord. They are there to be chosen; Auto never takes them.
 
+**What it came to.** [own] Six presets of Noctuary, the same dice, twelve minutes each, through the program before this
+round and the one after it: how far each measure moves within eight minutes (its 10th to its 90th percentile, medians),
+and how many of a hundred reference pieces move less.
+
+| | before | now | references |
+|---|---|---|---|
+| loudness | 4.9 dB (38) | 8.0 dB (68) | 6.0 dB |
+| width | 0.9 dB (16) | 2.5 dB (58) | 2.1 dB |
+| notes heard at once | 3.0 (20) | 3.8 (35) | 4.4 |
+| share of the bass | 0.9 dB (7) | 2.3 dB (21) | 5.1 dB |
+| brightness | 0.39 octaves (20) | 0.39 octaves (21) | 0.69 octaves |
+
+The brightness is still what moves least: up in four of the six, down in two. Its shelf is kept gentle on purpose, for
+bright here soon means hard mids.
+
 ## 4. A journey
 
 Written by `Tools/make_journeys.py` of each instrument with the one composer in the family's repository
