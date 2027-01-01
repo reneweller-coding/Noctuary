@@ -36,7 +36,7 @@ and tried under WSL; README-Linux.txt inside says where everything goes.
 Requirements: Windows 10 or 11, a 64-bit processor with AVX2 (every x86-64 since 2013), and a VST3
 host if you want the plugin. The synthesizer and its 15616 presets take under 100 MB on disk; the
 sample library is optional: the setup offers a starter library of 2 GB, with which 1,231 presets play
-completely, or the full one of 100 GB for all of them. Without either the 256 built-in presets and
+completely, or the full one of 100 GB for all of them, and puts it into any folder on any drive. Without either the 256 built-in presets and
 everything that does not name a recording still play.
 
 ## Demos
@@ -342,8 +342,8 @@ decibel, so the map and the loudness matching hold. `-Toolchain msvc` builds the
 Microsoft's compiler, for comparing the two rather than for packaging.
 
 The sample library is 100 GB of FLAC split across 59 archives on its own release tag; the installer
-downloads them with your consent and verifies each against a manifest, and the portable zip points
-at them in its README. The starter library is one archive of 2 GB, on the tag `library-starter-1`.
+downloads them with your consent, one after the other, verifies each against a manifest and unpacks it into the folder you
+choose, and the portable zip points at them in its README. The starter library is one archive of 2 GB, on the tag `library-starter-1`.
 
 ## What it does not do
 

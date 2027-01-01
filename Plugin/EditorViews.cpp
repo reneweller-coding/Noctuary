@@ -32,6 +32,19 @@
 
 using namespace ambient;
 
+void edt::drawPowerSwitch( juce::Graphics &g, juce::Rectangle<int> r, juce::Colour colour, bool on )
+{
+    const auto  box = r.toFloat();
+    const float cx = box.getCentreX(), cy = box.getCentreY();
+    g.setColour( on ? colour.withAlpha( 0.25f ) : ui::CardColour.brighter( 0.10f ) );
+    g.fillRoundedRectangle( box, 3.0f );
+    g.setColour( on ? colour.withAlpha( 0.95f ) : Dim.withAlpha( 0.65f ) );
+    juce::Path ring;   // open at the top, where the stroke comes down
+    ring.addCentredArc( cx, cy + 0.5f, 3.6f, 3.6f, 0.0f, 0.65f, juce::MathConstants<float>::twoPi - 0.65f, true );
+    g.strokePath( ring, juce::PathStrokeType( 1.4f ) );
+    g.drawLine( cx, cy - 4.2f, cx, cy, 1.4f );
+}
+
 void NoctuaryEditor::BrainView::timerCallback()
 {
     if ( !isShowing() ) return;

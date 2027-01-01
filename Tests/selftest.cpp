@@ -66,6 +66,8 @@
 #include "ambient/Timeline.h"
 #include "ambient/Modulation.h"
 #include "ambient/Loudness.h"
+#include "ambient/LibraryFolder.h"
+#include "ambient/FileOpen.h"
 #include "../Plugin/JamNotes.h"   // the family jam's notes (plan E3): JUCE-free, the plugin's own code
 #include <thread>
 #include <chrono>
@@ -14475,6 +14477,135 @@ void testLibraryStamp()
 }
 
 /**
+ * @brief The library in a folder of the player's choice (01.01.2027, LibraryFolder.h).
+ *
+ * The three places that may name one are turned into temporary folders, and the one chosen has an umlaut and a blank in
+ * its name. A recording that is only there is missing until the choice is written and is played from there afterwards;
+ * one that is only in the default folder stays where it is; the choice taken back, all is as before. The file as the
+ * setup writes it (a byte order mark, a comment, a line of Windows') reads the same, and a drive that is gone is passed
+ * over. And a journey is saved into such a folder and read again.
+ */
+void testLibraryFolder()
+{
+    std::printf( "\n--- the library in a folder of the player's choice ---\n" );
+    std::error_code             ec;
+    const std::filesystem::path root = std::filesystem::temp_directory_path() / "noctuary_libraryfolder";
+    const std::filesystem::path home = root / "user" / "Documents" / "Noctuary", chosen = root / u8"Kl\u00E4nge gro\u00DF";
+    std::filesystem::remove_all( root, ec );
+    for ( const auto &d : { home / "Packs", home / "Textures", chosen / "FieldRecordings" } ) std::filesystem::create_directories( d, ec );
+    auto putWav = []( const std::filesystem::path &file )
+    {   // a tenth of a second of a 16-bit mono sawtooth
+        const uint32_t n = 4800, rate = static_cast<uint32_t>( DefaultSampleRate ), bytes = n * 2;
+        const uint32_t whole = 36 + bytes, sixteen = 16, perSecond = rate * 2;
+        const uint16_t pcm = 1, mono = 1, block = 2, bits = 16;
+        std::ofstream  f( file, std::ios::binary );
+        auto           put = [&f]( const auto &v ) { f.write( reinterpret_cast<const char *>( &v ), sizeof v ); };
+        f << "RIFF";
+        put( whole );
+        f << "WAVEfmt ";
+        put( sixteen ), put( pcm ), put( mono ), put( rate ), put( perSecond ), put( block ), put( bits );
+        f << "data";
+        put( bytes );
+        for ( uint32_t i = 0; i < n; ++i ) put( static_cast<int16_t>( ( i % 200 ) * 100 ) );
+    };
+    putWav( home / "Textures" / "bell-00001_D3.wav" );
+    putWav( chosen / "FieldRecordings" / "sea-0001_loop.wav" );
+    {
+        std::ofstream f( home / "Packs" / "Folder-Test.ambientpack" );
+        f << "format 2\npack Folder Test\n"
+          << "Folder Alpha|brain_density=3||../Textures/bell-00001_D3.wav;;../FieldRecordings/sea-0001_loop.wav\n";
+    }
+    const char              *names[] = { "USERPROFILE", "HOME", "ProgramData", "LOCALAPPDATA", "AMBIENT_PACKS", "AMBIENT_LIBRARY" };
+    std::vector<std::string> before;
+    std::vector<bool>        had;
+    for ( const char *n : names )
+    {
+        const char *v = std::getenv( n );
+        had.push_back( v != nullptr );
+        before.emplace_back( v != nullptr ? v : "" );
+    }
+    setEnvForTest( "USERPROFILE", textOfPath( root / "user" ).c_str() );
+    setEnvForTest( "HOME", textOfPath( root / "user" ).c_str() );
+    setEnvForTest( "ProgramData", textOfPath( root / "everybody" ).c_str() );
+    setEnvForTest( "LOCALAPPDATA", textOfPath( root / "local" ).c_str() );
+    setEnvForTest( "AMBIENT_PACKS", nullptr );
+    setEnvForTest( "AMBIENT_LIBRARY", nullptr );
+
+    clearPresetPacks();
+    const int loaded = loadDefaultPresetPacks();
+    const int alpha = builtinPresetCount();
+    auto      fileWith = [alpha]( const char *word )
+    {   // the preset's file with this word in its name, as it would be opened
+        for ( int which = 0; which < PresetFiles; ++which )
+        {
+            std::string       all( presetFilePath( alpha, which ) ), one;
+            std::stringstream ss( all );
+            while ( std::getline( ss, one, ';' ) )
+                if ( one.find( word ) != std::string::npos ) return one;
+        }
+        return std::string();
+    };
+    auto plays = []( const std::string &file )
+    {
+        std::vector<float> l, r;
+        int                rate = 0;
+        return readWavStereo( file.c_str(), l, r, rate ) && l.size() == 4800;
+    };
+    auto missing = []
+    {
+        LibraryCheck check;
+        check.lookNow();
+        return check.unplayable();
+    };
+    CHECK( loaded == 1 && plays( fileWith( "bell" ) ) && !plays( fileWith( "sea" ) ) && missing() == 1,
+           "library folder: without a choice the default folder alone answers" );
+    CHECK( resolveLibraryFile( "FieldRecordings/sea-0001_loop.wav" ).empty(), "library folder: nor does the near layer find it" );
+
+    CHECK( isLibraryFolder( chosen ) && !isLibraryFolder( root ), "library folder: one that holds FieldRecordings is a library" );
+    CHECK( writeLibraryFolder( chosen ) && readLibraryFolder( home ) == chosen && chosenLibraryFolders().size() == 1,
+           "library folder: the choice is written and read back, umlaut and blank and all" );
+    readLibraryFoldersAgain();
+    std::printf( "  [probe] bell: %s\n  [probe] sea: %s\n", fileWith( "bell" ).c_str(), fileWith( "sea" ).c_str() );
+    CHECK( plays( fileWith( "sea" ) ) && pathOfText( fileWith( "sea" ) ).parent_path().parent_path() == chosen && missing() == 0,
+           "library folder: the recording is played from the chosen folder" );
+    CHECK( plays( fileWith( "bell" ) ) && pathOfText( fileWith( "bell" ) ).parent_path().parent_path() == home,
+           "library folder: one that is only in the default folder is played from there" );
+    CHECK( plays( resolveLibraryFile( "FieldRecordings/sea-0001_loop.wav" ) ), "library folder: the near layer finds it as well" );
+
+    Journey           j, back;
+    const std::string file = textOfPath( chosen / u8"\u00DCber Nacht.journey" );
+    const bool        parsed = j.parse( "journey Over Night\nFolder Alpha|1:00\n" );
+    CHECK( parsed && j.save( file.c_str() ) && std::filesystem::exists( pathOfText( file ), ec ) && back.load( file.c_str() ) &&
+               back.text() == j.text(),
+           "library folder: a journey is saved there and read again" );
+
+    CHECK( writeLibraryFolder( {} ) && chosenLibraryFolders().empty(), "library folder: the choice taken back leaves no file" );
+    readLibraryFoldersAgain();
+    CHECK( !plays( fileWith( "sea" ) ) && plays( fileWith( "bell" ) ) && missing() == 1, "library folder: and all is as before" );
+
+#if defined( _WIN32 )
+    std::filesystem::create_directories( root / "everybody" / "Noctuary", ec );
+    {
+        std::ofstream f( root / "everybody" / "Noctuary" / LibraryFolderFile, std::ios::binary );
+        f << "\xEF\xBB\xBF# Where the setup put it\r\n" << textOfPath( chosen ) << "\r\n";
+    }
+    clearPresetPacks();
+    loadDefaultPresetPacks();
+    CHECK( plays( fileWith( "sea" ) ) && missing() == 0, "library folder: what the setup wrote is found at the start" );
+    {
+        std::ofstream f( root / "everybody" / "Noctuary" / LibraryFolderFile, std::ios::binary );
+        f << textOfPath( root / "gone" ) << "\r\n";
+    }
+    clearPresetPacks();
+    loadDefaultPresetPacks();
+    CHECK( chosenLibraryFolders().empty() && plays( fileWith( "bell" ) ), "library folder: a folder that is gone is passed over" );
+#endif
+    clearPresetPacks();
+    for ( size_t k = 0; k < before.size(); ++k ) setEnvForTest( names[k], had[k] ? before[k].c_str() : nullptr );
+    std::filesystem::remove_all( root, ec );
+}
+
+/**
  * @brief Spearman's rank correlation of two equally long series (the night director's yardstick).
  * @param[in] a  one series
  * @param[in] b  the other
@@ -16655,6 +16786,7 @@ int main( int argc, char **argv )
         { "testConductorArrives", testConductorArrives },
         { "testPitchInvariants", testPitchInvariants },
         { "testLibraryStamp", testLibraryStamp },
+        { "testLibraryFolder", testLibraryFolder },
         { "testNearTaste", testNearTaste },
         { "testNightDirector", testNightDirector },
         { "testNeverAgain", testNeverAgain },

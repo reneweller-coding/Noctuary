@@ -4,6 +4,7 @@
  * @author Rene Weller
  */
 #include "ambient/LibraryFiles.h"
+#include "ambient/FileOpen.h"
 #include "ambient/Presets.h"
 
 #include <algorithm>
@@ -213,7 +214,7 @@ bool LibraryCheck::list( ResultS &r ) const
         if ( fresh )
         {
             std::error_code ec;
-            for ( std::filesystem::directory_iterator it( folder, ec ), end; !ec && it != end; it.increment( ec ) )
+            for ( std::filesystem::directory_iterator it( pathOfText( folder ), ec ), end; !ec && it != end; it.increment( ec ) )
             {
                 if ( m_stop.load( std::memory_order_relaxed ) ) return false;
                 // The size comes with the listing on Windows. An empty file is a fetch that broke off, not a recording.

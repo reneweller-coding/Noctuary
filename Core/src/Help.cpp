@@ -1260,7 +1260,7 @@ F6 likes the preset that plays (the browser's star), F7 never wants it again (jo
 A JOURNEY'S STEP is led as on an album when it fades for twenty seconds or more. The preset that arrives takes the harmony up where its tuning holds it -- the root, the mode, the chord in force -- follows it to the middle of the fade and goes on from there, towards its own key; the one that leaves begins nothing after the middle and lets its voices go one by one, their releases whole. There is one bass at a time: it changes hands in the middle.)" },
 
         { "Presets, packs, browser, map, routes, sets",
-          R"(Presets come in two independent layers: the Sound box (voices, space, effects, brain, tuning -- 256 built in) and the Cosmos box (32 presets for the Cosmos section only), with the z-plane and the Strike layers beside them. Loading one never touches the other; in a DAW the full presets are the programs. The disk and the folder in the header store and load the whole state as a .noctuary file; they open in Documents/Noctuary/Presets, and every preset there is listed first in the Sound box, under Your presets.
+          R"(Presets come in two independent layers: the Sound box (voices, space, effects, brain, tuning -- 256 built in) and the Cosmos box (32 presets for the Cosmos section only), with the z-plane and the Strike layers beside them. Loading one never touches the other; in a DAW the full presets are the programs. The disk and the folder in the header store and load the whole state as a .noctuary file; they open in Documents/Noctuary/Presets, and every preset there is listed first under Your presets. A click on the Sound box opens the preset window: your own, the favourites, what was played last, all of them and every pack on the left, the presets on the right. A click plays one, the arrow keys step and play, Return loads it again with its knobs as they were, the star makes it a favourite, and the field at the top searches by name and by sound. A right click on the box opens the menu by packs.
 
 THE BUILT-IN PRESETS
 
@@ -1400,7 +1400,7 @@ BROWSE (header button): The map zooms about the mouse with the wheel and pans by
 
 THE SEARCH (the browser's box, and Ctrl+K with the knobs and pages) finds a preset by its name and by what it sounds like: "piano" finds those called so, then the seven hundred that play a recording of one. It looks in the names; the recordings a preset plays (piano, choir, bell, rain on a roof, singing bowl ...); its wavetable and its room (cathedral, cavern, plate); the foreground Auto gives it; what was measured (dark, calm, wide); the two phrases on its card, which a listening model chose and which count for less; its group and its pack. A word matches where a word begins, in English or German -- Klavier, Regen, Glocke, Chor, Harfe, Gitarre, Orgel, Meer, Wind --, and several words mean and: "choir rain cathedral". Behind each name stands why it was found. Sorted by number, the best comes first: the names, then the recordings (a preset of nothing but pianos before one with a single piano), then the rest. The map shows what was found, and "Night of these ..." under the list has the night director make a night of it: search for rain, or star your own, and Make.
 
-PRESETS WITHOUT THEIR RECORDINGS: the setup's first choice is the starter library, 2 GB of the 103, and it holds every file of some of each pack's presets. The others are in the list all the same, dimmed; their card and the line at the top say which files are not on this computer, and the sources that would play them stay silent -- the rest of the preset plays. "only what I can play" hides them. The night director never takes one, and every journey passes over it as over one marked never again (the Journey box says how many steps are left). Running the setup again and choosing the full library brings the rest. The look at the disk is taken once at the start, and again when "only what I can play" is clicked.
+PRESETS WITHOUT THEIR RECORDINGS: the setup's first choice is the starter library, 2 GB of the 103, and it holds every file of some of each pack's presets. The others are in the list all the same, dimmed; their card and the line at the top say which files are not on this computer, and the sources that would play them stay silent -- the rest of the preset plays. "only what I can play" hides them. The night director never takes one, and every journey passes over it as over one marked never again (the Journey box says how many steps are left). Running the setup again and choosing the full library brings the rest. The library may lie in any folder on any drive: the setup asks for it and the instrument finds it there by itself; for one you have moved by hand, name the folder that holds Textures, FieldRecordings, Wavetables, Impulses and Archive under Settings > Sample library folder. What is not in that folder is looked for beside the packs. The look at the disk is taken once at the start, and again when "only what I can play" is clicked.
 
 SETS: Record set on the Perform page logs every knob, macro, route step and note with its time into an .ambientset file; Play set replays it.)" },
 
@@ -1448,6 +1448,10 @@ Gear > Night        the sleep timer, the night curve, quiet listening, recording
 Split square (held) the preset as it was loaded; let go, your sound (a star beside the Sound box: the knobs moved)
 Journey             the journeys over time: the one under way (a click on a step goes there), the one being written
                     and Night ...: the night director, a whole night as a journey
+Power sign          beside the title of a section that can be off: off, and on again at the value it had (forgotten
+                    when another preset plays). In the Pages layout the dot beside a page's name does it for all
+                    that is on there, and brings back just that
+Sound box           a click: the preset window; a right click: the menu by packs
 Right-click a knob  MIDI Learn / clear, each route that drives it with its depth to drag and a button to remove
                     it, and Modulate with: every source, at a quarter of the knob's range
 Right-click a card  the routes this source drives, each removable
@@ -1456,7 +1460,7 @@ Window corner       zooms the whole page; the arrangement never reflows
 Maximise            (standalone) the page fits the screen whole; on a screen much wider than the page
                     (21:9, 32:9) the tabbed page stands in three columns instead of two, and is that much larger
 Gear > Layout       Normal, Compact, Expanded, or Pages: one page at a time, chosen in the strip of pages under
-                    the header (Sound, Space, Worlds, Conductor, Movement), each a few sections, so the knobs
+                    the header (Sound, Worlds, Space, Modulation, Harmony, Journeys), each a few sections, so the knobs
                     come out larger; a dot beside a page is lit while something on it is on
 Gear > Pop out a section, or Ctrl-click a section's title
                     the section in a window of its own, as large as you like (on a second screen, beside the

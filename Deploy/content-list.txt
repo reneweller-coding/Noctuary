@@ -1,4 +1,4 @@
-=1876053233 AmbientSynth-library-v5-part1.zip
+=1876053233 e2ea95467f9501119ca7bd360492c5b33c842f09a49d7cc5628410b1fc02b79d AmbientSynth-library-v5-part1.zip
 4473035 Textures/analog-pad-00024_D#3.flac
 6074139 Textures/analog-pad-00059_B3.flac
 4618279 Textures/analog-pad-00088_C#3.flac
@@ -270,7 +270,7 @@
 8412118 Textures/bell-03971_A4.flac
 5474680 Textures/bell-03993_C3.flac
 8320431 Textures/bell-04028_D3.flac
-=1882416419 AmbientSynth-library-v5-part2.zip
+=1882416419 74f69ea6042697656d989702dac594ab2fa5ae35278085fd510804c9ab8a10be AmbientSynth-library-v5-part2.zip
 12831409 Textures/bell-04063_F3.flac
 1943748 Textures/bell-04106_A#4.flac
 1821460 Textures/bell-04132_B2.flac
@@ -494,7 +494,7 @@
 4892048 Textures/bowed-folk-04819_D3.flac
 16412113 Textures/bowed-folk-04892_B3.flac
 9519111 Textures/bowed-folk-04932_C4.flac
-=1882392888 AmbientSynth-library-v5-part3.zip
+=1882392888 d6b68ddf544de9e0d00e204b0f340e739d2dfc875715bf228f0781fc07b87228 AmbientSynth-library-v5-part3.zip
 10723144 Textures/bowed-folk-04997_A#3.flac
 8306814 Textures/bowed-folk-05043_C#4.flac
 4451613 Textures/bowed-folk-05122_F3.flac
@@ -705,7 +705,7 @@
 4778019 Textures/bowed-metal-01053_A#4.flac
 17500230 Textures/bowed-metal-01098_C#2.flac
 6964720 Textures/bowed-metal-01134_A4.flac
-=1885048123 AmbientSynth-library-v5-part4.zip
+=1885048123 8749de8e15d316bff5d632122fe5a75c9a529be022d3551bfdf73548fd53f938 AmbientSynth-library-v5-part4.zip
 5818732 Textures/bowed-metal-01175_D#5.flac
 13844627 Textures/bowed-metal-01195_G3.flac
 12166017 Textures/bowed-metal-01233_D4.flac
@@ -919,7 +919,7 @@
 4285914 Textures/brass-04105_A2.flac
 14176648 Textures/brass-04161_D#2.flac
 6370144 Textures/brass-04200_G#2.flac
-=1886060830 AmbientSynth-library-v5-part5.zip
+=1886060830 0f238d15af80dd99d5c80b1980b1635f656da72e83eb47508651ebb86ba5bcad AmbientSynth-library-v5-part5.zip
 5853262 Textures/brass-04247_E3.flac
 8198808 Textures/brass-04303_C3.flac
 4553991 Textures/brass-04352_F2.flac
@@ -1143,7 +1143,7 @@
 4821938 Textures/choir-00786_G4.flac
 6795724 Textures/choir-00823_D5.flac
 9368454 Textures/choir-00874_D5.flac
-=1887147008 AmbientSynth-library-v5-part6.zip
+=1887147008 d93c467331787dcc43c2dfe4f723994cc1d8614c42b34d20e40ed465a3213a4a AmbientSynth-library-v5-part6.zip
 13987876 Textures/choir-00912_D5.flac
 9134919 Textures/choir-00950_E2.flac
 7743400 Textures/choir-00980_D4.flac
@@ -1336,7 +1336,7 @@
 6772850 Textures/crystal-bowl-03118_E5.flac
 16309474 Textures/crystal-bowl-03182_B3.flac
 12419827 Textures/crystal-bowl-03218_G5.flac
-=1885853870 AmbientSynth-library-v5-part7.zip
+=1885853870 a269222a05ef8bf6a52489679c72e360be6c72372b24e58132d5e71ba96220ce AmbientSynth-library-v5-part7.zip
 11790209 Textures/crystal-bowl-03297_F5.flac
 8961711 Textures/crystal-bowl-03346_D#5.flac
 5381264 Textures/crystal-bowl-03384_F#5.flac
@@ -1583,7 +1583,7 @@
 9194937 Textures/drone-ensemble-03462_C#2.flac
 10261664 Textures/drone-ensemble-03506_A#3.flac
 4114700 Textures/drone-ensemble-03567_D#3.flac
-=1883254659 AmbientSynth-library-v5-part8.zip
+=1883254659 25f9a7ee35068db36db3ab85521904b3a4aa00738b8456c7018b2820af4c1d4d AmbientSynth-library-v5-part8.zip
 6521636 Textures/drone-ensemble-03604_C#3.flac
 8672402 Textures/drone-ensemble-03651_F#2.flac
 9459736 Textures/drone-ensemble-03706_C#5.flac
@@ -1832,7 +1832,7 @@
 3791486 Textures/electric-piano-03645_B3.flac
 8423452 Textures/electric-piano-03719_C4.flac
 5507406 Textures/electric-piano-03779_F#4.flac
-=1881989047 AmbientSynth-library-v5-part9.zip
+=1881989047 a8565fc74fa1eaf7948333f37ab363ab4e68debe37200502ffc505c461d9eee6 AmbientSynth-library-v5-part9.zip
 7291458 Textures/electric-piano-03844_A3.flac
 6803709 Textures/electric-piano-03907_B4.flac
 8338752 Textures/electric-piano-03977_D3.flac
@@ -2034,7 +2034,7 @@
 17130512 Textures/feedback-drone-03043_C#4.flac
 7816351 Textures/feedback-drone-03089_A#3.flac
 14300603 Textures/feedback-drone-03161_D3.flac
-=1886874795 AmbientSynth-library-v5-part10.zip
+=1886874795 7e368c7bd132dfe4799c130b3e41c5c55347a922c1aeea3ca4ee631a984cbe5e AmbientSynth-library-v5-part10.zip
 8702432 Textures/feedback-drone-03216_F#5.flac
 16115590 Textures/feedback-drone-03267_C4.flac
 5153534 Textures/feedback-drone-03342_C1.flac
@@ -2275,7 +2275,7 @@
 11914274 Textures/gamelan-02042_F4.flac
 3254247 Textures/gamelan-02102_F#5.flac
 5131476 Textures/gamelan-02138_E4.flac
-=1881701300 AmbientSynth-library-v5-part11.zip
+=1881701300 de82fc56e07356ccbb5e970326f8e67a200ab89522dbd265371a8042e91578bf AmbientSynth-library-v5-part11.zip
 5941439 Textures/gamelan-02209_G4.flac
 4912751 Textures/gamelan-02268_G#3.flac
 5781067 Textures/gamelan-02327_A4.flac
@@ -2547,7 +2547,7 @@
 1639737 Textures/gong-02403_F2.flac
 5704475 Textures/gong-02458_G#4.flac
 1673713 Textures/gong-02503_G2.flac
-=1873670086 AmbientSynth-library-v5-part12.zip
+=1873670086 709fe038c4c63d905231ddb1b090ff54f5b0d7900f8889209add160864306015 AmbientSynth-library-v5-part12.zip
 7985832 Textures/gong-02525_C#3.flac
 7797921 Textures/gong-02557_D3.flac
 6168087 Textures/gong-02590_A#2.flac
@@ -2794,7 +2794,7 @@
 4601425 Textures/guitar-05478_A#3.flac
 5284687 Textures/guitar-05497_F#2.flac
 6448445 Textures/guitar-05533_C3.flac
-=1877823290 AmbientSynth-library-v5-part13.zip
+=1877823290 73d0e2a330b0e8787a55a0bbceb7bd6f53c1811896bf5728c7bce40a3a75b6c1 AmbientSynth-library-v5-part13.zip
 17553062 Textures/guitar-05582_D#4.flac
 2717213 Textures/guitar-05629_G4.flac
 4461963 Textures/guitar-05656_G#2.flac
@@ -3059,7 +3059,7 @@
 4261365 Textures/long-string-01591_A#2.flac
 2501484 Textures/long-string-01639_D3.flac
 2091562 Textures/long-string-01700_A2.flac
-=1885776098 AmbientSynth-library-v5-part14.zip
+=1885776098 5a648434c9aed8e84715eac56647f637cb8daaa528c8aedadec6c0602c93ad89 AmbientSynth-library-v5-part14.zip
 10539420 Textures/long-string-01746_F#1.flac
 11911928 Textures/long-string-01799_E2.flac
 7222958 Textures/long-string-01866_G#2.flac
@@ -3291,7 +3291,7 @@
 7279805 Textures/mallet-00202_C#3.flac
 11713647 Textures/mallet-00247_G#3.flac
 11585377 Textures/mallet-00290_C4.flac
-=1885879400 AmbientSynth-library-v5-part15.zip
+=1885879400 7507ab9ff493df454edd7c0cbaa42eb2f2a40e4e608df03e4e19cbcb58c99657 AmbientSynth-library-v5-part15.zip
 10968093 Textures/mallet-00340_B3.flac
 4881020 Textures/mallet-00387_A#3.flac
 7424067 Textures/mallet-00422_C4.flac
@@ -3524,7 +3524,7 @@
 4262789 Textures/modular-drone-04021_D3.flac
 8354769 Textures/modular-drone-04056_E2.flac
 8786710 Textures/modular-drone-04103_G#2.flac
-=1882832986 AmbientSynth-library-v5-part16.zip
+=1882832986 38ff5248c120b4c2b910e9d8572dd0db9e4ebc9fb9db180d95986324610f24ee AmbientSynth-library-v5-part16.zip
 16203760 Textures/modular-drone-04126_G1.flac
 4215922 Textures/modular-drone-04179_A#4.flac
 12767181 Textures/modular-drone-04216_C4.flac
@@ -3737,7 +3737,7 @@
 9561198 Textures/overtone-voice-03922_C#3.flac
 10202007 Textures/overtone-voice-03983_D4.flac
 7158955 Textures/overtone-voice-04013_D4.flac
-=1884614795 AmbientSynth-library-v5-part17.zip
+=1884614795 8aaccd06cdee6a844b03606287247553a338a9ca50045e9f6ce8d5dcee6592e0 AmbientSynth-library-v5-part17.zip
 13519007 Textures/overtone-voice-04067_C4.flac
 7561763 Textures/overtone-voice-04148_D4.flac
 15510312 Textures/overtone-voice-04209_A4.flac
@@ -3999,7 +3999,7 @@
 6419429 Textures/pipe-organ-02999_A#2.flac
 6759091 Textures/pipe-organ-03051_B3.flac
 4861519 Textures/pipe-organ-03076_C4.flac
-=1886380147 AmbientSynth-library-v5-part18.zip
+=1886380147 3b3c29b13d834247338182107a083960bc1749080fe0bbb6283c28effd6d98e3 AmbientSynth-library-v5-part18.zip
 10134532 Textures/pipe-organ-03121_A3.flac
 13804908 Textures/pipe-organ-03142_C5.flac
 4794310 Textures/pipe-organ-03196_D#4.flac
@@ -4240,7 +4240,7 @@
 3570299 Textures/pure-tone-03177_A3.flac
 14888720 Textures/pure-tone-03212_F#4.flac
 4307788 Textures/pure-tone-03274_D3.flac
-=1879240630 AmbientSynth-library-v5-part19.zip
+=1879240630 4bc5d13dedfcd9602a14f8bf96c44a416444fac96dd0aff681910b5d93358973 AmbientSynth-library-v5-part19.zip
 4210156 Textures/pure-tone-03345_A3.flac
 4365151 Textures/pure-tone-03393_C#4.flac
 5863049 Textures/pure-tone-03443_A#3.flac
@@ -4436,7 +4436,7 @@
 21205937 Textures/reed-organ-03583_D#2.flac
 4616547 Textures/reed-organ-03631_A#4.flac
 7420248 Textures/reed-organ-03656_A3.flac
-=1882985609 AmbientSynth-library-v5-part20.zip
+=1882985609 7c808f4c0f2367eb14989370df0901fb56b03ac90df0726197c997567eca5e2f AmbientSynth-library-v5-part20.zip
 21795594 Textures/reed-organ-03695_G4.flac
 15450853 Textures/reed-organ-03748_E4.flac
 13502110 Textures/reed-organ-03772_G#4.flac
@@ -4679,7 +4679,7 @@
 10356414 Textures/singing-wire-01152_C#4.flac
 6182861 Textures/singing-wire-01213_B4.flac
 7409984 Textures/singing-wire-01298_C#3.flac
-=1880477146 AmbientSynth-library-v5-part21.zip
+=1880477146 16ff496b1eb1d4e7aad92f8f70f721f1427b110b84b65b59508fd7910dc427bf AmbientSynth-library-v5-part21.zip
 13440514 Textures/singing-wire-01354_A#4.flac
 5000626 Textures/singing-wire-01438_A#4.flac
 4149581 Textures/singing-wire-01508_C1.flac
@@ -4872,7 +4872,7 @@
 3989703 Textures/steel-guitar-01763_B3.flac
 8550465 Textures/steel-guitar-01846_C#4.flac
 13893953 Textures/steel-guitar-01922_D3.flac
-=1884994160 AmbientSynth-library-v5-part22.zip
+=1884994160 1dd93aafe73cf6a9e315fa7dc7f2f96a161cf4209f632984974536a87abbc064 AmbientSynth-library-v5-part22.zip
 7322213 Textures/steel-guitar-01977_F#3.flac
 6163591 Textures/steel-guitar-02065_F2.flac
 11861910 Textures/steel-guitar-02134_A#3.flac
@@ -5060,7 +5060,7 @@
 20726310 Textures/string-ensemble-05306_G3.flac
 10735026 Textures/string-ensemble-05346_D4.flac
 7109382 Textures/string-ensemble-05404_F#3.flac
-=1885745555 AmbientSynth-library-v5-part23.zip
+=1885745555 baa71f16a04edf2e378a528f459d4442c1686b8ba3392614bab3f6989cc52ee4 AmbientSynth-library-v5-part23.zip
 20157157 Textures/string-ensemble-05425_C#3.flac
 7359130 Textures/string-ensemble-05488_D#3.flac
 7543525 Textures/string-ensemble-05526_A#3.flac
@@ -5273,7 +5273,7 @@
 9986423 Textures/tapeloop-00176_A3.flac
 8138644 Textures/tapeloop-00231_B3.flac
 4717956 Textures/tapeloop-00263_A#2.flac
-=1886731937 AmbientSynth-library-v5-part24.zip
+=1886731937 5fc4935ee3902d586fa461a5fe5ffeac394790e40a3a015a8fa69603e40eda03 AmbientSynth-library-v5-part24.zip
 5921477 Textures/tapeloop-00311_F#2.flac
 10800698 Textures/tapeloop-00361_G#4.flac
 8605326 Textures/tapeloop-00415_E5.flac
@@ -5513,7 +5513,7 @@
 3427207 Textures/water-tone-01295_D#2.flac
 2141156 Textures/water-tone-01374_E6.flac
 9139673 Textures/water-tone-01428_E5.flac
-=1882256387 AmbientSynth-library-v5-part25.zip
+=1882256387 908fb29e55953ad8c3ff8522794aa82bf5bb49fd4ca8ae58c616ba9fba31c79b AmbientSynth-library-v5-part25.zip
 4807664 Textures/water-tone-01509_D4.flac
 8634276 Textures/water-tone-01593_G#4.flac
 15614197 Textures/water-tone-01656_D#4.flac
@@ -5777,7 +5777,7 @@
 14797160 FieldRecordings/fr-abandoned-0121_loop.flac
 18231244 FieldRecordings/fr-abandoned-0154_loop.flac
 11007966 FieldRecordings/fr-abandoned-0191_loop.flac
-=1871728812 AmbientSynth-library-v5-part26.zip
+=1871728812 c6e55843b49ff4ea19993ed618832cb200aee3078c34bb0029f8fe0fec7d459b AmbientSynth-library-v5-part26.zip
 23250113 FieldRecordings/fr-abandoned-0217_loop.flac
 10472485 FieldRecordings/fr-abandoned-0258_loop.flac
 20988989 FieldRecordings/fr-abandoned-0302_loop.flac
@@ -5892,7 +5892,7 @@
 12170069 FieldRecordings/fr-cave-0869_loop.flac
 14413772 FieldRecordings/fr-cave-0914_loop.flac
 13493103 FieldRecordings/fr-cave-0936_loop.flac
-=1875945442 AmbientSynth-library-v5-part27.zip
+=1875945442 1e4ef3788faae6394309fc6cde04c49c4de62d1d50c3268212420bf6a96d9503 AmbientSynth-library-v5-part27.zip
 18716081 FieldRecordings/fr-cave-0966_loop.flac
 15242526 FieldRecordings/fr-cave-0982_loop.flac
 10681900 FieldRecordings/fr-cave-1012_loop.flac
@@ -6008,7 +6008,7 @@
 10656327 FieldRecordings/fr-city-1332_loop.flac
 21359541 FieldRecordings/fr-city-1372_loop.flac
 10876254 FieldRecordings/fr-city-1403_loop.flac
-=1868638586 AmbientSynth-library-v5-part28.zip
+=1868638586 a8b21445df08ca83ef8705e05b651f311cf6788eb485919a16d391f24896a75e AmbientSynth-library-v5-part28.zip
 21562673 FieldRecordings/fr-city-1436_loop.flac
 21647046 FieldRecordings/fr-city-1475_loop.flac
 17436653 FieldRecordings/fr-city-1490_loop.flac
@@ -6121,7 +6121,7 @@
 19498150 FieldRecordings/fr-contact-structure-2441_loop.flac
 13894973 FieldRecordings/fr-contact-structure-2478_loop.flac
 16274246 FieldRecordings/fr-contact-structure-2518_loop.flac
-=1884892537 AmbientSynth-library-v5-part29.zip
+=1884892537 d31fadad82c172a2e7930c6195ce71d7c4e917a892fd9657c4bfd3eb808b7f83 AmbientSynth-library-v5-part29.zip
 19621118 FieldRecordings/fr-contact-structure-2561_loop.flac
 8137922 FieldRecordings/fr-contact-structure-2602_loop.flac
 12308909 FieldRecordings/fr-contact-structure-2644_loop.flac
@@ -6250,7 +6250,7 @@
 18160346 FieldRecordings/fr-dark-drone-noise-1049_loop.flac
 13938622 FieldRecordings/fr-dark-drone-noise-1077_loop.flac
 8058588 FieldRecordings/fr-dark-drone-noise-1113_loop.flac
-=1886952234 AmbientSynth-library-v5-part30.zip
+=1886952234 09918e294631de26ec983b02695d76e534784f48bb37254afb5ecdf0e0bbaa4a AmbientSynth-library-v5-part30.zip
 9025389 FieldRecordings/fr-dark-drone-noise-1149_loop.flac
 10720930 FieldRecordings/fr-dark-drone-noise-1204_loop.flac
 20142765 FieldRecordings/fr-dark-drone-noise-1223_loop.flac
@@ -6370,7 +6370,7 @@
 11317773 FieldRecordings/fr-desert-2973_loop.flac
 19154736 FieldRecordings/fr-electric-0024_loop.flac
 21487221 FieldRecordings/fr-electric-0050_loop.flac
-=1882417589 AmbientSynth-library-v5-part31.zip
+=1882417589 590dbd4ab2cff9089bd30b02b33d87d8a31da75d2dc928a7929f5baa011164fc AmbientSynth-library-v5-part31.zip
 19849808 FieldRecordings/fr-electric-0087_loop.flac
 15319201 FieldRecordings/fr-electric-0139_loop.flac
 19633263 FieldRecordings/fr-electric-0175_loop.flac
@@ -6486,7 +6486,7 @@
 23008987 FieldRecordings/fr-empty-space-1117_loop.flac
 15270272 FieldRecordings/fr-empty-space-1143_loop.flac
 16936309 FieldRecordings/fr-empty-space-1175_loop.flac
-=1885453940 AmbientSynth-library-v5-part32.zip
+=1885453940 0cc5f762aa5949a71647bf59c916b6fbd91f3ac49710a71016c183405bf1a8ca AmbientSynth-library-v5-part32.zip
 22258306 FieldRecordings/fr-empty-space-1220_loop.flac
 23102861 FieldRecordings/fr-empty-space-1248_loop.flac
 21949988 FieldRecordings/fr-empty-space-1276_loop.flac
@@ -6594,7 +6594,7 @@
 9278821 FieldRecordings/fr-factory-1581_loop.flac
 20078581 FieldRecordings/fr-factory-1605_loop.flac
 21449115 FieldRecordings/fr-factory-1632_loop.flac
-=1881591230 AmbientSynth-library-v5-part33.zip
+=1881591230 24316d4d3a1e8759a1c2b7e4d02d1768f5c669fb7da6a2873b2089b9a0af67ea AmbientSynth-library-v5-part33.zip
 22543853 FieldRecordings/fr-factory-1678_loop.flac
 10532738 FieldRecordings/fr-factory-1704_loop.flac
 21474142 FieldRecordings/fr-factory-1733_loop.flac
@@ -6716,7 +6716,7 @@
 21356870 FieldRecordings/fr-foliage-0419_loop.flac
 10194020 FieldRecordings/fr-foliage-0458_loop.flac
 21951818 FieldRecordings/fr-foliage-0495_loop.flac
-=1869528026 AmbientSynth-library-v5-part34.zip
+=1869528026 726d887e3002b9b887d6889586d6c66d970b78e5edd8a68ea363762e3c0ce0eb AmbientSynth-library-v5-part34.zip
 20003370 FieldRecordings/fr-foliage-0554_loop.flac
 15616642 FieldRecordings/fr-foliage-0577_loop.flac
 16862018 FieldRecordings/fr-foliage-0613_loop.flac
@@ -6840,7 +6840,7 @@
 19080013 FieldRecordings/fr-geothermal-2839_loop.flac
 14097129 FieldRecordings/fr-geothermal-2899_loop.flac
 12793977 FieldRecordings/fr-geothermal-2927_loop.flac
-=1875805621 AmbientSynth-library-v5-part35.zip
+=1875805621 67df70c4df953e512444d50a8642f7898efaf892201df01cad14611f04322337 AmbientSynth-library-v5-part35.zip
 21532186 FieldRecordings/fr-geothermal-2974_loop.flac
 11016111 FieldRecordings/fr-grain-texture-0001_loop.flac
 9878555 FieldRecordings/fr-grain-texture-0049_loop.flac
@@ -6980,7 +6980,7 @@
 9905397 FieldRecordings/fr-ice-snow-1336_loop.flac
 17696438 FieldRecordings/fr-ice-snow-1361_loop.flac
 15907479 FieldRecordings/fr-ice-snow-1401_loop.flac
-=1885196643 AmbientSynth-library-v5-part36.zip
+=1885196643 61742fbd95f8d20a0be9ae84b7a445c38f129ec40166530399761be4a4b4b634 AmbientSynth-library-v5-part36.zip
 23719628 FieldRecordings/fr-ice-snow-1426_loop.flac
 21611254 FieldRecordings/fr-ice-snow-1466_loop.flac
 21940053 FieldRecordings/fr-ice-snow-1479_loop.flac
@@ -7096,7 +7096,7 @@
 10999159 FieldRecordings/fr-insects-2725_loop.flac
 11456505 FieldRecordings/fr-insects-2771_loop.flac
 20131858 FieldRecordings/fr-insects-2811_loop.flac
-=1873162998 AmbientSynth-library-v5-part37.zip
+=1873162998 b3051cdaa14a4200351959cf8b0dc6edac841749b16728a1975d7aee872cf082 AmbientSynth-library-v5-part37.zip
 18100877 FieldRecordings/fr-insects-2846_loop.flac
 12064620 FieldRecordings/fr-insects-2889_loop.flac
 8905947 FieldRecordings/fr-insects-2928_loop.flac
@@ -7230,7 +7230,7 @@
 20837633 FieldRecordings/fr-murmur-0641_loop.flac
 22122816 FieldRecordings/fr-murmur-0686_loop.flac
 20729657 FieldRecordings/fr-murmur-0724_loop.flac
-=1883484792 AmbientSynth-library-v5-part38.zip
+=1883484792 8a1f701b1df2f970cb4ad224abedbae21b96dc3d52e3fac541275fe93f43a766 AmbientSynth-library-v5-part38.zip
 22391494 FieldRecordings/fr-murmur-0795_loop.flac
 17145794 FieldRecordings/fr-murmur-0828_loop.flac
 23498651 FieldRecordings/fr-murmur-0881_loop.flac
@@ -7333,7 +7333,7 @@
 10969128 FieldRecordings/fr-night-country-2420_loop.flac
 24099302 FieldRecordings/fr-night-country-2444_loop.flac
 23612804 FieldRecordings/fr-night-country-2496_loop.flac
-=1872930303 AmbientSynth-library-v5-part39.zip
+=1872930303 1a3131f0f0c1b759442e86a235d970c3e410619da113e07a0e6337d4244db0ec AmbientSynth-library-v5-part39.zip
 23000975 FieldRecordings/fr-night-country-2552_loop.flac
 25064585 FieldRecordings/fr-night-country-2592_loop.flac
 23006413 FieldRecordings/fr-night-country-2631_loop.flac
@@ -7445,7 +7445,7 @@
 16108625 FieldRecordings/fr-radio-space-1277_loop.flac
 23446418 FieldRecordings/fr-radio-space-1308_loop.flac
 17734244 FieldRecordings/fr-radio-space-1328_loop.flac
-=1870684636 AmbientSynth-library-v5-part40.zip
+=1870684636 3d6012f6dcdeed6373b0b30e3e52326b19235d12186d67d91afb21edf3f5b99c AmbientSynth-library-v5-part40.zip
 24405191 FieldRecordings/fr-radio-space-1360_loop.flac
 22152808 FieldRecordings/fr-radio-space-1400_loop.flac
 10353170 FieldRecordings/fr-radio-space-1424_loop.flac
@@ -7557,7 +7557,7 @@
 11424223 FieldRecordings/fr-rain-land-1728_loop.flac
 8625572 FieldRecordings/fr-rain-land-1756_loop.flac
 23486938 FieldRecordings/fr-rain-land-1792_loop.flac
-=1875062069 AmbientSynth-library-v5-part41.zip
+=1875062069 ee2acd665a925013bda58acbc377c29cf96242de52b8d408f38098f3f2078f26 AmbientSynth-library-v5-part41.zip
 22384174 FieldRecordings/fr-rain-land-1827_loop.flac
 8436187 FieldRecordings/fr-rain-land-1863_loop.flac
 16568767 FieldRecordings/fr-rain-land-1887_loop.flac
@@ -7689,7 +7689,7 @@
 15125523 FieldRecordings/fr-rain-roof-2659_loop.flac
 7697753 FieldRecordings/fr-rain-roof-2682_loop.flac
 16305456 FieldRecordings/fr-rain-roof-2702_loop.flac
-=1882293061 AmbientSynth-library-v5-part42.zip
+=1882293061 bb87a8a83e231cdfe61aa82cb99952c8732d834c584821583c832d1823913333 AmbientSynth-library-v5-part42.zip
 23565285 FieldRecordings/fr-rain-roof-2740_loop.flac
 20995867 FieldRecordings/fr-rain-roof-2764_loop.flac
 17255634 FieldRecordings/fr-rain-roof-2793_loop.flac
@@ -7814,7 +7814,7 @@
 8433796 FieldRecordings/fr-ritual-objects-0981_loop.flac
 7035688 FieldRecordings/fr-ritual-objects-1016_loop.flac
 19678766 FieldRecordings/fr-ritual-objects-1073_loop.flac
-=1886509897 AmbientSynth-library-v5-part43.zip
+=1886509897 caa69eaf0ed6e88d5fcf1f2837b6d3d16d93cebd706c6520d138b29abe15cea4 AmbientSynth-library-v5-part43.zip
 10163645 FieldRecordings/fr-ritual-objects-1110_loop.flac
 16548587 FieldRecordings/fr-ritual-objects-1152_loop.flac
 21470995 FieldRecordings/fr-ritual-objects-1254_loop.flac
@@ -7931,7 +7931,7 @@
 10660716 FieldRecordings/fr-river-2018_loop.flac
 11566193 FieldRecordings/fr-river-2045_loop.flac
 17572197 FieldRecordings/fr-river-2067_loop.flac
-=1876102265 AmbientSynth-library-v5-part44.zip
+=1876102265 be8ab4c9e49e131abb79aa5f383130314275506a8afa8fd27e34be3e189fb35d AmbientSynth-library-v5-part44.zip
 23623118 FieldRecordings/fr-river-2089_loop.flac
 20811561 FieldRecordings/fr-river-2127_loop.flac
 16714555 FieldRecordings/fr-river-2159_loop.flac
@@ -8031,7 +8031,7 @@
 11150201 FieldRecordings/fr-sea-1828_loop.flac
 15823986 FieldRecordings/fr-sea-1851_loop.flac
 14152539 FieldRecordings/fr-sea-1871_loop.flac
-=1876093015 AmbientSynth-library-v5-part45.zip
+=1876093015 f3bc9a1b24b1caa22c4845e18c0bf2c2e630c076a13103fb4f92ad2d7a186acd AmbientSynth-library-v5-part45.zip
 17020048 FieldRecordings/fr-sea-1903_loop.flac
 15847882 FieldRecordings/fr-sea-1937_loop.flac
 19999049 FieldRecordings/fr-sea-1962_loop.flac
@@ -8140,7 +8140,7 @@
 15920768 FieldRecordings/fr-ship-port-0394_loop.flac
 16523445 FieldRecordings/fr-ship-port-0445_loop.flac
 19336575 FieldRecordings/fr-ship-port-0472_loop.flac
-=1882404094 AmbientSynth-library-v5-part46.zip
+=1882404094 b6c425e0514d97580ddf78fbb7bfcf79f4c95e6cb01d4efc5a4f411701fa5907 AmbientSynth-library-v5-part46.zip
 14775508 FieldRecordings/fr-ship-port-0558_loop.flac
 8776798 FieldRecordings/fr-ship-port-0596_loop.flac
 21991647 FieldRecordings/fr-ship-port-0615_loop.flac
@@ -8259,7 +8259,7 @@
 19811646 FieldRecordings/fr-transport-2273_loop.flac
 21268787 FieldRecordings/fr-transport-2323_loop.flac
 19776963 FieldRecordings/fr-transport-2373_loop.flac
-=1870065429 AmbientSynth-library-v5-part47.zip
+=1870065429 888d532eb3823fc42d5aeed4ed5ceb189530b236c9ba89ef569c86cb18095793 AmbientSynth-library-v5-part47.zip
 20524707 FieldRecordings/fr-transport-2422_loop.flac
 20242036 FieldRecordings/fr-transport-2462_loop.flac
 17693928 FieldRecordings/fr-transport-2486_loop.flac
@@ -8373,7 +8373,7 @@
 9281620 FieldRecordings/fr-underwater-0226_loop.flac
 14199486 FieldRecordings/fr-underwater-0256_loop.flac
 20995250 FieldRecordings/fr-underwater-0299_loop.flac
-=1876071770 AmbientSynth-library-v5-part48.zip
+=1876071770 d450a976f5b47dda04be4fd9abf01ea06458da5a981f9772f9d64c483a3974a1 AmbientSynth-library-v5-part48.zip
 23127069 FieldRecordings/fr-underwater-0329_loop.flac
 19217764 FieldRecordings/fr-underwater-0362_loop.flac
 8206373 FieldRecordings/fr-underwater-0388_loop.flac
@@ -8495,7 +8495,7 @@
 16169467 FieldRecordings/fr-ventilation-1239_loop.flac
 16611169 FieldRecordings/fr-ventilation-1272_loop.flac
 8881638 FieldRecordings/fr-ventilation-1318_loop.flac
-=1875380129 AmbientSynth-library-v5-part49.zip
+=1875380129 786dba59968944aa1ec5538e0ad66452ec3b11094fb31516dbf75d190edd03bb AmbientSynth-library-v5-part49.zip
 20788593 FieldRecordings/fr-ventilation-1348_loop.flac
 9184789 FieldRecordings/fr-ventilation-1389_loop.flac
 14759769 FieldRecordings/fr-ventilation-1431_loop.flac
@@ -8617,7 +8617,7 @@
 24334802 FieldRecordings/fr-wind-0173_loop.flac
 21307138 FieldRecordings/fr-wind-0210_loop.flac
 21840233 FieldRecordings/fr-wind-0251_loop.flac
-=1875562487 AmbientSynth-library-v5-part50.zip
+=1875562487 6ca71e5677d83cb8f40d5992f6cc4ff296cb66803f5c3d210d5c1b4da6ca7c2a AmbientSynth-library-v5-part50.zip
 24592013 FieldRecordings/fr-wind-0275_loop.flac
 9710744 FieldRecordings/fr-wind-0303_loop.flac
 23750846 FieldRecordings/fr-wind-0321_loop.flac
@@ -8722,7 +8722,7 @@
 9735114 FieldRecordings/fr-wind-2664_loop.flac
 20976816 FieldRecordings/fr-wind-2685_loop.flac
 23921494 FieldRecordings/fr-wind-2698_loop.flac
-=206211399 AmbientSynth-library-v5-part51.zip
+=206211399 445ad249f9ce33338750ca091083de9393c5bc61622c9f0ffc0bd82bd589d62e AmbientSynth-library-v5-part51.zip
 17245306 FieldRecordings/fr-wind-2733_loop.flac
 10541967 FieldRecordings/fr-wind-2757_loop.flac
 18389674 FieldRecordings/fr-wind-2781_loop.flac
@@ -8735,7 +8735,7 @@
 21051269 FieldRecordings/fr-wind-2945_loop.flac
 21161672 FieldRecordings/fr-wind-2967_loop.flac
 11375563 FieldRecordings/fr-wind-2998_loop.flac
-=1883900931 AmbientSynth-library-v5-part52.zip
+=1883900931 dd16ff14d6a343732c247253017bf9bd8a15b4683a119835a6f643d6b7d88f01 AmbientSynth-library-v5-part52.zip
 0 Wavetables/Ambient/ambient_bowed_000.json
 524368 Wavetables/Ambient/ambient_bowed_000.wav
 0 Wavetables/Ambient/ambient_bowed_001.json
@@ -13511,7 +13511,7 @@
 0 Impulses/cathedral_063a.json
 4849964 Impulses/cathedral_063a.wav
 0 Impulses/cathedral_063b.json
-=1885566913 AmbientSynth-library-v5-part53.zip
+=1885566913 c31729ad5605046d8bd5460577b3853bc9c42f06747c7dc5f01b8202f7adea77 AmbientSynth-library-v5-part53.zip
 4849964 Impulses/cathedral_063b.wav
 0 Impulses/cathedral_064.json
 2923244 Impulses/cathedral_064.wav
@@ -14549,7 +14549,7 @@
 0 Impulses/hall_072.json
 1906604 Impulses/hall_072.wav
 0 Impulses/hall_073a.json
-=1224643675 AmbientSynth-library-v5-part54.zip
+=1224643675 59367b355f47b70683404778555b24f462b92f966d3b85eda32566bd02abef6e AmbientSynth-library-v5-part54.zip
 2416364 Impulses/hall_073a.wav
 0 Impulses/hall_073b.json
 2416364 Impulses/hall_073b.wav
@@ -15223,7 +15223,7 @@
 8527724 Impulses/vast_038a.wav
 0 Impulses/vast_038b.json
 8527724 Impulses/vast_038b.wav
-=303610966 AmbientSynth-library-v5-part55.zip
+=303610966 95fe208ad242e8642a23be4ab96b70c8564e220adf1997c6942a3c6b90e2735b AmbientSynth-library-v5-part55.zip
 0 Archive/SOURCES.md
 1165432 Archive/NASA/Beyond/First acoustic recording of laser shots on Mars.flac
 2183312 Archive/NASA/Beyond/First audio recording of sounds on Mars.flac
@@ -15312,7 +15312,7 @@
 3878754 Archive/NASA/Sonification/Webb/Webb - Southern Ring Nebula near-infrared.flac
 7088329 Archive/NASA/Sonification/Webb/Webb - Southern Ring Nebula side by side.flac
 2115117 Archive/NASA/Sonification/Webb/Webb - WASP-96 b.flac
-=38638119 AmbientSynth-library-v5-part56.zip
+=38638119 d5a757b954996baf1090f1360afd47efc45344c678f135d7f85a8e3ee1023a1a AmbientSynth-library-v5-part56.zip
 446288 Archive/Radio/Quiet-Please/Quiet_Please_470608_001_Nothing_Behind_the_Door_01.flac
 442356 Archive/Radio/Quiet-Please/Quiet_Please_470608_001_Nothing_Behind_the_Door_02.flac
 497592 Archive/Radio/Quiet-Please/Quiet_Please_470608_001_Nothing_Behind_the_Door_03.flac
@@ -15433,7 +15433,7 @@
 539466 Archive/Radio/Quiet-Please/Quiet_Please_490625_106_Quiet_Please_08.flac
 421621 Archive/Radio/Quiet-Please/Quiet_Please_490625_106_Quiet_Please_09.flac
 400587 Archive/Radio/Quiet-Please/Quiet_Please_490625_106_Quiet_Please_10.flac
-=373250566 AmbientSynth-library-v5-part57.zip
+=373250566 6e9b29aa34cc8bec038b02dcd20ab1c7e8719440f59bb7154aa1655766f9f590 AmbientSynth-library-v5-part57.zip
 234100 Archive/LoC/Edison/A-police-court-scene_00694079_001_00-00-14.flac
 290457 Archive/LoC/Edison/A-police-court-scene_00694079_002_00-01-34.flac
 217339 Archive/LoC/Edison/A-police-court-scene_00694079_003_00-02-50.flac
@@ -16158,7 +16158,7 @@
 715345 Archive/LoC/Variety-Stage/The-Arkansas-traveler-descriptive-scene--Flanagans-troubles-in-a-r_2018620415_006_00-02-31.flac
 731914 Archive/LoC/Variety-Stage/The-Arkansas-traveler-descriptive-scene--Flanagans-troubles-in-a-r_2018620415_007_00-03-01.flac
 712446 Archive/LoC/Variety-Stage/The-Arkansas-traveler-descriptive-scene--Flanagans-troubles-in-a-r_2018620415_008_00-03-31.flac
-=1343238014 AmbientSynth-library-v5-part58.zip
+=1343238014 e2096545456b741e05c94df64d6f296a8125a537fc4f6f687743c6aaf84122d5 AmbientSynth-library-v5-part58.zip
 2058494 Textures/bell-07007_A#5.flac
 2808363 Textures/bell-07024_F#5.flac
 2715546 Textures/bell-07025_G3.flac
@@ -16448,7 +16448,7 @@
 7469031 Textures/singing-bowl-08291_C4.flac
 5719692 Textures/singing-bowl-08292_C5.flac
 7080376 Textures/singing-bowl-08295_E5.flac
-=1783566421 AmbientSynth-library-v5-part59.zip
+=1783566421 4f1eec6eb0c17f122fe45ac2f82619660e3385f87bfcf07e8940c7fadb188afc AmbientSynth-library-v5-part59.zip
 7390286 Textures/analog-pad-10003_A#3.flac
 6314794 Textures/analog-pad-10008_C#4.flac
 4529973 Textures/analog-pad-10009_F3.flac

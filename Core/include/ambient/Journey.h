@@ -29,6 +29,7 @@
  * @author Rene Weller
  */
 #pragma once
+#include "ambient/FileOpen.h"
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -244,7 +245,7 @@ struct Journey
      */
     bool load( const char *path )
     {
-        std::ifstream f( path, std::ios::binary );
+        std::ifstream f( pathOfText( path ), std::ios::binary );
         if ( !f ) return false;
         std::stringstream ss;
         ss << f.rdbuf();
@@ -257,7 +258,7 @@ struct Journey
      */
     bool save( const char *path ) const
     {
-        std::ofstream f( path, std::ios::binary );
+        std::ofstream f( pathOfText( path ), std::ios::binary );
         if ( !f ) return false;
         const std::string t = text();
         f.write( t.data(), static_cast<std::streamsize>( t.size() ) );

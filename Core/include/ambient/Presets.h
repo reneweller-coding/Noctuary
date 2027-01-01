@@ -448,7 +448,9 @@ int loadPresetPacksIn( const char *dir );
  * $AMBIENT_PACKS (';'-separated) when it is set; else, for a program that lies in a source tree's
  * bin folder, that tree's Library/Packs (repoLibraryFor(), 20.11.2026); else the user's own
  * Documents/Noctuary/Packs and the folders an installer writes to (Windows: ProgramData and
- * LocalAppData; elsewhere /usr/local/share and /usr/share). A pack found twice loads once. Each
+ * LocalAppData; elsewhere /usr/local/share and /usr/share). A pack found twice loads once. For the
+ * packs of these folders the recordings may lie in a folder of the player's choice
+ * (LibraryFolder.h): a file that is there is played from there, any other beside the packs. Each
  * folder's stamp is kept for libraryStatus().
  *
  * With $AMBIENT_PACKS set its folders are final, even when they yield nothing new -- a second
@@ -458,6 +460,14 @@ int loadPresetPacksIn( const char *dir );
  * @return how many packs were loaded by this call
  */
 int loadDefaultPresetPacks();
+/**
+ * @brief The folder chosen for the recordings has changed (writeLibraryFolder()): every preset's files are looked up again.
+ *
+ * The presets, their order and every pointer to one stay; what presetFilePath() gave before does not. A preset that is
+ * playing keeps what it has loaded. Nothing happens in a program whose packs came from the source tree or from
+ * $AMBIENT_PACKS. Message thread, as everything here.
+ */
+void readLibraryFoldersAgain();
 /**
  * @brief A library's stamp: when its packs last changed and a hash of them (20.11.2026).
  *
@@ -639,7 +649,8 @@ const char *presetFilePath( int presetIndex, int which );
  *
  * A file named relative to the library's root ("Archive/NASA/Historical/...flac"), as the
  * compiled-in banks name theirs: looked for under $AMBIENT_LIBRARY, beside every loaded pack
- * folder (the library is the folder the Packs folder is in), in the user's and the installer's
+ * folder (the library is the folder the Packs folder is in), in the folders chosen for the
+ * recordings (LibraryFolder.h), in the user's and the installer's
  * Noctuary folders, and last relative to the working directory (the source tree's Library).
  * Empty if nowhere. The .flac beside a named .wav counts, as everywhere else.
  * @param[in] relative  the path as the bank names it

@@ -19,6 +19,7 @@
  * @author Rene Weller
  */
 #include "ambient/Recorder.h"
+#include "ambient/FileOpen.h"   // names that are UTF-8
 #include <chrono>
 #include <cstring>
 
@@ -28,7 +29,7 @@ namespace ambient
 bool WavRecorder::start( const char *path, int sampleRate, int channels )
 {
     stop();
-    m_file = std::fopen( path, "wb" );
+    m_file = openFile( path, "wb" );
     if ( m_file == nullptr ) return false;
     m_sampleRate = sampleRate;
     m_channels = channels;

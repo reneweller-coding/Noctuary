@@ -315,8 +315,8 @@ read what it does; Help (or F1) opens the manual. The standalone comes back the 
 
 What the packs name (samples, wavetables and impulse responses) is a separate download, which the setup makes: the
 starter library, one archive of 2 GB (the release "$starterTag"), or the full one of 103 GB (the release
-"$ContentTag"). By hand: unpack the archives into the folder that holds Packs. The 256 built-in presets
-need none of it. A preset whose recordings are not here is dimmed in the browser, which says what is
+"$ContentTag"). By hand: unpack the archives into the folder that holds Packs, or into any other and
+name that one under Settings, Sample library folder. The 256 built-in presets need none of it. A preset whose recordings are not here is dimmed in the browser, which says what is
 missing; the sources that would play them stay silent.
 
 $(Get-Content (Join-Path $root "LICENSE") -TotalCount 1)

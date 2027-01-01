@@ -103,6 +103,32 @@ inline float rawParam( NoctuaryProcessor &proc, const char *key )
     return v != nullptr ? v->load() : 0.0f;
 }
 
+/** @brief The font of a section's title, on the panel and in a pop-out window. @return it */
+inline juce::Font sectionTitleFont()
+{
+    return juce::Font( juce::FontOptions( 11.5f, juce::Font::bold ) );
+}
+
+/**
+ * @brief The two marks at the right end of a section's title (01.01.2027): the die, and left of it the power switch.
+ * @param[in] section  the section's bounds
+ * @param[in] place    0 the rightmost, 1 the one left of it
+ * @return the mark's square
+ */
+inline juce::Rectangle<int> titleMark( juce::Rectangle<int> section, int place )
+{
+    return { section.getRight() - Pad - 13 - 19 * place, section.getY() + 4, 13, 13 };
+}
+
+/**
+ * @brief The power switch in a section's title: lit in the section's colour while the section is on.
+ * @param[in,out] g       the graphics
+ * @param[in]     r       its square (titleMark)
+ * @param[in]     colour  the section's colour
+ * @param[in]     on      whether the section is on
+ */
+void drawPowerSwitch( juce::Graphics &g, juce::Rectangle<int> r, juce::Colour colour, bool on );
+
 /**
  * @brief The filter's response, captured once and then asked at any frequency.
  *

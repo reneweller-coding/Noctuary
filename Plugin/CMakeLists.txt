@@ -28,6 +28,7 @@ target_sources(Noctuary PRIVATE
     EditorDrag.cpp
     EditorPopOut.cpp
     PopOutOwner.cpp
+    PresetPicker.cpp
     JourneyTimeline.cpp
     NoctuaryLookAndFeel.cpp Frame.cpp LinkClock.cpp Jam.cpp NightDesk.cpp Tape.cpp ScoreCues.cpp AudioStart.cpp)
 

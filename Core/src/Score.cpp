@@ -19,6 +19,7 @@
  * @author Rene Weller
  */
 #include "ambient/Score.h"
+#include "ambient/FileOpen.h"   // names that are UTF-8
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -223,7 +224,7 @@ float Score::rampValue( ParamIdE id, float from, float to, float x )
 
 bool Score::load( const char *path )
 {
-    FILE *f = std::fopen( path, "rb" );
+    FILE *f = openFile( path, "rb" );
     if ( f == nullptr ) return false;
     std::string text;
     char        chunk[4096];
@@ -238,7 +239,7 @@ bool Score::save( const char *path ) const
     std::vector<char> buf( static_cast<size_t>( m_count ) * 96 + 64 );
     const int         n = write( buf.data(), buf.size() );
     if ( n < 0 ) return false;
-    FILE *f = std::fopen( path, "wb" );
+    FILE *f = openFile( path, "wb" );
     if ( f == nullptr ) return false;
     const bool ok = std::fwrite( buf.data(), 1, static_cast<size_t>( n ), f ) == static_cast<size_t>( n );
     std::fclose( f );

@@ -29,6 +29,9 @@
  * @author Rene Weller
  */
 #include "EditorCommon.h"
+#include "PresetPicker.h"
+#include "ambient/FileOpen.h"
+#include "ambient/LibraryFolder.h"
 #include "ambient/PresetSearch.h"
 #include <unordered_set>
 
@@ -159,7 +162,7 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
         // not one of the four oscillators, and beside them it read as a fifth. The Memory is the
         // second parallel world beside the Cosmos, and takes the third tab.
         // The near layer takes the last two tabs: its source and its events, each a page.
-        { "COSMOS", CosmosHue, { { "Cosmos", "Strike", "Memory", "Near Source", "Near Events" } }, {}, 1 },
+        { "WORLDS", CosmosHue, { { "Cosmos", "Strike", "Memory", "Near Source", "Near Events" } }, {}, 1 },
         // Last in the right column and stretchy: every page of it has a display, and whatever
         // height the left column has over goes to that display, the page refitted taller.
         { "CONDUCTOR",
@@ -211,8 +214,20 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
     m_content.m_onMouse = [this]( const juce::MouseEvent &e )
     {
         if ( e.mods.isPopupMenu() ) return;
+        // The marks of a section that is not on this page keep the place they had: only a visible section's count.
+        auto marked = [this, &e]( const std::pair<const juce::String, juce::Rectangle<int>> &mark )
+        {
+            const Section *s = findSection( mark.first );
+            return s != nullptr && s->m_visible && !s->m_popped && mark.second.expanded( 2 ).contains( e.getPosition() );
+        };
+        for ( const auto &pw : m_powerOf )
+            if ( marked( pw ) )
+            {
+                toggleSectionSwitch( pw.first );
+                return;
+            }
         for ( const auto &d : m_diceOf )
-            if ( d.second.contains( e.getPosition() ) )
+            if ( marked( d ) )
             {
                 randomiseSection( d.first, e.mods.isShiftDown() );
                 return;
@@ -227,6 +242,7 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
                 }
         clickTabs( e.getPosition() );
     };
+    m_content.m_onTip = [this]( juce::Point<int> at ) { return markTooltip( at ); };
     m_viewport.setViewedComponent( &m_content, false );
     m_viewport.setScrollBarsShown( false, false );
     addAndMakeVisible( m_viewport );
@@ -364,7 +380,7 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
         {   // where the packs came from, against the library this build was made with (20.11.2026)
             const ambient::LibraryStatusS lib = ambient::libraryStatus();
             if ( !lib.m_folder.empty() )
-                text << "Library: " << juce::String( lib.m_folder ) << " (" << juce::String( lib.m_how ) << "), "
+                text << "Library: " << juce::String::fromUTF8( lib.m_folder.c_str() ) << " (" << juce::String( lib.m_how ) << "), "
                      << ( lib.m_stamp.m_date.empty() ? juce::String( "no stamp" )
                                                      : "stamped " + juce::String( lib.m_stamp.m_date ) )
                      << "\n";
@@ -372,8 +388,12 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
                 text << "Built with the library of " << juce::String( lib.m_built.m_date )
                      << ( lib.m_older ? juce::String( " -- the loaded one is OLDER" ) : juce::String() ) << "\n";
         }
-        text << ambient::numPresetClusters() << " measured groups, " << ambient::numPresetPhrases() << " phrases\n\n"
-             << "Sample library: "
+        text << ambient::numPresetClusters() << " measured groups, " << ambient::numPresetPhrases() << " phrases\n\n";
+        for ( const auto &folder : ambient::chosenLibraryFolders() )
+            text << "Recordings from: " << juce::String::fromUTF8( ambient::textOfPath( folder ).c_str() ) << "\n";
+        if ( const int gone = m_proc.library().unplayable(); gone > 0 )
+            text << gone << " presets name recordings that are not here\n";
+        text << "Sample library: "
              << ( m_proc.engine().displayTexture( 0 ) != nullptr && !m_proc.engine().displayTexture( 0 )->empty()
                       ? "a clip is loaded"
                       : "nothing loaded in slot 1" )
@@ -443,29 +463,8 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
     m_soundBox->setTextWhenNothingSelected( "Sound preset" );
     m_soundBox->m_beforeOpen = [this] { refreshSoundBox(); };
     refreshSoundBox();
-    m_soundBox->onChange = [this]
-    {
-        const int id = m_soundBox->getSelectedId();
-        if ( id > UserPresetId )
-        {   // the player's own: a file, loaded as a whole state
-            const int k = id - UserPresetId - 1;
-            if ( k < 0 || k >= m_userPresets.size() ) return;
-            const juce::File file = m_userPresets[k];
-            if ( file.getFileNameWithoutExtension() == m_proc.userPresetName() ) return;
-            pushUndo( "preset" );
-            if ( !m_proc.loadPresetFile( file ) )
-                juce::AlertWindow::showMessageBoxAsync( juce::MessageBoxIconType::WarningIcon, "Preset",
-                                                        "This is not a Noctuary preset file." );
-            repaint();
-            return;
-        }
-        const int idx = id - 1;
-        if ( idx >= 0 && ( idx != m_proc.soundPresetIndex() || m_proc.userPresetName().isNotEmpty() ) )
-        {
-            pushUndo( "preset" );
-            m_proc.applySoundPreset( idx );
-        }
-    };
+    m_soundBox->m_openPicker = [this] { openPicker(); };
+    m_soundBox->onChange = [this] { chooseSound( m_soundBox->getSelectedId() ); };
     addAndMakeVisible( *m_soundBox );
 
     m_saveButton = std::make_unique<frame::IconButton>( frame::IconButton::IconE::SAVE,
@@ -684,7 +683,7 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
             if ( ps == preset( i ).m_name )
             {
                 m_proc.applySoundPreset( i );
-                if ( m_soundBox ) m_soundBox->setSelectedId( i + 1, juce::dontSendNotification );
+                if ( m_soundBox ) followBox( *m_soundBox, i + 1, true );
             }
         // AMBIENT_MORPH_TO=\<name\>: a second in, start a transition to this one, so the map's
         // crossing -- the line, the travelling point, the two labels -- can be photographed while
@@ -838,8 +837,21 @@ NoctuaryEditor::NoctuaryEditor( NoctuaryProcessor &p ) : AudioProcessorEditor( p
                         if ( auto out = std::unique_ptr<juce::FileOutputStream>( mf.createOutputStream() ) )
                             png.writeImageToStream( mi, *out );
                     }
+                    if ( m_picker != nullptr )   // the preset picker (AMBIENT_SHOT_PICKER)
+                    {
+                        juce::Component  &pp = m_picker->picker();
+                        const juce::Image pi = pp.createComponentSnapshot( pp.getLocalBounds(), true, scale );
+                        const juce::File  pf = f.getSiblingFile( f.getFileNameWithoutExtension() + "_picker.png" );
+                        pf.deleteFile();
+                        if ( auto out = std::unique_ptr<juce::FileOutputStream>( pf.createOutputStream() ) )
+                            png.writeImageToStream( pi, *out );
+                    }
                     juce::JUCEApplicationBase::quit();
                 } );
+            // AMBIENT_SHOT_PICKER=\<words\>: the preset picker with the words in its search ("-" for none), in a window
+            // that is not shown, as \<shot\>_picker.png
+            if ( const juce::String words = juce::SystemStats::getEnvironmentVariable( "AMBIENT_SHOT_PICKER", "" ); words.isNotEmpty() )
+                juce::MessageManager::callAsync( [this, words] { openPicker( words == "-" ? juce::String() : words ); } );
         }
         // AMBIENT_MOD=lfo|env|srcenv|matrix: which tab of the modulation strip to open (srcenv: the
         // envelope tab's SOURCES page). Only a dev aid, and the only way to photograph the editor.
@@ -1006,27 +1018,98 @@ void NoctuaryEditor::refreshSoundBox()
         }
         fillPresetBox( *m_soundBox );
     }
-    selectSoundBoxItem();
+    followBox( *m_soundBox, soundPlaying(), true );
 }
 
-void NoctuaryEditor::selectSoundBoxItem()
+int NoctuaryEditor::soundPlaying() const
 {
-    if ( m_soundBox == nullptr ) return;
-    int id = m_proc.soundPresetIndex() + 1;
     if ( m_proc.userPresetName().isNotEmpty() )
         for ( int k = 0; k < m_userPresets.size(); ++k )
-            if ( m_userPresets[k].getFileNameWithoutExtension() == m_proc.userPresetName() )
-            {
-                id = UserPresetId + k + 1;
-                break;
-            }
-    if ( m_soundBox->getSelectedId() != id ) m_soundBox->setSelectedId( id, juce::dontSendNotification );
+            if ( m_userPresets[k].getFileNameWithoutExtension() == m_proc.userPresetName() ) return UserPresetId + k + 1;
+    return m_proc.soundPresetIndex() + 1;
+}
+
+void NoctuaryEditor::followBox( juce::ComboBox &box, int id, bool always )
+{
+    static const juce::Identifier Followed( "followedId" );
+    const int last = box.getProperties().getWithDefault( Followed, -1 );
+    if ( id == last && !always ) return;   // nothing new is loaded: if the box differs, a choice is on its way
+    box.getProperties().set( Followed, id );
+    if ( box.getSelectedId() != id ) box.setSelectedId( id, juce::dontSendNotification );
+}
+
+void NoctuaryEditor::chooseSound( int id, bool again )
+{
+    const int own = id - UserPresetId - 1, library = id - 1;
+    if ( own >= 0 && own < m_userPresets.size() )
+    {   // the player's own: a file, loaded as a whole state
+        const juce::File file = m_userPresets[own];
+        if ( again || file.getFileNameWithoutExtension() != m_proc.userPresetName() )
+        {
+            pushUndo( "preset" );
+            if ( !m_proc.loadPresetFile( file ) )
+                juce::AlertWindow::showMessageBoxAsync( juce::MessageBoxIconType::WarningIcon, "Preset",
+                                                        "This is not a Noctuary preset file." );
+            repaint();
+        }
+    }
+    else if ( library >= 0 && library < numPresets() &&
+              ( again || library != m_proc.soundPresetIndex() || m_proc.userPresetName().isNotEmpty() ) )
+    {
+        pushUndo( "preset" );
+        m_proc.applySoundPreset( library );
+    }
+    if ( again )
+    {   // the same preset afresh: what the switches had turned down is as the preset has it
+        m_switchedFrom.clear();
+        m_pageSwitched.clear();
+        m_presetSeen = -2;   // and the star beside the box compares with it as it is now
+    }
+    if ( m_soundBox ) followBox( *m_soundBox, soundPlaying(), true );   // it says what is loaded, whatever became of the choice
+}
+
+void NoctuaryEditor::followPreset()
+{
+    const juce::String now = m_proc.userPresetName().isNotEmpty() ? PresetPicker::YoursMark + m_proc.userPresetName()
+                             : m_proc.soundPresetIndex() >= 0 && m_proc.soundPresetIndex() < numPresets()
+                                 ? juce::String( preset( m_proc.soundPresetIndex() ).m_name )
+                                 : juce::String();
+    if ( now == m_presetPlaying ) return;
+    m_presetPlaying = now;
+    m_switchedFrom.clear();
+    m_pageSwitched.clear();
+    if ( now.isNotEmpty() && !automated() ) frame::PresetBrowser::played( "Noctuary", PresetPicker::RecentKey, now );
+}
+
+void NoctuaryEditor::openPicker( const juce::String &words )
+{
+    if ( m_picker == nullptr )
+    {
+        PresetPicker::HostS host;
+        host.m_choose = [this]( int id, bool again ) { chooseSound( id, again ); };
+        host.m_playing = [this] { return soundPlaying(); };
+        host.m_yours = [this]() -> const juce::Array<juce::File> &
+        {
+            refreshSoundBox();
+            return m_userPresets;
+        };
+        host.m_yoursBase = UserPresetId;
+        m_picker = std::make_unique<PresetPickerWindow>( *this, m_proc, std::move( host ) );
+    }
+    m_picker->show();
+    m_picker->picker().open( words );
+}
+
+void NoctuaryEditor::closePicker()
+{
+    m_picker.reset();
 }
 
 NoctuaryEditor::~NoctuaryEditor()
 {
     m_proc.desk().m_onSay = nullptr;
     m_mixer.reset();   // it uses the editor's look and feel
+    m_picker.reset();
     // The windows first, their knobs back home: they hold cells this editor owns and draw with its look and feel. The
     // settings keep them out, so the editor opened again opens them again.
     m_closingEditor = true;
@@ -2000,6 +2083,7 @@ struct Closer
     const char                    *m_section;   ///< the section's name
     ambient::ParamIdE              m_sw;        ///< the switch: a type of Off, a level at zero, an Active that is not
     std::vector<ambient::ParamIdE> m_keep;      ///< the cells still shown while it is closed
+    bool m_keepBox = false;   ///< and its preset box: the way into a section whose level a preset of its own brings
 };
 /**
  * @brief The closer table, built on first use.
@@ -2027,6 +2111,24 @@ const std::vector<Closer> &closers()
         { "Cloud", ParamIdE::CLOUD_SEND, { ParamIdE::CLOUD_SEND } },
         { "Feedback", ParamIdE::FEEDBACK_BUS, { ParamIdE::FEEDBACK_BUS, ParamIdE::FEEDBACK_FM } },
         { "Patina", ParamIdE::PATINA_AMOUNT, { ParamIdE::PATINA_AMOUNT } },
+        // The rest of what can be off (01.01.2027, after Barry's patch). Until then these had no closer, so a page with one
+        // of them on it was lit whatever the preset did.
+        { "Near Source", ParamIdE::FORE_TYPE, { ParamIdE::FORE_TYPE } },
+        { "Near Events", ParamIdE::FORE_LEVEL, { ParamIdE::FORE_LEVEL, ParamIdE::FORE_AUTO }, true },
+        { "Ensemble", ParamIdE::ENSEMBLE_MIX, { ParamIdE::ENSEMBLE_MIX } },
+        { "Delay", ParamIdE::DELAY_MIX, { ParamIdE::DELAY_MIX } },
+        { "Delay 2", ParamIdE::DELAY2_MIX, { ParamIdE::DELAY2_MIX } },
+        { "Loop", ParamIdE::LOOP_MIX, { ParamIdE::LOOP_MIX } },
+        { "Near Reverb", ParamIdE::NEAR_MIX, { ParamIdE::NEAR_MIX } },
+        { "Blur", ParamIdE::BLUR_MIX, { ParamIdE::BLUR_MIX } },
+        { "Far Reverb", ParamIdE::FAR_LEVEL, { ParamIdE::FAR_LEVEL } },
+        { "Foundation", ParamIdE::SUB_LEVEL, { ParamIdE::SUB_LEVEL } },
+        { "Filter", ParamIdE::FILTER_ON, { ParamIdE::FILTER_ON } },
+        { "Cluster Brain", ParamIdE::BRAIN_ON, { ParamIdE::BRAIN_ON } },
+        { "Cast", ParamIdE::CAST_ON, { ParamIdE::CAST_ON } },
+        { "Coherence", ParamIdE::COHERENCE_DEPTH, { ParamIdE::COHERENCE_DEPTH } },
+        { "Map", ParamIdE::MAP_ACTIVE, { ParamIdE::MAP_ACTIVE } },
+        { "Route", ParamIdE::ROUTE_ACTIVE, { ParamIdE::ROUTE_ACTIVE } },
     };
     return k;
 }
@@ -2045,20 +2147,142 @@ const Closer *closerFor( const juce::String &section )
 
 bool NoctuaryEditor::sectionCollapsed( const Section &s ) const
 {
-    if ( m_openAll ) return false;
-    const Closer *c = closerFor( s.m_name );
+    return !m_openAll && sectionSwitchOff( s.m_name );
+}
+
+namespace
+{
+/**
+ * @brief The parameters a section's switch turns down: its own, and with the feedback the second path, since either
+ *        keeps the loop closed.
+ * @param[in] c  the section's closer
+ * @return the parameters
+ */
+std::vector<ParamIdE> switchParams( const Closer &c )
+{
+    if ( juce::String( c.m_section ) == "Feedback" ) return { c.m_sw, ParamIdE::FEEDBACK_FM };
+    return { c.m_sw };
+}
+/**
+ * @brief Whether a parameter is at its bottom, which is off: the first choice, a switch that is not set, a level at zero.
+ * @param[in] d  the parameter
+ * @param[in] v  its value
+ * @return true for off
+ */
+bool atBottom( const ParamDesc &d, float v )
+{
+    const bool steps = d.m_kind != ParamKindE::FLOAT;
+    return v < d.m_min + ( steps ? 0.5f : 1.0e-6f * std::max( 1.0f, d.m_max - d.m_min ) );
+}
+}   // namespace
+
+bool NoctuaryEditor::sectionHasSwitch( const juce::String &name )
+{
+    return closerFor( name ) != nullptr;
+}
+
+bool NoctuaryEditor::sectionSwitchOff( const juce::String &name ) const
+{
+    const Closer *c = closerFor( name );
     if ( c == nullptr ) return false;
-    auto off = [this]( ParamIdE id )
+    for ( const ParamIdE id : switchParams( *c ) )
+        if ( !atBottom( paramDesc( id ), rawParam( m_proc, paramDesc( id ).m_key ) ) ) return false;
+    return true;
+}
+
+void NoctuaryEditor::setSectionSwitch( const juce::String &name, bool on )
+{
+    const Closer *c = closerFor( name );
+    if ( c == nullptr || sectionSwitchOff( name ) != on ) return;
+    const std::vector<ParamIdE> ids = switchParams( *c );
+    const bool known = std::any_of( ids.begin(), ids.end(), [this]( ParamIdE id )
+                                    { return m_switchedFrom.count( static_cast<int>( id ) ) != 0; } );
+    for ( const ParamIdE id : ids )
     {
         const ParamDesc &d = paramDesc( id );
-        const float      v = m_proc.engine().getParam( id );
-        if ( d.m_kind == ParamKindE::CHOICE ) return std::lround( v ) == 0;
-        if ( d.m_kind == ParamKindE::BOOL ) return v < 0.5f;
-        return v <= d.m_min + 1.0e-6f;
-    };
-    if ( !off( c->m_sw ) ) return false;
-    if ( s.m_name == "Feedback" && !off( ParamIdE::FEEDBACK_FM ) ) return false;   // either path keeps the loop open
-    return true;
+        auto            *par = m_proc.m_apvts.getParameter( d.m_key );
+        if ( par == nullptr ) continue;
+        const auto was = m_switchedFrom.find( static_cast<int>( id ) );
+        float      to = d.m_min;
+        if ( !on )
+        {
+            const float now = rawParam( m_proc, d.m_key );
+            if ( atBottom( d, now ) )
+                m_switchedFrom.erase( static_cast<int>( id ) );
+            else
+                m_switchedFrom[static_cast<int>( id )] = now;
+        }
+        else if ( was != m_switchedFrom.end() )
+            to = was->second;
+        else if ( known || id != c->m_sw )
+            continue;   // the feedback's other path brings the section back alone
+        else if ( !atBottom( d, d.m_def ) )
+            to = d.m_def;
+        else
+            to = d.m_kind == ParamKindE::FLOAT ? d.m_min + 0.33f * ( d.m_max - d.m_min ) : d.m_min + 1.0f;
+        par->beginChangeGesture();
+        par->setValueNotifyingHost( par->convertTo0to1( to ) );
+        par->endChangeGesture();
+    }
+}
+
+void NoctuaryEditor::toggleSectionSwitch( const juce::String &name )
+{
+    if ( !sectionHasSwitch( name ) ) return;
+    const bool off = sectionSwitchOff( name );
+    pushUndo( name + ( off ? " on" : " off" ) );
+    setSectionSwitch( name, off );
+    m_content.repaint();
+}
+
+juce::StringArray NoctuaryEditor::sectionsOfPage( int page ) const
+{
+    juce::StringArray names;
+    if ( page >= 0 && page < static_cast<int>( m_pages.size() ) )
+        for ( const auto &g : m_pages[static_cast<size_t>( page )].m_groups )
+            for ( const auto &row : g.m_rows )
+                for ( const auto &n : row ) names.add( n );
+    return names;
+}
+
+void NoctuaryEditor::togglePageSwitches( int page )
+{
+    const bool        lit = pageLit( page );
+    juce::StringArray names;
+    for ( const auto &n : lit ? sectionsOfPage( page ) : m_pageSwitched[page] )
+        if ( sectionHasSwitch( n ) && sectionSwitchOff( n ) != lit ) names.add( n );
+    if ( names.isEmpty() )
+    {   // dark, and not by this dot: which of them to bring in is the player's to say
+        showPagedPage( page );
+        return;
+    }
+    pushUndo( m_pages[static_cast<size_t>( page )].m_name + ( lit ? " off" : " on" ) );
+    for ( const auto &n : names ) setSectionSwitch( n, !lit );
+    if ( lit )
+        m_pageSwitched[page] = names;
+    else
+        m_pageSwitched.erase( page );
+    m_content.repaint();
+}
+
+juce::String NoctuaryEditor::markTooltip( juce::Point<int> at ) const
+{
+    if ( m_paged )
+        for ( size_t i = 0; i < m_pageTabs.size() && i < m_pages.size(); ++i )
+            if ( m_pageTabs[i].withLeft( m_pageTabs[i].getRight() - 16 ).contains( at ) && pageHasDot( static_cast<int>( i ) ) )
+                return pageLit( static_cast<int>( i ) )
+                           ? "Something here is on. Click to switch this page off; again brings it back as it was."
+                           : "Everything here is off. Click to bring back what this dot switched off, else to open the page.";
+    for ( const auto &s : m_sections )
+    {
+        if ( !s.m_visible || s.m_popped || s.m_name == "Master" ) continue;
+        if ( titleMark( s.m_bounds, 0 ).expanded( 2 ).contains( at ) )
+            return "Draws this section anew; with Shift only a little. Ctrl+Z takes it back.";
+        if ( sectionHasSwitch( s.m_name ) && titleMark( s.m_bounds, 1 ).expanded( 2 ).contains( at ) )
+            return sectionSwitchOff( s.m_name ) ? "Off. Click to switch " + s.m_name + " on."
+                                                : "Click to switch " + s.m_name + " off; again brings it back as it was.";
+    }
+    return {};
 }
 
 bool NoctuaryEditor::cellShown( const Section &s, const Cell &c ) const
@@ -2066,7 +2290,8 @@ bool NoctuaryEditor::cellShown( const Section &s, const Cell &c ) const
     if ( c.m_unused ) return false;
     if ( !s.closedNow() ) return true;
     const Closer *k = closerFor( s.m_name );
-    if ( k == nullptr || c.m_param < 0 ) return false;
+    if ( k == nullptr ) return false;
+    if ( c.m_param < 0 ) return k->m_keepBox;
     for ( ParamIdE id : k->m_keep )
         if ( static_cast<int>( id ) == c.m_param ) return true;
     return false;
@@ -2091,7 +2316,12 @@ int NoctuaryEditor::sectionWidth( const Section &s ) const
         row += u;
         widest = std::max( widest, row );
     }
-    return widest * CellW + 2 * Pad;
+    // A section down to one knob still has its title and the marks beside it to show (01.01.2027, Barry).
+    if ( s.m_titleW == 0 )
+        const_cast<Section &>( s ).m_titleW =
+            juce::GlyphArrangement::getStringWidthInt( sectionTitleFont(), s.m_name.toUpperCase() ) + 2 * Pad + 8 +
+            ( sectionHasSwitch( s.m_name ) ? 32 : 13 );
+    return std::max( widest * CellW + 2 * Pad, s.m_titleW );
 }
 
 int NoctuaryEditor::sectionHeight( const Section &s ) const
@@ -2455,7 +2685,7 @@ void NoctuaryEditor::setArrangement( int a )
             g.m_column = 0;
             g.m_stretch = true;
         }
-        else if ( g.m_name == "FOREGROUND" || g.m_name == "BACKGROUND" || g.m_name == "COSMOS" )
+        else if ( g.m_name == "FOREGROUND" || g.m_name == "BACKGROUND" || g.m_name == "WORLDS" )
             g.m_column = 1;
         else if ( g.m_name == "ANALYSIS" )
         {
@@ -2481,12 +2711,11 @@ void NoctuaryEditor::buildPages()
     m_journeyInline = std::make_unique<JourneyTimeline>(
         m_proc, [this]( ambient::Journey &j ) { return chosenJourney( j ); }, [this]( int step ) { startJourneyAt( step ); } );
     m_content.addChildComponent( *m_journeyInline );
-    auto one = [this]( const char *name, juce::Colour colour, std::vector<std::vector<juce::String>> rows,
+    auto one = [this]( juce::Colour colour, std::vector<std::vector<juce::String>> rows,
                        std::vector<juce::Component *> displays, int minRowH = 0 )
     {
         std::vector<Group> out;
         Group              g;
-        g.m_name = name;
         g.m_colour = colour;
         g.m_rows = std::move( rows );
         g.m_minRowH = minRowH;
@@ -2515,10 +2744,9 @@ void NoctuaryEditor::buildPages()
     // A page whose picture stands beside its knobs in one row and takes the width they leave, as tall as the page
     // (04.12.2026, Rene: "Bei Noctuary ist im Cast ziemlich viel leerer Platz auf der linken Seite"): one column, so
     // the knobs do not stand in a column of their own over an empty band.
-    auto beside = []( const char *name, juce::Colour colour, std::vector<juce::String> row, juce::Component *display )
+    auto beside = []( juce::Colour colour, std::vector<juce::String> row, juce::Component *display )
     {
         Group g;
-        g.m_name = name;
         g.m_colour = colour;
         g.m_rows = { std::move( row ) };
         g.m_displays = { display };
@@ -2530,44 +2758,44 @@ void NoctuaryEditor::buildPages()
         // All four together (23.12.2026, after a submitted patch), two by two; each has its own page with its picture
         // behind it, and Source 1's Strands there.
         { "Sources", "SOUND",
-          one( "VOICE", VoiceHue, { { "Source 1", "Source 2" }, { "Source 3", "Source 4" } }, {} ) },
-        { "Source 1", "SOUND", one( "VOICE", VoiceHue, { { "Source 1", "Strands" } }, { m_source1View.get() } ) },
-        { "Source 2", "SOUND", one( "VOICE", VoiceHue, { { "Source 2" } }, { m_source2View.get() } ) },
-        { "Source 3", "SOUND", one( "VOICE", VoiceHue, { { "Source 3" } }, { m_source3View.get() } ) },
-        { "Source 4", "SOUND", one( "VOICE", VoiceHue, { { "Source 4" } }, { m_source4View.get() } ) },
+          one( VoiceHue, { { "Source 1", "Source 2" }, { "Source 3", "Source 4" } }, {} ) },
+        { "Source 1", "SOUND", one( VoiceHue, { { "Source 1", "Strands" } }, { m_source1View.get() } ) },
+        { "Source 2", "SOUND", one( VoiceHue, { { "Source 2" } }, { m_source2View.get() } ) },
+        { "Source 3", "SOUND", one( VoiceHue, { { "Source 3" } }, { m_source3View.get() } ) },
+        { "Source 4", "SOUND", one( VoiceHue, { { "Source 4" } }, { m_source4View.get() } ) },
         // Filter and Envelope on one page since 04.12.2026 (Rene: "eher weniger Tabs als mehr"), their two pictures
         // beside them
         { "Filter & Envelope", "SOUND",
-          one( "VOICE", VoiceHue, { { "Z-Plane" }, { "Air", "Filter" }, { "Envelope", "Expression" } },
+          one( VoiceHue, { { "Z-Plane" }, { "Air", "Filter" }, { "Envelope", "Expression" } },
                { m_filterView.get(), m_envView.get() } ) },
         { "Cosmos", "WORLDS",
-          one( "COSMOS", CosmosHue, { { "Strike" }, { "Cosmos" } }, { nullptr, m_cosmosView.get() } ) },
-        { "Memory", "WORLDS", one( "COSMOS", CosmosHue, { { "Memory" } }, { m_spectrumView.get() } ) },
-        { "Near", "WORLDS", one( "COSMOS", CosmosHue, { { "Near Source" }, { "Near Events" } }, { m_stageView.get() } ) },
-        { "Space", "SPACE", one( "VOICE", VoiceHue, { { "Space", "Foundation" } }, { m_stageView.get() } ) },
+          one( CosmosHue, { { "Strike" }, { "Cosmos" } }, { nullptr, m_cosmosView.get() } ) },
+        { "Memory", "WORLDS", one( CosmosHue, { { "Memory" } }, { m_spectrumView.get() } ) },
+        { "Near", "WORLDS", one( CosmosHue, { { "Near Source" }, { "Near Events" } }, { m_stageView.get() } ) },
+        { "Space", "SPACE", one( VoiceHue, { { "Space", "Foundation" } }, { m_stageView.get() } ) },
         { "Effects", "SPACE",
-          one( "FOREGROUND", ForeHue, { { "Ensemble", "Delay" }, { "Delay 2", "Loop" }, { "Near Reverb", "Blur" } },
+          one( ForeHue, { { "Ensemble", "Delay" }, { "Delay 2", "Loop" }, { "Near Reverb", "Blur" } },
                { m_stageView.get() } ) },
         { "Rooms", "SPACE",
-          one( "BACKGROUND", BackHue,
+          one( BackHue,
                { { "Cloud", "Far Reverb" }, { "Feedback", "Room" }, { "Early Room", "Body", "Patina" } },
                { m_stageView.get() } ) },
         // Modulation: Morph, the macros and the vector, the spectrum as its second picture (until 04.12.2026 a page
         // of its own); the journeys' controls have their own section on the Journeys page
         { "Modulation", "MODULATION",
-          one( "MORPH", MorphHue, { { "Morph" }, { "Macros", "Vector" } }, { m_vectorView.get(), m_spectrumView.get() } ) },
+          one( MorphHue, { { "Morph" }, { "Macros", "Vector" } }, { m_vectorView.get(), m_spectrumView.get() } ) },
         // Harmony by the Journeys: it plays the sound, Space and Modulation shape it (04.12.2026, Rene)
-        { "Conductor", "HARMONY", one( "CONDUCTOR", ConductorHue, { { "Cluster Brain" } }, { m_brainView.get() } ) },
+        { "Conductor", "HARMONY", one( ConductorHue, { { "Cluster Brain" } }, { m_brainView.get() } ) },
         { "Autoplay", "HARMONY",
-          one( "CONDUCTOR", ConductorHue, { { "Autoplay" }, { "Brain 2" } },
+          one( ConductorHue, { { "Autoplay" }, { "Brain 2" } },
                { m_brainView3.get(), m_brainView2.get() } ) },
         // the cast (27.11.2026): who plays what, beside its knobs
-        { "Cast", "HARMONY", beside( "CONDUCTOR", ConductorHue, { "Cast" }, m_castView.get() ) },
+        { "Cast", "HARMONY", beside( ConductorHue, { "Cast" }, m_castView.get() ) },
         { "Tuning", "HARMONY",
-          one( "CONDUCTOR", ConductorHue, { { "Coherence", "Clock" }, { "Tuning" } },
+          one( ConductorHue, { { "Coherence", "Clock" }, { "Tuning" } },
                { m_coherenceView.get(), m_tuningView.get() } ) },
         { "Journeys", "JOURNEYS",
-          one( "JOURNEYS", MorphHue, { { "Journeys" } }, { m_journeyInline.get() } ) },
+          one( MorphHue, { { "Journeys" } }, { m_journeyInline.get() } ) },
     };
     // 04.12.2026 (Rene: "Kraut und Rueben" across the three ambient synths): the family's headings in the family's
     // order -- Sound, Worlds, Harmony, Space, Modulation, Journeys -- and the same names for the same tasks (Brain ->
@@ -2579,7 +2807,11 @@ void NoctuaryEditor::buildPages()
     // browser keeps its map. Until then the strip's Map opened the browser's map.
     m_mapPage = std::make_unique<MapPageView>( m_proc, *m_browse );
     m_content.addChildComponent( *m_mapPage );
-    m_pages.push_back( { "Map", "JOURNEYS", beside( "JOURNEYS", MorphHue, { "Map", "Route" }, m_mapPage.get() ) } );
+    m_pages.push_back( { "Map", "JOURNEYS", beside( MorphHue, { "Map", "Route" }, m_mapPage.get() ) } );
+    // Each page under its own name (01.01.2027, Barry: Cosmos, Memory and Near all said "Cosmos"). They had the names of
+    // the tabbed page's groups, whose sections they are cut from.
+    for ( auto &pg : m_pages )
+        if ( !pg.m_groups.empty() ) pg.m_groups.front().m_name = pg.m_name.toUpperCase();
 }
 
 int NoctuaryEditor::pageOfSection( const juce::String &name ) const
@@ -2592,18 +2824,17 @@ int NoctuaryEditor::pageOfSection( const juce::String &name ) const
     return -1;
 }
 
+bool NoctuaryEditor::pageHasDot( int page ) const
+{
+    const juce::StringArray names = sectionsOfPage( page );
+    return std::any_of( names.begin(), names.end(), []( const juce::String &n ) { return sectionHasSwitch( n ); } );
+}
+
 bool NoctuaryEditor::pageLit( int page ) const
 {
-    if ( page < 0 || page >= static_cast<int>( m_pages.size() ) ) return false;
-    for ( const auto &g : m_pages[static_cast<size_t>( page )].m_groups )
-    {
-        if ( g.m_rows.size() == 1 && g.m_rows[0].empty() ) return true;   // a picture alone: always there
-        for ( const auto &row : g.m_rows )
-            for ( const auto &n : row )
-                for ( const auto &s : m_sections )
-                    if ( s.m_name == n && shownCells( s ) > 0 && !sectionCollapsed( s ) ) return true;
-    }
-    return false;
+    const juce::StringArray names = sectionsOfPage( page );
+    return std::any_of( names.begin(), names.end(), [this]( const juce::String &n )
+                        { return sectionHasSwitch( n ) && !sectionSwitchOff( n ); } );
 }
 
 void NoctuaryEditor::showPagedPage( int page )
@@ -2743,7 +2974,7 @@ void NoctuaryEditor::paintPageStrip( juce::Graphics &g )
             g.setColour( col );
             g.fillEllipse( dot );
         }
-        else
+        else if ( pageHasDot( static_cast<int>( i ) ) )   // none where nothing can be off (Journeys, Modulation)
         {
             g.setColour( Dim.withAlpha( 0.6f ) );
             g.drawEllipse( dot.reduced( 0.5f ), 1.0f );
@@ -3364,7 +3595,9 @@ void NoctuaryEditor::clickTabs( juce::Point<int> pos )
         for ( size_t i = 0; i < m_pageTabs.size(); ++i )
             if ( m_pageTabs[i].contains( pos ) )
             {
-                if ( i < m_pages.size() && m_pages[i].m_open )
+                if ( pos.x >= m_pageTabs[i].getRight() - 16 && pageHasDot( static_cast<int>( i ) ) )
+                    togglePageSwitches( static_cast<int>( i ) );   // the dot is the page's own switch
+                else if ( i < m_pages.size() && m_pages[i].m_open )
                     m_pages[i].m_open();   // Journeys, Map: they open what every layout has (buildPages)
                 else
                     showPagedPage( static_cast<int>( i ) );
@@ -4808,6 +5041,18 @@ void NoctuaryEditor::showSettings()
             out.addItem( "Put every section back", anyOut, false, [this] { popBackAll(); } );
             menu.addSubMenu( "Pop out a section (or Ctrl-click its title)", out );
         }
+        {   // where the recordings lie (01.01.2027, LibraryFolder.h)
+            juce::PopupMenu library;
+            library.addItem( "Choose the folder ...", [this] { chooseLibraryFolder(); } );
+            library.addItem( "Take this choice back", !ambient::readLibraryFolder( ambient::libraryHomes().front() ).empty(),
+                             false, [this] { useLibraryFolder( {} ); } );
+            library.addSeparator();
+            const auto chosen = ambient::chosenLibraryFolders();
+            if ( chosen.empty() ) library.addItem( "Now: where the setup puts it", false, false, [] {} );
+            for ( const auto &folder : chosen )
+                library.addItem( "Now: " + juce::String::fromUTF8( ambient::textOfPath( folder ).c_str() ), false, false, [] {} );
+            menu.addSubMenu( "Sample library folder", library );
+        }
         menu.addItem( "New seed with every preset (each time it plays differently)", true, m_proc.newSeed(),
                       [this] { m_proc.setNewSeed( !m_proc.newSeed() ); } );
         if ( NoctuaryProcessor::sessionRecallAvailable() )
@@ -4892,9 +5137,8 @@ void NoctuaryEditor::timerCallback()
         if ( autoOn && !m_autoSeen ) m_proc.nearAutoNow();
         m_autoSeen = autoOn;
         // The box says what Auto (or a state) put there, without the change counting as a hand's.
-        if ( m_nearPresetBox != nullptr && m_proc.nearPresetIndex() >= 0 &&
-             m_nearPresetBox->getSelectedId() != m_proc.nearPresetIndex() + 1 )
-            m_nearPresetBox->setSelectedId( m_proc.nearPresetIndex() + 1, juce::dontSendNotification );
+        if ( m_nearPresetBox != nullptr && m_proc.nearPresetIndex() >= 0 )
+            followBox( *m_nearPresetBox, m_proc.nearPresetIndex() + 1 );
         if ( m_proc.nearPresetIndex() != m_nearTasteShown ) refreshNearTaste();   // the buttons follow the preset
         if ( m_journeyGone != m_proc.library().unplayable() ) fillJourneyBox();
         if ( m_journeyStatus != nullptr )
@@ -5010,17 +5254,15 @@ void NoctuaryEditor::timerCallback()
                                                         "A line could not be parsed; the previous table is kept." );
         }
     }
-    if ( m_soundBox ) selectSoundBoxItem();
+    followPreset();
+    if ( m_soundBox ) followBox( *m_soundBox, soundPlaying() );
     // The three section boxes follow the processor rather than the other way round, so a layer
     // loaded from a program change, from OSC or by a whole state coming back shows up in them --
     // and so does a sound preset clearing them, which it does, because a sound preset brings its
     // own filter and its own pluck and the name of a layer preset would then be a lie.
-    if ( m_cosmosBox && m_cosmosBox->getSelectedId() != m_proc.cosmosPresetIndex() + 1 )
-        m_cosmosBox->setSelectedId( m_proc.cosmosPresetIndex() + 1, juce::dontSendNotification );
-    if ( m_zPresetBox && m_zPresetBox->getSelectedId() != m_proc.zPresetIndex() + 1 )
-        m_zPresetBox->setSelectedId( m_proc.zPresetIndex() + 1, juce::dontSendNotification );
-    if ( m_strikePresetBox && m_strikePresetBox->getSelectedId() != m_proc.strikePresetIndex() + 1 )
-        m_strikePresetBox->setSelectedId( m_proc.strikePresetIndex() + 1, juce::dontSendNotification );
+    if ( m_cosmosBox ) followBox( *m_cosmosBox, m_proc.cosmosPresetIndex() + 1 );
+    if ( m_zPresetBox ) followBox( *m_zPresetBox, m_proc.zPresetIndex() + 1 );
+    if ( m_strikePresetBox ) followBox( *m_strikePresetBox, m_proc.strikePresetIndex() + 1 );
     const int learn = m_proc.learnTarget();
     for ( auto &c : m_cells )
     {
@@ -5780,12 +6022,14 @@ void NoctuaryEditor::paintContent( juce::Graphics &g )
         g.setColour( SectionFill );
         g.fillRoundedRectangle( s.m_bounds.toFloat(), 5.0f );
         g.setColour( col.withAlpha( 0.85f ) );
-        g.setFont( juce::FontOptions( 11.5f, juce::Font::bold ) );
+        g.setFont( sectionTitleFont() );
+        const bool hasSwitch = sectionHasSwitch( s.m_name );
+        const int  marks = hasSwitch ? 34 : 15;   // what the die and the power switch take at the right
         g.drawText( s.m_name.toUpperCase(), s.m_bounds.getX() + Pad, s.m_bounds.getY() + 1,
-                    s.m_bounds.getWidth() - 2 * Pad, TitleH, juce::Justification::centredLeft );
+                    s.m_bounds.getWidth() - 2 * Pad - marks, TitleH, juce::Justification::centredLeft );
         {   // The die: five pips in a small square at the right of the title. Click to redraw this
             // section, shift-click to nudge it.
-            const juce::Rectangle<int> die( s.m_bounds.getRight() - Pad - 13, s.m_bounds.getY() + 4, 13, 13 );
+            const juce::Rectangle<int> die = titleMark( s.m_bounds, 0 );
             m_diceOf[s.m_name] = die;
             g.setColour( ui::CardColour.brighter( 0.10f ) );
             g.fillRoundedRectangle( die.toFloat(), 3.0f );
@@ -5796,14 +6040,22 @@ void NoctuaryEditor::paintContent( juce::Graphics &g )
             for ( auto o : { juce::Point<float>( -d, -d ), { d, -d }, { 0.0f, 0.0f }, { -d, d }, { d, d } } )
                 g.fillEllipse( cx + o.x - 1.0f, cy + o.y - 1.0f, 2.0f, 2.0f );
         }
+        if ( hasSwitch )
+        {   // The power switch, left of the die: lit while the section is on. Click for off, and on again as it was.
+            const juce::Rectangle<int> pw = titleMark( s.m_bounds, 1 );
+            m_powerOf[s.m_name] = pw;
+            drawPowerSwitch( g, pw, col, !sectionSwitchOff( s.m_name ) );
+        }
         // The loop, made visible where it closes: the feedback section says it is returning
         // into the sources, and Source 1 says it is being fed. A glyph, not an animation.
         if ( s.closedNow() )
-        {
+        {   // where there is room for it; a section of one knob has its dark power switch to say so
+            const int from = s.m_titleW - ( hasSwitch ? 32 : 13 );
             g.setColour( Dim.withAlpha( 0.8f ) );
             g.setFont( juce::FontOptions( 10.5f ) );
-            g.drawText( "off -- switch on to open", s.m_bounds.getX() + 90, s.m_bounds.getY() + 1,
-                        s.m_bounds.getWidth() - 120, TitleH, juce::Justification::centredLeft );
+            if ( s.m_bounds.getWidth() - from - Pad - marks > 110 )
+                g.drawText( "off -- switch on to open", s.m_bounds.getX() + from, s.m_bounds.getY() + 1,
+                            s.m_bounds.getWidth() - from - Pad - marks, TitleH, juce::Justification::centredLeft );
         }
         if ( s.m_name == "Feedback" || s.m_name == "Source 1" )
         {
@@ -5819,8 +6071,8 @@ void NoctuaryEditor::paintContent( juce::Graphics &g )
             {
                 g.setColour( ui::Live.withAlpha( 0.85f ) );
                 g.setFont( juce::FontOptions( 10.5f ) );
-                g.drawText( note, s.m_bounds.getX() + 90, s.m_bounds.getY() + 1, s.m_bounds.getWidth() - 120, TitleH,
-                            juce::Justification::centredLeft );
+                g.drawText( note, s.m_bounds.getX() + 90, s.m_bounds.getY() + 1,
+                            s.m_bounds.getWidth() - 90 - Pad - marks, TitleH, juce::Justification::centredLeft );
             }
         }
         if ( s.m_name == "Morph" )
@@ -5861,6 +6113,55 @@ void NoctuaryEditor::openPalette()
 {
     if ( m_palette == nullptr ) return;
     m_palette->open( paletteCommands() );
+}
+
+void NoctuaryEditor::chooseLibraryFolder()
+{
+    const auto       places = ambient::libraryPlaces();
+    const juce::File now( places.empty() ? juce::String() : juce::String::fromUTF8( ambient::textOfPath( places.front() ).c_str() ) );
+    m_chooser = std::make_unique<juce::FileChooser>( "The folder Noctuary's sample library is in", now );
+    m_chooser->launchAsync( juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectDirectories,
+                            [this]( const juce::FileChooser &fc )
+                            {
+                                const juce::File picked = fc.getResult();
+                                if ( picked == juce::File() ) return;
+                                // The library's own folder, the one above it, or one of the folders inside it.
+                                for ( const juce::File &f : { picked, picked.getChildFile( "Noctuary" ),
+                                                              picked.getChildFile( "Library" ), picked.getParentDirectory() } )
+                                    if ( ambient::isLibraryFolder( ambient::pathOfText( f.getFullPathName().toStdString() ) ) )
+                                    {
+                                        useLibraryFolder( f );
+                                        return;
+                                    }
+                                juce::AlertWindow::showMessageBoxAsync(
+                                    juce::MessageBoxIconType::InfoIcon, "Sample library folder",
+                                    picked.getFullPathName() +
+                                        "\n\nholds none of the library's folders (Textures, FieldRecordings, Wavetables, "
+                                        "Impulses, Archive). Move the library there first and choose the folder then; or run "
+                                        "the setup, which asks where the library goes." );
+                            } );
+}
+
+void NoctuaryEditor::useLibraryFolder( const juce::File &folder )
+{
+    const juce::String name = folder == juce::File() ? juce::String() : folder.getFullPathName();
+    if ( !ambient::writeLibraryFolder( ambient::pathOfText( name.toStdString() ) ) )
+    {
+        juce::AlertWindow::showMessageBoxAsync( juce::MessageBoxIconType::WarningIcon, "Sample library folder",
+                                                "The choice could not be written into Documents, Noctuary." );
+        return;
+    }
+    ambient::readLibraryFoldersAgain();
+    m_proc.library().look();
+    const int gone = m_proc.library().unplayable();
+    juce::AlertWindow::showMessageBoxAsync(
+        juce::MessageBoxIconType::InfoIcon, "Sample library folder",
+        ( name.isNotEmpty() ? "The recordings are read from\n" + name : juce::String( "The recordings are read from where the setup puts them" ) ) +
+            "\n\n" +
+            ( gone == 0 ? juce::String( "Every preset finds its own." )
+                        : juce::String( numPresets() - gone ) + " of " + juce::String( numPresets() ) +
+                              " presets find theirs." ) +
+            " The next preset loaded plays from there. Zodiacal and Empyrean read the same choice when they start." );
 }
 
 bool NoctuaryEditor::revealParam( int id )
@@ -5922,6 +6223,8 @@ std::vector<frame::CommandPalette::Command> NoctuaryEditor::paletteCommands()
     if ( m_recButton ) action( "Record the output", "a WAV", [this] { m_recButton->triggerClick(); } );
     action( "Panic", "everything silent at once, and it stays silent (Shift+Esc)", [this] { m_proc.panic(); } );
     action( "Play again", "after a panic", [this] { m_proc.resume(); } );
+    action( "Presets: open the picker", "the library in lists: yours, favourites, recent, by family; a search",
+            [this] { openPicker(); } );
     action( "Mixer: show or hide", "the levels of everything that sounds, Mute and Solo", [this] { toggleMixer(); } );
     action( "Night mode", "the window dim and warm", [this] { setNight( !m_night ); } );
     action( "Journeys over time", "the timeline",
@@ -5951,6 +6254,11 @@ std::vector<frame::CommandPalette::Command> NoctuaryEditor::paletteCommands()
             action( "Pop out: " + sec.m_name, "a window of its own; close it to put the section back",
                     [this, n = sec.m_name] { sectionPopped( n ) ? popBackSection( n ) : popOutSection( n ); } );
     action( "Pop out: put every section back", "close every pop-out window", [this] { popBackAll(); } );
+    for ( const auto &sec : m_sections )
+        if ( sectionHasSwitch( sec.m_name ) )
+            action( "Switch " + sec.m_name + ( sectionSwitchOff( sec.m_name ) ? " on" : " off" ),
+                    "the power switch in its title", [this, n = sec.m_name] { toggleSectionSwitch( n ); } );
+    action( "Sample library folder ...", "where the recordings lie, on any drive", [this] { chooseLibraryFolder(); } );
     // The tabs of the paging rows.
     for ( size_t ti = 0; ti < m_tabRows.size(); ++ti )
     {
@@ -5994,11 +6302,7 @@ std::vector<frame::CommandPalette::Command> NoctuaryEditor::paletteCommands()
     // packs' come from the words (presetCommands).
     for ( int k = 0; k < m_userPresets.size(); ++k )
         out.push_back( { m_userPresets[k].getFileNameWithoutExtension(), "your preset", "Preset", false,
-                         [this, k]( const juce::String & )
-                         {
-                             if ( m_soundBox != nullptr )
-                                 m_soundBox->setSelectedId( UserPresetId + k + 1, juce::sendNotificationSync );
-                         } } );
+                         [this, k]( const juce::String & ) { chooseSound( UserPresetId + k + 1 ); } } );
     return out;
 }
 
@@ -6020,14 +6324,9 @@ void setFit( C &c, float fit )
 std::vector<frame::CommandPalette::Command> NoctuaryEditor::presetCommands( const juce::StringArray &words )
 {
     constexpr size_t  Shown = 60;       // of the eighty rows the palette shows: the controls and pages of the word stay
-    constexpr float   NotHere = 0.6f;   // what a preset without its recordings stands behind one that has them
     const std::string asked = words.joinIntoString( " " ).toStdString();
-    const ambient::PresetSearch       &index = ambient::PresetSearch::index();
-    std::vector<ambient::FoundPresetS> found = index.find( asked );
-    for ( ambient::FoundPresetS &f : found )
-        if ( !m_proc.library().playable( f.m_preset ) ) f.m_fit = std::max( 0.0f, f.m_fit - NotHere );
-    std::stable_sort( found.begin(), found.end(), []( const ambient::FoundPresetS &a, const ambient::FoundPresetS &b )
-                      { return a.m_fit > b.m_fit; } );
+    const ambient::PresetSearch             &index = ambient::PresetSearch::index();
+    const std::vector<ambient::FoundPresetS> found = presetsFound( m_proc, words.joinIntoString( " " ) );
     std::vector<frame::CommandPalette::Command> out;
     for ( size_t k = 0; k < found.size() && k < Shown; ++k )
     {
@@ -6038,10 +6337,7 @@ std::vector<frame::CommandPalette::Command> NoctuaryEditor::presetCommands( cons
         c.m_detail = why.isEmpty() ? juce::String( "sound preset" ) : why;
         if ( !m_proc.library().playable( i ) ) c.m_detail << "   (its recordings are not here)";
         c.m_kind = "Preset";
-        c.m_run = [this, i]( const juce::String & )
-        {
-            if ( m_soundBox != nullptr ) m_soundBox->setSelectedId( i + 1, juce::sendNotificationSync );
-        };
+        c.m_run = [this, i]( const juce::String & ) { chooseSound( i + 1 ); };
         setFit( c, found[k].m_fit );
         out.push_back( std::move( c ) );
     }
@@ -6056,7 +6352,8 @@ void NoctuaryEditor::startTour()
     if ( m_soundBox )
         steps.push_back(
             { m_soundBox.get(), "The sound",
-              "The sound presets, a submenu per family; the disk beside saves the sound as a file, the folder loads one. "
+              "Click it for the preset picker: your own presets, the favourites, the recently played, every family, and a "
+              "search. The disk beside saves the sound as a file, the folder loads one. "
               "A star beside it says the knobs have moved from the preset." } );
     if ( m_browseButton )
         steps.push_back(

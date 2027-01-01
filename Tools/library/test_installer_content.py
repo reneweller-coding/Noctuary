@@ -3,10 +3,15 @@ starter library of files out of them (25.12.2026).
 
 A setup of nothing but that part is compiled with the lists make_content_pack.py writes, the archives stand on a web
 server of this process, and the setup runs silently into a folder of its own: what it fetches is what the server saw.
-Everything stays under work/installer-test. The last two cases are an installation from before the starter, which has to
+Everything stays under work/installer-test. Two cases are an installation from before the starter, which has to
 keep what it had chosen: for them a setup of the test's own name registers itself for the user and is uninstalled again.
 
-    python Tools/library/test_installer_content.py        # half a minute; needs Inno Setup
+The last ones are the folder of the user's choice (01.01.2027): the library arrives there and the choice is written down
+for the instruments, a later run finds it again, a library half here and half there counts as one, a drive that is gone
+costs nothing but the library, and the uninstaller leaves it alone or takes exactly its own files. No archive may still
+lie on the system drive when the next one is asked for.
+
+    python Tools/library/test_installer_content.py        # about a minute; needs Inno Setup
 """
 import functools
 import glob
@@ -17,6 +22,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 import zipfile
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -27,6 +33,8 @@ WORK = os.path.join(ROOT, "work", "installer-test")
 SCRIPT = r"""
 #define ContentBaseUrl "http://127.0.0.1:{port}"
 #define StarterBaseUrl "http://127.0.0.1:{port}/starter"
+#define ContentSize "0.1"
+#define StarterSize "0.1"
 [Setup]
 AppName=Noctuary content test
 AppVersion=1
@@ -35,7 +43,7 @@ OutputDir=.
 OutputBaseFilename={exe}
 PrivilegesRequired=lowest
 {kept}
-ArchiveExtraction=auto
+ArchiveExtraction=full
 [CustomMessages]
 {messages}
 [Types]
@@ -49,9 +57,12 @@ Name: "packs\content"; Description: "content"; Types: full; Flags: dontinheritch
 [Tasks]
 Name: "none"; Description: "a page before the last one, as in the real setup"
 [Files]
-#include "content-files.iss"
 Source: "content-list.txt"; Flags: dontcopy
 Source: "starter-list.txt"; Flags: dontcopy
+Source: "content-list.txt"; DestDir: "{{app}}"; Flags: ignoreversion
+Source: "starter-list.txt"; DestDir: "{{app}}"; Flags: ignoreversion
+[UninstallDelete]
+Type: filesandordirs; Name: "{{param:Lib}}\FieldRecordings"
 [Code]
 function LibDir(Param: String): String;
 begin
@@ -128,19 +139,28 @@ def main():
     iscc = (glob.glob(r"C:\Program Files*\Inno Setup *\ISCC.exe") + [None])[0]
     if not iscc:
         sys.exit("Inno Setup not found")
-    shutil.rmtree(WORK, ignore_errors=True)
-    lib, served, target = (os.path.join(WORK, d) for d in ("library", "served", "installed"))
-    for d in (lib, served):
+    def writable(remove, path, _):
+        """Windows makes the start menu's folders in the home folder of the test, and read-only."""
+        os.chmod(path, 0o777)
+        remove(path)
+
+    if os.path.isdir(WORK):
+        shutil.rmtree(WORK, onerror=writable)
+    lib, served, target, home, temp = (os.path.join(WORK, d) for d in ("library", "served", "installed", "home", "temp"))
+    for d in (lib, served, home, temp):
         os.makedirs(d)
+    env = dict(os.environ, USERPROFILE=home, TEMP=temp, TMP=temp)   # the owner's own choice and folders are none of ours
     manifest = make_library(lib, served)
     starter = make_starter(lib, served)
     asked = []
+    lying = []   # the archives that still lay in the setup's temporary folder when another was asked for
 
     class Handler(http.server.SimpleHTTPRequestHandler):
         """Serves the archives and notes which were asked for."""
         def do_GET(self):
             """Notes the archive, then serves it."""
             asked.append(os.path.basename(self.path))
+            lying.extend(f for f in glob.glob(os.path.join(temp, "*", "*.zip")) if os.path.basename(f) != asked[-1])
             super().do_GET()
 
         def log_message(self, *a):
@@ -163,27 +183,51 @@ def main():
     every = [n for p in manifest["parts"] for n in p["files"]]
     failed = 0
 
-    def run(exe, choice):
+    def run(exe, choice, folder=None):
         """Runs one of the setups silently into the target. @return its exit code"""
         return subprocess.run([os.path.join(WORK, exe + ".exe"), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART",
-                               "/Lib=" + target, "/LOG=" + os.path.join(WORK, exe + ".log")] + ([choice] if choice else []),
-                              timeout=120).returncode
+                               "/Lib=" + target, "/LOG=" + os.path.join(WORK, exe + ".log")] + ([choice] if choice else [])
+                              + (["/LIBRARY=" + folder] if folder else []), timeout=120, env=env).returncode
 
-    def case(what, wanted, whole=True, choice="/TYPE=full", files=None, exe="test-setup"):
-        """One run of the setup: it has to fetch exactly these archives, and leave the library (or these files) whole."""
+    def case(what, wanted, whole=True, choice="/TYPE=full", files=None, exe="test-setup", folder=None, into=None):
+        """One run of the setup: it has to fetch exactly these archives, and leave the library (or these files) whole --
+        in the target or in `into`; `folder` is the choice on the command line."""
         nonlocal failed
         asked.clear()
-        rc = run(exe, choice)
+        rc = run(exe, choice, folder)
         got = sorted({a[5:-4] for a in asked})
         wanted = [f"part{w}" if isinstance(w, int) else w for w in wanted]
-        ok = rc == 0 and got == wanted and (not whole or same(lib, target, files or every))
+        ok = rc == 0 and got == wanted and (not whole or same(lib, into or target, files or every))
         failed += not ok
         print(f"{'ok  ' if ok else 'FAIL'} {what}: fetched {got}, wanted {wanted}, exit {rc}")
+
+    def uninstall(*more):
+        """Takes the test's own installation away again and waits for it. @return the exit code"""
+        rc = subprocess.run([os.path.join(target, "unins000.exe"), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART",
+                             "/Lib=" + target, *more], timeout=120, env=env).returncode
+        for _ in range(50):   # the uninstaller runs on as a copy of itself for a moment
+            if not os.path.exists(os.path.join(target, "unins000.exe")):
+                break
+            time.sleep(0.1)
+        return rc
 
     case("a new installation, nothing chosen: the starter", ["starter"], choice="", files=starter["files"])
     there = [n for n in every if os.path.exists(os.path.join(target, n))]
     failed += there != [n for n in every if n in starter["files"]]
     print(f"     and nothing else is there: {there}")
+
+    def told(exe, attempts, words):
+        """Whether the last run noted so many failed attempts and showed a message with these words."""
+        with open(os.path.join(WORK, exe + ".log"), encoding="utf-8", errors="replace") as f:
+            log = f.read()
+        return log.count(", attempt ") == attempts and words in log
+
+    def check(what, ok):
+        """A condition beside the runs."""
+        nonlocal failed
+        failed += not ok
+        print(f"{'ok  ' if ok else 'FAIL'} {what}")
+
     case("the starter again", [], choice="", files=starter["files"])
     case("only the packs", [], whole=False, choice="/COMPONENTS=packs")
     case("from the starter to the full library", [1, 2, 3])
@@ -200,8 +244,9 @@ def main():
     case("a text written anew", [], whole=False)
     shutil.copy(os.path.join(lib, "Archive", "NOTE1.md"), os.path.join(target, "Archive", "NOTE1.md"))
     os.remove(os.path.join(target, "Textures", "bell-1_D#3.flac"))
-    os.remove(os.path.join(served, "test-part1.zip"))
+    os.rename(os.path.join(served, "test-part1.zip"), os.path.join(WORK, "part1.kept"))
     case("the archive gone from the server: the rest installs", [1], whole=False)
+    check("it was tried three times, and the setup says so", told("test-setup", 3, "1 of the sample library's 1 archives"))
     case("the starter brings what of it is missing", ["starter"], choice="/TYPE=starter", files=starter["files"])
     try:   # an installation from before, updated without a word about the library
         os.remove(os.path.join(target, "FieldRecordings", "sea 3.wav"))
@@ -211,9 +256,54 @@ def main():
         os.remove(os.path.join(target, "FieldRecordings", "sea 3.wav"))
         case("updated, no library before: still none", [], choice="", whole=False, exe="after")
     finally:
-        gone = subprocess.run([os.path.join(target, "unins000.exe"), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"],
-                              timeout=120).returncode
-        print("     the test's own installation is removed again, exit", gone)
+        print("     the test's own installation is removed again, exit", uninstall())
+
+    # The folder of the user's choice, with a letter outside ASCII and a blank in it.
+    shutil.rmtree(target)
+    shutil.copy(os.path.join(WORK, "part1.kept"), os.path.join(served, "test-part1.zip"))
+    chosen, note = os.path.join(WORK, "Klänge groß", "Noctuary"), os.path.join(target, "library.folder")
+
+    def noted():
+        """The folder the setup wrote down; None without one."""
+        if not os.path.exists(note):
+            return None
+        with open(note, encoding="utf-8") as f:
+            return [x.strip() for x in f if x.strip() and not x.startswith("#")][0]
+
+    try:
+        case("a folder of the user's choice: the starter goes there", ["starter"], choice="/TYPE=starter", exe="after",
+             files=starter["files"], folder=chosen, into=chosen)
+        check("the choice is written down, and nothing lies beside the packs",
+              noted() == chosen and not os.path.exists(os.path.join(target, "Textures")))
+        case("the full library, the folder remembered", [1, 2, 3], exe="after", into=chosen)
+        os.makedirs(os.path.join(target, "FieldRecordings"), exist_ok=True)
+        shutil.move(os.path.join(chosen, "FieldRecordings", "sea 3.wav"), os.path.join(target, "FieldRecordings"))
+        case("one recording beside the packs instead: it counts", [], exe="after", whole=False)
+        moved = os.path.join(WORK, "moved")
+        os.rename(chosen, moved)
+        os.makedirs(os.path.join(home, "Documents", "Noctuary"))
+        with open(os.path.join(home, "Documents", "Noctuary", "library.folder"), "w", encoding="utf-8") as f:
+            f.write("# by hand\n" + moved + "\n")
+        case("moved by hand and named in Noctuary's settings: found", [], exe="after", whole=False)
+        check("and it is the setup's folder now", noted() == moved and not os.path.exists(chosen))
+        os.remove(os.path.join(home, "Documents", "Noctuary", "library.folder"))
+        free = next(d for d in "ZYXWVUT" if not os.path.exists(d + ":\\"))
+        case("a drive that is not there: the rest installs", [], exe="after", whole=False, folder=free + ":\\Noctuary")
+        check("and the setup says so", told("after", 6, "3 of the sample library's 3 archives"))
+        case("and back to the folder there is", [], exe="after", whole=False, folder=moved)
+        with open(os.path.join(moved, "Textures", "mine.wav"), "w", encoding="utf-8") as f:
+            f.write("the user's own")
+        check("uninstalled: the library in the user's folder stays", uninstall() == 0 and not os.path.exists(note)
+              and os.path.exists(os.path.join(moved, "Textures", "bell-1_D#3.flac")))
+        case("installed again into it: nothing to fetch but what was beside the packs", [3], exe="after", folder=moved, into=moved)
+        check("uninstalled with the library: only its own files go", uninstall("/DELETELIBRARY=yes") == 0
+              and [os.path.join(d, f) for d, _, fs in os.walk(moved) for f in fs] == [os.path.join(moved, "Textures", "mine.wav")])
+        case("the default folder by name: no file is needed for it", ["starter"], choice="/TYPE=starter", exe="after",
+             files=starter["files"], folder=target)
+        check("and none is there", noted() is None)
+    finally:
+        print("     the test's own installation is removed again, exit", uninstall())
+    check(f"no archive still lay there when the next was asked for {lying}", not lying)
     server.shutdown()
     print("all as wanted" if not failed else f"{failed} failed")
     return 1 if failed else 0

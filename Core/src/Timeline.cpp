@@ -19,6 +19,7 @@
  */
 #include <cmath>
 #include "ambient/Timeline.h"
+#include "ambient/FileOpen.h"   // names that are UTF-8
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -140,7 +141,7 @@ std::vector<char> SetTimeline::write() const
 
 bool SetTimeline::save( const char *path ) const
 {
-    FILE *f = std::fopen( path, "wb" );
+    FILE *f = openFile( path, "wb" );
     if ( !f ) return false;
     const std::vector<char> text = write();
     const bool              ok = std::fwrite( text.data(), 1, text.size() - 1, f ) == text.size() - 1;
@@ -150,7 +151,7 @@ bool SetTimeline::save( const char *path ) const
 
 bool SetTimeline::load( const char *path )
 {
-    FILE *f = std::fopen( path, "rb" );
+    FILE *f = openFile( path, "rb" );
     if ( !f ) return false;
     std::vector<char> text;
     char              buf[4096];

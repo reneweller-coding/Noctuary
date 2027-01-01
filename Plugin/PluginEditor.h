@@ -6,7 +6,7 @@
  * Everything the player sees is NoctuaryEditor. The panel is built from the parameter table
  * (ambient/Params.h): every parameter becomes a Cell (a knob, a switch or a chooser with its
  * label), every parameter's section a Section, and the sections are arranged in Groups that
- * follow the signal flow -- VOICE, MORPH, FOREGROUND, BACKGROUND, COSMOS, CONDUCTOR, ANALYSIS.
+ * follow the signal flow -- VOICE, MORPH, FOREGROUND, BACKGROUND, WORLDS, CONDUCTOR, ANALYSIS.
  * Rows whose sections are of a kind (the four sources, the two filters, the effect pairs, the
  * conductor's tables) page through TabRows, and the leftover width of every row is a display
  * drawn from the numbers the engine is using: the source's table, the filter's response, the
@@ -33,7 +33,8 @@
  * the layout, undo, the help page and the manual, the timer, the header's painting),
  * EditorViews.cpp (the displays), EditorBrowse.cpp (Browse and Perform), EditorModStrip.cpp
  * (the strip and the envelope editor), EditorDrag.cpp (the drag overlay and the depth popup),
- * EditorMatrix.cpp (the route table) and EditorSpectrum.cpp (the spectrum strip); what they
+ * EditorMatrix.cpp (the route table), EditorSpectrum.cpp (the spectrum strip), EditorPopOut.cpp (a
+ * section in a window of its own) and PresetPicker.cpp (the window the Sound box opens); what they
  * share -- the grid's geometry and the palette -- is EditorCommon.h.
  * @author Rene Weller
  */
@@ -54,6 +55,8 @@
 #include <map>
 #include <set>
 #include <unordered_map>
+
+class PresetPickerWindow;
 
 /** @brief The editor's own helpers (EditorCommon.h); RouteTable, the matrix page's table of routes (EditorMatrix.cpp), is only named here for ModView::table. */
 namespace edt
@@ -128,6 +131,63 @@ public:
      * @return the keys of the parameters on no page, empty when every one is reachable
      */
     juce::StringArray paramsMissingFromPages() const;
+    /** @brief Whether this is an automated run (AMBIENT_SHOT, AMBIENT_MANUAL, AMBIENT_MUTE): no tour, no window state. @return true then */
+    static bool automated();
+    /**
+     * @name A section's switch (01.01.2027, after a patch by Barry at Maximum Movement Theatre)
+     *
+     * Most sections are off when one of their parameters says so: a type of Off, a level or a send at zero, an Active
+     * that is not. The power switch in the title turns that parameter down and brings it back to where it stood, and the
+     * dot beside a page's name does it for everything on the page. What was turned down is remembered until another preset
+     * plays. Each click is one step of the undo.
+     * @{ */
+    /**
+     * @brief Whether a section has such a switch. Space, Air, the envelopes, Tuning, Morph and a few more always work.
+     * @param[in] name  the section's name
+     * @return true if it can be switched off
+     */
+    static bool sectionHasSwitch( const juce::String &name );
+    /**
+     * @brief Whether a section is switched off, by the parameters as the knobs show them.
+     * @param[in] name  the section's name
+     * @return true if it has a switch and the switch is off
+     */
+    bool sectionSwitchOff( const juce::String &name ) const;
+    /**
+     * @brief The power switch: off, or on again at the value it had; with none remembered at the parameter's default, and
+     *        where that is off too, a third of the way up.
+     * @param[in] name  the section's name
+     */
+    void toggleSectionSwitch( const juce::String &name );
+    /**
+     * @brief The dot beside a page's name: lit, it switches off what is on; dark, it brings back what it switched off. With
+     *        nothing to bring back it opens the page, where each section has its own switch.
+     * @param[in] page  index into m_pages
+     */
+    void togglePageSwitches( int page );
+    /** @} */
+    /**
+     * @brief Loads what an item of the Sound box stands for, for the box, the picker and the search alike.
+     * @param[in] id     the item's id (refreshSoundBox)
+     * @param[in] again  load it even if it is what plays: the knobs as the preset has them
+     */
+    void chooseSound( int id, bool again = false );
+    /**
+     * @brief Keeps a preset box at what the processor has loaded -- without taking back a choice that is on its way.
+     *
+     * A box tells of a choice one message after it was made. The timer that sets the boxes ran in between now and then,
+     * set the box back to what was still loaded, and the choice was gone: nothing loaded, and the box looked as if it
+     * had not been touched (reported on 26.12.2026). So a box that differs is set only when what is LOADED has changed
+     * since; otherwise the difference is the player's.
+     * @param[in,out] box     the box
+     * @param[in]     id      the id of what is loaded
+     * @param[in]     always  set it in any case: after a choice was carried out, or the box was filled again
+     */
+    static void followBox( juce::ComboBox &box, int id, bool always = false );
+    /** @brief The preset picker (PresetPicker.h): opened, or brought to the front. @param[in] words  for its search */
+    void openPicker( const juce::String &words = {} );
+    /** @brief The picker's window closed and deleted; not from inside one of its own calls. */
+    void closePicker();
     /**
      * @name Pop-out windows: a section in a window of its own (09.12.2026, after a submitted patch; EditorPopOut.cpp)
      *
@@ -661,6 +721,29 @@ private:
     bool refreshLayoutState();
     /** @brief The die in a section's title: one click randomises that section, shift-click nudges it. */
     std::map<juce::String, juce::Rectangle<int>> m_diceOf;
+    std::map<juce::String, juce::Rectangle<int>> m_powerOf;   ///< the power switch left of it, where a section has one
+    std::map<int, float>             m_switchedFrom;    ///< parameter -> where it stood when a switch turned it down
+    std::map<int, juce::StringArray> m_pageSwitched;    ///< page -> the sections its dot switched off
+    juce::String                     m_presetPlaying;   ///< what plays as the recent list names it (followPreset)
+    /**
+     * @brief Switches a section, remembering or bringing back the value; no step of the undo of its own.
+     * @param[in] name  the section's name
+     * @param[in] on    on or off; nothing happens if it is so already
+     */
+    void setSectionSwitch( const juce::String &name, bool on );
+    /** @brief The sections on a page of the Pages layout. @param[in] page  index into m_pages @return their names */
+    juce::StringArray sectionsOfPage( int page ) const;
+    /**
+     * @brief Notices that another preset plays, whoever chose it: the switches forget, and the recent list has one more.
+     *        Called by the timer.
+     */
+    void followPreset();
+    /**
+     * @brief What the title's marks and the page dots do, for the tooltip over them.
+     * @param[in] at  the mouse, in content coordinates
+     * @return the text, empty where there is no mark
+     */
+    juce::String markTooltip( juce::Point<int> at ) const;
     /**
      * @brief Draws every parameter of a section again (the die), after a snapshot for undo.
      * @param[in] name    the section
@@ -920,6 +1003,7 @@ private:
     std::unique_ptr<juce::DocumentWindow> m_mixer;
     /** @brief Shows the mixer window, or hides it if it is showing. */
     void toggleMixer();
+    std::unique_ptr<PresetPickerWindow> m_picker;   ///< the preset picker's window while it is open
     std::unique_ptr<juce::TextButton>    m_aboutButton;   ///< "?": version, build time, what is loaded
     std::unique_ptr<juce::TooltipWindow> m_tooltips;      ///< tooltips after 600 ms
 
@@ -977,6 +1061,7 @@ private:
          *        window shows it whole (m_opened stays set while it is out).
          */
         bool m_popped = false;
+        int  m_titleW = 0;       ///< the width its title takes with the marks beside it (sectionWidth fills it in)
         /**
          * @brief Whether the section shows only its title and switch as it stands.
          * @return collapsed by its switch and not opened by the layout
@@ -1063,11 +1148,14 @@ private:
      */
     int pageOfSection( const juce::String &name ) const;
     /**
-     * @brief Whether something on a page is on: at least one of its sections is not closed by its switch.
+     * @brief Whether something on a page is on: at least one of its sections that have a switch. What always works (Space
+     *        beside the Foundation, the Envelope beside the Filter) does not count: it says nothing about the preset.
      * @param[in] page  index into m_pages
      * @return true for the lit dot beside its name
      */
     bool pageLit( int page ) const;
+    /** @brief Whether a page has a dot: one of its sections has a switch. @param[in] page  into m_pages @return true then */
+    bool pageHasDot( int page ) const;
     /**
      * @brief Opens a page of the Pages layout and lays it out.
      * @param[in] page  index into m_pages
@@ -1273,8 +1361,11 @@ private:
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>
         m_masterAttach;   ///< the master knob's host link
     /** @brief Everything below the header lives in a scrollable content component. */
-    struct Content : juce::Component
+    struct Content : juce::Component, juce::TooltipClient
     {
+        std::function<juce::String( juce::Point<int> )> m_onTip;   ///< the editor says what is under the mouse
+        /** @brief What the mark under the mouse does. @return the text, empty elsewhere */
+        juce::String getTooltip() override { return m_onTip ? m_onTip( getMouseXYRelative() ) : juce::String(); }
         std::function<void( juce::Graphics & )> m_onPaint;   ///< the editor paints the groups, tabs and sections
         std::function<void( const juce::MouseEvent & )> m_onMouse;   ///< the editor takes the click: dice and tabs
         /**
@@ -2067,9 +2158,15 @@ private:
     Snapshot m_presetSnap;        ///< the parameters as the preset left them (the star compares)
     int      m_presetSeen = -2;   ///< the preset m_presetSnap was taken of
     int      m_tourTicks = 0;     ///< ticks until the first start's tour (-1: considered)
-    /** @brief Whether this is an automated run (AMBIENT_SHOT, AMBIENT_MANUAL, AMBIENT_MUTE): no tour, no window state. @return true then */
-    static bool automated();
     void openPalette();   ///< the command palette (Ctrl+K)
+    /** @brief Asks for the folder the sample library lies in now, and has it used (Settings, Sample library folder). */
+    void chooseLibraryFolder();
+    /**
+     * @brief The recordings are read from a folder from now on (LibraryFolder.h), and the player is told how many
+     *        presets find theirs.
+     * @param[in] folder  the folder that holds Textures, FieldRecordings ...; none takes the choice back
+     */
+    void useLibraryFolder( const juce::File &folder );
     /**
      * what it can do: actions, pages, knobs, the player's own presets
      * @return the palette's commands
@@ -2732,18 +2829,47 @@ private:
     juce::String                                   m_mapText;     ///< its text as the timer last saw it
     bool m_mapOpen = false;                       ///< the dialog is up: mirror the text, apply it when it is gone
     /**
-     * @brief The Sound box: a ComboBox that brings its list up to date just before it opens, so a preset the player
-     *        saved (or put into the folder by hand) is there without reopening the editor (18.12.2026).
+     * @brief The Sound box: what plays, and the way into the preset picker (01.01.2027). A right click opens the menu of
+     *        one submenu per family it had before, brought up to date just before, so a preset the player saved (or put into
+     *        the folder by hand) is there without reopening the editor (18.12.2026).
      */
     struct SoundBox : juce::ComboBox
     {
-        std::function<void()> m_beforeOpen;   ///< called before the popup is built
-        /** @brief Brings the list up to date, then opens it. */
-        void showPopup() override
+        std::function<void()> m_beforeOpen;   ///< called before the menu is built
+        std::function<void()> m_openPicker;   ///< opens the picker
+        /**
+         * @brief Only notes the press; the picker opens on its release. A window that opens while the button is down takes
+         *        the release with it, and the box then waits for it at the next click (Barry's finding).
+         * @param[in] e  the press
+         */
+        void mouseDown( const juce::MouseEvent &e ) override
         {
+            m_pressed = !e.mods.isPopupMenu();
+            if ( m_pressed ) return;
             if ( m_beforeOpen ) m_beforeOpen();
             juce::ComboBox::showPopup();
         }
+        /** @brief Nothing: the ComboBox would open its menu here. */
+        void mouseDrag( const juce::MouseEvent & ) override {}
+        /** @brief The picker, once this event is over. @param[in] e  the release */
+        void mouseUp( const juce::MouseEvent &e ) override
+        {
+            const bool mine = m_pressed && reallyContains( e.getEventRelativeTo( this ).getPosition(), true );
+            m_pressed = false;
+            if ( mine ) showPopup();
+        }
+        /** @brief Opens the picker (Return on the box comes here too). */
+        void showPopup() override
+        {
+            juce::MessageManager::callAsync(
+                [safe = juce::Component::SafePointer<SoundBox>( this )]
+                {
+                    if ( safe == nullptr ) return;
+                    safe->hidePopup();   // the ComboBox believes its menu is open otherwise
+                    if ( safe->m_openPicker ) safe->m_openPicker();
+                } );
+        }
+        bool m_pressed = false;   ///< a left press waits for its release
     };
     /**
      * @brief Fills the Sound box again if the player's own presets changed, and selects what is playing.
@@ -2752,8 +2878,8 @@ private:
      * NoctuaryProcessor::userPresetFiles().
      */
     void refreshSoundBox();
-    /** @brief Selects in the Sound box what is playing: the player's own preset by name, else the library's. */
-    void selectSoundBoxItem();
+    /** @brief The id of what is playing: the player's own preset by name, else the library's. @return it, 0 for none */
+    int soundPlaying() const;
     static constexpr int    UserPresetId = 1000000;   ///< the first id of the player's own presets in the Sound box
     juce::Array<juce::File> m_userPresets;            ///< the player's own presets as the Sound box lists them
     std::unique_ptr<SoundBox> m_soundBox;   ///< the sound presets, in the header: the player's own, then one submenu per family

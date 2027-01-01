@@ -40,6 +40,7 @@ SHARED = (
     ("Core/include/@/Effects.h", "noctuary", ALL), ("Core/src/Effects.cpp", "noctuary", ALL),
     ("Core/include/@/Tame.h", "noctuary", ("empyrean",)), ("Core/include/@/BassRest.h", "noctuary", ("empyrean", "zodiacal")),
     ("Core/include/@/PieceTone.h", "noctuary", ("empyrean", "zodiacal")),
+    ("Core/include/@/LibraryFolder.h", "noctuary", ALL),
     ("Core/include/@/Convolution.h", "noctuary", ("zodiacal",)), ("Core/src/Convolution.cpp", "noctuary", ("zodiacal",)),
     ("Core/include/@/Listening.h", "noctuary", ALL), ("Core/include/@/ScoreNotes.h", "noctuary", ALL),
     ("Core/include/@/Near.h", "noctuary", ("zodiacal",)),   # Empyrean builds Noctuary's own (sync_near.py)

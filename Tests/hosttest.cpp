@@ -157,6 +157,60 @@ void audioStartTest()
     check( frame::keepsChoice( settings, true ) && chosen() == "Voicemeeter AUX Virtual ASIO", "audio: and is back when it does" );
 }
 
+/**
+ * @brief The sections' switches and the preset boxes of the editor (01.01.2027, NoctuaryEditor::toggleSectionSwitch, followBox).
+ *
+ * A section switched off has its parameter at the bottom and comes back at the value it had, with every other parameter
+ * untouched; one that is off in the preset comes on audibly. A page's dot switches off what is on and brings back just
+ * that. And a box that the player has moved is not set back to what is still loaded.
+ * @param[in,out] p   the processor
+ * @param[in,out] ed  its editor
+ */
+void checkSwitches( NoctuaryProcessor &p, NoctuaryEditor &ed )
+{
+    auto value = [&p]( ParamIdE id ) { return p.m_apvts.getRawParameterValue( paramDesc( id ).m_key )->load(); };
+    auto set = [&p]( ParamIdE id, float v )
+    {
+        auto *par = p.m_apvts.getParameter( paramDesc( id ).m_key );
+        par->setValueNotifyingHost( par->convertTo0to1( v ) );
+    };
+    auto others = [&p]( ParamIdE but )
+    {
+        std::vector<float> all;
+        for ( int k = 0; k < NumParams; ++k )
+            if ( k != static_cast<int>( but ) ) all.push_back( p.m_apvts.getRawParameterValue( paramTable()[static_cast<size_t>( k )].m_key )->load() );
+        return all;
+    };
+    check( NoctuaryEditor::sectionHasSwitch( "Delay" ) && !NoctuaryEditor::sectionHasSwitch( "Space" ) &&
+               !NoctuaryEditor::sectionHasSwitch( "Morph" ),
+           "a section that can be off has a switch, one that always works has none" );
+    set( ParamIdE::DELAY_MIX, 0.37f );
+    set( ParamIdE::SRC2_TYPE, 3.0f );
+    const float mix = value( ParamIdE::DELAY_MIX ), type = value( ParamIdE::SRC2_TYPE );
+    const auto  rest = others( ParamIdE::DELAY_MIX );
+    ed.toggleSectionSwitch( "Delay" );
+    check( ed.sectionSwitchOff( "Delay" ) && value( ParamIdE::DELAY_MIX ) <= 0.0f, "the delay is switched off" );
+    ed.toggleSectionSwitch( "Delay" );
+    check( !ed.sectionSwitchOff( "Delay" ) && std::abs( value( ParamIdE::DELAY_MIX ) - mix ) < 1.0e-4f, "and comes back at its mix" );
+    check( others( ParamIdE::DELAY_MIX ) == rest, "and no other parameter moved" );
+    ed.toggleSectionSwitch( "Source 2" );
+    check( ed.sectionSwitchOff( "Source 2" ), "a source is switched off by its type" );
+    ed.toggleSectionSwitch( "Source 2" );
+    check( std::abs( value( ParamIdE::SRC2_TYPE ) - type ) < 0.5f, "and is of its type again" );
+    set( ParamIdE::COSMOS_SEND, 0.0f );
+    ed.toggleSectionSwitch( "Cosmos" );
+    check( !ed.sectionSwitchOff( "Cosmos" ), "a section that is off in the preset can be switched on" );
+    ed.toggleSectionSwitch( "Cosmos" );
+
+    juce::ComboBox box;
+    for ( int id = 1; id <= 3; ++id ) box.addItem( juce::String( id ), id );
+    NoctuaryEditor::followBox( box, 1, true );
+    box.setSelectedId( 2, juce::dontSendNotification );   // the player's choice, not yet reported
+    NoctuaryEditor::followBox( box, 1 );                  // the timer, while 1 is still loaded
+    check( box.getSelectedId() == 2, "a choice on its way is not taken back" );
+    NoctuaryEditor::followBox( box, 3 );   // another one was loaded elsewhere
+    check( box.getSelectedId() == 3, "a preset loaded elsewhere is shown" );
+}
 }   // namespace
 
 /**
@@ -991,6 +1045,7 @@ int main()
                         for ( int m = 0; m < juce::jmin( 5, missing.size() ); ++m )
                             std::printf( "  on no page: %s\n", missing[m].toRawUTF8() );
                         check( missing.isEmpty(), "every parameter stands on a page of the Pages layout" );
+                        checkSwitches( *p, *ne );
                     }
                     // A section in a window of its own (09.12.2026): its knobs go with it and come back, every cell
                     // keeps a parent all the while, and the editor can be thrown away with a section still out (the
@@ -1011,6 +1066,11 @@ int main()
                                "a panel section can be taken out, the header's cannot" );
                         ne->popOutSection( "Brain 2" );
                         check( ne->sectionPopped( "Brain 2" ), "a section goes out into a window of its own" );
+                        // The preset picker (01.01.2027) opens over it, twice, with words and without, and goes again; with
+                        // the second editor it is still open when the editor is deleted.
+                        ne->openPicker( "dark choir" );
+                        ne->openPicker();
+                        if ( i == 0 ) ne->closePicker();
                         check( ne->cellsWithoutParent() == 0, "every cell has a parent with a section out" );
                         const juce::Image outShot = ed->createComponentSnapshot( ed->getLocalBounds(), true, 1.0f );
                         check( outShot.isValid(), "the editor paints with a section out" );

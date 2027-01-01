@@ -16,16 +16,16 @@
 #define Publisher "Rene Weller"
 #define AppURL "https://github.com/reneweller-coding/Noctuary"
 #define Stage "..\dist\stage"
-; Where the sample library is downloaded from. The archives are release assets; the lines that
-; name them, with their sizes and hashes, are generated into content-files.iss by
-; Tools/make_content_pack.py, because both change with every rebuild of the package.
+; Where the sample library is downloaded from. The archives are release assets; the list that
+; names them, with their sizes, hashes and files, is generated (content-list.txt) by
+; Tools/make_content_pack.py, because all of it changes with every rebuild of the package.
 #ifndef ContentBaseUrl
   ; Only a fallback for a hand-run compile. build_release.ps1 passes the real one
   ; (/DContentBaseUrl=...): the archives live with the release that introduced them, and this
   ; line pointing at a fixed old tag is what produced "Download failed: 404 Not Found".
   #define ContentBaseUrl "https://github.com/reneweller-coding/Noctuary/releases/download/library-v5"
 #endif
-#define HaveContent FileExists(AddBackslash(SourcePath) + "content-files.iss")
+#define HaveContent FileExists(AddBackslash(SourcePath) + "content-list.txt")
 #if HaveContent
   #define ContentSize FileRead(FileOpen(AddBackslash(SourcePath) + "content-size.txt"))
   ; The starter library (25.12.2026, Tools/library/make_starter.py): one archive on a release of its own, with the files
@@ -56,8 +56,8 @@ UninstallDisplayName={#AppName} {#Version}
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern dynamic
-; Lets the [Files] section unpack a downloaded archive on its own (Inno 6.4+).
-ArchiveExtraction=auto
+; Lets content-install.iss unpack a downloaded .zip ("auto" only looks at [Files], where no archive is named).
+ArchiveExtraction=full
 ; For everybody on the machine by default -- the VST3 belongs in the shared plug-in folder, which
 ; needs administrator rights. Anyone who does not have them can choose "just for me" in the first
 ; dialog (or pass /CURRENTUSER) and gets the per-user plug-in folder instead; the instrument looks
@@ -92,8 +92,16 @@ en.ContentMemo=Sample library:
 en.ContentLook=Looking which parts of the sample library are here already.
 en.ContentAll=all archives are here, nothing to download
 en.ContentSome=to download: %1 of %2 archives, %3 GB
+en.ContentWhere=Where should the sample library go?
+en.ContentWhereDesc=Any folder on any drive. Noctuary, Empyrean and Zodiacal find it there by themselves.
+en.ContentWhereText=The library takes %1 GB in this folder. While it is fetched, the system drive has to hold one archive at a time, 2 GB at most.%n%nA library that is on this computer already can be moved to another folder first: move the folders Textures, FieldRecordings, Wavetables, Impulses and Archive together, then choose their new folder here, and nothing of it is fetched again.
+en.ContentNoFolder=The sample library cannot go to this folder, it cannot be written to:%n%n%1
+en.ContentNoRoom=There is not enough room for the sample library in%n%n%1%n%n%2 GB are free, %3 GB are still to be fetched. What fits would be fetched, and the rest when this setup is run again.%n%nUse this folder all the same?
+en.ContentFull=no room left in %1
+en.ContentPart=Archive %1 of %2, into %3
+en.ContentDelete=Delete the sample library as well?%n%n%1%n%nOnly the files that came with Noctuary's library are deleted, nothing else in that folder. Empyrean and Zodiacal play from this library too.
 en.TaskDesktop=Create a desktop shortcut
-en.DownloadFailed=The sample library could not be downloaded:%n%n%1%n%nEverything else installs and works without it; the 256 built-in presets need no sample, and in the others the sources whose recordings are missing stay silent. Run this setup again to fetch the library later, or unpack its archives into the Noctuary folder.%n%nInstall without the sample library?
+en.DownloadFailed=%1 of the sample library's %2 archives did not arrive:%n%n%3%n%nThose that did are in place. Everything else installs and works without the rest; the 256 built-in presets need no sample, and in the others the sources whose recordings are missing stay silent. Run this setup again to fetch what is missing, or unpack the archives into the library's folder by hand.%n%nInstall without the missing part?
 en.NoAvx2=This processor reports no AVX2 support.%n%nNoctuary is built for AVX2, which every x86-64 processor since 2013 has. Without it, it will not start.%n%nInstall anyway?
 de.CompStandalone=Eigenstaendiges Programm
 de.CompVst3=VST3-Plugin (fuer eine DAW)
@@ -107,8 +115,16 @@ de.ContentMemo=Sample-Bibliothek:
 de.ContentLook=Es wird nachgesehen, welche Teile der Sample-Bibliothek schon vorhanden sind.
 de.ContentAll=alle Archive sind vorhanden, nichts zu laden
 de.ContentSome=zu laden: %1 von %2 Archiven, %3 GB
+de.ContentWhere=Wohin soll die Sample-Bibliothek?
+de.ContentWhereDesc=Ein beliebiger Ordner auf einem beliebigen Laufwerk. Noctuary, Empyrean und Zodiacal finden sie dort von selbst.
+de.ContentWhereText=Die Bibliothek braucht in diesem Ordner %1 GB. Waehrend sie geladen wird, liegt auf dem Systemlaufwerk immer nur ein Archiv, hoechstens 2 GB.%n%nEine schon vorhandene Bibliothek kann man vorher in einen anderen Ordner verschieben: die Ordner Textures, FieldRecordings, Wavetables, Impulses und Archive zusammen verschieben und dann hier ihren neuen Ordner waehlen; davon wird nichts noch einmal geladen.
+de.ContentNoFolder=Die Sample-Bibliothek kann nicht in diesen Ordner, in ihn laesst sich nicht schreiben:%n%n%1
+de.ContentNoRoom=Fuer die Sample-Bibliothek ist nicht genug Platz in%n%n%1%n%n%2 GB sind frei, %3 GB sind noch zu laden. Geladen wuerde, was hineinpasst, und der Rest, wenn dieses Setup noch einmal laeuft.%n%nDiesen Ordner trotzdem nehmen?
+de.ContentFull=kein Platz mehr in %1
+de.ContentPart=Archiv %1 von %2, nach %3
+de.ContentDelete=Auch die Sample-Bibliothek loeschen?%n%n%1%n%nGeloescht werden nur die Dateien, die zu Noctuarys Bibliothek gehoeren, sonst nichts in diesem Ordner. Auch Empyrean und Zodiacal spielen aus dieser Bibliothek.
 de.TaskDesktop=Verknuepfung auf dem Desktop anlegen
-de.DownloadFailed=Die Sample-Bibliothek konnte nicht geladen werden:%n%n%1%n%nAlles andere wird installiert und funktioniert auch ohne sie; die 256 eingebauten Presets brauchen kein Sample, und in den uebrigen bleiben die Quellen stumm, deren Aufnahmen fehlen. Die Bibliothek laesst sich spaeter mit diesem Setup nachladen, oder man entpackt ihre Archive in den Noctuary-Ordner.%n%nOhne die Sample-Bibliothek installieren?
+de.DownloadFailed=%1 der %2 Archive der Sample-Bibliothek sind nicht angekommen:%n%n%3%n%nDie anderen sind an ihrem Platz. Alles uebrige wird installiert und funktioniert auch ohne den Rest; die 256 eingebauten Presets brauchen kein Sample, und in den uebrigen bleiben die Quellen stumm, deren Aufnahmen fehlen. Was fehlt, laedt dieses Setup nach, wenn es noch einmal laeuft, oder man entpackt die Archive von Hand in den Ordner der Bibliothek.%n%nOhne den fehlenden Teil installieren?
 de.NoAvx2=Dieser Prozessor meldet keine AVX2-Unterstuetzung.%n%nNoctuary ist fuer AVX2 gebaut, das jeder x86-64-Prozessor seit 2013 hat. Ohne AVX2 startet es nicht.%n%nTrotzdem installieren?
 
 [Types]
@@ -169,15 +185,16 @@ Source: "{#Stage}\Packs\library.stamp"; DestDir: "{code:LibDir}\Packs"; \
 Source: "{#Stage}\Journeys\*.journey"; DestDir: "{code:LibDir}\Journeys"; \
     Components: packs; Flags: ignoreversion skipifsourcedoesntexist
 #if HaveContent
-; The sample library: fetched by the [Code] section below (which can survive a failure), checked
-; against its hash on the way in, and unpacked here into the library folder beside the packs --
-; the archives hold Textures\, FieldRecordings\, Wavetables\, Impulses\ and Archive\ (the
-; recordings the near layer plays), which is exactly what the packs' and the near bank's
-; relative paths expect.
-#include "content-files.iss"
-; What the archives hold, for the look at what is here already (content-install.iss).
+; The sample library is fetched by the [Code] section below (which can survive a failure), one archive after the
+; other, each checked against its hash on the way in and unpacked into the folder the user chose -- the archives hold
+; Textures\, FieldRecordings\, Wavetables\, Impulses\ and Archive\ (the recordings the near layer plays), which is
+; exactly what the packs' and the near bank's relative paths expect; beside the packs or where library.folder says.
+; These lists say what the archives hold, for the look at what is here already (content-install.iss) -- and once more
+; beside the program, for the uninstaller, which takes exactly these files out of a folder of the user's.
 Source: "content-list.txt"; Flags: dontcopy
 Source: "starter-list.txt"; Flags: dontcopy
+Source: "content-list.txt"; DestDir: "{app}"; Components: packs\content packs\starter; Flags: ignoreversion
+Source: "starter-list.txt"; DestDir: "{app}"; Components: packs\content packs\starter; Flags: ignoreversion
 #endif
 
 [Icons]
@@ -193,7 +210,8 @@ Filename: "{app}\Noctuary.exe"; Description: "{cm:LaunchProgram,{#AppName}}"; \
 
 [UninstallDelete]
 ; The plug-in bundle and the pack folders are ones the installer made; what a user put in their
-; own Documents is theirs and is never touched.
+; own Documents is theirs and is never touched. A sample library in a folder of the user's choice is
+; asked about (content-install.iss).
 Type: filesandordirs; Name: "{autocf}\VST3\Noctuary.vst3"
 Type: filesandordirs; Name: "{commonappdata}\Noctuary\Packs"
 Type: filesandordirs; Name: "{commonappdata}\Noctuary\Textures"
@@ -202,6 +220,7 @@ Type: filesandordirs; Name: "{commonappdata}\Noctuary\Wavetables"
 Type: filesandordirs; Name: "{commonappdata}\Noctuary\Impulses"
 Type: filesandordirs; Name: "{commonappdata}\Noctuary\Archive"
 Type: filesandordirs; Name: "{commonappdata}\Noctuary\Journeys"
+Type: files;          Name: "{commonappdata}\Noctuary\library.folder"
 Type: dirifempty;     Name: "{commonappdata}\Noctuary"
 Type: filesandordirs; Name: "{localappdata}\Noctuary\Packs"
 Type: filesandordirs; Name: "{localappdata}\Noctuary\Textures"
@@ -210,6 +229,7 @@ Type: filesandordirs; Name: "{localappdata}\Noctuary\Wavetables"
 Type: filesandordirs; Name: "{localappdata}\Noctuary\Impulses"
 Type: filesandordirs; Name: "{localappdata}\Noctuary\Archive"
 Type: filesandordirs; Name: "{localappdata}\Noctuary\Journeys"
+Type: files;          Name: "{localappdata}\Noctuary\library.folder"
 Type: dirifempty;     Name: "{localappdata}\Noctuary"
 
 [Code]

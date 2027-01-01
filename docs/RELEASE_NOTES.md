@@ -2,6 +2,38 @@
 
 ## In the next version
 
+**The sample library goes where you want it** (01.01.2027, asked for by Barry at Maximum Movement Theatre). The setup has a
+page of its own for it: any folder on any drive. Noctuary, its plug-in, Noctuary Journeys, Empyrean and Zodiacal find it
+there by themselves, and so does the next setup. The system drive has to hold one archive at a time while it is fetched,
+2 GB at most -- until now all of them, a hundred gigabytes, before the first was unpacked. An archive that does not arrive
+is tried three times and no longer costs the others. A library that is here already can be moved by hand: move its
+folders together and name the new place in the setup or under Settings, Sample library folder; nothing of it is fetched
+again, and one that lies half in one folder, half in the other plays too. Uninstalling asks before it touches a library in
+a folder of yours, and then takes its own files only. `/LIBRARY=folder` says it to a silent setup.
+
+**A preset chosen stays chosen** (01.01.2027, reported by Barry). The Sound box could fall back to the preset that was still
+playing in the moment after a choice, and nothing was loaded; it looked as if the box had stopped taking clicks. The boxes
+of the Cosmos, Strike, z-plane and near presets had the same gap.
+
+**A window for choosing presets** (01.01.2027, after a patch by Barry). A click on the Sound box opens it: on the left your
+own presets, the favourites, what was played last, all of them and every pack; on the right the presets, each with its star.
+A click plays one, the arrow keys go from one to the next and play it, Return loads it again with its knobs as they were.
+The field at the top searches as the browser does, by name and by sound, in English and German. It can stay open beside
+the panel. A right click on the box opens the menu by packs as before.
+
+**A switch for every section that can be off** (01.01.2027, after a patch by Barry). The small power sign beside a section's
+title turns it off and brings it back at the value it had -- on the panel, in a window of its own and from the search
+(Ctrl+K, "switch delay"). In the Pages layout the dot beside a page's name does it for the whole page: it switches off
+what is on, and brings back exactly that. What was switched off is forgotten when another preset plays, and each click
+is a step of the undo. Ensemble, the delays, the near and the far reverb, Blur, Loop, Foundation, Filter, the conductor,
+Cast and the near layer now close to one row while they are off, as the sources and the cosmos always did.
+
+**Every page has its own name** (01.01.2027, noticed by Barry). Cosmos, Memory and Near were all headed "Cosmos", and the
+pages of the other groups shared a heading too.
+
+**Folders with letters beyond ASCII** (01.01.2027). On Windows a library, a journey or a set in a folder with an umlaut or
+an accent in its name could not be read or written by the instrument itself.
+
 **Pieces of more than one form** (31.12.2026). A piece used to be one arch: out, up, back. Measured on 2,800 pieces of dark
 ambient, space ambient, drone and ambient, three in ten are level, many only grow, some wear away, and brightness and
 density go ways of their own beside the loudness. **Shape** now draws one of eight forms for each piece, never the same

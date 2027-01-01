@@ -18,6 +18,7 @@
 #include "ambient/Scene.h"
 #include "PluginProcessor.h"
 #include "ambient/WavFile.h"
+#include "ambient/FileOpen.h"
 #include "AudioStart.h"
 #include "Frame.h"
 #if JucePlugin_Build_Standalone
@@ -170,7 +171,7 @@ static void installCrashLog()
             static const auto write = []( const char *how )
             {
                 const juce::String trace = juce::SystemStats::getStackBacktrace();
-                if ( FILE *f = std::fopen( logFile.getFullPathName().toRawUTF8(), "a" ) )
+                if ( FILE *f = ambient::openFile( logFile.getFullPathName().toRawUTF8(), "a" ) )
                 {
                     std::fprintf( f, "\n---- Noctuary %s %s %s\n%s\n", JucePlugin_VersionString, how,
                                   juce::Time::getCurrentTime().toISO8601( true ).toRawUTF8(), trace.toRawUTF8() );

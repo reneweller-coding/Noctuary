@@ -27,7 +27,7 @@ namespace popout
  *        pixels -- and, while a modulation card is dragged over the window, the ring on the knob it would land on and
  *        the card under the cursor (the editor's overlay ends at the editor's edge).
  */
-class PopOutPanel final : public juce::Component
+class PopOutPanel final : public juce::Component, public juce::SettableTooltipClient
 {
 public:
     /**
@@ -44,17 +44,26 @@ public:
     {
         g.fillAll( SectionFill );
         g.setColour( m_colour.withAlpha( 0.85f ) );
-        g.setFont( juce::FontOptions( 11.5f, juce::Font::bold ) );
-        g.drawText( m_title.toUpperCase(), Pad, 1, getWidth() - 2 * Pad, TitleH, juce::Justification::centredLeft );
+        g.setFont( sectionTitleFont() );
+        g.drawText( m_title.toUpperCase(), Pad, 1, getWidth() - 2 * Pad - 15, TitleH, juce::Justification::centredLeft );
+        if ( m_onSwitch ) drawPowerSwitch( g, titleMark( getLocalBounds(), 0 ), m_colour, !m_off );
         if ( m_off )
         {
-            const int tw = juce::GlyphArrangement::getStringWidthInt( juce::FontOptions( 11.5f, juce::Font::bold ),
-                                                                      m_title.toUpperCase() );
+            const int tw = juce::GlyphArrangement::getStringWidthInt( sectionTitleFont(), m_title.toUpperCase() );
             g.setColour( Dim.withAlpha( 0.8f ) );
             g.setFont( juce::FontOptions( 10.5f ) );
-            g.drawText( "off -- its switch brings it in", Pad + tw + 14, 1, juce::jmax( 0, getWidth() - tw - 3 * Pad ),
+            g.drawText( "off -- its switch brings it in", Pad + tw + 14, 1, juce::jmax( 0, getWidth() - tw - 3 * Pad - 15 ),
                         TitleH, juce::Justification::centredLeft );
         }
+    }
+    /**
+     * @brief The power switch in the title, as on the panel.
+     * @param[in] e  the press
+     */
+    void mouseDown( const juce::MouseEvent &e ) override
+    {
+        if ( m_onSwitch && !e.mods.isPopupMenu() && titleMark( getLocalBounds(), 0 ).expanded( 2 ).contains( e.getPosition() ) )
+            m_onSwitch();
     }
     /**
      * @brief The drag in flight over this window: the ring and name on the target knob, the card under the cursor.
@@ -85,6 +94,7 @@ public:
         g.drawText( m_dragName, card, juce::Justification::centred, false );
     }
 
+    std::function<void()>  m_onSwitch;           ///< the power switch was pressed; empty for a section without one
     bool                   m_off = false;        ///< the section's switch is off: the title says so
     bool                   m_dragging = false;   ///< a modulation card is over this window
     juce::Point<float>     m_at;                 ///< the cursor, in the panel's coordinates
@@ -616,6 +626,12 @@ void NoctuaryEditor::popOutSection( const juce::String &name, juce::Rectangle<in
     std::unique_ptr<PopOutWindow, PopOutDeleter> made( new PopOutWindow( *this, name, col ) );
     PopOutWindow                               &win = *made;
     m_popOuts.push_back( std::move( made ) );
+    if ( sectionHasSwitch( name ) )
+        win.panel().m_onSwitch = [this, name]
+        {
+            toggleSectionSwitch( name );
+            relayoutPopOuts();   // the title and the switch say it at once
+        };
     // The knobs out of the panel into the window's, hidden until the window's layout shows what it holds.
     for ( int ci : s->m_cells )
     {

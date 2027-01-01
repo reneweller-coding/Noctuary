@@ -20,6 +20,7 @@
  * @author Rene Weller
  */
 #include "ambient/WavFile.h"
+#include "ambient/FileOpen.h"   // names that are UTF-8
 /** @brief One translation unit defines dr_flac; everything else here is our own. */
 #define DR_FLAC_IMPLEMENTATION
 #define DR_FLAC_NO_OGG   ///< no Ogg-FLAC in this library, and it halves the object
@@ -52,6 +53,42 @@ namespace ambient
 namespace
 {
 /**
+ * @brief Opens a FLAC file by a name that may be UTF-8 and decodes it whole (drflac_open_file_and_read_pcm_frames_f32,
+ *        which takes a name in the code page on Windows).
+ * @param[in]  path      the file
+ * @param[out] channels  its channels
+ * @param[out] rate      its rate, Hz
+ * @param[out] frames    its length in frames
+ * @return the samples, interleaved, for drflac_free(); null when it cannot be read
+ */
+float *decodeFlac( const char *path, unsigned int &channels, unsigned int &rate, drflac_uint64 &frames )
+{
+#if defined( _WIN32 )
+    if ( !std::all_of( path, path + std::strlen( path ), []( char c ) { return static_cast<unsigned char>( c ) < 0x80; } ) )
+    {
+        drflac *flac = nullptr;
+        try
+        {
+            flac = drflac_open_file_w( pathOfText( path ).c_str(), nullptr );
+        }
+        catch ( const std::exception & )
+        {
+        }
+        if ( flac == nullptr ) return nullptr;
+        channels = flac->channels;
+        rate = flac->sampleRate;
+        frames = flac->totalPCMFrameCount;   // ours all say how long they are
+        auto *pcm = static_cast<float *>(
+            DRFLAC_MALLOC( static_cast<size_t>( frames * channels + 1 ) * sizeof( float ) ) );
+        if ( pcm != nullptr ) frames = drflac_read_pcm_frames_f32( flac, frames, pcm );
+        drflac_close( flac );
+        return pcm;
+    }
+#endif
+    return drflac_open_file_and_read_pcm_frames_f32( path, &channels, &rate, &frames, nullptr );
+}
+
+/**
  * @brief Opens a file for binary reading, on Windows with a hint that it will be read once, front
  *        to back, and not needed again.
  *
@@ -67,20 +104,27 @@ namespace
 FILE *openRead( const char *path )
 {
 #if defined( _WIN32 )
-    HANDLE h = CreateFileA( path, GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING,
-                            FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, nullptr );
-    if ( h == INVALID_HANDLE_VALUE ) return std::fopen( path, "rb" );   // fall back rather than fail
+    HANDLE h = INVALID_HANDLE_VALUE;
+    try
+    {
+        h = CreateFileW( pathOfText( path ).c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING,
+                         FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, nullptr );
+    }
+    catch ( const std::exception & )
+    {   // no name in any reading
+    }
+    if ( h == INVALID_HANDLE_VALUE ) return openFile( path, "rb" );   // fall back rather than fail
     const int fd = _open_osfhandle( reinterpret_cast<intptr_t>( h ), _O_RDONLY | _O_BINARY );
     if ( fd < 0 )
     {
         CloseHandle( h );
-        return std::fopen( path, "rb" );
+        return openFile( path, "rb" );
     }
     FILE *f = _fdopen( fd, "rb" );
     if ( f == nullptr )
     {
         _close( fd );
-        return std::fopen( path, "rb" );
+        return openFile( path, "rb" );
     }
     return f;
 #else
@@ -162,7 +206,7 @@ bool readFlacChannels( const char *path, std::vector<std::vector<float>> &channe
 {
     unsigned int  channels = 0, rate = 0;
     drflac_uint64 frames = 0;
-    float        *pcm = drflac_open_file_and_read_pcm_frames_f32( path, &channels, &rate, &frames, nullptr );
+    float        *pcm = decodeFlac( path, channels, rate, frames );
     if ( pcm == nullptr ) return false;
     if ( channels == 0 || frames == 0 )
     {
