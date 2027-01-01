@@ -1,6 +1,6 @@
 # Noctuary release notes
 
-## In the next version
+## 2.15.0 (01.01.2027): the library where you want it, a window for the presets, and pieces of more than one form
 
 **The sample library goes where you want it** (01.01.2027, asked for by Barry at Maximum Movement Theatre). The setup has a
 page of its own for it: any folder on any drive. Noctuary, its plug-in, Noctuary Journeys, Empyrean and Zodiacal find it
@@ -42,7 +42,7 @@ two before it comes back, the foreground between its episodes -- never all at on
 into the next on the tones both share. **Harmony** chooses among 29 written progressions, Deep, Mystic, Dark or Light;
 Auto lets not quite every second piece take one that suits its scale and rubs nowhere. A piece rises and falls about the
 level of its preset, so on the average it is as loud as before, and the first one sets out from the preset as it is. All three are the listener's; a
-factory preset leaves them alone. What it rests on: [docs/ARRANGEMENT.md](ARRANGEMENT.md).
+factory preset leaves them alone. What it rests on: [docs/ARRANGEMENT.md](https://github.com/reneweller-coding/Noctuary/blob/master/docs/ARRANGEMENT.md).
 
 **The bass swells and recedes** (31.12.2026). In the measured pieces the share of the lowest octaves moves by five decibels
 from one part of a piece to another; here it lay at one level from end to end. It now swells and recedes on a course of

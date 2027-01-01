@@ -153,8 +153,9 @@ if (-not $SkipBuild) {
     # project's version has changed. Version 1.1.0 was therefore built, packaged, installed and
     # tested with 1.0.0 stamped inside the executable -- the setup was named right, the file
     # properties were wrong, and nothing in the build said so. Deleting it forces the regenerate.
-    $rc = Join-Path $buildDir "Plugin\Noctuary_artefacts\JuceLibraryCode\Noctuary_resources.rc"
-    if (Test-Path $rc) { Remove-Item $rc -Force }
+    # Every program's (01.01.2027): with the plug-in's alone, NoctuaryJourneys.exe said 2.6.0 from 2.7.0 to 2.15.0.
+    Get-ChildItem -Recurse (Join-Path $buildDir "Plugin"), (Join-Path $buildDir "Tools") -Filter "*_resources.rc" -ErrorAction SilentlyContinue |
+        Remove-Item -Force
 
     $common = @(
         "-DAMBIENT_STATIC_RUNTIME=ON", "-DAMBIENT_AVX2=ON", "-DAMBIENT_BUILD_TOOLS=ON"
