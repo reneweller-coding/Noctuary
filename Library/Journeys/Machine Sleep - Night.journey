@@ -4,15 +4,15 @@
 # form: Night
 journey Machine Sleep: Night
 cyclic off
-Filter Threshold | 4:40-7:00 | 1:35-2:20
-Jack Scan | 7:10-10:40 | 1:35-2:20
-Voltage Interval | 5:10-7:40 | 1:45-2:35
-Offset Reach | 8:15-12:20 | 1:45-2:35
-Attenuator Field | 5:55-8:50 | 2:00-2:55
-Slew Scan | 9:10-13:40 | 2:00-2:55
-Multiple Veil | 6:20-9:25 | 2:05-3:10
-Knob Night | 10:30-15:35 | 2:05-3:10
-Ramp Loop | 8:05-12:00 | 2:40-4:00
-Trigger Expanse | 13:00-19:25 | 2:35-3:50
-Phase Descent | 8:30-12:35 | 2:20-3:25
-Oscillator Night | 11:40-17:20 | 2:30-3:40
+Multiple Basin | 4:40-7:00 | 1:35-2:20
+Knob Night | 7:10-10:40 | 1:35-2:20
+Offset Reach | 5:10-7:40 | 1:45-2:35
+Voltage Interval | 8:15-12:20 | 1:45-2:35
+Slew Scan | 5:55-8:50 | 2:00-2:55
+Attenuator Field | 9:10-13:40 | 2:00-2:55
+Cable Threshold | 6:20-9:25 | 2:05-3:10
+Trigger Signal | 10:30-15:35 | 2:05-3:10
+Filter Bloom | 8:05-12:00 | 2:35-3:50
+Phase Descent | 13:00-19:25 | 2:30-3:45
+Trigger Expanse | 8:30-12:35 | 2:20-3:25
+Ramp Loop | 11:40-17:20 | 2:35-3:50

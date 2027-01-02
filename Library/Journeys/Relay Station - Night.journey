@@ -4,15 +4,15 @@
 # form: Night
 journey Relay Station: Night
 cyclic off
-Nadir Veil | 4:40-7:00 | 1:35-2:20
-Parsec Array | 7:10-10:40 | 1:35-2:20
-Starfield Transit | 5:10-7:40 | 1:45-2:35
-Zenith Hollow | 8:15-12:20 | 1:45-2:35
-Cepheid Beacon | 5:55-8:50 | 2:00-2:55
-Quasar Drift | 9:10-13:40 | 2:00-2:55
-Hyades Signal | 6:20-9:25 | 2:05-3:10
-Orbit Veil | 10:30-15:35 | 2:05-3:10
-Carina Band | 8:05-12:00 | 2:15-3:20
-Orbit Descent | 13:00-19:25 | 2:40-4:00
-Vela Array | 8:30-12:35 | 2:15-3:25
-Parsec Drift | 11:40-17:20 | 2:35-3:50
+Nadir Relay | 4:40-7:00 | 1:35-2:20
+Altair Veil | 7:10-10:40 | 1:35-2:20
+Cepheid Beacon | 5:10-7:40 | 1:45-2:35
+Zenith Dock | 8:15-12:20 | 1:45-2:35
+Nadir Field | 5:55-8:50 | 2:00-2:55
+Parsec Array | 9:10-13:40 | 2:00-2:55
+Deneb Veil | 6:20-9:25 | 2:05-3:10
+Orbit Descent | 10:30-15:35 | 2:05-3:10
+Vela Array | 8:05-12:00 | 2:15-3:25
+Quasar Drift | 13:00-19:25 | 2:40-4:00
+Starfield Transit | 8:30-12:35 | 2:30-3:45
+Orbit Drift | 11:40-17:20 | 2:25-3:40

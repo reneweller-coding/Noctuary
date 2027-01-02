@@ -4,15 +4,15 @@
 # form: Night
 journey Pulsar Field: Night
 cyclic off
-Pulsar Field | 4:40-7:00 | 1:35-2:20
-Wavelength Interval | 7:10-10:40 | 1:35-2:20
-Parabola Passage | 5:10-7:40 | 1:45-2:35
-Telescope Bloom | 8:15-12:20 | 1:45-2:35
-Millisecond Expanse | 5:55-8:50 | 2:00-2:55
-Radiant Emission | 9:10-13:40 | 2:00-2:55
-Occultation Band | 6:20-9:25 | 2:00-3:00
-Cyclotron Source | 10:30-15:35 | 2:05-3:10
-Magnetar Message | 8:05-12:00 | 2:25-3:35
-Magnetar Field | 13:00-19:25 | 2:25-3:35
+Radiant Count | 4:40-7:00 | 1:35-2:20
+Blazar Count | 7:10-10:40 | 1:35-2:20
+Radiant Emission | 5:10-7:40 | 1:45-2:35
+Millisecond Expanse | 8:15-12:20 | 1:45-2:35
+Occultation Expanse | 5:55-8:50 | 2:00-2:55
+Telescope Bloom | 9:10-13:40 | 2:00-2:55
+Parabola Passage | 6:20-9:25 | 2:05-3:10
+Wavelength Source | 10:30-15:35 | 2:05-3:10
+Transient Veil | 8:05-12:00 | 2:30-3:45
+Magnetar Field | 13:00-19:25 | 2:40-3:55
 Telescope Interval | 8:30-12:35 | 2:25-3:35
 Neutron Noise | 11:40-17:20 | 2:20-3:30

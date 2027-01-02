@@ -149,6 +149,15 @@ def energy(row):
             2.0 * row.get("evo_tone", 0.3) + 10.0 * row.get("rough", 0.01))
 
 
+def _k_weight(hz):
+    """BS.1770-4's two filters at a frequency, dB: the shelf to 4 dB over 1.7 kHz, and the high pass at 38 Hz with its Q of
+    one half -- 6 dB down there (until 02.01.2027 a Q of 1 stood here, which counted 38 Hz at 0 dB)."""
+    s, w, q, h, hq = 2j * math.pi * hz, 2.0 * math.pi * 1681.974451, 0.7071752, 2.0 * math.pi * 38.135471, 0.5003270
+    g, v = 10.0 ** (3.99984385 / 20.0), 10.0 ** (3.99984385 / 20.0 * 0.49966678)
+    shelf = (g * s * s + v * w / q * s + w * w) / (s * s + w / q * s + w * w)
+    return 20.0 * math.log10(abs(shelf * s * s / (s * s + h / hq * s + h * h)))
+
+
 def brightness(row):
     return math.log(max(row.get("centroid", 500.0), 30.0))
 
@@ -190,12 +199,31 @@ NIGHT_MEAN = 600.0     # a night's: two hours
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", default=os.path.join(ROOT, "work", "library", "packs.json"))
+    ap.add_argument("--played", default=os.path.join(ROOT, "work", "library", "played.json"),
+                    help="the presets' octave bands as the conductor plays them (Tools/library/played.py)")
+    ap.add_argument("--measured", action="store_true",
+                    help="the last round: only presets measured as played stand in a journey, where the pool has twice "
+                         "as many as it needs; the rounds before find out which to measure")
     ap.add_argument("--per-journey", type=int, default=12)
     ap.add_argument("--out", default=OUT, help="another folder than Library/Journeys, for a look first")
     ap.add_argument("--jobs", type=int, default=3)
     a = ap.parse_args()
     with open(a.cache, encoding="utf-8") as f:
         cache = json.load(f)
+    played = {}   # the octave bands as the conductor plays them (Tools/library/played.py); the table's are of held notes
+    if os.path.exists(a.played):
+        with open(a.played, encoding="utf-8") as f:
+            played = json.load(f)
+    for n, row in cache.items():
+        if row.get("bands"):
+            row["highs"] = heard(row["bands"])[1]
+        row["level"] = row.get("lufs_i", HELD_LUFS) - HELD_LUFS
+        if played.get(n):
+            row["ground"], row["highs_played"], row["loud_played"] = heard(played[n])
+    middle = sorted(r["loud_played"] for r in cache.values() if "loud_played" in r)
+    for row in cache.values():   # against the middle of what has been measured: the table's own level says little of it
+        if "loud_played" in row:
+            row["level"] = row["loud_played"] - middle[len(middle) // 2]
     packs = pack_presets()
     fams = pack_families()
     names, vecs, owner = [], [], {}
@@ -253,6 +281,9 @@ def main():
 
     work = []
     for fn, title, heading, pool, kind, mood, across in jobs:
+        known = [n for n in pool if "ground" in cache[n]]
+        if a.measured and len(known) >= 2 * a.per_journey:
+            pool = known
         z = dict(zip(pool, standardise([vec[n] for n in pool])))   # the pool's own scale: its faces, not the library's
         work.append((fn, title, heading, kind, mood, across, a.per_journey, z,
                      {n: {k: cache[n].get(k) for k in USED if k in cache[n]} for n in pool},
@@ -263,7 +294,28 @@ def main():
     print("wrote %d journeys into %s" % (len(work), a.out))
 
 
-USED = ("flux", "evo_level", "evo_tone", "rough", "centroid", "lufs_i")
+USED = ("flux", "evo_level", "evo_tone", "rough", "centroid", "level", "loud_played", "highs", "ground")
+
+#: What a station holds absolutely, whatever its pool (02.01.2027, journey_form.compose's limits): the journeys of
+#: 31.12.2026 chose by ranks alone and stood 4 dB higher over 1.4 kHz than those before them ("DEUTLICH heller").
+HIGHS_MOST = -22.5      # dB of the loudness over 1.4 kHz, from the library's table: the middle of the journeys until 2.14.0
+HIGHS_WIDTH = 1.5
+GROUND_LEAST = 41.0     # per cent of the loudness in the octaves to 177 Hz, as the conductor plays it (work/library/
+                        # played.json): the middle of 1,500 recordings of dark ambient, measured alike (space ambient: 29)
+GROUND_WIDTH = 7.0
+LEVEL_LEAST = -2.0      # dB against the middle of the library as played: what plays softer loses its bass to the ear first
+LEVEL_WIDTH = 1.5
+HELD_LUFS = -20.0       # what the library is levelled to under held keys
+#: BS.1770's weighting at the octave bands 31.5 Hz .. 16 kHz, dB: what of a band is heard as loudness.
+K_BANDS = [_k_weight(31.5 * 2.0 ** k) for k in range(10)]
+
+
+def heard(bands):
+    """(share of the loudness in the three octaves to 177 Hz in per cent, the part over 1.4 kHz in dB of it all, all of
+    it in dB)."""
+    p = [10.0 ** ((b + k) / 10.0) for b, k in zip(bands, K_BANDS)]
+    return 100.0 * sum(p[:3]) / sum(p), 10.0 * math.log10(max(sum(p[6:]), 1e-12) / sum(p)), \
+        10.0 * math.log10(sum(p))
 
 
 def one(job):
@@ -278,8 +330,12 @@ def one(job):
     j = journey_form.compose(title, list(z), lambda x, y: dist(z[x], z[y]), {n: energy(r) for n, r in rows.items()},
                              {n: brightness(r) for n, r in rows.items()}, {n: motion(r) for n, r in rows.items()},
                              kind=kind, count=count, mean=NIGHT_MEAN if kind == "night" else JOURNEY_MEAN, mood=mood,
-                             cost=cost, loud={n: r.get("lufs_i", -20.0) for n, r in rows.items()},
-                             rough={n: r.get("rough", 0.01) for n, r in rows.items()})
+                             cost=cost, loud={n: r["level"] for n, r in rows.items()},
+                             rough={n: r.get("rough", 0.01) for n, r in rows.items()},
+                             limits=[({n: r.get("highs") for n, r in rows.items()}, None, HIGHS_MOST, HIGHS_WIDTH),
+                                     ({n: r.get("ground") for n, r in rows.items()}, GROUND_LEAST, None, GROUND_WIDTH),
+                                     ({n: r["level"] if "loud_played" in r else None for n, r in rows.items()},
+                                      LEVEL_LEAST, None, LEVEL_WIDTH)])
     return fn, title, heading, j.form, [(n,) + r for n, r in zip(j.names, j.ranges())]
 
 

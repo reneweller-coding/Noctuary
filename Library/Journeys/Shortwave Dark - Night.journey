@@ -4,15 +4,15 @@
 # form: Night
 journey Shortwave Dark: Night
 cyclic off
-Heterodyne Dark | 4:40-7:00 | 1:35-2:20
-Jammer Bloom | 7:10-10:40 | 1:35-2:20
-Heterodyne Span | 5:10-7:40 | 1:45-2:35
-Carrier Bed | 8:15-12:20 | 1:45-2:35
-Static Call | 5:55-8:50 | 2:00-2:55
-Numbers Signal | 9:10-13:40 | 2:00-2:55
-Morse Station | 6:20-9:25 | 2:05-3:10
-Skip Threshold | 10:30-15:35 | 2:05-3:10
-Antenna Burst | 8:05-12:00 | 1:55-2:45
-Wavetrap Passage | 13:00-19:25 | 2:25-3:35
-Frequency Burst | 8:30-12:35 | 2:25-3:35
-Ionospheric Vigil | 11:40-17:20 | 2:25-3:35
+Numbers Span | 4:40-7:00 | 1:35-2:20
+Numbers Signal | 7:10-10:40 | 1:35-2:20
+Morse Threshold | 5:10-7:40 | 1:45-2:35
+Static Call | 8:15-12:20 | 1:45-2:35
+Skip Station | 5:55-8:50 | 2:00-2:55
+Longwave Drift | 9:10-13:40 | 2:00-2:55
+Crystal Bloom | 6:20-9:25 | 2:05-3:10
+Shortwave Grid | 10:30-15:35 | 2:00-3:00
+Wavetrap Passage | 8:05-12:00 | 2:25-3:35
+Skip Threshold | 13:00-19:25 | 2:15-3:20
+Wavetrap Interval | 8:30-12:35 | 2:25-3:35
+Squelch Expanse | 11:40-17:20 | 2:35-3:55

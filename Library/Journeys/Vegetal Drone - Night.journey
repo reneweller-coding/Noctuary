@@ -4,15 +4,15 @@
 # form: Night
 journey Vegetal Drone: Night
 cyclic off
-Frond Drift | 4:40-7:00 | 1:35-2:20
-Sap Reach | 7:10-10:40 | 1:35-2:20
-Spore Chord | 5:10-7:40 | 1:45-2:35
-Vegetal Signal | 8:15-12:20 | 1:45-2:35
-Vegetal Interval | 5:55-8:50 | 2:00-2:55
-Tendril Span | 9:10-13:40 | 2:00-2:55
-Tendril Basin | 6:20-9:25 | 2:05-3:10
-Sporangium Descent | 10:30-15:35 | 2:05-3:10
-Burdock Growth | 8:05-12:00 | 2:15-3:25
-Mulch Threshold | 13:00-19:25 | 2:20-3:25
-Burdock Expanse | 8:30-12:35 | 2:20-3:25
-Seedpod Span | 11:40-17:20 | 2:15-3:20
+Vegetal Threshold | 4:40-7:00 | 1:35-2:20
+Sporangium Passage | 7:10-10:40 | 1:35-2:20
+Frond Bed | 5:10-7:40 | 1:45-2:35
+Sap Reach | 8:15-12:20 | 1:45-2:35
+Humus Basin | 5:55-8:50 | 2:00-2:55
+Seedpod Passage | 9:10-13:40 | 2:00-2:55
+Bark Field | 6:20-9:25 | 2:05-3:10
+Leafmould Chord | 10:30-15:35 | 2:00-2:55
+Vegetal Chord | 8:05-12:00 | 2:40-4:00
+Vegetal Interval | 13:00-19:25 | 2:15-3:20
+Sporangium Descent | 8:30-12:35 | 2:25-3:40
+Tendril Basin | 11:40-17:20 | 2:10-3:10

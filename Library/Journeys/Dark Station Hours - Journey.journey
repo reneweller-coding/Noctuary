@@ -1,18 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Stations & Ships
-# form: Night drive
+# form: Out and home
 journey Dark Station Hours: Journey
 cyclic off
-Monorail Stars | 3:25-5:05 | 0:55-1:25
-Pneumatic Station | 4:55-7:20 | 1:10-1:40
-Fibreoptic Veil | 3:05-4:35 | 1:00-1:30
-Arcology Reach | 4:20-6:30 | 1:00-1:25
-Sodium Hollow | 3:05-4:35 | 1:00-1:30
-Tramline Stars | 5:50-8:40 | 1:00-1:30
-Plasma Level | 4:50-7:10 | 1:15-1:55
-Relay Station | 7:45-11:35 | 1:10-1:45
-Tower Station | 4:00-5:55 | 1:20-2:00
-Pneumatic Signal | 4:35-6:50 | 1:20-2:00
-Neon Span | 3:15-4:50 | 1:05-1:35
-Monorail Span | 5:00-7:30 | 1:05-1:35
+Pneumatic Signal | 3:35-5:20 | 0:55-1:25
+Plasma City | 5:15-7:50 | 1:10-1:45
+Megastructure Bloom | 3:25-5:05 | 1:10-1:40
+Filament Field | 4:50-7:10 | 1:10-1:40
+Relay City | 3:05-4:35 | 1:00-1:30
+Arcology Basin | 4:35-6:45 | 1:00-1:30
+Plasma Level | 4:15-6:20 | 1:25-2:05
+Relay Station | 8:10-12:05 | 1:15-1:55
+Tower Station | 4:05-6:05 | 1:20-2:00
+Pneumatic Station | 4:35-6:45 | 1:20-2:00
+Tramline District | 3:15-4:50 | 1:05-1:35
+Grid Descent | 5:00-7:30 | 1:05-1:35

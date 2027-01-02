@@ -4,15 +4,15 @@
 # form: Night
 journey Micrometeoroid Rain: Night
 cyclic off
-Transit Sleep | 4:40-7:00 | 1:35-2:20
-Perihelion Orbit | 7:10-10:40 | 1:35-2:20
-Starboard Transit | 5:10-7:40 | 1:45-2:35
-Tether Descent | 8:15-12:20 | 1:45-2:35
-Lagrange Orbit | 5:55-8:50 | 2:00-2:55
-Starboard Silence | 9:10-13:40 | 2:00-2:55
-Ecliptic Drift | 6:20-9:25 | 2:05-3:10
-Voyager Field | 10:30-15:35 | 2:05-3:10
-Exoplanet Expanse | 8:05-12:00 | 2:20-3:25
-Starboard Log | 13:00-19:25 | 2:35-3:45
-Probe Basin | 8:30-12:35 | 2:00-3:00
-Lagrange Descent | 11:40-17:20 | 2:25-3:30
+Voyager Silence | 4:40-7:00 | 1:35-2:20
+Heliosphere Hollow | 7:10-10:40 | 1:35-2:20
+Lagrange Orbit | 5:10-7:40 | 1:45-2:35
+Capsule Channel | 8:15-12:20 | 1:45-2:35
+Voyager Threshold | 5:55-8:50 | 2:00-2:55
+Starboard Bloom | 9:10-13:40 | 2:00-2:55
+Heliosphere Reach | 6:20-9:25 | 2:05-3:10
+Exoplanet Expanse | 10:30-15:35 | 2:05-3:10
+Starboard Window | 8:05-12:00 | 2:30-3:45
+Voyager Field | 13:00-19:25 | 2:35-3:50
+Ecliptic Drift | 8:30-12:35 | 2:15-3:20
+Hibernation Transit | 11:40-17:20 | 2:10-3:15

@@ -1,18 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Moons & Planets
-# form: Night drive
+# form: Out and home
 journey Planetary Drift: Journey
 cyclic off
-Gaia Gate | 3:25-5:05 | 0:55-1:25
-Meridian Circle | 4:55-7:20 | 1:10-1:40
-Gaia Circle | 3:05-4:35 | 1:00-1:30
-Orbital Span | 4:20-6:30 | 1:00-1:30
-Corona Rise | 3:05-4:35 | 1:00-1:30
-Heliacal Basin | 5:50-8:40 | 1:00-1:30
-Celestial Circle | 4:50-7:10 | 1:10-1:45
-Prism Sphere | 7:45-11:35 | 1:10-1:45
-Harmonic Veil | 4:00-5:55 | 1:00-1:30
-Firmament Gate | 4:35-6:50 | 1:20-2:00
-Axis Arc | 3:15-4:50 | 1:05-1:35
-Orbital Beam | 5:00-7:30 | 1:05-1:35
+Orbital Expanse | 3:35-5:20 | 0:55-1:25
+Equinox Circle | 5:15-7:50 | 1:10-1:45
+Stratos Rise | 3:25-5:05 | 1:10-1:40
+Celestial Drift | 4:50-7:10 | 1:10-1:40
+Gaia Interval | 3:05-4:35 | 1:00-1:30
+Firmament Gate | 4:35-6:45 | 1:00-1:30
+Meridian Beam | 4:15-6:20 | 1:25-2:05
+Solstice Field | 8:10-12:05 | 1:20-2:00
+Firmament Passage | 4:05-6:05 | 1:20-2:00
+Firmament Ocean | 4:35-6:45 | 1:20-2:00
+Orbital Beam | 3:15-4:50 | 1:05-1:35
+Firmament Threshold | 5:00-7:30 | 1:05-1:35

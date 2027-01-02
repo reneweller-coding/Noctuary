@@ -4,15 +4,15 @@
 # form: Night
 journey Ritual Stone: Night
 cyclic off
-Nave Vigil | 4:40-7:00 | 1:35-2:20
-Chantry Bloom | 7:10-10:40 | 1:35-2:20
-Candle Signal | 5:10-7:40 | 1:45-2:35
-Vesper Veil | 8:15-12:20 | 1:45-2:35
-Lament Interval | 5:55-8:50 | 2:00-2:55
-Reliquary Span | 9:10-13:40 | 2:00-2:55
-Censer Span | 6:20-9:25 | 2:05-3:10
-Penance Bloom | 10:30-15:35 | 2:05-3:10
-Lament Crossing | 8:05-12:00 | 2:15-3:20
-Sepulchre Span | 13:00-19:25 | 2:25-3:35
-Apse Signal | 8:30-12:35 | 2:20-3:25
-Crypt Choir | 11:40-17:20 | 2:15-3:25
+Penance Drift | 4:40-7:00 | 1:35-2:20
+Chantry Stone | 7:10-10:40 | 1:35-2:20
+Shroud Hymn | 5:10-7:40 | 1:45-2:35
+Tallow Signal | 8:15-12:20 | 1:45-2:35
+Crypt Signal | 5:55-8:50 | 2:00-2:55
+Censer Rite | 9:10-13:40 | 2:00-2:55
+Shroud Bed | 6:20-9:25 | 2:05-3:10
+Tallow Vigil | 10:30-15:35 | 2:05-3:10
+Litany Passage | 8:05-12:00 | 2:30-3:45
+Lament Interval | 13:00-19:25 | 2:25-3:40
+Tallow Bed | 8:30-12:35 | 2:45-4:05
+Censer Span | 11:40-17:20 | 2:25-3:40

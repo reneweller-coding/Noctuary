@@ -4,15 +4,15 @@
 # form: Night
 journey Tape Saturation: Night
 cyclic off
-Clipped Span | 4:40-7:00 | 1:35-2:20
-Degrade Veil | 7:10-10:40 | 1:35-2:20
-Degrade Hollow | 5:10-7:40 | 1:45-2:35
+Fracture Threshold | 4:40-7:00 | 1:35-2:20
+Bitrot Span | 7:10-10:40 | 1:35-2:20
+Burnt Loop | 5:10-7:40 | 1:45-2:35
 Saturate Passage | 8:15-12:20 | 1:45-2:35
-Burnt Loop | 5:55-8:50 | 2:00-2:55
-Smear Interval | 9:10-13:40 | 2:00-2:55
-Rupture Hollow | 6:20-9:25 | 2:05-3:10
-Artefact Veil | 10:30-15:35 | 1:55-2:50
-Static Nave | 8:05-12:00 | 2:15-3:25
-Bitrot Hollow | 13:00-19:25 | 2:30-3:40
-Bleach Vigil | 8:30-12:35 | 2:00-3:00
-Overload Loop | 11:40-17:20 | 2:20-3:30
+Bleach Passage | 5:55-8:50 | 2:00-2:55
+Degrade Hollow | 9:10-13:40 | 2:00-2:55
+Clipped Threshold | 6:20-9:25 | 2:05-3:10
+Overload Loop | 10:30-15:35 | 2:05-3:10
+Bleach Vigil | 8:05-12:00 | 2:20-3:30
+Smear Interval | 13:00-19:25 | 2:35-3:55
+Overload Field | 8:30-12:35 | 2:45-4:00
+Grit Hymn | 11:40-17:20 | 2:35-3:55

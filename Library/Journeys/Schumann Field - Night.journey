@@ -4,15 +4,15 @@
 # form: Night
 journey Schumann Field: Night
 cyclic off
-Fulgur Storm | 4:40-7:00 | 1:35-2:20
-Thunderhead Interval | 7:10-10:40 | 1:35-2:20
-Ozone Bloom | 5:10-7:40 | 1:45-2:35
-Resonance Bed | 8:15-12:20 | 1:45-2:35
-Tweek Signal | 5:55-8:50 | 2:00-2:55
-Sferic Night | 9:10-13:40 | 2:00-2:55
-Ionosphere Drift | 6:20-9:25 | 2:05-3:10
-Sferic Passage | 10:30-15:35 | 2:05-3:10
-Thunderhead Descent | 8:05-12:00 | 2:20-3:25
-Squall Hum | 13:00-19:25 | 2:10-3:15
-Ionosphere Vigil | 8:30-12:35 | 2:10-3:15
-Groundwave Reach | 11:40-17:20 | 2:00-2:55
+Discharge Bed | 4:40-7:00 | 1:35-2:20
+Cavity Veil | 7:10-10:40 | 1:35-2:20
+Fulgur Storm | 5:10-7:40 | 1:45-2:35
+Stormcell Veil | 8:15-12:20 | 1:45-2:35
+Anvil Threshold | 5:55-8:50 | 2:00-2:55
+Skywave Signal | 9:10-13:40 | 2:00-2:55
+Groundwave Reach | 6:20-9:25 | 2:05-3:10
+Ozone Bloom | 10:30-15:35 | 2:05-3:10
+Thunderhead Interval | 8:05-12:00 | 2:15-3:20
+Earthglow Field | 13:00-19:25 | 2:30-3:45
+Sferic Passage | 8:30-12:35 | 2:45-4:05
+Ionosphere Drift | 11:40-17:20 | 2:15-3:25

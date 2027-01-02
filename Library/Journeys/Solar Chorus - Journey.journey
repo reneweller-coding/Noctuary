@@ -1,18 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: The Packs
-# form: Slow descent
+# form: Two sides
 journey Solar Chorus: Journey
 cyclic off
-Chromosphere Bloom | 3:30-5:15 | 0:55-1:25
-Prominence Chorus | 5:00-7:25 | 1:00-1:30
-Zenith Ringing | 3:00-4:25 | 1:00-1:30
-Prominence Bed | 4:05-6:00 | 0:55-1:20
-Lumen Passage | 2:45-4:10 | 0:55-1:25
-Helio Song | 4:30-6:45 | 0:55-1:25
-Chromosphere Field | 3:20-5:00 | 0:55-1:25
-Photosphere Interval | 5:15-7:45 | 1:05-1:40
-Prominence Modes | 4:20-6:25 | 1:10-1:40
-Limb Basin | 8:05-12:00 | 1:10-1:45
-Spicule Span | 4:40-6:55 | 1:15-1:50
-Lumen Threshold | 5:40-8:30 | 1:00-1:30
+Halo Reach | 3:30-5:15 | 0:55-1:25
+Radiance Passage | 5:20-7:55 | 1:10-1:45
+Daystar Expanse | 3:40-5:30 | 1:15-1:50
+Helio Ringing | 5:35-8:20 | 1:15-1:50
+Aureole Chorus | 3:20-5:00 | 1:05-1:40
+Aureole Threshold | 4:05-6:10 | 1:05-1:40
+Corona Chorus | 2:55-4:15 | 1:00-1:25
+Helio Reach | 6:15-9:15 | 1:00-1:25
+Solstice Threshold | 5:15-7:50 | 1:10-1:40
+Chromosphere Reach | 6:20-9:25 | 1:10-1:45
+Helio Passage | 2:50-4:15 | 0:55-1:25
+Zenith Light | 4:55-7:20 | 0:55-1:25

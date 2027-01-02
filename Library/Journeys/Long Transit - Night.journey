@@ -4,15 +4,15 @@
 # form: Night
 journey Long Transit: Night
 cyclic off
-Transit Bed | 4:40-7:00 | 1:35-2:20
-Tether Cycle | 7:10-10:40 | 1:35-2:20
-Exoplanet Log | 5:10-7:40 | 1:45-2:35
-Probe Field | 8:15-12:20 | 1:45-2:35
-Capsule Cycle | 5:55-8:50 | 2:00-2:55
-Telemetry Orbit | 9:10-13:40 | 2:00-2:55
-Module Expanse | 6:20-9:25 | 2:05-3:05
-Capsule Hollow | 10:30-15:35 | 1:45-2:35
-Module Orbit | 8:05-12:00 | 2:10-3:15
-Payload Threshold | 13:00-19:25 | 2:15-3:25
-Wormhole Signal | 8:30-12:35 | 2:25-3:35
-Voyager Reach | 11:40-17:20 | 2:20-3:30
+Voyager Passage | 4:40-7:00 | 1:35-2:20
+Module Basin | 7:10-10:40 | 1:35-2:20
+Starboard Signal | 5:10-7:40 | 1:45-2:35
+Exoplanet Log | 8:15-12:20 | 1:45-2:35
+Transit Bloom | 5:55-8:50 | 2:00-2:55
+Wormhole Reach | 9:10-13:40 | 2:00-2:55
+Payload Threshold | 6:20-9:25 | 2:05-3:10
+Module Orbit | 10:30-15:35 | 2:05-3:10
+Telemetry Descent | 8:05-12:00 | 2:25-3:35
+Payload Vigil | 13:00-19:25 | 2:35-3:55
+Transit Signal | 8:30-12:35 | 2:45-4:05
+Wormhole Bed | 11:40-17:20 | 2:05-3:05

@@ -1,18 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Radiance
-# form: Night drive
+# form: Two sides
 journey Gentle Systems: Journey
 cyclic off
-Paper Reach | 3:25-5:05 | 0:55-1:25
-Chalkline Field | 4:55-7:20 | 1:10-1:40
-Still Signal | 3:05-4:35 | 1:00-1:30
-Linen Veil | 4:20-6:30 | 1:00-1:30
-Weather Drift | 3:05-4:35 | 1:00-1:30
-Evening Signal | 5:50-8:40 | 1:00-1:30
-Linen Pattern | 4:50-7:10 | 1:10-1:45
-Drifting Basin | 7:45-11:35 | 1:10-1:45
-Lantern Hour | 4:00-5:55 | 1:15-1:50
-Drifting Loop | 4:35-6:50 | 1:20-2:00
-Soft Basin | 3:15-4:50 | 1:05-1:35
-Evening Expanse | 5:00-7:30 | 1:05-1:35
+Porcelain System | 3:30-5:15 | 0:55-1:25
+Warm Expanse | 5:20-7:55 | 1:10-1:45
+Linen Pattern | 3:40-5:30 | 1:15-1:50
+Lantern Threshold | 5:35-8:20 | 1:10-1:40
+Window Signal | 3:20-5:00 | 1:05-1:40
+Quiet Drift | 4:05-6:10 | 1:05-1:40
+Still Threshold | 2:55-4:15 | 1:00-1:25
+Evening Span | 6:15-9:15 | 1:00-1:25
+Linen Veil | 5:15-7:50 | 1:20-2:00
+Lantern Passage | 6:20-9:25 | 1:20-2:00
+Soft Basin | 2:50-4:15 | 0:55-1:25
+Soft Bed | 4:55-7:20 | 0:55-1:25

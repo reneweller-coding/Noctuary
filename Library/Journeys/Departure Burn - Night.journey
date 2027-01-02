@@ -4,15 +4,15 @@
 # form: Night
 journey Departure Burn: Night
 cyclic off
-Perihelion Passage | 4:40-7:00 | 1:35-2:20
-Capsule Reach | 7:10-10:40 | 1:35-2:20
-Starboard Field | 5:10-7:40 | 1:45-2:35
-Ecliptic Transit | 8:15-12:20 | 1:45-2:35
-Ecliptic Passage | 5:55-8:50 | 2:00-2:55
-Ecliptic Expanse | 9:10-13:40 | 1:55-2:55
-Capsule Basin | 6:20-9:25 | 2:05-3:10
-Hibernation Drift | 10:30-15:35 | 2:05-3:10
-Tether Field | 8:05-12:00 | 2:20-3:30
-Exoplanet Orbit | 13:00-19:25 | 2:15-3:20
-Tether Channel | 8:30-12:35 | 1:50-2:45
-Wormhole Descent | 11:40-17:20 | 2:25-3:40
+Lagrange Cycle | 4:40-7:00 | 1:35-2:20
+Voyager Interval | 7:10-10:40 | 1:35-2:20
+Tether Expanse | 5:10-7:40 | 1:45-2:35
+Payload Interval | 8:15-12:20 | 1:45-2:35
+Hibernation Window | 5:55-8:50 | 2:00-2:55
+Voyager Basin | 9:10-13:40 | 2:00-2:55
+Starboard Field | 6:20-9:25 | 2:05-3:10
+Tether Field | 10:30-15:35 | 2:05-3:10
+Probe Reach | 8:05-12:00 | 2:25-3:40
+Ecliptic Expanse | 13:00-19:25 | 2:35-3:50
+Capsule Basin | 8:30-12:35 | 2:25-3:35
+Hibernation Interval | 11:40-17:20 | 2:15-3:25

@@ -4,15 +4,15 @@
 # form: Night
 journey Lunar Ringing: Night
 cyclic off
-Lunation Bed | 4:40-7:00 | 1:35-2:20
-Tranquility Expanse | 7:10-10:40 | 1:35-2:20
-Regolith Bed | 5:10-7:40 | 1:45-2:35
-Apogee Passage | 8:15-12:20 | 1:45-2:35
-Copernicus Bell | 5:55-8:50 | 2:00-2:55
-Seismometer Quake | 9:10-13:40 | 2:00-2:55
-Tranquility Bloom | 6:20-9:25 | 2:05-3:10
-Ejecta Reach | 10:30-15:35 | 2:05-3:10
-Lunation Hollow | 8:05-12:00 | 2:15-3:20
-Highland Dust | 13:00-19:25 | 2:20-3:30
-Rille Silence | 8:30-12:35 | 2:10-3:10
-Selene Dust | 11:40-17:20 | 2:25-3:35
+Crater Echo | 4:40-7:00 | 1:35-2:20
+Apogee Bell | 7:10-10:40 | 1:35-2:20
+Anorthosite Dust | 5:10-7:40 | 1:45-2:35
+Rille Drift | 8:15-12:20 | 1:45-2:35
+Lunation Bed | 5:55-8:50 | 2:00-2:55
+Tranquility Expanse | 9:10-13:40 | 2:00-2:55
+Libration Echo | 6:20-9:25 | 2:05-3:10
+Ejecta Descent | 10:30-15:35 | 2:05-3:10
+Ejecta Bed | 8:05-12:00 | 2:30-3:45
+Highland Dust | 13:00-19:25 | 2:25-3:35
+Selene Dust | 8:30-12:35 | 2:45-4:00
+Lunation Passage | 11:40-17:20 | 2:30-3:45

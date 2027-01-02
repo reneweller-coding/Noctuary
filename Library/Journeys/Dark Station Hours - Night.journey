@@ -4,15 +4,15 @@
 # form: Night
 journey Dark Station Hours: Night
 cyclic off
-Plasma City | 4:40-7:00 | 1:35-2:20
+Tramline Drift | 4:40-7:00 | 1:35-2:20
 Filament Field | 7:10-10:40 | 1:35-2:20
-Monorail Span | 5:10-7:40 | 1:45-2:35
-Monorail Stars | 8:15-12:20 | 1:45-2:35
-Overpass Drift | 5:55-8:50 | 2:00-2:55
-Relay Interval | 9:10-13:40 | 2:00-2:55
-Filament Void | 6:20-9:25 | 2:05-3:10
-Grid Descent | 10:30-15:35 | 2:05-3:10
-Neon District | 8:05-12:00 | 2:20-3:25
-Monorail Field | 13:00-19:25 | 2:30-3:45
-Filament Signal | 8:30-12:35 | 2:25-3:35
-Conduit Stars | 11:40-17:20 | 2:25-3:35
+Plasma City | 5:10-7:40 | 1:45-2:35
+Megastructure Bloom | 8:15-12:20 | 1:45-2:35
+Pneumatic Descent | 5:55-8:50 | 2:00-2:55
+Substation Signal | 9:10-13:40 | 2:00-2:55
+Grid Descent | 6:20-9:25 | 2:05-3:10
+Overpass Drift | 10:30-15:35 | 2:05-3:10
+Monorail Field | 8:05-12:00 | 2:40-4:00
+Filament Void | 13:00-19:25 | 2:25-3:35
+Monorail Stars | 8:30-12:35 | 2:35-3:50
+Monorail Span | 11:40-17:20 | 2:05-3:05

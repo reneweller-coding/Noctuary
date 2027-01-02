@@ -4,15 +4,15 @@
 # form: Night
 journey Hull Stress: Night
 cyclic off
-Arcology District | 4:40-7:00 | 1:35-2:20
-Pneumatic Stars | 7:10-10:40 | 1:35-2:20
-Filament Stars | 5:10-7:40 | 1:45-2:35
-Sodium Signal | 8:15-12:20 | 1:45-2:35
-Skyline Signal | 5:55-8:50 | 2:00-2:55
-Tower Bed | 9:10-13:40 | 2:00-2:55
-Fibreoptic Bed | 6:20-9:25 | 2:05-3:10
-Grid Light | 10:30-15:35 | 2:05-3:10
-Monorail Interval | 8:05-12:00 | 2:30-3:40
-Relay City | 13:00-19:25 | 2:25-3:35
+Skyline Signal | 4:40-7:00 | 1:35-2:20
+Filament Stars | 7:10-10:40 | 1:35-2:20
+Tower Expanse | 5:10-7:40 | 1:45-2:35
+Tramline Span | 8:15-12:20 | 1:45-2:35
+Tower Stars | 5:55-8:50 | 2:00-2:55
+Relay City | 9:10-13:40 | 2:00-2:55
+Skyline Passage | 6:20-9:25 | 2:05-3:10
+Tower Level | 10:30-15:35 | 2:05-3:10
+Skyline Bloom | 8:05-12:00 | 2:25-3:40
+Fibreoptic Bed | 13:00-19:25 | 2:40-4:00
 Sodium Void | 8:30-12:35 | 2:20-3:30
-Skyline Passage | 11:40-17:20 | 1:50-2:40
+Substation Veil | 11:40-17:20 | 2:15-3:25

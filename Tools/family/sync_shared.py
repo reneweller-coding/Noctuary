@@ -38,7 +38,7 @@ SHARED = (
     ("Core/include/@/Balance.h", "noctuary", ALL), ("Core/src/Balance.cpp", "noctuary", ALL),
     ("Core/include/@/Image.h", "noctuary", ALL), ("Core/src/Image.cpp", "noctuary", ALL),
     ("Core/include/@/Effects.h", "noctuary", ALL), ("Core/src/Effects.cpp", "noctuary", ALL),
-    ("Core/include/@/Tame.h", "noctuary", ("empyrean",)), ("Core/include/@/BassRest.h", "noctuary", ("empyrean", "zodiacal")),
+    ("Core/include/@/Tame.h", "noctuary", ALL), ("Core/include/@/BassRest.h", "noctuary", ("empyrean", "zodiacal")),
     ("Core/include/@/PieceTone.h", "noctuary", ("empyrean", "zodiacal")),
     ("Core/include/@/LibraryFolder.h", "noctuary", ALL),
     ("Core/include/@/Convolution.h", "noctuary", ("zodiacal",)), ("Core/src/Convolution.cpp", "noctuary", ("zodiacal",)),

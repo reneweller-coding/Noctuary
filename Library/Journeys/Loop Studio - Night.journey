@@ -4,15 +4,15 @@
 # form: Night
 journey Loop Studio: Night
 cyclic off
-Signal Descent | 4:40-7:00 | 1:35-2:20
-Tapehead Bloom | 7:10-10:40 | 1:35-2:20
-Splice Interval | 5:10-7:40 | 1:45-2:35
-Capstan Interval | 8:15-12:20 | 1:45-2:35
-Varispeed Veil | 5:55-8:50 | 2:00-2:55
-Patchbay Interval | 9:10-13:40 | 2:00-2:55
-Headstock Vigil | 6:20-9:25 | 2:05-3:10
-Hiss Studio | 10:30-15:35 | 2:05-3:05
-Echo Bed | 8:05-12:00 | 2:05-3:05
-Capstan Expanse | 13:00-19:25 | 2:10-3:10
-Headstock Hollow | 8:30-12:35 | 2:15-3:20
-Tapehead Span | 11:40-17:20 | 1:55-2:55
+Tapehead Bloom | 4:40-7:00 | 1:35-2:20
+Splice Interval | 7:10-10:40 | 1:35-2:20
+Capstan Interval | 5:10-7:40 | 1:45-2:35
+Crossfade Field | 8:15-12:20 | 1:45-2:35
+Tapehead Descent | 5:55-8:50 | 2:00-2:55
+Varispeed Bed | 9:10-13:40 | 2:00-2:55
+Reel Expanse | 6:20-9:25 | 2:05-3:10
+Oscillator Bed | 10:30-15:35 | 2:05-3:10
+Signal Delay | 8:05-12:00 | 2:30-3:45
+Capstan Signal | 13:00-19:25 | 2:40-4:00
+Headstock Hollow | 8:30-12:35 | 2:50-4:10
+Leader Delay | 11:40-17:20 | 2:45-4:05

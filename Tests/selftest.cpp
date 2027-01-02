@@ -15831,6 +15831,8 @@ void testPiecePlan()
     float    sunk = 0.0f, raised = 0.0f, jump = 0.0f;   // the bass's swell: its lowest, its highest, dB, and its fastest change a tick
     float    dark = 0.0f, light = 0.0f, thin = 0.0f, broad = 0.0f, glide = 0.0f;   // the mix's light and width, likewise
     double   level = 0.0;                                // the piece's level, formGainDb(), summed
+    double   swelled = 0.0;                              // the bass's swell on the average, dB: the foundation stays (02.01.2027)
+    float    rest = 1.0f;                                // the least the bass is there
     int      pieces = 0, twice = 0, recalled = 0;
     uint32_t shapes = 0u;
     for ( const uint64_t seed : { 0x5EEDu, 0xA11u, 0xD20u } )
@@ -15854,6 +15856,8 @@ void testPiecePlan()
             glide = std::max( { glide, std::fabs( t.m_a.toneDb() - tone ), std::fabs( t.m_a.wideDb() - wide ) } );
             level += 0.05 * static_cast<double>( t.m_a.formGainDb( 0.5f ) );
             jump = std::max( jump, std::fabs( t.m_a.bassSwellDb() - swell ) );
+            swelled += 0.05 * static_cast<double>( t.m_a.bassSwellDb() ) / ( 3.0 * 7200.0 );   // over three seeds' two hours
+            rest = std::min( rest, t.m_a.bassPresence() );
             if ( t.m_a.pieceCount() != before )
             {
                 before = t.m_a.pieceCount();
@@ -15883,14 +15887,15 @@ void testPiecePlan()
     CHECK( std::popcount( shapes ) >= 6 && twice == 0, "plan: six shapes or more in six hours, none twice running" );
     CHECK( longest <= 3.0 && empty <= 0.001 * 3600.0 * hours, "plan: never silence -- no pause, no second without a note but for a breath" );
     CHECK( lowBegun == 0, "plan: nothing begins under 100 Hz while the bass goes and rests" );
-    CHECK( bassAway > 0.5 * all && bassAway < 20.0 * all, "plan: the bass steps out, for a small part of the time" );
+    CHECK( bassAway > 0.2 * all && bassAway < 6.0 * all, "plan: the bass steps back, for a small part of the time" );
+    CHECK( rest > 0.3f, "plan: a bass that rests sinks and does not leave" );
     CHECK( secondAway > 5.0 * all && secondAway < 50.0 * all, "plan: and so does the second conductor" );
     CHECK( episode > 15.0 * all && between > 15.0 * all, "plan: the foreground comes in episodes" );
     CHECK( recalled > 0, "plan: earlier chords come back" );
     level /= 3600.0 * hours;
     std::printf( "  [probe] the bass swells from %.1f to %.1f dB, by %.3f dB a tick at the most; the pieces' level %.2f dB on the average\n",
                  static_cast<double>( sunk ), static_cast<double>( raised ), static_cast<double>( jump ), level );
-    CHECK( sunk < -3.5f && sunk > -5.5f && raised > 2.0f && raised < 4.0f && jump < 0.021f, "plan: the bass swells and recedes, slowly, about the preset's" );
+    CHECK( sunk < -3.0f && sunk > -4.5f && raised > 3.0f && raised < 4.5f && std::fabs( swelled ) < 0.5 && jump < 0.021f, "plan: the bass swells and recedes, slowly, about the preset's" );
     std::printf( "  [probe] the mix over 500 Hz from %.1f to %.1f dB, its sides from %.1f to %.1f dB, by %.4f dB a tick at the most\n",
                  static_cast<double>( dark ), static_cast<double>( light ), static_cast<double>( thin ), static_cast<double>( broad ),
                  static_cast<double>( glide ) );

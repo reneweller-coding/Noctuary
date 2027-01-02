@@ -4,15 +4,15 @@
 # form: Night
 journey Ritual Machine: Night
 cyclic off
-Siren Interval | 4:40-7:00 | 1:35-2:20
-Iron Veil | 7:10-10:40 | 1:35-2:20
-Lever Shift | 5:10-7:40 | 1:45-2:35
-Engine Works | 8:15-12:20 | 1:45-2:35
-Lever Mass | 5:55-8:50 | 2:00-2:55
-Smoke Drum | 9:10-13:40 | 2:00-2:55
-Gear Mass | 6:20-9:25 | 1:55-2:55
-Gear Drum | 10:30-15:35 | 2:05-3:10
-Rivet Litany | 8:05-12:00 | 2:15-3:25
-Smoke Bloom | 13:00-19:25 | 2:30-3:45
-Rivet Mass | 8:30-12:35 | 2:15-3:20
-Soot Passage | 11:40-17:20 | 2:25-3:35
+Crank Bloom | 4:40-7:00 | 1:35-2:20
+Siren Interval | 7:10-10:40 | 1:35-2:20
+Cog Basin | 5:10-7:40 | 1:45-2:35
+Soot Veil | 8:15-12:20 | 1:45-2:35
+Bellows Litany | 5:55-8:50 | 2:00-2:55
+Boilerplate Basin | 9:10-13:40 | 2:00-2:55
+Boilerplate Hollow | 6:20-9:25 | 2:05-3:10
+Iron Drum | 10:30-15:35 | 2:05-3:10
+Iron Veil | 8:05-12:00 | 2:40-4:00
+Rivet Mass | 13:00-19:25 | 2:15-3:25
+Smoke Bloom | 8:30-12:35 | 2:15-3:20
+Rivet Litany | 11:40-17:20 | 2:30-3:45

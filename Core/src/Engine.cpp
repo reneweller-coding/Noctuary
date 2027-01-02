@@ -233,6 +233,8 @@ void Engine::prepare( double sampleRate, int maxBlockSize )
     m_shimmerWasOn = false;
     m_shimmerLpL = m_shimmerLpR = 0.0f;
     m_masterSmooth.setTime( 0.02f, m_sr );
+    m_conducted.setTime( 1.5f, m_sr );
+    m_conductedNew = true;
     m_loudness.prepare( m_sr );
     m_smBlur.setTime( 0.02f, m_sr );
     m_smBody.setTime( 0.02f, m_sr );
@@ -298,6 +300,7 @@ void Engine::reset()
     for ( auto &v : m_voices ) v.kill();
     for ( auto &h : m_midiHeld ) h = false;
     m_stepPart = StepPartE::NONE;   // out of any step (25.12.2026)
+    m_conductedNew = true;
     m_threadWanted = m_threadTaken = m_bassComes = false;
     m_stepHolds[0] = m_stepHolds[1] = false;
     m_subDuck = 1.0f;

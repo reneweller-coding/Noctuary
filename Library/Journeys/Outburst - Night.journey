@@ -4,15 +4,15 @@
 # form: Night
 journey Outburst: Night
 cyclic off
-Jetstream Descent | 4:40-7:00 | 1:35-2:20
-Nucleus Bed | 7:10-10:40 | 1:35-2:20
-Coma Drift | 5:10-7:40 | 1:45-2:35
-Comet Signal | 8:15-12:20 | 1:45-2:35
-Wanderer Span | 5:55-8:50 | 2:00-2:55
-Wanderer Bed | 9:10-13:40 | 2:00-2:55
-Comet Song | 6:20-9:25 | 1:50-2:45
+Philae Bed | 4:40-7:00 | 1:35-2:20
+Jetstream Descent | 7:10-10:40 | 1:35-2:20
+Kuiper Return | 5:10-7:40 | 1:45-2:35
+Visitor Field | 8:15-12:20 | 1:45-2:35
+Nucleus Span | 5:55-8:50 | 2:00-2:55
+Comet Signal | 9:10-13:40 | 2:00-2:55
+Coma Drift | 6:20-9:25 | 2:05-3:10
 Dusttail Reach | 10:30-15:35 | 2:05-3:10
-Visitor Song | 8:05-12:00 | 2:20-3:30
-Sungrazer Bloom | 13:00-19:25 | 2:05-3:05
-Outgassing Interval | 8:30-12:35 | 2:15-3:25
-Visitor Orbit | 11:40-17:20 | 2:20-3:25
+Sungrazer Bloom | 8:05-12:00 | 2:30-3:45
+Outgassing Interval | 13:00-19:25 | 2:15-3:25
+Visitor Song | 8:30-12:35 | 2:25-3:40
+Dusttail Tail | 11:40-17:20 | 1:55-2:50

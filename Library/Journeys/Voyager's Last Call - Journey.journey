@@ -1,18 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Signals from the Deep
-# form: Two sides
+# form: Out and home
 journey Voyager's Last Call: Journey
 cyclic off
-Sputnik Bed | 3:30-5:15 | 0:55-1:25
-Genome Code | 5:20-7:55 | 1:10-1:45
-Vela Transit | 3:40-5:30 | 1:10-1:45
-Arcology Reach | 5:35-8:20 | 1:10-1:40
-Axon Bloom | 3:20-5:00 | 1:05-1:40
-Lattice Descent | 4:05-6:10 | 1:05-1:40
-Mitosis Threshold | 2:55-4:15 | 1:00-1:25
-Enzyme Span | 6:15-9:15 | 1:00-1:25
-Enzyme Sequence | 5:15-7:50 | 1:20-1:55
-Algorithm Field | 6:20-9:25 | 1:20-2:00
-Axon Interval | 2:50-4:15 | 0:55-1:25
-Sputnik Vigil | 4:55-7:20 | 0:55-1:25
+Cepheid Bloom | 3:35-5:20 | 0:55-1:25
+Microbe Wave | 5:15-7:50 | 1:10-1:45
+Cepheid Beacon | 3:25-5:05 | 1:10-1:40
+Altair Veil | 4:50-7:10 | 1:05-1:40
+Andromeda Veil | 3:05-4:35 | 1:00-1:30
+Relay City | 4:35-6:45 | 1:00-1:30
+Tower Station | 4:15-6:20 | 1:25-2:05
+Genome Code | 8:10-12:05 | 1:15-1:55
+Pneumatic Station | 4:05-6:05 | 1:20-2:00
+Quasar Drift | 4:35-6:45 | 1:20-2:00
+Starfield Transit | 3:15-4:50 | 1:05-1:35
+Sputnik Pulse | 5:00-7:30 | 1:05-1:35

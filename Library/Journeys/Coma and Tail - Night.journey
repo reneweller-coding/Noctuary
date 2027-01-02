@@ -4,15 +4,15 @@
 # form: Night
 journey Coma and Tail: Night
 cyclic off
-Comet Basin | 4:40-7:00 | 1:35-2:20
-Volatile Drift | 7:10-10:40 | 1:35-2:20
-Outgassing Return | 5:10-7:40 | 1:45-2:35
-Sungrazer Threshold | 8:15-12:20 | 1:45-2:35
-Visitor Threshold | 5:55-8:50 | 2:00-2:55
-Wanderer Reach | 9:10-13:40 | 2:00-2:55
-Sublimation Glow | 6:20-9:25 | 2:05-3:10
-Apparition Basin | 10:30-15:35 | 2:05-3:10
-Apparition Chatter | 8:05-12:00 | 2:20-3:30
-Perihelion Drift | 13:00-19:25 | 2:20-3:30
-Volatile Voice | 8:30-12:35 | 2:10-3:15
-Nucleus Return | 11:40-17:20 | 2:10-3:10
+Visitor Threshold | 4:40-7:00 | 1:35-2:20
+Apparition Basin | 7:10-10:40 | 1:35-2:20
+Volatile Drift | 5:10-7:40 | 1:45-2:35
+Outgassing Return | 8:15-12:20 | 1:45-2:35
+Volatile Descent | 5:55-8:50 | 2:00-2:55
+Visitor Glow | 9:10-13:40 | 2:00-2:55
+Philae Basin | 6:20-9:25 | 2:05-3:10
+Aphelion Orbit | 10:30-15:35 | 2:05-3:10
+Nucleus Return | 8:05-12:00 | 2:35-3:50
+Volatile Voice | 13:00-19:25 | 2:10-3:10
+Sungrazer Chatter | 8:30-12:35 | 2:50-4:10
+Visitor Passage | 11:40-17:20 | 2:45-4:05

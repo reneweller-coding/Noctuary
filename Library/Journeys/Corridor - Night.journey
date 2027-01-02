@@ -4,15 +4,15 @@
 # form: Night
 journey Corridor: Night
 cyclic off
-Vestibule Depth | 4:40-7:00 | 1:35-2:20
-Doorway Reach | 7:10-10:40 | 1:35-2:20
-Colonnade Span | 5:10-7:40 | 1:45-2:35
-Crevice Vigil | 8:15-12:20 | 1:45-2:35
-Stairwell Echo | 5:55-8:50 | 2:00-2:55
-Balustrade Hollow | 9:10-13:40 | 2:00-2:55
-Balustrade Drift | 6:20-9:25 | 2:05-3:10
-Undercroft Descent | 10:30-15:35 | 2:05-3:10
-Archway Hour | 8:05-12:00 | 2:20-3:25
-Hallway Bloom | 13:00-19:25 | 2:20-3:30
-Balustrade Interval | 8:30-12:35 | 2:15-3:20
-Gallery Echo | 11:40-17:20 | 2:20-3:25
+Corridor Signal | 4:40-7:00 | 1:35-2:20
+Colonnade Bed | 7:10-10:40 | 1:35-2:20
+Corridor Vigil | 5:10-7:40 | 1:45-2:35
+Balustrade Hollow | 8:15-12:20 | 1:45-2:35
+Crevice Stillness | 5:55-8:50 | 2:00-2:55
+Gallery Refuge | 9:10-13:40 | 2:00-2:55
+Tunnel Refuge | 6:20-9:25 | 2:05-3:10
+Archway Hour | 10:30-15:35 | 2:05-3:10
+Archway Vigil | 8:05-12:00 | 2:35-3:45
+Alcove Passage | 13:00-19:25 | 2:25-3:35
+Balustrade Drift | 8:30-12:35 | 2:20-3:30
+Hallway Basin | 11:40-17:20 | 2:25-3:35

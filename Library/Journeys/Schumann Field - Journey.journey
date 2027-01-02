@@ -4,15 +4,15 @@
 # form: Out and home
 journey Schumann Field: Journey
 cyclic off
-Isokeraunic Field | 3:35-5:20 | 0:55-1:25
-Sferic Night | 5:15-7:50 | 1:10-1:45
-Anvil Night | 3:25-5:05 | 1:10-1:40
-Earthglow Span | 4:50-7:10 | 1:10-1:40
-Waveguide Reach | 3:05-4:35 | 1:00-1:30
-Waveguide Field | 4:35-6:45 | 1:00-1:30
-Ionosphere Band | 4:15-6:20 | 1:25-2:05
-Fulgur Drift | 8:10-12:05 | 1:10-1:40
-Groundwave Storm | 4:05-6:05 | 1:15-1:50
-Earthglow Drift | 4:35-6:45 | 1:20-2:00
-Cavity Veil | 3:15-4:50 | 1:05-1:35
-Ionosphere Resonance | 5:00-7:30 | 1:05-1:35
+Lightning Passage | 3:35-5:20 | 0:55-1:25
+Ionosphere Span | 5:15-7:50 | 1:10-1:45
+Anvil Threshold | 3:25-5:05 | 1:10-1:40
+Skywave Signal | 4:50-7:10 | 1:10-1:40
+Discharge Bed | 3:05-4:35 | 1:00-1:30
+Isokeraunic Drift | 4:35-6:45 | 1:00-1:30
+Tweek Span | 4:15-6:20 | 1:25-2:05
+Stormcell Cavity | 8:10-12:05 | 1:10-1:45
+Waveguide Threshold | 4:05-6:05 | 1:10-1:45
+Tweek Reach | 4:35-6:45 | 1:20-2:00
+Isokeraunic Field | 3:15-4:50 | 1:05-1:35
+Cavity Veil | 5:00-7:30 | 1:05-1:35

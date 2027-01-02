@@ -1,18 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Slumber
-# form: Night drive
+# form: Slow descent
 journey Sleep Concert: Journey
 cyclic off
-Moss Hours | 3:25-5:05 | 0:55-1:25
-Trance Bloom | 4:55-7:20 | 1:10-1:40
-Dream Hollow | 3:05-4:35 | 1:00-1:30
-Dream Grove | 4:20-6:30 | 1:00-1:30
-Seventh Threshold | 3:05-4:35 | 1:00-1:30
-Sleep Descent | 5:50-8:40 | 1:00-1:30
-Ratio Mirage | 4:50-7:10 | 1:05-1:40
-Rainfall Passage | 7:45-11:35 | 1:10-1:45
-Rainfall Veil | 4:00-5:55 | 1:10-1:45
-Seventh Passage | 4:35-6:50 | 1:20-2:00
-Bamboo Concert | 3:15-4:50 | 1:05-1:35
-Firefly Bloom | 5:00-7:30 | 1:05-1:35
+Firefly Mirage | 3:30-5:15 | 0:55-1:25
+Seventh Chorus | 5:00-7:25 | 1:10-1:45
+Glide Reach | 3:00-4:25 | 1:00-1:30
+Lullaby Field | 4:05-6:00 | 1:00-1:30
+Night Span | 2:45-4:10 | 0:55-1:25
+Seventh Bed | 4:30-6:45 | 0:55-1:25
+Dream Concert | 3:20-5:00 | 1:05-1:40
+Glide Descent | 5:15-7:45 | 1:05-1:40
+Bamboo Concert | 4:20-6:25 | 1:20-2:00
+Steel Interval | 8:05-12:00 | 1:25-2:10
+Rainfall Span | 4:40-6:55 | 1:20-1:55
+Night Reach | 5:40-8:30 | 1:00-1:30

@@ -4,15 +4,15 @@
 # form: Slow descent
 journey Machine Sleep: Journey
 cyclic off
-Filter Circuit | 3:30-5:15 | 0:55-1:25
-Slew Hollow | 5:00-7:25 | 1:05-1:35
-Multiple Drift | 3:00-4:25 | 1:00-1:30
-Oscillator Scan | 4:05-6:00 | 1:00-1:30
-Gate Descent | 2:45-4:10 | 0:55-1:25
-Jack Loop | 4:30-6:45 | 0:55-1:25
-Gate Drift | 3:20-5:00 | 1:05-1:40
-Slew Scan | 5:15-7:45 | 1:05-1:40
-Multiple Veil | 4:20-6:25 | 1:10-1:50
-Knob Night | 8:05-12:00 | 1:10-1:45
-Offset Reach | 4:40-6:55 | 1:15-1:50
-Ramp Loop | 5:40-8:30 | 1:15-1:55
+Knob Loop | 3:30-5:15 | 0:55-1:25
+Jack Bloom | 5:00-7:25 | 1:10-1:45
+Voltage Descent | 3:00-4:25 | 1:00-1:30
+Multiple Basin | 4:05-6:00 | 1:00-1:30
+Cable Threshold | 2:45-4:10 | 0:55-1:25
+Knob Basin | 4:30-6:45 | 0:55-1:25
+Slew Scan | 3:20-5:00 | 1:05-1:40
+Voltage Interval | 5:15-7:45 | 1:05-1:40
+Attenuator Field | 4:20-6:25 | 1:10-1:40
+Trigger Signal | 8:05-12:00 | 1:15-1:50
+Filter Bloom | 4:40-6:55 | 1:25-2:10
+Phase Descent | 5:40-8:30 | 1:25-2:05

@@ -1,18 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Abyss
-# form: Slow descent
+# form: Out and home
 journey Hull Rumble: Journey
 cyclic off
-Coolant Drift | 3:30-5:15 | 0:55-1:25
-Airlock Span | 5:00-7:25 | 1:10-1:45
-Airlock Vigil | 3:00-4:25 | 1:00-1:30
-Reactor Crew | 4:05-6:00 | 1:00-1:30
-Vent Vigil | 2:45-4:10 | 0:55-1:25
-Keel Field | 4:30-6:45 | 0:55-1:25
-Stowage Crew | 3:20-5:00 | 1:05-1:40
-Engineroom Threshold | 5:15-7:45 | 1:05-1:40
-Coolant Bed | 4:20-6:25 | 1:05-1:35
-Hatch Reach | 8:05-12:00 | 1:05-1:35
-Vent Reach | 4:40-6:55 | 1:10-1:45
-Hull Expanse | 5:40-8:30 | 1:10-1:45
+Engineroom Section | 3:35-5:20 | 0:55-1:25
+Gantry Veil | 5:15-7:50 | 1:05-1:40
+Hull Expanse | 3:25-5:05 | 1:10-1:40
+Coolant Bed | 4:50-7:10 | 1:10-1:40
+Engineroom Threshold | 3:05-4:35 | 1:00-1:30
+Hatch Span | 4:35-6:45 | 1:00-1:30
+Hatch Bed | 4:15-6:20 | 1:25-2:05
+Stowage Passage | 8:10-12:05 | 1:15-1:55
+Reactor Hold | 4:05-6:05 | 1:20-2:00
+Vent Rumble | 4:35-6:45 | 1:20-2:00
+Stowage Crew | 3:15-4:50 | 1:05-1:35
+Gantry Bloom | 5:00-7:30 | 1:05-1:35

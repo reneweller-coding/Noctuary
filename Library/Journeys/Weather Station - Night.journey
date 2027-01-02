@@ -4,15 +4,15 @@
 # form: Night
 journey Weather Station: Night
 cyclic off
-Barometer Span | 4:40-7:00 | 1:35-2:20
-Pylon Passage | 7:10-10:40 | 1:35-2:20
-Lightning Expanse | 5:10-7:40 | 1:45-2:35
-Transformer Reading | 8:15-12:20 | 1:45-2:35
-Pylon Signal | 5:55-8:50 | 2:00-2:55
-Barometer Log | 9:10-13:40 | 2:00-2:55
-Downdraft Veil | 6:20-9:25 | 2:05-3:10
-Static Bloom | 10:30-15:35 | 2:05-3:10
-Downdraft Span | 8:05-12:00 | 2:10-3:15
-Hail Descent | 13:00-19:25 | 2:10-3:15
-Isotherm Signal | 8:30-12:35 | 2:25-3:35
-Transformer Log | 11:40-17:20 | 2:10-3:15
+Blizzard Chart | 4:40-7:00 | 1:35-2:20
+Pylon Record | 7:10-10:40 | 1:35-2:20
+Pylon Bloom | 5:10-7:40 | 1:45-2:35
+Pylon Passage | 8:15-12:20 | 1:45-2:35
+Whirlwind Record | 5:55-8:50 | 2:00-2:55
+Lightning Expanse | 9:10-13:40 | 2:00-2:55
+Transformer Log | 6:20-9:25 | 2:05-3:10
+Downdraft Veil | 10:30-15:35 | 2:05-3:10
+Downdraft Span | 8:05-12:00 | 2:20-3:30
+Isotherm Signal | 13:00-19:25 | 2:30-3:45
+Static Reach | 8:30-12:35 | 2:30-3:40
+Lightning Bed | 11:40-17:20 | 2:20-3:25

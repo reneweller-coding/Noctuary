@@ -1,18 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Signals from the Deep
-# form: Out and home
+# form: Slow descent
 journey Cold Signals: Journey
 cyclic off
-Neuron Interval | 3:35-5:20 | 0:55-1:25
-Parity Signal | 5:15-7:50 | 1:10-1:45
-Photon Expanse | 3:25-5:05 | 1:10-1:40
-Lattice Pulse | 4:50-7:10 | 1:10-1:40
-Photon Sequence | 3:05-4:35 | 1:00-1:30
-Enzyme Wave | 4:35-6:45 | 1:00-1:30
-Microbe Passage | 4:15-6:20 | 1:25-2:05
-Mitosis Passage | 8:10-12:05 | 1:15-1:50
-Quantum Bed | 4:05-6:05 | 1:05-1:35
-Quantum Interval | 4:35-6:45 | 1:20-2:00
-Genome Reach | 3:15-4:50 | 1:05-1:35
-Neuron Threshold | 5:00-7:30 | 1:05-1:35
+Photon Expanse | 3:30-5:15 | 0:55-1:25
+Mitosis Passage | 5:00-7:25 | 1:10-1:45
+Quantum Drift | 3:00-4:25 | 1:00-1:30
+Photon Sequence | 4:05-6:00 | 1:00-1:30
+Enzyme Wave | 2:45-4:10 | 0:55-1:25
+Neuron Sequence | 4:30-6:45 | 0:55-1:25
+Genome Reach | 3:20-5:00 | 1:05-1:40
+Microbe Wave | 5:15-7:45 | 1:05-1:40
+Photon Bed | 4:20-6:25 | 1:20-2:00
+Cipher Matrix | 8:05-12:00 | 1:20-2:00
+Quantum Matrix | 4:40-6:55 | 1:20-2:00
+Lattice Pulse | 5:40-8:30 | 1:15-1:50

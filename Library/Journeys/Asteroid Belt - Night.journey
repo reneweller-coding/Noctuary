@@ -4,15 +4,15 @@
 # form: Night
 journey Asteroid Belt: Night
 cyclic off
-Ephemeris Basin | 4:40-7:00 | 1:35-2:20
-Earthglow Signal | 7:10-10:40 | 1:35-2:20
-Nebula Gate | 5:10-7:40 | 1:45-2:35
-Primeval Vigil | 8:15-12:20 | 1:45-2:35
-Leviathan Veil | 5:55-8:50 | 2:00-2:55
-Fulgur Vigil | 9:10-13:40 | 2:00-2:55
+Tempest Procession | 4:40-7:00 | 1:35-2:20
+Resonance Descent | 7:10-10:40 | 1:35-2:20
+Tweek Field | 5:10-7:40 | 1:45-2:35
+Earthglow Signal | 8:15-12:20 | 1:45-2:35
+Anvil Veil | 5:55-8:50 | 2:00-2:55
+Meteor Procession | 9:10-13:40 | 2:00-2:55
 Stormcell Span | 6:20-9:25 | 2:05-3:10
-Earthglow Descent | 10:30-15:35 | 2:05-3:10
-Tweek Field | 8:05-12:00 | 2:25-3:35
-Tether Descent | 13:00-19:25 | 2:25-3:35
-Exoplanet Expanse | 8:30-12:35 | 2:00-2:55
-Sferic Signal | 11:40-17:20 | 2:25-3:40
+Resonance Span | 10:30-15:35 | 2:05-3:10
+Skywave Threshold | 8:05-12:00 | 2:35-3:50
+Fulgur Vigil | 13:00-19:25 | 2:30-3:45
+Earthglow Descent | 8:30-12:35 | 2:25-3:35
+Skywave Reach | 11:40-17:20 | 2:30-3:40

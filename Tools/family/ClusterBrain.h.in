@@ -1959,10 +1959,12 @@ public:
     /** @} */
     /**
      * @brief How present the bass under 100 Hz is: an engine multiplies its floor's and its foundation's root by this.
-     *        What stands from 100 Hz up stays, or the piece would be thin and not merely light.
-     * @return 1 there .. 0 away, gliding over BassGlideSeconds
+     *        What stands from 100 Hz up stays, or the piece would be thin and not merely light. A bass that rests sinks,
+     *        it does not leave (02.01.2027, the user: the foundation was "praktisch verschwunden"): the measured pieces'
+     *        stands 6 dB and more under its own middle then, ours had gone altogether.
+     * @return 1 there .. BassRestLeast at rest, gliding over BassGlideSeconds
      */
-    float bassPresence() const { return smooth01( m_bassPresence ); }
+    float bassPresence() const { return 1.0f - ( 1.0f - BassRestLeast ) * ( 1.0f - smooth01( m_bassPresence ) ); }
     /**
      * @brief How far the bass under 100 Hz has sunk: it swells and recedes over a piece, on a curve of its own. Measured
      *        31.12.2026: in 2,827 pieces its share of the whole moves by 5 dB at the median, in our journeys by 1 to 3 --
@@ -2080,7 +2082,10 @@ public:
     static constexpr float ArcMean = 0.63f;      ///< where the shapes' curves stand on the average (0.46 .. 0.69)
     static constexpr float FormBright = 0.75f;   ///< at Form 1 and the darkest light a new note's brightness loses this share
     static constexpr float BassGlideSeconds = 12.0f;   ///< the bass goes and comes back over this long
+    static constexpr float BassRestLeast = 0.35f;      ///< what a resting bass keeps of itself: 9 dB under where it stood
+    static constexpr float BassRestOdds = 0.22f;       ///< how often a piece's bass rests at Rests 1: at 0.5 one in nine, as measured
     static constexpr float BassSwellDb = 16.0f;        ///< from the foot of its curve to the height, at Form 1 and Rests 0.5
+    static constexpr float BassSwellMean = 0.5f;       ///< where lightCurve() stands on the average: over a piece the swell takes nothing
     static constexpr float FormToneDb = 12.0f;         ///< the mix over 500 Hz, from a piece's darkest to its brightest at Form 1
     static constexpr float FormWideDb = 6.0f;          ///< the mix's sides, from a piece's narrowest to its widest at Form 1
     static constexpr float FormMixStep = 0.1f;         ///< dB a second at the most for either, across a piece's border as well
@@ -3028,7 +3033,7 @@ public:
             m_bassPresence = clampv( m_bassPresence + ( m_frame.m_on && m_frame.m_bassAway ? -step : step ), 0.0f, 1.0f );
             const float deep = BassSwellDb * clampv( p.m_form, 0.0f, 1.0f ) * clampv( 2.0f * p.m_rests, 0.0f, 1.0f );
             const float ph = static_cast<float>( piecePhase() );
-            const float want = m_frame.m_on && m_frame.m_shape > 0 ? deep * settingOut( ph ) * ( lightCurve( m_frame.m_low, ph ) - 0.6f ) : 0.0f;
+            const float want = m_frame.m_on && m_frame.m_shape > 0 ? deep * settingOut( ph ) * ( lightCurve( m_frame.m_low, ph ) - BassSwellMean ) : 0.0f;
             const float most = BassSwellStep * static_cast<float>( dt );
             m_bassSwell += clampv( want - m_bassSwell, -most, most );
             // the light and the width of the whole mix; more dark than bright: hard mids are no light
@@ -7643,7 +7648,7 @@ private:
         // The bass: gone for one to two and a half minutes, back towards the height -- never while the second conductor
         // rests, and not where the register ends before the body of the sound begins.
         const double top = m_frame.m_centreHz * std::exp2( static_cast<double>( std::max( p.m_low, p.m_high ) - m_frame.m_centre ) / 12.0 );
-        if ( len >= 240.0 && top >= 3.0 * FrameSubHz && m_planRng.uniform() < 0.8f * rests )
+        if ( len >= 240.0 && top >= 3.0 * FrameSubHz && m_planRng.uniform() < BassRestOdds * rests )
         {
             const float width = static_cast<float>( std::min( 60.0 + 90.0 * static_cast<double>( m_planRng.uniform() ), 0.35 * len ) / len );
             for ( int attempt = 0; attempt < 6; ++attempt )

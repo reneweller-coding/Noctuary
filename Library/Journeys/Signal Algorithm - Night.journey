@@ -4,15 +4,15 @@
 # form: Night
 journey Signal Algorithm: Night
 cyclic off
-Axon Interval | 4:40-7:00 | 1:35-2:20
-Lattice Descent | 7:10-10:40 | 1:35-2:20
-Axon Hollow | 5:10-7:40 | 1:45-2:35
-Photon Signal | 8:15-12:20 | 1:45-2:35
-Cipher Reach | 5:55-8:50 | 2:00-2:55
-Neuron Hollow | 9:10-13:40 | 2:00-2:55
-Neuron Threshold | 6:20-9:25 | 2:05-3:10
-Genome Basin | 10:30-15:35 | 2:05-3:10
-Helix Span | 8:05-12:00 | 2:25-3:35
-Quantum Matrix | 13:00-19:25 | 2:35-3:45
-Lattice Pulse | 8:30-12:35 | 2:25-3:35
-Vector Reach | 11:40-17:20 | 2:25-3:35
+Mitosis Matrix | 4:40-7:00 | 1:35-2:20
+Photon Sequence | 7:10-10:40 | 1:35-2:20
+Lattice Pulse | 5:10-7:40 | 1:45-2:35
+Neuron Sequence | 8:15-12:20 | 1:45-2:35
+Axon Sequence | 5:55-8:50 | 2:00-2:55
+Photon Bed | 9:10-13:40 | 2:00-2:55
+Microbe Wave | 6:20-9:25 | 2:05-3:10
+Neuron Threshold | 10:30-15:35 | 2:05-3:10
+Genome Reach | 8:05-12:00 | 2:25-3:40
+Vector Span | 13:00-19:25 | 2:35-3:50
+Quantum Matrix | 8:30-12:35 | 2:40-4:00
+Photon Reach | 11:40-17:20 | 2:50-4:10

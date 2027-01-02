@@ -4,15 +4,15 @@
 # form: Night
 journey Circuit Storm: Night
 cyclic off
-Filter Drift | 4:40-7:00 | 1:35-2:20
-Multiple Span | 7:10-10:40 | 1:35-2:20
-Phase Pulse | 5:10-7:40 | 1:45-2:35
-Phase Passage | 8:15-12:20 | 1:45-2:35
-Voltage Field | 5:55-8:50 | 2:00-2:55
-Patch Descent | 9:10-13:40 | 1:45-2:40
-Cable Pattern | 6:20-9:25 | 2:00-3:00
-Multiple Scan | 10:30-15:35 | 2:05-3:10
-Slew Vigil | 8:05-12:00 | 2:40-4:00
-Knob Circuit | 13:00-19:25 | 2:30-3:40
-Gate Hollow | 8:30-12:35 | 2:45-4:00
+Voltage Field | 4:40-7:00 | 1:35-2:20
+Patch Descent | 7:10-10:40 | 1:35-2:20
+Ramp Pulse | 5:10-7:40 | 1:45-2:35
+Knob Scan | 8:15-12:20 | 1:45-2:35
+Filter Drift | 5:55-8:50 | 2:00-2:55
+Multiple Span | 9:10-13:40 | 2:00-2:55
+Cable Pattern | 6:20-9:25 | 2:05-3:10
+Slew Reach | 10:30-15:35 | 2:05-3:10
+Multiple Scan | 8:05-12:00 | 2:10-3:10
+Sequencer Expanse | 13:00-19:25 | 2:40-4:00
+Gate Hollow | 8:30-12:35 | 2:30-3:40
 Envelope Bed | 11:40-17:20 | 2:35-3:50

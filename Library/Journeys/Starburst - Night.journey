@@ -4,15 +4,15 @@
 # form: Night
 journey Starburst: Night
 cyclic off
-Nebulous Interval | 4:40-7:00 | 1:35-2:20
-Ephemeris Basin | 7:10-10:40 | 1:35-2:20
-Meteor Passage | 5:10-7:40 | 1:45-2:35
-Nebula Interval | 8:15-12:20 | 1:45-2:35
-Nebula Reach | 5:55-8:50 | 2:00-2:55
-Oceanid Bloom | 9:10-13:40 | 2:00-2:55
-Meteor Procession | 6:20-9:25 | 2:05-3:10
-Dominion Field | 10:30-15:35 | 2:00-3:00
-Monument Storm | 8:05-12:00 | 2:20-3:30
-Behemoth Threshold | 13:00-19:25 | 2:20-3:25
-Nebula Gate | 8:30-12:35 | 2:35-3:50
-Primeval Vigil | 11:40-17:20 | 2:40-3:55
+Monument Gate | 4:40-7:00 | 1:35-2:20
+Meteor March | 7:10-10:40 | 1:35-2:20
+Tempest Procession | 5:10-7:40 | 1:45-2:35
+Monument Veil | 8:15-12:20 | 1:45-2:35
+Galaxy Storm | 5:55-8:50 | 2:00-2:55
+Ephemeris Basin | 9:10-13:40 | 2:00-2:55
+Cataclysm Bed | 6:20-9:25 | 2:00-2:55
+Colossus Bloom | 10:30-15:35 | 2:05-3:10
+Meteor Passage | 8:05-12:00 | 2:40-4:00
+Nebula Vigil | 13:00-19:25 | 2:20-3:30
+Meteor Procession | 8:30-12:35 | 2:25-3:35
+Behemoth Threshold | 11:40-17:20 | 2:20-3:30

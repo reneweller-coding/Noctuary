@@ -1,18 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Albion
-# form: Slow descent
+# form: Out and home
 journey Painted Field: Journey
 cyclic off
-Loosestrife Study | 3:30-5:15 | 0:55-1:25
-Umber Shore | 5:00-7:25 | 1:10-1:45
-Hedgerow Veil | 3:00-4:25 | 1:00-1:30
-Hedgerow Span | 4:05-6:00 | 1:00-1:30
-Gouache Descent | 2:45-4:10 | 0:55-1:25
-Vellum Shore | 4:30-6:45 | 0:55-1:25
-Parchment Veil | 3:20-5:00 | 1:05-1:40
-Meadow Interval | 5:15-7:45 | 1:05-1:40
-Painted Field | 4:20-6:25 | 1:10-1:45
-Umber Bloom | 8:05-12:00 | 1:05-1:40
-Loosestrife Shore | 4:40-6:55 | 1:10-1:45
-Hedgerow Vigil | 5:40-8:30 | 1:05-1:35
+Ochre Window | 3:35-5:20 | 0:55-1:25
+Pastel Shore | 5:15-7:50 | 1:10-1:45
+Umber Bloom | 3:25-5:05 | 1:10-1:40
+Parchment Interval | 4:50-7:10 | 1:10-1:40
+Loosestrife Shore | 3:05-4:35 | 1:00-1:30
+Sepia Bloom | 4:35-6:45 | 1:00-1:30
+Loosestrife Study | 4:15-6:20 | 1:25-2:05
+Painted Vigil | 8:10-12:05 | 1:25-2:05
+Linen Fold | 4:05-6:05 | 1:20-1:55
+Sepia Bed | 4:35-6:45 | 1:20-2:00
+Linen Hollow | 3:15-4:50 | 1:05-1:35
+Painted Descent | 5:00-7:30 | 1:05-1:35

@@ -4,15 +4,15 @@
 # form: Night
 journey Still Meadow: Night
 cyclic off
-Stile Drift | 4:40-7:00 | 1:35-2:20
-Cowslip Bloom | 7:10-10:40 | 1:35-2:20
-Thistle Interval | 5:10-7:40 | 1:45-2:35
-Bramble Mist | 8:15-12:20 | 1:45-2:35
-Brook Passage | 5:55-8:50 | 2:00-2:55
-Meadow Reach | 9:10-13:40 | 2:00-2:55
-Thistle Mist | 6:20-9:25 | 2:05-3:10
-Rookery Veil | 10:30-15:35 | 2:05-3:10
-Bramble Stillness | 8:05-12:00 | 2:00-2:55
-Hazel Passage | 13:00-19:25 | 1:55-2:55
-Dew Air | 8:30-12:35 | 2:00-3:00
-Cowslip Threshold | 11:40-17:20 | 1:55-2:50
+Bramble Threshold | 4:40-7:00 | 1:35-2:20
+Nettle Passage | 7:10-10:40 | 1:35-2:20
+Cowslip Bloom | 5:10-7:40 | 1:45-2:35
+Brook Passage | 8:15-12:20 | 1:45-2:35
+Bramble Expanse | 5:55-8:50 | 2:00-2:55
+Dusk Interval | 9:10-13:40 | 2:00-2:55
+Dusk Signal | 6:20-9:25 | 2:05-3:10
+Meadow Reach | 10:30-15:35 | 2:05-3:10
+Brook Drift | 8:05-12:00 | 2:30-3:45
+Cowslip Threshold | 13:00-19:25 | 2:30-3:40
+Dew Air | 8:30-12:35 | 1:55-2:50
+Thistle Interval | 11:40-17:20 | 2:05-3:05

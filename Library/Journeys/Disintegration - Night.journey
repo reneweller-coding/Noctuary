@@ -4,15 +4,15 @@
 # form: Night
 journey Disintegration: Night
 cyclic off
-Nucleus Span | 4:40-7:00 | 1:35-2:20
-Sublimation Bed | 7:10-10:40 | 1:35-2:20
-Sungrazer Veil | 5:10-7:40 | 1:45-2:35
-Wanderer Descent | 8:15-12:20 | 1:45-2:35
-Comet Signal | 5:55-8:50 | 2:00-2:55
-Helio Reach | 9:10-13:40 | 2:00-2:55
-Outgassing Interval | 6:20-9:25 | 2:05-3:10
+Solstice Threshold | 4:40-7:00 | 1:35-2:20
+Chromosphere Reach | 7:10-10:40 | 1:35-2:20
+Nucleus Span | 5:10-7:40 | 1:45-2:35
+Sungrazer Veil | 8:15-12:20 | 1:45-2:35
+Aphelion Tail | 5:55-8:50 | 2:00-2:55
+Photosphere Span | 9:10-13:40 | 2:00-2:55
+Dusttail Reach | 6:20-9:25 | 2:05-3:10
 Chromosphere Interval | 10:30-15:35 | 2:05-3:10
-Photosphere Span | 8:05-12:00 | 2:15-3:20
-Dusttail Reach | 13:00-19:25 | 2:15-3:25
-Visitor Song | 8:30-12:35 | 2:20-3:25
-Daystar Chorus | 11:40-17:20 | 2:10-3:15
+Visitor Song | 8:05-12:00 | 2:40-3:55
+Daystar Chorus | 13:00-19:25 | 2:30-3:45
+Limb Field | 8:30-12:35 | 2:40-3:55
+Helio Reach | 11:40-17:20 | 2:20-3:30

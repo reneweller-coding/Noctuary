@@ -4,15 +4,15 @@
 # form: Night
 journey Machine Depths: Night
 cyclic off
-Kiln Interval | 4:40-7:00 | 1:35-2:20
-Sluicegate Pressure | 7:10-10:40 | 1:35-2:20
-Sluicegate Expanse | 5:10-7:40 | 1:45-2:35
-Sluicegate Basin | 8:15-12:20 | 1:45-2:35
-Sludge Hum | 5:55-8:50 | 2:00-2:55
-Cistern Chamber | 9:10-13:40 | 2:00-2:55
-Cistern Depth | 6:20-9:25 | 2:05-3:10
-Kiln Bed | 10:30-15:35 | 2:05-3:10
-Catwalk Signal | 8:05-12:00 | 2:15-3:25
-Catwalk Interval | 13:00-19:25 | 2:30-3:45
-Manifold Pressure | 8:30-12:35 | 2:40-4:00
-Conduit Descent | 11:40-17:20 | 2:35-3:50
+Sump Field | 4:40-7:00 | 1:35-2:20
+Drain Veil | 7:10-10:40 | 1:35-2:20
+Cistern Basin | 5:10-7:40 | 1:45-2:35
+Foundry Flow | 8:15-12:20 | 1:45-2:35
+Foundry Bed | 5:55-8:50 | 2:00-2:55
+Sluicegate Basin | 9:10-13:40 | 2:00-2:55
+Catwalk Underside | 6:20-9:25 | 2:05-3:10
+Kiln Level | 10:30-15:35 | 2:05-3:10
+Conduit Descent | 8:05-12:00 | 2:15-3:20
+Manifold Pressure | 13:00-19:25 | 2:35-3:50
+Sump Vigil | 8:30-12:35 | 2:40-3:55
+Cistern Depth | 11:40-17:20 | 2:20-3:25

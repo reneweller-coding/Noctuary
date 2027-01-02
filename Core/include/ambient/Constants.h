@@ -26,7 +26,7 @@ constexpr double ConcertA = 440.0;             ///< A4 (MIDI note 69) where no R
 constexpr double MiddleC = 261.6255653005986;  ///< C4 (MIDI note 60) in equal temperament at ConcertA, Hz
 
 constexpr float  MixGateDb = 8.0f;             ///< a block counts in the master's measures within this of the loudest, dB
-constexpr double PlayedLufs = -16.8;           ///< what the family's factory presets are levelled to as they play, LUFS
+constexpr double PlayedLufs = -13.8;           ///< what the family's factory presets are levelled to as they play (their loudest 3 s), LUFS; -16.8 until 02.01.2027
 
 constexpr double PiD = 3.14159265358979323846;             ///< pi in double precision: phases that add up, filter design
 constexpr double TwoPiD = 2.0 * PiD;                       ///< 2 pi in double precision: radians per cycle

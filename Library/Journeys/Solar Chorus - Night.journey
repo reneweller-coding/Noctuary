@@ -4,15 +4,15 @@
 # form: Night
 journey Solar Chorus: Night
 cyclic off
-Chromosphere Descent | 4:40-7:00 | 1:35-2:20
-Zenith Bloom | 7:10-10:40 | 1:35-2:20
-Aureole Reach | 5:10-7:40 | 1:45-2:35
-Aureole Bloom | 8:15-12:20 | 1:45-2:35
-Lumen Threshold | 5:55-8:50 | 2:00-2:55
-Prominence Modes | 9:10-13:40 | 2:00-2:55
-Granule Span | 6:20-9:25 | 2:05-3:05
-Limb Chorus | 10:30-15:35 | 1:45-2:35
-Corona Light | 8:05-12:00 | 2:05-3:05
-Helio Descent | 13:00-19:25 | 2:10-3:15
-Spicule Span | 8:30-12:35 | 2:15-3:20
-Granule Ringing | 11:40-17:20 | 1:55-2:50
+Spicule Chorus | 4:40-7:00 | 1:35-2:20
+Photosphere Passage | 7:10-10:40 | 1:35-2:20
+Prominence Modes | 5:10-7:40 | 1:45-2:35
+Lumen Threshold | 8:15-12:20 | 1:45-2:35
+Aureole Bloom | 5:55-8:50 | 2:00-2:55
+Chromosphere Descent | 9:10-13:40 | 2:00-2:55
+Prominence Field | 6:20-9:25 | 2:05-3:10
+Helio Signal | 10:30-15:35 | 2:05-3:10
+Daystar Passage | 8:05-12:00 | 2:40-4:00
+Sunspot Signal | 13:00-19:25 | 2:25-3:40
+Helio Descent | 8:30-12:35 | 2:10-3:15
+Granule Ringing | 11:40-17:20 | 2:35-3:50

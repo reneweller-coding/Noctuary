@@ -4,15 +4,15 @@
 # form: Night
 journey Far Relay: Night
 cyclic off
-Zenith Array | 4:40-7:00 | 1:35-2:20
-Hyades Signal | 7:10-10:40 | 1:35-2:20
-Orbit Veil | 5:10-7:40 | 1:45-2:35
-Carina Band | 8:15-12:20 | 1:45-2:35
-Deneb Interval | 5:55-8:50 | 2:00-2:55
-Quasar Signal | 9:10-13:40 | 2:00-2:55
-Vela Signal | 6:20-9:25 | 2:05-3:10
-Starfield Bed | 10:30-15:35 | 2:05-3:05
-Vela Descent | 8:05-12:00 | 2:20-3:30
-Andromeda Dock | 13:00-19:25 | 2:20-3:30
-Starfield Descent | 8:30-12:35 | 2:00-2:55
-Zenith Passage | 11:40-17:20 | 2:05-3:05
+Andromeda Span | 4:40-7:00 | 1:35-2:20
+Corona Threshold | 7:10-10:40 | 1:35-2:20
+Andromeda Bed | 5:10-7:40 | 1:45-2:35
+Lyra Bed | 8:15-12:20 | 1:45-2:35
+Pulsar Bloom | 5:55-8:50 | 2:00-2:55
+Quasar Dock | 9:10-13:40 | 2:00-2:55
+Andromeda Array | 6:20-9:25 | 2:05-3:10
+Andromeda Basin | 10:30-15:35 | 2:05-3:10
+Andromeda Dock | 8:05-12:00 | 2:15-3:25
+Starfield Descent | 13:00-19:25 | 2:05-3:05
+Vela Descent | 8:30-12:35 | 2:15-3:25
+Pulsar Passage | 11:40-17:20 | 2:15-3:25

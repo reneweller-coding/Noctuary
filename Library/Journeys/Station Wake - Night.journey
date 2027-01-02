@@ -4,15 +4,15 @@
 # form: Night
 journey Station Wake: Night
 cyclic off
-Plasma Stars | 4:40-7:00 | 1:35-2:20
-Megastructure Level | 7:10-10:40 | 1:35-2:20
-Conduit Light | 5:10-7:40 | 1:45-2:35
-Tower Bloom | 8:15-12:20 | 1:45-2:35
-Monorail Passage | 5:55-8:50 | 2:00-2:55
-Tower Veil | 9:10-13:40 | 2:00-2:55
-Overpass Station | 6:20-9:25 | 2:05-3:10
-Overpass City | 10:30-15:35 | 2:05-3:10
-Tramline District | 8:05-12:00 | 2:20-3:30
-Conduit Threshold | 13:00-19:25 | 2:35-3:50
-Monorail Vigil | 8:30-12:35 | 2:20-3:30
-Substation Signal | 11:40-17:20 | 2:35-3:50
+Overpass Signal | 4:40-7:00 | 1:35-2:20
+Pneumatic Level | 7:10-10:40 | 1:35-2:20
+Megastructure Level | 5:10-7:40 | 1:45-2:35
+Monorail Passage | 8:15-12:20 | 1:45-2:35
+Arcology Veil | 5:55-8:50 | 2:00-2:55
+Overpass Station | 9:10-13:40 | 2:00-2:55
+Overpass City | 6:20-9:25 | 2:05-3:10
+Tramline District | 10:30-15:35 | 2:05-3:10
+Conduit Threshold | 8:05-12:00 | 2:35-3:50
+Sodium Descent | 13:00-19:25 | 2:40-4:00
+Substation Signal | 8:30-12:35 | 2:30-3:45
+Pneumatic Descent | 11:40-17:20 | 2:40-3:55

@@ -4,15 +4,15 @@
 # form: Night
 journey Modular Drift: Night
 cyclic off
-Filter Veil | 4:40-7:00 | 1:35-2:20
-Slew Span | 7:10-10:40 | 1:35-2:20
-Offset Interval | 5:10-7:40 | 1:45-2:35
-Sequencer Veil | 8:15-12:20 | 1:45-2:35
-Slew Bloom | 5:55-8:50 | 2:00-2:55
-Gate Circuit | 9:10-13:40 | 2:00-2:55
-Attenuator Nocturne | 6:20-9:25 | 2:05-3:10
-Knob Basin | 10:30-15:35 | 2:05-3:10
-Attenuator Field | 8:05-12:00 | 2:25-3:35
-Cable Reach | 13:00-19:25 | 2:30-3:40
-Oscillator Hollow | 8:30-12:35 | 2:45-4:00
-Jack Reach | 11:40-17:20 | 2:30-3:40
+Sequencer Nocturne | 4:40-7:00 | 1:35-2:20
+Sequencer Span | 7:10-10:40 | 1:35-2:20
+Trigger Hollow | 5:10-7:40 | 1:45-2:35
+Knob Basin | 8:15-12:20 | 1:45-2:35
+Slew Veil | 5:55-8:50 | 2:00-2:55
+Jack Pulse | 9:10-13:40 | 2:00-2:55
+Cable Bed | 6:20-9:25 | 2:05-3:10
+Jack Reach | 10:30-15:35 | 2:05-3:10
+Ramp Pattern | 8:05-12:00 | 2:40-4:00
+Knob Loop | 13:00-19:25 | 2:30-3:45
+Attenuator Field | 8:30-12:35 | 2:25-3:35
+Oscillator Hollow | 11:40-17:20 | 2:40-4:00

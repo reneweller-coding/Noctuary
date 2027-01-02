@@ -1,0 +1,37 @@
+{
+ "exe": "../../bin/msvc/NoctuaryJourneys.exe",
+ "args": [
+  "--render",
+  "{name}",
+  "--out",
+  "{out}",
+  "--seed",
+  "1",
+  "--seconds",
+  "{seconds}"
+ ],
+ "cwd": "../..",
+ "env": {
+  "AMBIENT_MUTE": "1",
+  "AMBIENT_LIBRARY": "../../Library"
+ },
+ "paths": [
+  "AMBIENT_LIBRARY"
+ ],
+ "seconds": 600,
+ "journeys": [
+  "Galilean Moons: Journey",
+  "Photosphere Drift: Journey",
+  "Silent Network: Journey",
+  "Machine Sleep: Journey",
+  "Starburst: Journey",
+  "Far Relay: Night",
+  "First Contact: Night",
+  "Harbour Rain: Journey",
+  "Northern Dark: Journey",
+  "Shortwave Dark: Journey",
+  "Hull Rumble: Night",
+  "Desert Ember: Night"
+ ],
+ "state": "journey_sound.json"
+}

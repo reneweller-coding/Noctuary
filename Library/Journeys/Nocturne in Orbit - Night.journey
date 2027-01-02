@@ -4,15 +4,15 @@
 # form: Night
 journey Nocturne in Orbit: Night
 cyclic off
-Voltage Field | 4:40-7:00 | 1:35-2:20
-Patch Descent | 7:10-10:40 | 1:35-2:20
-Sequencer Signal | 5:10-7:40 | 1:45-2:35
-Clock Passage | 8:15-12:20 | 1:45-2:35
-Patch Veil | 5:55-8:50 | 2:00-2:55
-Filter Reach | 9:10-13:40 | 2:00-2:55
-Slew Bed | 6:20-9:25 | 2:05-3:10
-Envelope Interval | 10:30-15:35 | 2:05-3:10
-Oscillator Pulse | 8:05-12:00 | 2:15-3:20
-Trigger Basin | 13:00-19:25 | 2:25-3:35
-Trigger Scan | 8:30-12:35 | 2:20-3:25
-Oscillator Veil | 11:40-17:20 | 2:35-3:50
+Knob Span | 4:40-7:00 | 1:35-2:20
+Multiple Circuit | 7:10-10:40 | 1:35-2:20
+Envelope Signal | 5:10-7:40 | 1:45-2:35
+Voltage Circuit | 8:15-12:20 | 1:45-2:35
+Patch Descent | 5:55-8:50 | 2:00-2:55
+Voltage Field | 9:10-13:40 | 1:55-2:50
+Trigger Scan | 6:20-9:25 | 2:05-3:10
+Phase Signal | 10:30-15:35 | 1:45-2:35
+Sequencer Signal | 8:05-12:00 | 2:40-4:00
+Envelope Interval | 13:00-19:25 | 2:25-3:40
+Slew Bed | 8:30-12:35 | 2:15-3:20
+Offset Nocturne | 11:40-17:20 | 2:45-4:10

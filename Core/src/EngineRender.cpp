@@ -1343,6 +1343,9 @@ void Engine::renderChunk( float *L, float *R, int n )
             m_coupleBuf[static_cast<size_t>( i )] = clampv( 0.5f * ( nl[i] + nr[i] ), -2.0f, 2.0f );
 
     const float master = dbToGain( m_masterGain );
+    const float conducted = m_bp.m_on || m_bp2.m_on ? dbToGain( ConductedDb ) : 1.0f;
+    if ( m_conductedNew ) m_conducted.snap( conducted );
+    m_conductedNew = false;
     for ( int i = 0; i < n; ++i )
     {
         const float far = m_smFarLevel.next( m_farLevel );
@@ -1870,8 +1873,7 @@ void Engine::renderChunk( float *L, float *R, int n )
         }
         // the bass that rests, and swells with the piece (31.12.2026)
         m_bassRest.process( m_brain.bassPresence(), dbToGain( m_brain.bassSwellDb() ), subL, subR, n, m_sr );
-        const float master = dbToGain( m_masterGain );
-        const float ceiling = dbToGain( m_subCeiling ) / std::max( master, 1.0e-3f );
+        const float ceiling = dbToGain( m_subCeiling ) / std::max( master * m_conducted.m_value, 1.0e-3f );
         const float hold = std::exp( -1.0f / ( 0.5f * static_cast<float>( m_sr ) ) );
         const float att = 1.0f - std::exp( -1.0f / ( 0.005f * static_cast<float>( m_sr ) ) );
         const float rel = 1.0f - std::exp( -1.0f / ( 0.5f * static_cast<float>( m_sr ) ) );
@@ -1944,7 +1946,9 @@ void Engine::renderChunk( float *L, float *R, int n )
     const bool subsonicOn = m_subsonicHz > 0.5f;
     for ( int i = 0; i < n; ++i )
     {
-        const float g = m_masterSmooth.next( master );
+        const float cg = m_conducted.next( conducted ), g = m_masterSmooth.next( master ) * cg;
+        if ( m_stems != nullptr )   // the stems sum to the mix at Master 0 dB: what the conductor's playing is raised by is in them
+            for ( int c = 0; c < NumStems * 2; ++c ) m_stems[c][m_stemPos + i] *= cg;
         float       yl = L[i] - m_dcXL + dcR * m_dcYL;
         m_dcXL = L[i];
         m_dcYL = yl;
@@ -1959,8 +1963,8 @@ void Engine::renderChunk( float *L, float *R, int n )
             m_subHpR[0].tick( yr, lp, bp, hp );
             m_subHpR[1].tick( hp, lp, bp, yr );
         }
-        L[i] = softClip( yl * g );
-        R[i] = softClip( yr * g );
+        L[i] = masterClip( yl * g );
+        R[i] = masterClip( yr * g );
         m_outTap[( m_outTapW + i ) & ( OutTapLen - 1 )] = 0.5f * ( L[i] + R[i] );
     }
     m_outTapW = ( m_outTapW + n ) & ( OutTapLen - 1 );

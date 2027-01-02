@@ -4,15 +4,15 @@
 # form: Night
 journey Outer Dark: Night
 cyclic off
-Orbital Threshold | 4:40-7:00 | 1:35-2:20
-Nebula Expanse | 7:10-10:40 | 1:35-2:20
-Module Orbit | 5:10-7:40 | 1:45-2:35
-Colossus Signal | 8:15-12:20 | 1:45-2:35
-Sferic Drift | 5:55-8:50 | 2:00-2:55
-Meridian Rise | 9:10-13:40 | 2:00-2:55
-Eclipse Reach | 6:20-9:25 | 2:05-3:10
-Firmament Hollow | 10:30-15:35 | 2:05-3:10
-Nebula Drums | 8:05-12:00 | 2:05-3:05
-Wormhole Signal | 13:00-19:25 | 2:20-3:25
-Tempest Signal | 8:30-12:35 | 2:05-3:10
-Aeon Sphere | 11:40-17:20 | 2:10-3:15
+Probe Transit | 4:40-7:00 | 1:35-2:20
+Primeval Reach | 7:10-10:40 | 1:35-2:20
+Meridian Rise | 5:10-7:40 | 1:45-2:35
+Payload Vigil | 8:15-12:20 | 1:45-2:35
+Module Orbit | 5:55-8:50 | 2:00-2:55
+Payload Threshold | 9:10-13:40 | 2:00-2:55
+Tempest Threshold | 6:20-9:25 | 2:05-3:10
+Wormhole Reach | 10:30-15:35 | 2:05-3:10
+Telemetry Descent | 8:05-12:00 | 2:30-3:45
+Halcyon Vigil | 13:00-19:25 | 2:35-3:50
+Earthglow Field | 8:30-12:35 | 2:10-3:10
+Cataclysm Storm | 11:40-17:20 | 2:10-3:10

@@ -1,18 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Signals from the Deep
-# form: Two sides
+# form: Night drive
 journey Signal Storm: Journey
 cyclic off
-Lyra Expanse | 3:30-5:15 | 0:55-1:25
-Zenith Expanse | 5:20-7:55 | 1:10-1:45
-Carina Bed | 3:40-5:30 | 1:15-1:50
-Cepheid Dock | 5:35-8:20 | 1:10-1:45
-Cepheid Belt | 3:20-5:00 | 1:05-1:40
-Deneb Threshold | 4:05-6:10 | 1:05-1:40
-Corona Reach | 2:55-4:15 | 1:00-1:25
-Pulsar Basin | 6:15-9:15 | 1:00-1:25
-Lyra Bloom | 5:15-7:50 | 1:05-1:35
-Andromeda Field | 6:20-9:25 | 1:15-1:55
-Carina Dock | 2:50-4:15 | 0:55-1:25
-Pulsar Reach | 4:55-7:20 | 0:55-1:25
+Corona Field | 3:25-5:05 | 0:55-1:25
+Corona Reach | 4:55-7:20 | 1:10-1:40
+Parsec Interval | 3:05-4:35 | 1:00-1:30
+Hyades Relay | 4:20-6:30 | 1:00-1:30
+Cepheid Belt | 3:05-4:35 | 1:00-1:30
+Cepheid Dock | 5:50-8:40 | 1:00-1:30
+Pulsar Basin | 4:50-7:10 | 1:15-1:55
+Lyra Threshold | 7:45-11:35 | 1:15-1:55
+Deneb Band | 4:00-5:55 | 1:20-2:00
+Lyra Reach | 4:35-6:50 | 1:20-2:00
+Deneb Threshold | 3:15-4:50 | 1:05-1:35
+Pulsar Reach | 5:00-7:30 | 1:05-1:35

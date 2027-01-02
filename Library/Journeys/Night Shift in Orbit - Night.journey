@@ -4,15 +4,15 @@
 # form: Night
 journey Night Shift in Orbit: Night
 cyclic off
-Streetlamp Drift | 4:40-7:00 | 1:35-2:20
-Container Passage | 7:10-10:40 | 1:35-2:20
-Grey Waterfront | 5:10-7:40 | 1:45-2:35
-Smokestack Waterfront | 8:15-12:20 | 1:45-2:35
-Grey Channel | 5:55-8:50 | 2:00-2:55
-Warehouse Drift | 9:10-13:40 | 2:00-2:55
-Container City | 6:20-9:25 | 2:05-3:10
-Smokestack Ward | 10:30-15:35 | 2:05-3:10
-Rustbelt Signal | 8:05-12:00 | 2:25-3:35
-Quayside Descent | 13:00-19:25 | 2:20-3:30
-Tugboat City | 8:30-12:35 | 2:15-3:20
-Quayside Span | 11:40-17:20 | 2:25-3:35
+Overcast Haze | 4:40-7:00 | 1:35-2:20
+Warehouse Descent | 7:10-10:40 | 1:35-2:20
+Warehouse Field | 5:10-7:40 | 1:45-2:35
+Smokestack Dusk | 8:15-12:20 | 1:45-2:35
+Quayside Span | 5:55-8:50 | 2:00-2:55
+Tugboat City | 9:10-13:40 | 2:00-2:55
+Smokestack Ward | 6:20-9:25 | 2:05-3:10
+Rustbelt Threshold | 10:30-15:35 | 2:05-3:10
+Wharfside Drift | 8:05-12:00 | 2:10-3:15
+Grey Channel | 13:00-19:25 | 2:35-3:50
+Warehouse Drift | 8:30-12:35 | 2:30-3:45
+Quayside Descent | 11:40-17:20 | 2:50-4:10

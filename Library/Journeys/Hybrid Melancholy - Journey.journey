@@ -1,18 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Abyss
-# form: Out and home
+# form: Night drive
 journey Hybrid Melancholy: Journey
 cyclic off
-Prism Melancholy | 3:35-5:20 | 0:55-1:25
-Contour Bloom | 5:15-7:50 | 1:10-1:45
-Mosaic Abstraction | 3:25-5:05 | 1:05-1:35
-Tessera Signal | 4:50-7:10 | 1:05-1:35
-Angle Figure | 3:05-4:35 | 1:00-1:30
-Mosaic Reach | 4:35-6:45 | 1:00-1:30
-Rhombus Dusk | 4:15-6:20 | 1:25-2:05
-Angle Passage | 8:10-12:05 | 1:10-1:45
-Vertex Dusk | 4:05-6:05 | 1:15-1:55
-Hybrid Form | 4:35-6:45 | 1:20-2:00
-Prism Fold | 3:15-4:50 | 1:00-1:30
-Rhombus Bloom | 5:00-7:30 | 1:05-1:35
+Bevel Abstraction | 3:25-5:05 | 0:55-1:25
+Edge Abstraction | 4:55-7:20 | 1:10-1:40
+Prism Form | 3:05-4:35 | 1:00-1:30
+Prism Melancholy | 4:20-6:30 | 1:00-1:30
+Contour Plane | 3:05-4:35 | 1:00-1:30
+Silhouette Vigil | 5:50-8:40 | 1:00-1:30
+Wire Reach | 4:50-7:10 | 1:15-1:50
+Octahedron Reach | 7:45-11:35 | 1:15-1:50
+Mosaic Fold | 4:00-5:55 | 1:20-2:00
+Octahedron Bloom | 4:35-6:50 | 1:20-2:00
+Octahedron Veil | 3:15-4:50 | 1:05-1:35
+Chamfer Shade | 5:00-7:30 | 1:05-1:35

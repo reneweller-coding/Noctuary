@@ -1,18 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Stations & Ships
-# form: Two sides
+# form: Out and home
 journey Modular Drift: Journey
 cyclic off
-Attenuator Hollow | 3:30-5:15 | 0:55-1:25
-Envelope Pattern | 5:20-7:55 | 1:10-1:45
-Cable Pulse | 3:40-5:30 | 1:15-1:50
-Gate Signal | 5:35-8:20 | 1:10-1:45
-Knob Pulse | 3:20-5:00 | 1:05-1:40
-Gate Circuit | 4:05-6:10 | 1:05-1:40
-Attenuator Interval | 2:55-4:15 | 1:00-1:25
-Sequencer Passage | 6:15-9:15 | 1:00-1:25
-Jack Span | 5:15-7:50 | 1:00-1:30
-Slew Bloom | 6:20-9:25 | 1:10-1:40
-Offset Passage | 2:50-4:15 | 0:55-1:25
-Clock Threshold | 4:55-7:20 | 0:55-1:25
+Knob Basin | 3:35-5:20 | 0:55-1:25
+Clock Threshold | 5:15-7:50 | 1:10-1:45
+Cable Bed | 3:25-5:05 | 1:10-1:40
+Attenuator Interval | 4:50-7:10 | 1:10-1:40
+Multiple Span | 3:05-4:35 | 1:00-1:30
+Cable Pulse | 4:35-6:45 | 1:00-1:30
+Offset Passage | 4:15-6:20 | 1:25-2:05
+Sequencer Passage | 8:10-12:05 | 1:15-1:50
+Jack Span | 4:05-6:05 | 1:05-1:40
+Jack Pulse | 4:35-6:45 | 1:20-2:00
+Oscillator Hollow | 3:15-4:50 | 1:05-1:35
+Attenuator Field | 5:00-7:30 | 1:05-1:35

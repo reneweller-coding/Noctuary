@@ -1,5 +1,21 @@
 # Noctuary release notes
 
+## Unreleased: the foundation is back
+
+**What the conductor plays is 7 dB louder** (02.01.2027). The library is levelled with three keys held; the conductor plays
+fewer notes and softer ones, and the journeys stood at -30 LUFS, 13 to 16 dB under recordings of dark and space ambient.
+So quiet, the ear hears little of a bass that is there. The bass of twelve journeys now stands at -23.2 dB, where the
+middle of 1,577 recordings of space ambient has it (-22.9), and it carries 46 per cent of the loudness under 160 Hz
+(recordings of dark ambient 39, of space ambient 30). Their highs are darker than those recordings'. A fixed gain, no
+compressor; a preset under your own hands is as loud as it was. The clip at the output leaves everything under 0.7 alone.
+
+**A bass that rests does not leave** (02.01.2027). Since 2.15.0 the floor could be gone for a minute or two in up to two
+pieces of five, and a journey turned thin and bright while it was. Now it rests in one piece of nine and sinks by 9 dB.
+
+**Journeys are held to their bass** (02.01.2027). A station of a journey has to stand on its foundation, be dark enough and
+loud enough as the conductor plays it, measured and not only ranked among its neighbours: all 255 are composed anew from
+2,993 presets measured that way. Thirteen had more than a quarter of their stations thin; none has now.
+
 ## 2.15.0 (01.01.2027): the library where you want it, a window for the presets, and pieces of more than one form
 
 **The sample library goes where you want it** (01.01.2027, asked for by Barry at Maximum Movement Theatre). The setup has a

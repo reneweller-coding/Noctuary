@@ -4,15 +4,15 @@
 # form: Night
 journey Quiet Ionosphere: Night
 cyclic off
-Squall Resonance | 4:40-7:00 | 1:35-2:20
-Ozone Bloom | 7:10-10:40 | 1:35-2:20
-Groundwave Reach | 5:10-7:40 | 1:45-2:35
-Resonance Bed | 8:15-12:20 | 1:45-2:35
-Squall Hum | 5:55-8:50 | 2:00-2:55
-Ionosphere Vigil | 9:10-13:40 | 2:00-2:55
-Cavity Vigil | 6:20-9:25 | 2:00-3:00
-Isokeraunic Basin | 10:30-15:35 | 2:05-3:10
-Earthglow Field | 8:05-12:00 | 2:35-3:50
-Sferic Drift | 13:00-19:25 | 2:25-3:35
-Thunderhead Descent | 8:30-12:35 | 2:35-3:50
-Sferic Passage | 11:40-17:20 | 2:15-3:20
+Ozone Bloom | 4:40-7:00 | 1:35-2:20
+Groundwave Reach | 7:10-10:40 | 1:35-2:20
+Cavity Vigil | 5:10-7:40 | 1:45-2:35
+Squall Hum | 8:15-12:20 | 1:45-2:35
+Tweek Signal | 5:55-8:50 | 2:00-2:55
+Thunderhead Span | 9:10-13:40 | 2:00-2:55
+Stormcell Passage | 6:20-9:25 | 2:05-3:10
+Sferic Passage | 10:30-15:35 | 2:05-3:10
+Waveguide Night | 8:05-12:00 | 2:15-3:25
+Sferic Drift | 13:00-19:25 | 2:40-4:00
+Earthglow Field | 8:30-12:35 | 2:25-3:35
+Ozone Signal | 11:40-17:20 | 2:35-3:55

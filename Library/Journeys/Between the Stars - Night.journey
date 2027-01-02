@@ -4,15 +4,15 @@
 # form: Night
 journey Between the Stars: Night
 cyclic off
-Megastructure Interval | 4:40-7:00 | 1:35-2:20
-Arc Reach | 7:10-10:40 | 1:35-2:20
-Substation Passage | 5:10-7:40 | 1:45-2:35
-Megastructure Expanse | 8:15-12:20 | 1:45-2:35
-Arcology Hollow | 5:55-8:50 | 2:00-2:55
+Relay Stars | 4:40-7:00 | 1:35-2:20
+Overpass Void | 7:10-10:40 | 1:35-2:20
+Overpass Interval | 5:10-7:40 | 1:45-2:35
+Neon Threshold | 8:15-12:20 | 1:45-2:35
+Grid Descent | 5:55-8:50 | 2:00-2:55
 Grid Level | 9:10-13:40 | 2:00-2:55
-Grid Hollow | 6:20-9:25 | 2:05-3:10
-Grid Descent | 10:30-15:35 | 2:05-3:10
-Megastructure Stars | 8:05-12:00 | 2:20-3:30
-Arcology Expanse | 13:00-19:25 | 1:45-2:40
-Megastructure Span | 8:30-12:35 | 2:20-3:25
-Arcology Light | 11:40-17:20 | 2:20-3:30
+Fibreoptic Signal | 6:20-9:25 | 2:00-2:55
+Filament Void | 10:30-15:35 | 2:05-3:10
+Monorail Drift | 8:05-12:00 | 2:10-3:15
+Tramline City | 13:00-19:25 | 2:20-3:25
+Plasma Void | 8:30-12:35 | 2:25-3:35
+Megastructure Span | 11:40-17:20 | 2:35-3:50

@@ -1,18 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: Moons & Planets
-# form: Night drive
+# form: Two sides
 journey Tidal Heating: Journey
 cyclic off
-Heliacal Hollow | 3:25-5:05 | 0:55-1:25
-Precession Basin | 4:55-7:20 | 1:00-1:30
-Mare Bell | 3:05-4:35 | 1:00-1:30
-Ejecta Interval | 4:20-6:30 | 1:00-1:30
-Heliacal Expanse | 3:05-4:35 | 1:00-1:30
-Apennine Passage | 5:50-8:40 | 1:00-1:30
-Prism Drift | 4:50-7:10 | 1:15-1:55
-Orbital Passage | 7:45-11:35 | 1:10-1:45
-Eclipse Veil | 4:00-5:55 | 1:15-1:55
-Basalt Echo | 4:35-6:50 | 1:20-2:00
-Apennine Expanse | 3:15-4:50 | 1:05-1:35
-Heliacal Veil | 5:00-7:30 | 1:05-1:35
+Mare Night | 3:30-5:15 | 0:55-1:25
+Copernicus Interval | 5:20-7:55 | 1:10-1:45
+Perigee Bloom | 3:40-5:30 | 1:15-1:50
+Lunation Night | 5:35-8:20 | 1:15-1:50
+Apennine Expanse | 3:20-5:00 | 1:05-1:40
+Tycho Hollow | 4:05-6:10 | 1:05-1:40
+Mare Field | 2:55-4:15 | 1:00-1:25
+Basalt Threshold | 6:15-9:15 | 1:00-1:25
+Heliacal Expanse | 5:15-7:50 | 1:20-2:00
+Axis Bed | 6:20-9:25 | 1:15-1:55
+Apennine Bloom | 2:50-4:15 | 0:55-1:25
+Tycho Descent | 4:55-7:20 | 0:55-1:25

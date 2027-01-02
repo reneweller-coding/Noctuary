@@ -4,15 +4,15 @@
 # form: Night
 journey Signal Storm: Night
 cyclic off
-Carina Bed | 4:40-7:00 | 1:35-2:20
-Lyra Expanse | 7:10-10:40 | 1:35-2:20
+Lyra Reach | 4:40-7:00 | 1:35-2:20
+Deneb Band | 7:10-10:40 | 1:35-2:20
 Corona Field | 5:10-7:40 | 1:45-2:35
 Corona Reach | 8:15-12:20 | 1:45-2:35
-Starfield Passage | 5:55-8:50 | 2:00-2:55
-Ion Basin | 9:10-13:40 | 2:00-2:55
-Altair Transit | 6:20-9:25 | 2:05-3:10
-Parsec Pulse | 10:30-15:35 | 2:05-3:10
-Deneb Threshold | 8:05-12:00 | 2:25-3:40
-Pulsar Reach | 13:00-19:25 | 2:10-3:15
-Corona Pulse | 8:30-12:35 | 2:05-3:05
-Vela Dock | 11:40-17:20 | 2:20-3:30
+Lyra Threshold | 5:55-8:50 | 2:00-2:55
+Deneb Threshold | 9:10-13:40 | 2:00-2:55
+Pulsar Reach | 6:20-9:25 | 2:05-3:10
+Corona Pulse | 10:30-15:35 | 2:05-3:05
+Cepheid Bed | 8:05-12:00 | 2:35-3:50
+Vela Dock | 13:00-19:25 | 2:40-4:00
+Deneb Drift | 8:30-12:35 | 2:25-3:40
+Nadir Belt | 11:40-17:20 | 2:30-3:40

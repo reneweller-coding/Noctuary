@@ -4,15 +4,15 @@
 # form: Night
 journey Orbital City Dawn: Night
 cyclic off
-Fog Haze | 4:40-7:00 | 1:35-2:20
-Wharfside Passage | 7:10-10:40 | 1:35-2:20
-Smokestack Basin | 5:10-7:40 | 1:45-2:35
-Fog Basin | 8:15-12:20 | 1:45-2:35
-Streetlamp Horn | 5:55-8:50 | 2:00-2:55
-Smokestack Horn | 9:10-13:40 | 2:00-2:55
-Warehouse City | 6:20-9:25 | 2:05-3:10
-Quayside Bloom | 10:30-15:35 | 2:05-3:10
-Fog Signal | 8:05-12:00 | 2:15-3:20
+Foghorn Bloom | 4:40-7:00 | 1:35-2:20
+Quayside Bloom | 7:10-10:40 | 1:35-2:20
+Gasworks Expanse | 5:10-7:40 | 1:45-2:35
+Container Waterfront | 8:15-12:20 | 1:45-2:35
+Drainage Waterfront | 5:55-8:50 | 2:00-2:55
+Overcast Channel | 9:10-13:40 | 2:00-2:55
+Seawall Bloom | 6:20-9:25 | 2:05-3:10
+Warehouse City | 10:30-15:35 | 2:05-3:10
+Fog Signal | 8:05-12:00 | 2:35-3:50
 Warehouse Ward | 13:00-19:25 | 2:20-3:30
-Seawall Bloom | 8:30-12:35 | 2:30-3:40
-Fog Ward | 11:40-17:20 | 2:35-3:50
+Wharfside Passage | 8:30-12:35 | 2:30-3:40
+Fog Haze | 11:40-17:20 | 2:15-3:25

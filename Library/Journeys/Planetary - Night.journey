@@ -4,15 +4,15 @@
 # form: Night
 journey Planetary: Night
 cyclic off
-Gaia Veil | 4:40-7:00 | 1:35-2:20
-Zodiac Vigil | 7:10-10:40 | 1:35-2:20
-Harmonic Sphere | 5:10-7:40 | 1:45-2:35
-Gaia Bed | 8:15-12:20 | 1:45-2:35
-Firmament Expanse | 5:55-8:50 | 2:00-2:55
-Gaia Passage | 9:10-13:40 | 2:00-2:55
-Celestial Light | 6:20-9:25 | 2:05-3:10
-Meridian Rise | 10:30-15:35 | 2:05-3:10
-Eclipse Reach | 8:05-12:00 | 2:20-3:30
-Firmament Hollow | 13:00-19:25 | 2:10-3:15
-Orbital Threshold | 8:30-12:35 | 2:05-3:05
-Prism Basin | 11:40-17:20 | 2:15-3:20
+Azimuth Arc | 4:40-7:00 | 1:35-2:20
+Axis Sphere | 7:10-10:40 | 1:35-2:20
+Gaia Bed | 5:10-7:40 | 1:45-2:35
+Harmonic Sphere | 8:15-12:20 | 1:45-2:35
+Azimuth Drift | 5:55-8:50 | 2:00-2:55
+Precession Veil | 9:10-13:40 | 2:00-2:55
+Celestial Signal | 6:20-9:25 | 2:05-3:10
+Meridian Ocean | 10:30-15:35 | 2:05-3:10
+Aeon Bed | 8:05-12:00 | 2:40-4:00
+Meridian Rise | 13:00-19:25 | 2:20-3:25
+Azimuth Light | 8:30-12:35 | 2:20-3:25
+Prism Basin | 11:40-17:20 | 2:10-3:15

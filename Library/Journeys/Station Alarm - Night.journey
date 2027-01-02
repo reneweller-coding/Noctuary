@@ -4,15 +4,15 @@
 # form: Night
 journey Station Alarm: Night
 cyclic off
-Gasworks Field | 4:40-7:00 | 1:35-2:20
-Rustbelt City | 7:10-10:40 | 1:35-2:20
-Rustbelt Drift | 5:10-7:40 | 1:45-2:35
-Overcast Dusk | 8:15-12:20 | 1:45-2:35
-Container Threshold | 5:55-8:50 | 2:00-2:55
-Streetlamp Interval | 9:10-13:40 | 2:00-2:55
-Tugboat Drift | 6:20-9:25 | 2:00-3:00
-Smokestack Veil | 10:30-15:35 | 2:05-3:10
-Tugboat Field | 8:05-12:00 | 2:30-3:40
-Fog City | 13:00-19:25 | 2:40-3:55
+Overcast Drift | 4:40-7:00 | 1:35-2:20
+Rustbelt Drift | 7:10-10:40 | 1:35-2:20
+Rustbelt City | 5:10-7:40 | 1:45-2:35
+Container Drift | 8:15-12:20 | 1:45-2:35
+Fog Span | 5:55-8:50 | 2:00-2:55
+Refinery Span | 9:10-13:40 | 2:00-2:55
+Smokestack Veil | 6:20-9:25 | 2:05-3:10
+Tugboat Field | 10:30-15:35 | 2:05-3:10
+Warehouse Hollow | 8:05-12:00 | 2:25-3:35
+Fog City | 13:00-19:25 | 2:20-3:30
 Warehouse Dusk | 8:30-12:35 | 2:25-3:40
-Refinery Span | 11:40-17:20 | 2:25-3:40
+Gasworks Threshold | 11:40-17:20 | 2:15-3:20

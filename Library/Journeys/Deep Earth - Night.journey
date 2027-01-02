@@ -4,15 +4,15 @@
 # form: Night
 journey Deep Earth: Night
 cyclic off
-Bedrock Expanse | 4:40-7:00 | 1:35-2:20
-Nadir Pressure | 7:10-10:40 | 1:35-2:20
-Subterranean Threshold | 5:10-7:40 | 1:45-2:35
-Basalt Bed | 8:15-12:20 | 1:45-2:35
-Seismic Fault | 5:55-8:50 | 2:00-2:55
-Sulphur Veil | 9:10-13:40 | 2:00-2:55
-Seismic Drift | 6:20-9:25 | 2:05-3:10
-Fumarole Passage | 10:30-15:35 | 2:05-3:10
-Sulphur Threshold | 8:05-12:00 | 2:30-3:40
-Ossuary Shaft | 13:00-19:25 | 2:25-3:35
-Chthonic Threshold | 8:30-12:35 | 2:25-3:35
-Bedrock Field | 11:40-17:20 | 2:05-3:05
+Seismic Descent | 4:40-7:00 | 1:35-2:20
+Mantle Chamber | 7:10-10:40 | 1:35-2:20
+Subterranean Rift | 5:10-7:40 | 1:45-2:35
+Seismic Passage | 8:15-12:20 | 1:45-2:35
+Ossuary Reach | 5:55-8:50 | 2:00-2:55
+Tectonic Reach | 9:10-13:40 | 2:00-2:55
+Sulphur Veil | 6:20-9:25 | 2:05-3:10
+Seismic Drift | 10:30-15:35 | 2:05-3:10
+Seismic Fault | 8:05-12:00 | 2:30-3:40
+Fumarole Passage | 13:00-19:25 | 2:20-3:25
+Fumarole Hollow | 8:30-12:35 | 2:35-3:50
+Abyssal Field | 11:40-17:20 | 2:30-3:45

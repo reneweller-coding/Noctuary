@@ -4,15 +4,15 @@
 # form: Out and home
 journey Ionosphere Morning: Journey
 cyclic off
-Discharge Night | 3:35-5:20 | 0:55-1:25
-Ionosphere Hum | 5:15-7:50 | 1:05-1:35
-Thunderhead Reach | 3:25-5:05 | 1:10-1:40
-Waveguide Storm | 4:50-7:10 | 1:10-1:40
-Fulgur Drift | 3:05-4:35 | 1:00-1:30
-Ozone Passage | 4:35-6:45 | 1:00-1:30
-Fulgur Descent | 4:15-6:20 | 1:20-2:00
-Sferic Expanse | 8:10-12:05 | 1:05-1:40
-Fulgur Veil | 4:05-6:05 | 1:15-1:55
-Lightning Drift | 4:35-6:45 | 1:20-2:00
-Stormcell Descent | 3:15-4:50 | 1:05-1:35
-Thunderhead Hum | 5:00-7:30 | 1:05-1:35
+Stormcell Descent | 3:35-5:20 | 0:55-1:25
+Lightning Drift | 5:15-7:50 | 1:10-1:45
+Squall Cavity | 3:25-5:05 | 1:10-1:40
+Isokeraunic Resonance | 4:50-7:10 | 1:10-1:40
+Fulgur Descent | 3:05-4:35 | 1:00-1:30
+Waveguide Threshold | 4:35-6:45 | 1:00-1:30
+Waveguide Signal | 4:15-6:20 | 1:25-2:05
+Fulgur Veil | 8:10-12:05 | 1:05-1:35
+Sferic Expanse | 4:05-6:05 | 1:20-2:00
+Ozone Drift | 4:35-6:45 | 1:20-2:00
+Isokeraunic Signal | 3:15-4:50 | 1:05-1:35
+Earthglow Threshold | 5:00-7:30 | 1:05-1:35

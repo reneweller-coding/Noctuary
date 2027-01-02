@@ -4,15 +4,15 @@
 # form: Night
 journey Photosphere Drift: Night
 cyclic off
-Photosphere Field | 4:40-7:00 | 1:35-2:20
-Lumen Vigil | 7:10-10:40 | 1:35-2:20
-Helio Hollow | 5:10-7:40 | 1:45-2:35
-Photosphere Interval | 8:15-12:20 | 1:45-2:35
-Chromosphere Field | 5:55-8:50 | 2:00-2:55
-Solstice Modes | 9:10-13:40 | 2:00-2:55
-Sunspot Song | 6:20-9:25 | 2:05-3:10
-Aureole Threshold | 10:30-15:35 | 2:05-3:10
-Zenith Bloom | 8:05-12:00 | 2:25-3:35
-Granule Veil | 13:00-19:25 | 2:20-3:30
-Prominence Song | 8:30-12:35 | 2:05-3:10
-Spicule Breath | 11:40-17:20 | 2:15-3:20
+Lumen Expanse | 4:40-7:00 | 1:35-2:20
+Solstice Modes | 7:10-10:40 | 1:35-2:20
+Daystar Veil | 5:10-7:40 | 1:45-2:35
+Corona Breath | 8:15-12:20 | 1:45-2:35
+Lumen Vigil | 5:55-8:50 | 2:00-2:55
+Helio Hollow | 9:10-13:40 | 2:00-2:55
+Chromosphere Ringing | 6:20-9:25 | 2:05-3:10
+Daystar Drift | 10:30-15:35 | 2:05-3:10
+Limb Hymn | 8:05-12:00 | 2:10-3:15
+Aureole Threshold | 13:00-19:25 | 2:25-3:35
+Helio Passage | 8:30-12:35 | 2:25-3:35
+Halo Reach | 11:40-17:20 | 2:30-3:45

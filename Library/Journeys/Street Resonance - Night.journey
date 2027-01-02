@@ -4,15 +4,15 @@
 # form: Night
 journey Street Resonance: Night
 cyclic off
-Kerb Hour | 4:40-7:00 | 1:35-2:20
-Embankment Survey | 7:10-10:40 | 1:35-2:20
-Embankment Veil | 5:10-7:40 | 1:45-2:35
-Scaffold Span | 8:15-12:20 | 1:45-2:35
-Scaffold Reach | 5:55-8:50 | 2:00-2:55
-Cobble Interval | 9:10-13:40 | 2:00-2:55
-Platform Veil | 6:20-9:25 | 2:00-2:55
-Towpath Bloom | 10:30-15:35 | 2:05-3:10
-Underpass Reach | 8:05-12:00 | 2:00-3:00
-Embankment Descent | 13:00-19:25 | 2:25-3:35
-Crane Veil | 8:30-12:35 | 2:20-3:25
-Siding Resonance | 11:40-17:20 | 2:00-2:55
+Pylon Threshold | 4:40-7:00 | 1:35-2:20
+Scaffold Passage | 7:10-10:40 | 1:35-2:20
+Hoarding Hollow | 5:10-7:40 | 1:45-2:35
+Gantry Walk | 8:15-12:20 | 1:45-2:35
+Cobble Threshold | 5:55-8:50 | 2:00-2:55
+Crane Passage | 9:10-13:40 | 2:00-2:55
+Bollard Veil | 6:20-9:25 | 2:05-3:10
+Embankment Descent | 10:30-15:35 | 2:05-3:10
+Terminus Survey | 8:05-12:00 | 2:20-3:30
+Crane Veil | 13:00-19:25 | 2:35-3:45
+Towpath Bloom | 8:30-12:35 | 2:20-3:25
+Underpass Reach | 11:40-17:20 | 2:00-3:00

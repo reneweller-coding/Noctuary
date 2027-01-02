@@ -4,15 +4,15 @@
 # form: Night
 journey Hibernation: Night
 cyclic off
-Module Orbit | 4:40-7:00 | 1:35-2:20
-Payload Threshold | 7:10-10:40 | 1:35-2:20
-Wormhole Reach | 5:10-7:40 | 1:45-2:35
-Transit Bloom | 8:15-12:20 | 1:45-2:35
-Payload Bloom | 5:55-8:50 | 2:00-2:55
-Module Expanse | 9:10-13:40 | 2:00-2:55
-Wormhole Signal | 6:20-9:25 | 2:05-3:10
-Relay Transit | 10:30-15:35 | 1:55-2:55
-Payload Basin | 8:05-12:00 | 2:05-3:05
-Capsule Hollow | 13:00-19:25 | 2:35-3:50
-Telemetry Descent | 8:30-12:35 | 2:30-3:45
-Hibernation Silence | 11:40-17:20 | 2:30-3:45
+Transit Signal | 4:40-7:00 | 1:35-2:20
+Payload Vigil | 7:10-10:40 | 1:35-2:20
+Payload Threshold | 5:10-7:40 | 1:45-2:35
+Module Orbit | 8:15-12:20 | 1:45-2:35
+Probe Field | 5:55-8:50 | 2:00-2:55
+Sextant Transit | 9:10-13:40 | 2:00-2:55
+Starboard Signal | 6:20-9:25 | 2:05-3:10
+Probe Transit | 10:30-15:35 | 2:05-3:10
+Telemetry Descent | 8:05-12:00 | 2:40-3:55
+Hibernation Silence | 13:00-19:25 | 2:30-3:45
+Wormhole Reach | 8:30-12:35 | 2:20-3:30
+Transit Bloom | 11:40-17:20 | 2:20-3:25

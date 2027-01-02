@@ -4,15 +4,15 @@
 # form: Night
 journey Algorithmic Sky: Night
 cyclic off
-Lattice Vigil | 4:40-7:00 | 1:35-2:20
-Axon Interval | 7:10-10:40 | 1:35-2:20
-Lattice Matrix | 5:10-7:40 | 1:45-2:35
-Sputnik Interval | 8:15-12:20 | 1:45-2:35
-Enzyme Span | 5:55-8:50 | 2:00-2:55
-Integer Code | 9:10-13:40 | 2:00-2:55
-Mitosis Matrix | 6:20-9:25 | 2:05-3:10
-Mitosis Threshold | 10:30-15:35 | 2:05-3:10
-Bacillus Descent | 8:05-12:00 | 2:25-3:35
-Axon Hollow | 13:00-19:25 | 2:30-3:45
-Photon Signal | 8:30-12:35 | 2:15-3:20
-Lattice Descent | 11:40-17:20 | 2:20-3:30
+Sputnik Hollow | 4:40-7:00 | 1:35-2:20
+Mitosis Threshold | 7:10-10:40 | 1:35-2:20
+Mitosis Matrix | 5:10-7:40 | 1:45-2:35
+Microbe Descent | 8:15-12:20 | 1:45-2:35
+Sputnik Wave | 5:55-8:50 | 2:00-2:55
+Axon Interval | 9:10-13:40 | 2:00-2:55
+Lattice Descent | 6:20-9:25 | 2:05-3:10
+Photon Signal | 10:30-15:35 | 2:05-3:10
+Bacillus Descent | 8:05-12:00 | 2:40-4:00
+Microbe Wave | 13:00-19:25 | 2:40-4:00
+Sputnik Pulse | 8:30-12:35 | 2:50-4:10
+Sputnik Interval | 11:40-17:20 | 2:40-4:00

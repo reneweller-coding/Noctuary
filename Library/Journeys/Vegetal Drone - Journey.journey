@@ -1,18 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Albion
-# form: Two sides
+# form: Out and home
 journey Vegetal Drone: Journey
 cyclic off
-Pith Hollow | 3:30-5:15 | 0:55-1:25
-Spore Vigil | 5:20-7:55 | 1:10-1:40
-Root Hymn | 3:40-5:30 | 1:15-1:50
-Vegetal Reach | 5:35-8:20 | 1:05-1:40
-Humus Hollow | 3:20-5:00 | 1:05-1:35
-Bark Chord | 4:05-6:10 | 1:05-1:40
-Tendril Ground | 2:55-4:15 | 1:00-1:25
-Humus Span | 6:15-9:15 | 1:00-1:25
-Humus Field | 5:15-7:50 | 1:05-1:35
-Humus Reach | 6:20-9:25 | 1:05-1:40
-Sporangium Reach | 2:50-4:15 | 0:55-1:25
-Humus Drift | 4:55-7:20 | 0:55-1:25
+Humus Basin | 3:35-5:20 | 0:55-1:25
+Seedpod Passage | 5:15-7:50 | 1:10-1:45
+Bark Field | 3:25-5:05 | 1:10-1:40
+Bark Growth | 4:50-7:10 | 1:10-1:40
+Frond Hollow | 3:05-4:35 | 1:00-1:30
+Vegetal Reach | 4:35-6:45 | 1:00-1:30
+Sporangium Signal | 4:15-6:20 | 1:25-2:05
+Lichen Chord | 8:10-12:05 | 1:15-1:55
+Humus Hollow | 4:05-6:05 | 1:10-1:45
+Sporangium Passage | 4:35-6:45 | 1:20-2:00
+Frond Bed | 3:15-4:50 | 1:05-1:35
+Sap Reach | 5:00-7:30 | 1:05-1:35

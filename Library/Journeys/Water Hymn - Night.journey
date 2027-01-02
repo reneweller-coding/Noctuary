@@ -4,15 +4,15 @@
 # form: Night
 journey Water Hymn: Night
 cyclic off
-Culvert Expanse | 4:40-7:00 | 1:35-2:20
-Culvert Dusk | 7:10-10:40 | 1:35-2:20
-Backwater Stone | 5:10-7:40 | 1:45-2:35
-Tarn Stone | 8:15-12:20 | 1:45-2:35
-Spring Expanse | 5:55-8:50 | 2:00-2:55
-Mere Drift | 9:10-13:40 | 2:00-2:55
-Spillway Stone | 6:20-9:25 | 2:05-3:10
-Tarn Field | 10:30-15:35 | 2:05-3:10
-Spring Bed | 8:05-12:00 | 2:15-3:20
-Pool Interval | 13:00-19:25 | 2:25-3:35
-Sluice Hollow | 8:30-12:35 | 2:20-3:25
-Waterside Expanse | 11:40-17:20 | 1:45-2:35
+Ebb Drone | 4:40-7:00 | 1:35-2:20
+Pool Hollow | 7:10-10:40 | 1:35-2:20
+Culvert Expanse | 5:10-7:40 | 1:45-2:35
+Culvert Dusk | 8:15-12:20 | 1:45-2:35
+Eddy Descent | 5:55-8:50 | 2:00-2:55
+Mere Water | 9:10-13:40 | 2:00-2:55
+Rill Water | 6:20-9:25 | 2:05-3:10
+Pool Interval | 10:30-15:35 | 2:05-3:10
+Tarn Field | 8:05-12:00 | 2:30-3:45
+Hymn Basin | 13:00-19:25 | 2:35-3:55
+Culvert Drone | 8:30-12:35 | 2:25-3:40
+Spring Interval | 11:40-17:20 | 2:45-4:05

@@ -4,15 +4,15 @@
 # form: Night
 journey Harbour Rain: Night
 cyclic off
-Slipway Vigil | 4:40-7:00 | 1:35-2:20
-Buoy Reach | 7:10-10:40 | 1:35-2:20
-Sounding Span | 5:10-7:40 | 1:45-2:35
-Estuary Swell | 8:15-12:20 | 1:45-2:35
-Mist Swell | 5:55-8:50 | 2:00-2:55
-Pier Veil | 9:10-13:40 | 2:00-2:55
-Undertow Passage | 6:20-9:25 | 2:05-3:10
-Slipway Drift | 10:30-15:35 | 2:05-3:10
-Harbour Expanse | 8:05-12:00 | 2:20-3:30
-Harbour Span | 13:00-19:25 | 2:15-3:20
-Breakwater Current | 8:30-12:35 | 2:10-3:15
-Squall Basin | 11:40-17:20 | 2:20-3:25
+Rainline Bay | 4:40-7:00 | 1:35-2:20
+Channel Wake | 7:10-10:40 | 1:35-2:20
+Estuary Descent | 5:10-7:40 | 1:45-2:35
+Mist Swell | 8:15-12:20 | 1:45-2:35
+Slipway Field | 5:55-8:50 | 2:00-2:55
+Buoy Reach | 9:10-13:40 | 2:00-2:55
+Slipway Drift | 6:20-9:25 | 2:05-3:10
+Undertow Hollow | 10:30-15:35 | 2:05-3:10
+Squall Basin | 8:05-12:00 | 2:05-3:10
+Harbour Expanse | 13:00-19:25 | 2:25-3:35
+Ferry Drift | 8:30-12:35 | 2:15-3:20
+Tide Pulse | 11:40-17:20 | 2:30-3:45

@@ -1,18 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Space: The Packs
-# form: Two sides
+# form: Night drive
 journey Fog City: Journey
 cyclic off
-Seawall Descent | 3:30-5:15 | 0:55-1:25
-Gasworks Passage | 5:20-7:55 | 1:10-1:45
-Gasworks Drift | 3:40-5:30 | 1:10-1:45
-Refinery District | 5:35-8:20 | 1:10-1:45
-Container Veil | 3:20-5:00 | 1:05-1:40
-Container Passage | 4:05-6:10 | 1:05-1:40
-Overcast Haze | 2:55-4:15 | 1:00-1:25
-Smokestack Veil | 6:15-9:15 | 1:00-1:25
-Streetlamp Reach | 5:15-7:50 | 1:10-1:40
-Gasworks Field | 6:20-9:25 | 1:10-1:45
-Fog Descent | 2:50-4:15 | 0:55-1:25
-Drainage Ward | 4:55-7:20 | 0:55-1:25
+Quayside Hollow | 3:25-5:05 | 0:55-1:25
+Wharfside Interval | 4:55-7:20 | 1:10-1:40
+Foghorn Ward | 3:05-4:35 | 1:00-1:30
+Quayside Signal | 4:20-6:30 | 1:00-1:30
+Smokestack Veil | 3:05-4:35 | 1:00-1:30
+Quayside Channel | 5:50-8:40 | 1:00-1:30
+Foghorn Haze | 4:50-7:10 | 1:05-1:40
+Rustbelt Drift | 7:45-11:35 | 1:10-1:45
+Wharfside Ward | 4:00-5:55 | 1:20-2:00
+Tugboat Field | 4:35-6:50 | 1:20-2:00
+Gasworks Hollow | 3:15-4:50 | 1:05-1:35
+Foghorn Threshold | 5:00-7:30 | 1:05-1:35

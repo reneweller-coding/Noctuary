@@ -4,15 +4,15 @@
 # form: Night
 journey Modular Nocturne: Night
 cyclic off
-Sequencer Veil | 4:40-7:00 | 1:35-2:20
-Knob Loop | 7:10-10:40 | 1:35-2:20
+Slew Veil | 4:40-7:00 | 1:35-2:20
+Slew Scan | 7:10-10:40 | 1:35-2:20
 Gate Bed | 5:10-7:40 | 1:45-2:35
-Cable Reach | 8:15-12:20 | 1:45-2:35
-Voltage Descent | 5:55-8:50 | 2:00-2:55
-Filter Veil | 9:10-13:40 | 2:00-2:55
-Cable Threshold | 6:20-9:25 | 2:05-3:10
-Attenuator Field | 10:30-15:35 | 2:05-3:10
-Voltage Interval | 8:05-12:00 | 2:10-3:10
-Offset Reach | 13:00-19:25 | 2:15-3:20
-Knob Night | 8:30-12:35 | 2:25-3:35
-Jack Scan | 11:40-17:20 | 2:20-3:25
+Knob Loop | 8:15-12:20 | 1:45-2:35
+Knob Basin | 5:55-8:50 | 2:00-2:55
+Cable Threshold | 9:10-13:40 | 2:00-2:55
+Attenuator Field | 6:20-9:25 | 2:05-3:10
+Voltage Interval | 10:30-15:35 | 2:05-3:10
+Offset Reach | 8:05-12:00 | 2:30-3:40
+Knob Night | 13:00-19:25 | 2:40-3:55
+Envelope Bloom | 8:30-12:35 | 2:50-4:10
+Phase Descent | 11:40-17:20 | 2:30-3:45

@@ -1,18 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Albion
-# form: Two sides
+# form: Slow descent
 journey Water Hymn: Journey
 cyclic off
-Millrace Descent | 3:30-5:15 | 0:55-1:25
-Sluice Drift | 5:20-7:55 | 1:05-1:35
-Rill Drone | 3:40-5:30 | 1:05-1:40
-Mere Hollow | 5:35-8:20 | 1:05-1:35
-Mere Bowing | 3:20-5:00 | 1:05-1:40
-Mere Water | 4:05-6:10 | 1:05-1:40
-Rill Veil | 2:55-4:15 | 1:00-1:25
-Rill Interval | 6:15-9:15 | 1:00-1:25
-Hymn Veil | 5:15-7:50 | 1:05-1:40
-Weir Field | 6:20-9:25 | 1:10-1:45
-Tarn Bed | 2:50-4:15 | 0:55-1:25
-Spring Passage | 4:55-7:20 | 0:55-1:25
+Culvert Expanse | 3:30-5:15 | 0:55-1:25
+Lock Span | 5:00-7:25 | 1:10-1:45
+Pool Threshold | 3:00-4:25 | 1:00-1:30
+Eddy Field | 4:05-6:00 | 1:00-1:30
+Eddy Descent | 2:45-4:10 | 0:55-1:25
+Mere Water | 4:30-6:45 | 0:55-1:25
+Rill Water | 3:20-5:00 | 1:05-1:40
+Spring Interval | 5:15-7:45 | 1:05-1:40
+Culvert Drone | 4:20-6:25 | 1:25-2:10
+Hymn Basin | 8:05-12:00 | 1:25-2:10
+Tarn Field | 4:40-6:55 | 1:35-2:20
+Pool Hollow | 5:40-8:30 | 1:25-2:05

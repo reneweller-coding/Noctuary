@@ -64,10 +64,11 @@ farther away; at its height more, and a little louder than the preset. Over a pi
 and the first piece sets out from the preset as it is. Only notes that begin are touched, never what sounds: no tail is
 shortened, nothing is compressed.
 
-**Rests.** The second conductor goes when the height is low and comes back when it rises. In some pieces the bass under
-100 Hz rests for one to two and a half minutes and returns at the height; the engine's floor goes with it over a slow
-crossfade. Between its rests the floor swells and recedes on a curve of its own, neither the height's nor the light's, 5 dB
-under the preset's to 3 dB over it at the knobs' defaults and never faster than 0.4 dB a second. The near events come in
+**Rests.** The second conductor goes when the height is low and comes back when it rises. In one piece of nine the
+bass under 100 Hz rests for one to two and a half minutes and returns at the height: it sinks by 9 dB and does not leave, as
+in the measured pieces (until 02.01.2027 it rested in up to two pieces of five, and was gone altogether). Otherwise the
+floor swells and recedes on a curve of its own, neither the height's nor the light's, 4 dB under the preset's to 4 dB over
+it at the knobs' defaults and never faster than 0.4 dB a second; over a piece it comes to nothing. The near events come in
 episodes, where the piece is thin. Never all of them at once.
 
 **Light and width of the whole mix.** The brightness of new notes says nothing to the layers that lie under them, and
@@ -128,7 +129,17 @@ Written by `Tools/make_journeys.py` of each instrument with the one composer in 
   colour;
 * neighbours whose scales share most of their tones, whose roots are a fifth, a fourth or a whole tone apart, never a
   tritone; the way ends near the key it began in;
-* no jump in loudness: about 1 dB at the most in Noctuary, 3 in Empyrean and Zodiacal.
+* no jump in loudness: about 1 dB at the most in Noctuary, 3 in Empyrean and Zodiacal;
+* every station stands on its bass and is dark enough, **absolutely** (02.01.2027). All of the above are ranks within a
+  journey's pool, and the first journeys made this way had lost their foundation without any of these numbers showing it:
+  through the published programs the share of the loudness under 160 Hz had gone from 47 to 40 per cent in eight journeys
+  drawn at random, and the bass's level down by 1.9 dB. The share is measured as the conductor plays the preset (`Tools/library/played.py`), not from held
+  notes: those say little about it (rank correlation .23).
+
+`journey_sound.py` in the family's repository renders a fixed set of journeys with the program a listener runs and holds
+their bass, its share, the time without it and the highs against the stored state and the references
+(`Tests/golden/journey_sound.config.json`). It is to be run before every release, and after every change to the journeys,
+the conductor, a piece's plan, the floor or the master's balance.
 
 Old and new, measured the same way (medians):
 

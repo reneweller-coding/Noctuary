@@ -4,15 +4,15 @@
 # form: Out and home
 journey Corridor: Journey
 cyclic off
-Colonnade Refuge | 3:35-5:20 | 0:55-1:25
-Doorway Passage | 5:15-7:50 | 1:05-1:40
-Stairwell Bed | 3:25-5:05 | 1:10-1:40
-Colonnade Hollow | 4:50-7:10 | 1:05-1:40
-Undercroft Hollow | 3:05-4:35 | 1:00-1:30
-Wellspring Span | 4:35-6:45 | 1:00-1:30
-Lantern Refuge | 4:15-6:20 | 1:25-2:05
-Undercroft Hour | 8:10-12:05 | 1:10-1:45
-Recess Bloom | 4:05-6:05 | 1:10-1:45
-Vestibule Expanse | 4:35-6:45 | 1:20-2:00
-Crevice Bloom | 3:15-4:50 | 1:05-1:35
-Balustrade Signal | 5:00-7:30 | 1:05-1:35
+Tunnel Refuge | 3:35-5:20 | 0:55-1:25
+Alcove Passage | 5:15-7:50 | 1:10-1:45
+Balustrade Hollow | 3:25-5:05 | 1:10-1:40
+Stairwell Echo | 4:50-7:10 | 1:10-1:40
+Cloakroom Interval | 3:05-4:35 | 1:00-1:30
+Undercroft Echo | 4:35-6:45 | 1:00-1:30
+Crevice Drift | 4:15-6:20 | 1:25-2:05
+Doorway Hollow | 8:10-12:05 | 1:20-1:55
+Undercroft Threshold | 4:05-6:05 | 1:15-1:55
+Hallway Basin | 4:35-6:45 | 1:20-2:00
+Vestibule Bloom | 3:15-4:50 | 1:05-1:35
+Gallery Refuge | 5:00-7:30 | 1:05-1:35

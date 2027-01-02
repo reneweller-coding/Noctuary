@@ -4,15 +4,15 @@
 # form: Night
 journey Silent Network: Night
 cyclic off
-Lyra Belt | 4:40-7:00 | 1:35-2:20
-Orbit Span | 7:10-10:40 | 1:35-2:20
-Starfield Bed | 5:10-7:40 | 1:45-2:35
-Altair Reach | 8:15-12:20 | 1:45-2:35
-Parsec Vigil | 5:55-8:50 | 2:00-2:55
-Andromeda Span | 9:10-13:40 | 2:00-2:55
-Zenith Passage | 6:20-9:25 | 2:05-3:10
-Starfield Descent | 10:30-15:35 | 2:00-3:00
-Vela Descent | 8:05-12:00 | 2:00-3:00
-Andromeda Dock | 13:00-19:25 | 2:10-3:15
-Corona Span | 8:30-12:35 | 2:25-3:35
-Vela Beacon | 11:40-17:20 | 2:15-3:25
+Parsec Vigil | 4:40-7:00 | 1:35-2:20
+Andromeda Span | 7:10-10:40 | 1:35-2:20
+Andromeda Basin | 5:10-7:40 | 1:45-2:35
+Quasar Dock | 8:15-12:20 | 1:45-2:35
+Zenith Signal | 5:55-8:50 | 2:00-2:55
+Carina Passage | 9:10-13:40 | 2:00-2:55
+Zenith Band | 6:20-9:25 | 2:05-3:10
+Zenith Passage | 10:30-15:35 | 2:05-3:10
+Starfield Descent | 8:05-12:00 | 2:00-3:00
+Andromeda Dock | 13:00-19:25 | 1:55-2:50
+Vela Descent | 8:30-12:35 | 2:10-3:15
+Starfield Dock | 11:40-17:20 | 2:25-3:35

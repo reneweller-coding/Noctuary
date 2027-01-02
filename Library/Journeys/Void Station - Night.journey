@@ -4,15 +4,15 @@
 # form: Night
 journey Void Station: Night
 cyclic off
-Fibreoptic Drift | 4:40-7:00 | 1:35-2:20
-Grid Descent | 7:10-10:40 | 1:35-2:20
-Tower Vigil | 5:10-7:40 | 1:45-2:35
-Megastructure Interval | 8:15-12:20 | 1:45-2:35
-Fibreoptic Descent | 5:55-8:50 | 2:00-2:55
-Arc Station | 9:10-13:40 | 2:00-2:55
-Fibreoptic Vigil | 6:20-9:25 | 2:05-3:10
-Arcology Expanse | 10:30-15:35 | 2:05-3:10
-Megastructure Stars | 8:05-12:00 | 1:40-2:30
-Megastructure Span | 13:00-19:25 | 2:20-3:30
-Grid Level | 8:30-12:35 | 2:15-3:20
-Substation Passage | 11:40-17:20 | 2:25-3:35
+Megastructure Bloom | 4:40-7:00 | 1:35-2:20
+Filament Field | 7:10-10:40 | 1:35-2:20
+Grid Descent | 5:10-7:40 | 1:45-2:35
+Grid Level | 8:15-12:20 | 1:45-2:35
+Tramline Level | 5:55-8:50 | 2:00-2:55
+Plasma Vigil | 9:10-13:40 | 2:00-2:55
+Grid Station | 6:20-9:25 | 2:05-3:10
+Filament City | 10:30-15:35 | 2:05-3:10
+Plasma Void | 8:05-12:00 | 2:25-3:40
+Filament Void | 13:00-19:25 | 2:05-3:05
+Monorail Drift | 8:30-12:35 | 2:15-3:20
+Tower Reach | 11:40-17:20 | 2:10-3:15

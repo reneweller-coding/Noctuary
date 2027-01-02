@@ -1,18 +1,18 @@
 # Noctuary journey: <preset> | <dwell m:ss or a range> | <fade> [| near=<near preset, auto or keep>]
 # Made by Tools/make_journeys.py from the library's measurement; edit freely, or write your own beside it.
 # group: Albion
-# form: Slow descent
+# form: Two sides
 journey Glass Vitrine: Journey
 cyclic off
-Lacquer Bed | 3:30-5:15 | 0:55-1:25
-Vitrine Veil | 5:00-7:25 | 1:00-1:30
-Candlewax Basin | 3:00-4:25 | 1:00-1:30
-Quartz Passage | 4:05-6:00 | 1:00-1:30
-Hush Descent | 2:45-4:10 | 0:55-1:25
-Pearl Reach | 4:30-6:45 | 0:55-1:25
-Quartz Hollow | 3:20-5:00 | 1:05-1:40
-Lens Bloom | 5:15-7:45 | 1:05-1:40
-Quartz Glass | 4:20-6:25 | 1:10-1:45
-Candlewax Span | 8:05-12:00 | 1:15-1:50
-Pane Breath | 4:40-6:55 | 1:10-1:40
-Lacquer Bloom | 5:40-8:30 | 1:15-1:50
+Lens Span | 3:30-5:15 | 0:55-1:25
+Harmonium Drift | 5:20-7:55 | 1:10-1:45
+Frost Glass | 3:40-5:30 | 1:10-1:45
+Hush Descent | 5:35-8:20 | 1:15-1:50
+Opal Water | 3:20-5:00 | 1:05-1:40
+Opal Veil | 4:05-6:10 | 1:05-1:40
+Glasshouse Reach | 2:55-4:15 | 1:00-1:25
+Mirrored Span | 6:15-9:15 | 1:00-1:25
+Quartz Descent | 5:15-7:50 | 1:15-1:55
+Glaze Bed | 6:20-9:25 | 1:15-1:55
+Opal Bloom | 2:50-4:15 | 0:55-1:25
+Faded Case | 4:55-7:20 | 0:55-1:25

@@ -2979,6 +2979,16 @@ private:
     int      m_lastPeriodKeys = 12;      ///< m_periodKeys when the conductor was last handed its root
     bool     m_midiHeld[128] = {};       ///< which keys are down (or latched under Hold)
     Smoother m_masterSmooth;             ///< per-sample smoothing of the master gain
+    /**
+     * @brief What a conducted preset is louder by than the same preset under held keys, dB. The library is levelled with
+     *        three keys held (-20 LUFS); the conductor plays fewer notes and softer ones, and its presets stood at
+     *        -25.7 LUFS at the median, the journeys at -25 to -30, where recordings of dark and space ambient stand at
+     *        -13 to -17 (02.01.2027, measured alike). So quiet a bass is under what the ear has for it: the user heard
+     *        the foundation as "praktisch verschwunden". A fixed gain before the clip, no compressor.
+     */
+    static constexpr float ConductedDb = 7.0f;
+    Smoother m_conducted;                ///< that gain, gliding when a conductor begins or ends
+    bool     m_conductedNew = true;      ///< nothing has sounded yet: it stands where it belongs at once
     /** @var float m_dcXL
      *  @brief output DC blocker, previous input, left */
     /** @var float m_dcXR

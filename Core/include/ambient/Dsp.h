@@ -609,4 +609,18 @@ inline float softClip( float x )
     return x - ( 4.0f / 27.0f ) * x * x * x;
 }
 
+/**
+ * @brief The master's clip: nothing at all up to 0.7, and over it softClip()'s curve into the last 3 dB, full scale at
+ *        1.15. softClip() itself bends from the first sample on -- a per cent of a third harmonic at 0.6 --, which the
+ *        level the conductor's presets play at since 02.01.2027 would have made heard under a bass.
+ * @param[in] x  the input sample
+ * @return the clipped sample, always within [-1, 1]
+ */
+inline float masterClip( float x )
+{
+    constexpr float Knee = 0.7f, Room = 1.0f - Knee;
+    const float     a = std::fabs( x );
+    return a <= Knee ? x : std::copysign( Knee + Room * softClip( ( a - Knee ) / Room ), x );
+}
+
 }   // namespace ambient

@@ -10,7 +10,7 @@
 
       1. the version from the project() line of CMakeLists.txt, the one source of truth
       2. the checks: docs\RELEASE_NOTES.md has a section "## <version>", README.md links no other version's downloads,
-         every asset is there, the working tree is clean
+         every asset is there, the working tree is clean, the journeys still stand on their bass
       3. the assets under their published names in work\publish\v<version>, SHA256SUMS.txt of them, and the release
          text: the notes' section, the downloads, the footer
       4. git push, the tag v<version> (lightweight, as every release of the family), gh release create --verify-tag
@@ -72,6 +72,16 @@ try {
     $dirty = @(& git status --porcelain)
     if ($dirty.Count -gt 0) { throw "the working tree is not clean (commit the build's changes first):`n$($dirty -join "`n")" }
 } finally { Pop-Location }
+
+# The bass and the brightness of what is about to go out (02.01.2027: 2.15.0 of Noctuary went out with journeys that had
+# lost part of their foundation, and the user heard it before anything here did): a fixed set of journeys, rendered by the
+# program in the stage, against the state that was heard and approved and against the references. Some minutes.
+$sound = Join-Path $root "..\Family\tools\journey_sound.py"
+$config = Join-Path $root "Tests\golden\journey_sound.config.json"
+$app = Join-Path $root "dist\stage\NoctuaryJourneys.exe"
+foreach ($p in @($sound, $config, $app)) { if (-not (Test-Path $p)) { throw "missing, and without it the bass is not checked: $p" } }
+& python $sound $config --check --exe $app --jobs 3
+if ($LASTEXITCODE -ne 0) { throw "the journeys have lost bass or gained highs (above): nothing is published" }
 
 # 3. The assets under their names, the checksums, the text.
 $pub = Join-Path $root "work\publish\$tag"
